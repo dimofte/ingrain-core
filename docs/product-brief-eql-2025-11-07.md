@@ -22,22 +22,23 @@ The cost of this gap is significant: relationships suffer from poor communicatio
 
 ### Why Existing Solutions Fall Short
 
-**Duolingo-style apps** focus on knowledge retention and gamified repetition, but lack the depth needed for behavioral transformation. They teach concepts but don't guide real-world application or provide accountability over the extended timeline needed for habit formation.
+**Skillsta** (the only existing microlearning app for soft skills) takes a content-delivery approach focused on quick, entertaining information consumption. While it validates that users will engage with microlearning for soft skills, it prioritizes breadth over depth - delivering surface-level insights without the sustained practice, deep understanding, or real-world application needed for actual behavioral change. Users consume content but don't integrate it into their lives.
 
-**Imprint and similar apps** excel at making information stick visually, but remain content-focused rather than practice-focused. They help you remember concepts, not integrate them into your life.
+**Workshops and courses** provide valuable insights and frameworks for communication skills, but they end when the session ends. There's no systematic follow-through, no long-term daily practice structure, and no hand-holding through the difficult weeks when old patterns compete with new ones. The gap between learning a concept in a workshop and applying it consistently in emotionally charged real-life conversations remains unbridged.
 
-**Workshops and courses** provide valuable insights but end when the session ends. There's no systematic follow-through, no daily practice structure, and no hand-holding through the difficult weeks when old patterns compete with new ones.
+**Self-help books and video content** deliver knowledge and inspiration but lack any practice system. Users have "aha moments" while consuming content, then struggle to remember or apply techniques when they actually need them. There's no accountability, no structured progression, and no feedback loop to ensure integration.
 
-None of these solutions bridge the critical gap between "I understand this concept" and "this is now how I naturally communicate."
+None of these solutions address the critical gap between "I understand this concept" and "this is now how I naturally communicate." They focus on knowledge transfer, not habit formation.
 
 ### Proposed Solution
 
 eql creates a long-term practice system that transforms communication insights into habitual behaviors through a dual-layer approach: **daily micro-lessons** (3-6 minutes) combined with **real-world homework assignments**.
+It mostly tries to address the transitions from unconscious incompetence to conscious competence.
 
 **Daily Learning Experience:**
 Users open the app (via notification reminder or habit), see their progress map (visual path similar to Duolingo's skill tree), and engage with the next lesson. Each lesson blends theory and exercises:
 - Theory-heavy lessons include 3-4 short exercises to reinforce retention
-- Exercise-focused lessons provide scenario-based practice
+- Practice-focused lessons provide separate exercises or scenario-based series
 - All exercises are bite-sized, one per screen, keeping engagement high
 
 **Real-World Integration:**
@@ -77,7 +78,7 @@ The "magic moment" is when a user catches themselves naturally using active list
 - Tools that work in the messy reality of close relationships
 - Evidence of progress and actual behavioral change
 
-**Technical comfort:** Moderate to high - comfortable with apps, willing to engage with daily notifications and structured programs
+**Technical comfort:** Moderate and high - comfortable with apps, willing to engage with daily notifications and structured programs
 
 ---
 
@@ -86,8 +87,8 @@ The "magic moment" is when a user catches themselves naturally using active list
 ### Core Features
 
 **Content Scope:**
-- **Active Listening** - Fully developed skill tree with prerequisite-based progression, including sub-skills like removing listening barriers, reflective listening, and paraphrasing
-- **Non-Violent Communication (NVC)** - Complete learning path covering observations, feelings, needs, and requests framework
+- **Active Listening** - Fully developed course with a simple direct progression (not a skill tree)
+- [OPTIONAL, if lessons become easy to create] **Non-Violent Communication (NVC)** - Complete learning path covering observations, feelings, needs, and requests framework
 
 **Platform Approach:**
 - **Web-first** with Progressive Web App (PWA) capabilities for mobile-like experience
@@ -96,18 +97,17 @@ The "magic moment" is when a user catches themselves naturally using active list
 
 **Core Mechanics (MVP):**
 1. **Daily lesson system** - 3-6 minute lessons blending theory and exercises
-2. **Exercise engine** - Bite-sized, one-per-screen scenario-based practice
-3. **Visual progress map** - Skill tree showing completed lessons and available paths
+2. **Practice engine** - Bite-sized, one-per-screen individual or scenario-based exercises
+3. **Simple progress map** - Not a skill tree yet, just an ordered list of lessons, units (groups of lessons) and sections (groups of units). Users must complete them in order
 4. **Homework/practice selection** - Real-world exercises to apply throughout the day
 5. **Streak tracking** - Visual indicator of consecutive days of practice
 6. **Reminder notifications** - Push notifications to maintain daily habit
 7. **Adaptive repetition** - System to retry exercises where mistakes occurred
 
 **User Journey:**
-- Onboarding that explains the long-term practice philosophy
-- Selection of first skill path (Active Listening or NVC)
-- Daily engagement cycle: notification → lesson → homework selection
-- Progress visualization showing skill mastery over weeks
+- **Onboarding:** User arrives via shared direct URL → authenticates with Supabase → lands on welcome screen explaining the long-term practice philosophy → clicks to start first lesson
+- **Daily engagement cycle:** notification → open app → lesson → homework selection
+- **Progress visualization:** Visual map showing completed lessons, current progress, and upcoming content
 
 ### Out of Scope for MVP
 
@@ -115,11 +115,11 @@ The "magic moment" is when a user catches themselves naturally using active list
 - Native mobile apps (iOS/Android) - PWA provides mobile experience for MVP
 - Social accountability features - the mechanism is still being explored
 - Additional communication skill modules beyond Active Listening and NVC
-- Advanced gamification features
 - Meta-lessons on skill acquisition psychology
 - User-generated content or community features
 - Multi-language support
 - Advanced analytics and insights dashboard
+- The skill tree
 
 ### Future Vision
 
@@ -132,15 +132,6 @@ The "magic moment" is when a user catches themselves naturally using active list
 - **Content creation tools:** Allow therapists, coaches, and communication experts to create custom learning paths
 - **Integration ecosystem:** Connect with calendar apps, relationship apps, therapy platforms
 
-### MVP Success Criteria
-
-The MVP will be considered successful if:
-- Users complete at least 70% of lessons they start within 30 days
-- Average streak length reaches 7+ consecutive days within first month
-- Users report applying at least 3 homework practices per week in real conversations
-- 40%+ of users who complete one full skill section (Active Listening or NVC) continue to the second section
-- Qualitative feedback indicates users feel behavioral change is occurring, not just knowledge acquisition
-
 ---
 
 ## Technical Preferences
@@ -150,13 +141,12 @@ The MVP will be considered successful if:
 - **Framework:** Next.js for web app with SSR and SEO capabilities
 - **UI Library:** Tamagui for cross-platform UI components (React Native Web compatible)
 - **Component sharing:** Maximum code reuse between web and future mobile apps through React Native Web
-- **State management:** [To be determined - consider Zustand, Jotai, or React Context based on complexity]
-- **Backend:** [To be determined in architecture phase]
-- **Database:** [To be determined in architecture phase]
-- **Authentication:** [To be determined in architecture phase]
+- **State management:** [To be determined - Tanstack query plus Zustand, Jotai or Redux Toolkit]
+- **Backend:** Supabase
+- **Database:** Supabase PostgreSQL
+- **Authentication:** Supabase
 
 **PWA Capabilities:**
-- Offline lesson access for completed content
 - Push notifications for daily reminders
 - Home screen installation
 - App-like navigation and experience
@@ -171,20 +161,22 @@ eql is being built as an **indie startup** with a bootstrapped, sustainable grow
 
 ### MVP Success Metrics
 
+
 **Engagement Metrics:**
-- **40% course completion rate** - Users who start either Active Listening or NVC complete all lessons in that skill tree
-- **7+ day average streak** - Users maintain daily engagement for at least one week
-- **70% lesson completion rate** - Of lessons started, users complete the majority within 30 days
+- **25%+ course completion rate** - At least 25% of users complete 75% or more of the Active Listening course
+- **30% weekly active users** - 30% of fresh users (first month cohort) use the app at least 4 times per week
+- **3+ homework practices per week** - Users self-report (in-app) applying at least 3 homework practices per week in real-life conversations
+
 
 **Impact Indicators (Qualitative):**
 - **Personal transformation stories** - Direct interviews with users reveal concrete examples of applying techniques in real conversations
-- **Behavioral change evidence** - Users report catching themselves using communication skills automatically, without conscious effort
+- **Behavioral change evidence** - Users find it progressively easier to apply the learned communication skills
 - **Relationship improvements** - Qualitative feedback indicates reduced conflicts, deeper connections, or improved understanding with partners/family
 - **Creator validation** - BD's own experience shows measurable improvement in communication patterns and relationship quality
 
 **Future Metrics (Post-MVP):**
 - Homework practice completion rates (what % of selected daily practices are actually attempted)
-- Time-to-habit formation (how many days/weeks before techniques become automatic)
+- Time-to-competence formation (how many days/weeks before techniques become easy to apply)
 - Skill retention over time (do users maintain improvements 3-6 months later)
 - Cross-skill progression (do users who complete one skill continue to others)
 - Social feature engagement (if implemented, how many users practice with partners/friends)
@@ -192,7 +184,7 @@ eql is being built as an **indie startup** with a bootstrapped, sustainable grow
 ### Success Threshold
 
 The MVP is considered **validation-ready for scaling** when:
-1. 40%+ of active users complete at least one full skill module
+1. 25%+ of users complete 75%+ of the active listening course
 2. User interviews reveal consistent stories of real-world behavior change
 3. BD's personal experience demonstrates the system works as designed
 4. Users proactively share the app with friends/partners due to perceived value
@@ -208,11 +200,11 @@ The MVP is considered **validation-ready for scaling** when:
 - **Approach:** Indie/bootstrapped development, building iteratively with personal usage informing design decisions
 
 ### Key Milestones
-1. **Month 1:** Core architecture, lesson engine prototype, first 5-10 lessons created with AI assistance
-2. **Month 2:** Progress tracking, skill tree visualization, complete Active Listening module content
-3. **Month 3:** PWA setup, notifications, homework system, NVC module content
-4. **Month 4:** Personal dogfooding period - BD uses app daily to validate engagement and identify issues
-5. **Month 5:** Beta testing with 10-20 close friends/network, iterate based on feedback
+1. **Month 1:** Core architecture, partial lesson UI, core lesson engine prototype
+2. **Month 2:** Lesson engine good enough, first 5 lessons ready, lesson UI complete
+3. **Month 3:** Progress tracking, complete Active Listening module content
+4. **Month 4:** PWA setup, notifications, personal dogfooding period (BD uses the app daily to validate engagement and identify issues)
+5. **Month 5:** Homework system. Beta testing with 10-20 close friends/network, iterate based on feedback
 
 ---
 
@@ -230,7 +222,7 @@ The MVP is considered **validation-ready for scaling** when:
 
 **Content Creation Risk (HIGH PRIORITY):**
 - **Concern:** AI-assisted lesson creation process hasn't been validated yet. If creating engaging, pedagogically sound lessons is too time-intensive, the 3-5 month timeline becomes unrealistic.
-- **Mitigation:** Month 1 focus on prototyping lesson creation workflow. If manual effort is too high, consider reducing MVP content scope (start with Active Listening only) or exploring content partnerships.
+- **Mitigation:** Months 1-2 focus on prototyping lesson creation workflow. If manual effort is too high, consider reducing MVP content scope or exploring content partnerships.
 
 **Engagement Risk:**
 - **Concern:** Long-term daily engagement is unproven. Users might start enthusiastically but drop off after week 2-3 when novelty fades.
