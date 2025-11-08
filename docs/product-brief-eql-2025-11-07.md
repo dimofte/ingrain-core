@@ -163,22 +163,100 @@ The MVP will be considered successful if:
 
 ---
 
-## Status & Next Steps
+## Success Metrics & Business Objectives
 
-**Current Status:** In Progress - Core vision, problem statement, solution approach, target users, MVP scope, and technical preferences defined.
+### Business Vision
 
-**Still to Complete:**
-- Success metrics & business objectives
-- Timeline expectations and milestones
-- Risks and assumptions analysis
-- Final refinement and review
+eql is being built as an **indie startup** with a bootstrapped, sustainable growth approach. The MVP focuses on proving the core concept - that structured, long-term practice can transform communication insights into lasting behavioral change. Monetization is deferred post-MVP; the current goal is demonstrating engagement and real-world impact that would justify scaling to 10,000+ paying users.
 
-**To Resume:** Continue from Step 5/6 of the product-brief workflow - exploring success metrics, timeline constraints, and risk analysis.
+### MVP Success Metrics
+
+**Engagement Metrics:**
+- **40% course completion rate** - Users who start either Active Listening or NVC complete all lessons in that skill tree
+- **7+ day average streak** - Users maintain daily engagement for at least one week
+- **70% lesson completion rate** - Of lessons started, users complete the majority within 30 days
+
+**Impact Indicators (Qualitative):**
+- **Personal transformation stories** - Direct interviews with users reveal concrete examples of applying techniques in real conversations
+- **Behavioral change evidence** - Users report catching themselves using communication skills automatically, without conscious effort
+- **Relationship improvements** - Qualitative feedback indicates reduced conflicts, deeper connections, or improved understanding with partners/family
+- **Creator validation** - BD's own experience shows measurable improvement in communication patterns and relationship quality
+
+**Future Metrics (Post-MVP):**
+- Homework practice completion rates (what % of selected daily practices are actually attempted)
+- Time-to-habit formation (how many days/weeks before techniques become automatic)
+- Skill retention over time (do users maintain improvements 3-6 months later)
+- Cross-skill progression (do users who complete one skill continue to others)
+- Social feature engagement (if implemented, how many users practice with partners/friends)
+
+### Success Threshold
+
+The MVP is considered **validation-ready for scaling** when:
+1. 40%+ of active users complete at least one full skill module
+2. User interviews reveal consistent stories of real-world behavior change
+3. BD's personal experience demonstrates the system works as designed
+4. Users proactively share the app with friends/partners due to perceived value
+5. Engagement patterns suggest users would pay for additional content/features
 
 ---
 
-_This Product Brief captures the vision and requirements for eql._
+## Timeline & Development Approach
 
-_It was created through collaborative discovery and reflects the unique needs of this Personal/Community Product project._
+### Development Capacity
+- **Time commitment:** 20-30 hours per week
+- **Expected MVP timeline:** 3-5 months to first user-ready version
+- **Approach:** Indie/bootstrapped development, building iteratively with personal usage informing design decisions
 
-_**Note:** This document is in progress. Resume the product-brief workflow with the Analyst agent to complete remaining sections._
+### Key Milestones
+1. **Month 1:** Core architecture, lesson engine prototype, first 5-10 lessons created with AI assistance
+2. **Month 2:** Progress tracking, skill tree visualization, complete Active Listening module content
+3. **Month 3:** PWA setup, notifications, homework system, NVC module content
+4. **Month 4:** Personal dogfooding period - BD uses app daily to validate engagement and identify issues
+5. **Month 5:** Beta testing with 10-20 close friends/network, iterate based on feedback
+
+---
+
+## Risks & Assumptions
+
+### Critical Assumptions
+
+**User Behavior Assumptions:**
+1. **Microlearning for soft skills works** - Partially validated by Skillsta app's existence, though their model is entertainment-focused rather than retention-oriented. eql's differentiation is depth + real-world application over superficial content.
+2. **10-15 minutes daily (2-3 lessons) compounds into behavioral change** - This assumes spaced repetition + real-world homework over months creates lasting habits. Unproven at this scale for communication skills specifically.
+3. **Users will actually do homework practices** - The app's core hypothesis depends on users bridging in-app learning to real conversations. If users only do lessons and skip application, the behavior change won't happen.
+4. **PWA is sufficient for mobile experience** - Assumes users won't demand native apps for MVP, and PWA capabilities (offline, notifications, home screen) provide enough app-like feel.
+
+### Key Risks
+
+**Content Creation Risk (HIGH PRIORITY):**
+- **Concern:** AI-assisted lesson creation process hasn't been validated yet. If creating engaging, pedagogically sound lessons is too time-intensive, the 3-5 month timeline becomes unrealistic.
+- **Mitigation:** Month 1 focus on prototyping lesson creation workflow. If manual effort is too high, consider reducing MVP content scope (start with Active Listening only) or exploring content partnerships.
+
+**Engagement Risk:**
+- **Concern:** Long-term daily engagement is unproven. Users might start enthusiastically but drop off after week 2-3 when novelty fades.
+- **Mitigation:** Personal dogfooding period (Month 4) to experience engagement challenges firsthand. Early beta testing to identify drop-off points. Iterative improvement of gamification and reminder systems based on real usage patterns.
+
+**Impact Validation Risk:**
+- **Concern:** Real-world behavioral change might not occur even with high engagement. Users could complete lessons but not integrate skills into actual conversations.
+- **Mitigation:** Qualitative interviews during beta testing specifically probing for real-world application stories. Track homework selection/completion patterns. BD's own experience as primary validation signal.
+
+**Solo Founder Execution Risk:**
+- **Concern:** Building this alone while bootstrapping could lead to burnout or scope creep that extends timeline indefinitely.
+- **Mitigation:** Ruthless MVP scope discipline. Regular check-ins on timeline and willingness to cut features to ship. Focus on "good enough" over "perfect" for first version.
+
+### Open Questions to Resolve
+
+1. **Lesson length optimization:** Is 3-6 minutes truly the sweet spot, or should it be shorter (2-3 min) or longer (7-10 min)?
+2. **Homework mechanism:** How do we track/verify that users are actually doing real-world practices without making it feel like surveillance?
+3. **Skill tree complexity:** How many sub-skills per main skill (Active Listening, NVC) before it becomes overwhelming vs too shallow?
+4. **Content partnerships:** Should we consider partnering with communication coaches/therapists for content creation, or build everything in-house?
+
+---
+
+---
+
+_This Product Brief captures the vision and requirements for **eql**._
+
+_It was created through collaborative discovery and reflects the unique needs of this indie startup project._
+
+_**Next Phase:** PRD (Product Requirements Document) will break down these requirements into detailed user stories, features, and acceptance criteria for implementation._
