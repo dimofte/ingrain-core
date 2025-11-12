@@ -92,7 +92,7 @@ The "magic moment" is when a user catches themselves naturally using active list
 
 **Platform Approach:**
 - **Web-first** with Progressive Web App (PWA) capabilities for mobile-like experience
-- **Unified codebase** - React Native Web components shared across all platforms, with Next.js providing web-specific features (SSR, SEO, routing)
+- **Unified codebase** - React Native Web components shared across all platforms
 - Business logic and UI components fully reusable, ensuring consistency and efficiency
 
 **Core Mechanics (MVP):**
@@ -137,9 +137,8 @@ The "magic moment" is when a user catches themselves naturally using active list
 ## Technical Preferences
 
 **Architecture:**
-- **Monorepo:** Turborepo for managing multiple packages (web app, shared components, business logic)
-- **Framework:** Next.js for web app with SSR and SEO capabilities
-- **UI Library:** Tamagui for cross-platform UI components (React Native Web compatible)
+- **Framework:** Expo with React Native and React Native Web
+- **UI Library:** Tamagui for cross-platform UI components
 - **Component sharing:** Maximum code reuse between web and future mobile apps through React Native Web
 - **State management:** [To be determined - Tanstack query plus Zustand, Jotai or Redux Toolkit]
 - **Backend:** Supabase
