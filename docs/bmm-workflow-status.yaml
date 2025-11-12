@@ -33,7 +33,7 @@ workflow_status:
   product-brief: docs/product-brief-eql-2025-11-07.md
 
   # Phase 1: Planning
-  prd: required
+  prd: docs/PRD.md
   validate-prd: optional
   create-design: conditional
 
