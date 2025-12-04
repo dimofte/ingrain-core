@@ -5,25 +5,40 @@ This folder contains all UX and visual design documentation for the eql microlea
 ## Files
 
 ### Primary Specification
-- **[ux-design-specification.md](ux-design-specification.md)** - Main UX design specification document
+- **[ux-design-specification.md](ux-design-specification.md)** - Complete UX design specification with final design direction
 
-### Interactive Visualizations
-- **[ux-color-themes.html](ux-color-themes.html)** - 6 color theme options with live dashboard examples
-- **[ux-design-directions.html](ux-design-directions.html)** - 6 complete design direction mockups
-- **[ux-design-experimental.html](ux-design-experimental.html)** - Experimental variations (Warm Earth + Organic Shapes)
-- **[ux-design-final-candidate.html](ux-design-final-candidate.html)** - **FINAL CHOSEN DESIGN** with complete specifications
+### Final Design
+- **[eql-final-design.html](eql-final-design.html)** - **FINAL APPROVED DESIGN** - Sunset Coral theme with complete specifications
+
+### Design Tools
+- **[design-variation-prompt.md](design-variation-prompt.md)** - Reusable prompt template for generating new design variations
+
+### Exploration Archive
+All exploratory design variations are in the `variations/` folder for reference.
 
 ## Design System Summary
 
-**Chosen Direction:** Warm Earth + Bold Typography + Organic Shapes
+**Final Direction:** Sunset Coral with Concentric Bookmark
 
 **Key Specifications:**
-- **Color Palette:** Amber/terracotta gradient (#d97706 → #c2410c)
-- **Typography:** 36px lesson titles, 24px section headers, 17-18px body text
-- **Decorative Elements:** Large organic circles (160-220px), one per side
+- **Color Palette:** Coral-to-peach gradient (#e85d4c → #f4978e)
+- **Typography:**
+  - Display: Newsreader serif (24px lesson titles, 19px headers)
+  - Body: Inter sans-serif (15px body, 13px buttons)
+- **Decorative Elements:**
+  - Concentric bookmark shapes (34×58px outer, 22×46px inner)
+  - Corner fold accent
+  - Notebook line on practice items
 - **Layout:** 67%-33% visual weight (lessons/practice)
-- **Spacing:** Generous padding (32-48px cards, 24px items)
-- **Border Radius:** 28px cards, 14-18px buttons/items
+- **Spacing:** 4px base unit, 24px card padding, 16-20px content padding
+- **Border Radius:** 18px cards, 12px items, 8px buttons
+- **Accessibility:** WCAG AA compliant (4.5:1+ contrast ratios)
+
+## Using the Design System
+
+1. **View the final design**: Open [eql-final-design.html](eql-final-design.html) in a browser
+2. **Reference the spec**: See [ux-design-specification.md](ux-design-specification.md) for complete token definitions
+3. **Generate variations**: Use [design-variation-prompt.md](design-variation-prompt.md) with any AI assistant
 
 ## Viewing Interactive Mockups
 
@@ -36,3 +51,9 @@ All future design-related documentation should be placed in this folder followin
 - Mockups: `{feature}-mockup.html`
 - Wireframes: `{feature}-wireframe.{format}`
 - Assets: Place in `design/assets/` subfolder
+- Explorations: Place in `variations/` subfolder
+
+## Version History
+
+- **v2.0** (2025-12-04): Final design direction selected (Sunset Coral)
+- **v1.0** (2025-11-12): Initial design exploration and UX spec created

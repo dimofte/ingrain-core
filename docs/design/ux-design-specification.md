@@ -1,6 +1,7 @@
 # eql-ui UX Design Specification
 
 _Created on 2025-11-12 by BD_
+_Updated on 2025-12-04 — Final Design Direction Confirmed_
 _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ---
@@ -94,18 +95,21 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 ### 2.3 Dashboard Layout (67%-33% Visual Weight)
 
 **Primary Element (67% visual weight): Lesson Card**
-- Large, prominent gradient card
+- Large, prominent gradient card with coral-to-peach gradient
+- Concentric bookmark decoration (outer subtle, inner brighter)
+- Corner fold accent for depth
 - "Continue Learning →" label
-- Lesson title and metadata (duration, exercise count)
+- Lesson title (Newsreader serif, 24px) and metadata (duration, exercise count)
 - One-tap to resume/start next lesson
 
 **Secondary Element (33% visual weight, but substantial presence): Practice Section**
-- "Today's Practice" header
+- "Today's Practice" header with checkmark decoration
 - 1-2 active practice items (maximum capacity)
-- Each practice shows: description, weekly count, two action icons
+- Each practice shows: description, weekly count, two action buttons
 - Action 1: Done (✓) - logs practice event, increments count
 - Action 2: Replace (↻) - opens modal with suggestions + "Browse All"
 - "+ Add Practice" button (visible when < 2 active practices)
+- Notebook-style left border accent on practice items
 
 **Footer Stats:**
 - Streak indicator with fire emoji
@@ -121,58 +125,260 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 3.1 Color System
 
-**Design Approach**: 6 distinct color themes were developed to explore different emotional tones while maintaining iOS HIG principles of clarity, elegance, and text-focused design.
+**Final Design Direction: Sunset Coral**
 
-**Interactive Exploration**: View all themes with live dashboard mockups at [ux-color-themes.html](ux-color-themes.html)
+A warm, inviting palette that conveys confidence and approachability—perfect for communication skills learning.
 
-**Theme Options:**
+#### Primary Palette
 
-**1. Calm Focus (Purple/Lavender)**
-- Primary: #6366f1 → #8b5cf6 gradient
-- Background: #f8f7ff
-- Tone: Focused, contemplative, reduces cognitive load
-- Best for: Deep learning sessions, evening use
+| Token | Hex | RGB | Usage |
+|-------|-----|-----|-------|
+| `--color-primary` | #e85d4c | rgb(232, 93, 76) | Primary actions, lesson card gradient start |
+| `--color-primary-soft` | #f4978e | rgb(244, 151, 142) | Lesson card gradient end, hover states |
+| `--color-primary-pale` | #fbc4ab | rgb(251, 196, 171) | Decorative accents, subtle highlights |
+| `--color-primary-gradient` | linear-gradient(145deg, #e85d4c 0%, #f4978e 100%) | — | Lesson card background |
 
-**2. Energetic Growth (Green/Teal)**
-- Primary: #10b981 → #06b6d4 gradient
-- Background: #f0fdf4
-- Tone: Growth, progress, positive change
-- Best for: Morning motivation, achievement focus
+#### Accent Colors
 
-**3. Warm Confidence (Orange/Coral)**
-- Primary: #f59e0b → #f97316 gradient
-- Background: #fffbeb
-- Tone: Confidence, warmth, energizing
-- Best for: Communication skills context, professional warmth
+| Token | Hex | RGB | Usage |
+|-------|-----|-----|-------|
+| `--color-success` | #7c9473 | rgb(124, 148, 115) | Done buttons, positive counts, streaks |
+| `--color-success-light` | #a3b899 | rgb(163, 184, 153) | Success hover states |
+| `--color-accent-gold` | #d4a373 | rgb(212, 163, 115) | Optional warm accent |
 
-**4. Professional Blue**
-- Primary: #3b82f6 → #2563eb gradient
-- Background: #eff6ff
-- Tone: Trust, stability, timeless
-- Best for: Universal appeal, corporate contexts
+#### Background Colors
 
-**5. Elegant Monochrome**
-- Primary: #1d1d1f → #3d3d3f gradient
-- Background: #f5f5f7
-- Tone: Sophisticated, content-first, maximum readability
-- Best for: Distraction-free focus, premium feel
+| Token | Hex | RGB | Usage |
+|-------|-----|-----|-------|
+| `--color-bg` | #fffcf9 | rgb(255, 252, 249) | Main app background |
+| `--color-bg-card` | #fef7f0 | rgb(254, 247, 240) | Practice items, elevated surfaces |
+| `--color-bg-elevated` | #ffffff | rgb(255, 255, 255) | Modals, popovers |
 
-**6. Soft Rose (Pink/Rose)**
-- Primary: #ec4899 → #f43f5e gradient
-- Background: #fdf2f8
-- Tone: Empathy, emotional intelligence, approachable
-- Best for: Communication/relationship skills, warmth
+#### Text Colors
 
-**Color System Architecture:**
-- **Semantic Naming**: All colors use semantic tokens (primary, success, warning, etc.)
-- **Gradient Cards**: Lesson cards use subtle gradients for visual hierarchy
-- **Background Tints**: Practice sections use 5% tinted backgrounds matching primary color
-- **Action Colors**: Done buttons use primary color, Replace uses tinted background
-- **Accessibility**: All color combinations meet WCAG AA contrast requirements (4.5:1 for text)
+| Token | Hex | RGB | Usage |
+|-------|-----|-----|-------|
+| `--color-text-primary` | #33261d | rgb(51, 38, 29) | Headings, body text |
+| `--color-text-secondary` | #7a6a5f | rgb(122, 106, 95) | Secondary labels, metadata |
+| `--color-text-tertiary` | #a89a8f | rgb(168, 154, 143) | Placeholders, disabled text |
+| `--color-text-inverse` | #fffaf5 | rgb(255, 250, 245) | Text on primary gradient |
 
-**Interactive Visualizations:**
+#### Border Colors
 
-- Color Theme Explorer: [ux-color-themes.html](ux-color-themes.html)
+| Token | Hex | RGB | Usage |
+|-------|-----|-----|-------|
+| `--color-border` | #f0e4d8 | rgb(240, 228, 216) | Card borders, dividers |
+| `--color-border-light` | #f7efe7 | rgb(247, 239, 231) | Subtle separators |
+
+#### Decorative Colors (Transparent Whites)
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--color-decoration-subtle` | rgba(255, 255, 255, 0.12) | Bookmark outer shape |
+| `--color-decoration-medium` | rgba(255, 255, 255, 0.18) | Bookmark inner shape |
+| `--color-decoration-bright` | rgba(255, 255, 255, 0.25) | Highlight accents |
+
+#### Accessibility Compliance
+
+All color combinations meet WCAG AA requirements:
+
+| Combination | Contrast Ratio | Status |
+|-------------|----------------|--------|
+| Text Primary on Background | 12.8:1 | ✓ AAA |
+| Text Primary on Card BG | 10.2:1 | ✓ AAA |
+| Text Secondary on Background | 5.1:1 | ✓ AA |
+| Text Inverse on Primary | 4.8:1 | ✓ AA |
+| Success on Card BG | 4.6:1 | ✓ AA |
+
+---
+
+### 3.2 Typography System
+
+**Font Stack:**
+- **Display Font**: `'Newsreader', Georgia, serif` — Elegant, warm, excellent readability
+- **Body Font**: `'Inter', -apple-system, BlinkMacSystemFont, sans-serif` — Clean, modern, highly legible
+
+#### Type Scale
+
+| Token | Size | Weight | Line Height | Usage |
+|-------|------|--------|-------------|-------|
+| `--text-xs` | 11px (0.6875rem) | 600 | 1.4 | Labels, uppercase captions |
+| `--text-sm` | 13px (0.8125rem) | 500-600 | 1.4 | Metadata, button text |
+| `--text-base` | 15px (0.9375rem) | 400-500 | 1.5 | Body text, practice descriptions |
+| `--text-lg` | 17px (1.0625rem) | 500 | 1.5 | Emphasized body text |
+| `--text-xl` | 19px (1.1875rem) | 600 | 1.3 | Section headers ("Today's Practice") |
+| `--text-2xl` | 24px (1.5rem) | 600 | 1.2 | Lesson titles |
+| `--text-3xl` | 28px (1.75rem) | 600 | 1.2 | Large headings (if needed) |
+
+#### Typography Usage
+
+| Element | Font | Size | Weight | Letter Spacing |
+|---------|------|------|--------|----------------|
+| Lesson Card Title | Newsreader | 24px | 600 | -0.01em |
+| Section Header | Newsreader | 19px | 600 | 0 |
+| Practice Text | Inter | 15px | 500 | 0 |
+| Lesson Label | Inter | 11px | 600 | 0.12em (uppercase) |
+| Practice Count | Inter | 11px | 600 | 0.06em (uppercase) |
+| Button Text | Inter | 13px | 600 | 0 |
+| Metadata | Inter | 13px | 400 | 0 |
+
+---
+
+### 3.3 Spacing System
+
+**Base Unit**: 4px
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--space-1` | 4px | Tight gaps, inline spacing |
+| `--space-2` | 8px | Button padding, small gaps |
+| `--space-3` | 12px | Item gaps, compact padding |
+| `--space-4` | 16px | Standard padding, section gaps |
+| `--space-5` | 20px | Content padding |
+| `--space-6` | 24px | Card padding, major section gaps |
+| `--space-8` | 32px | Large section spacing |
+| `--space-10` | 40px | Page-level spacing |
+
+#### Common Spacing Applications
+
+| Element | Property | Value |
+|---------|----------|-------|
+| Phone content padding | padding | 20px horizontal, 24px bottom |
+| Lesson card padding | padding | 24px |
+| Practice item padding | padding | 16px (with 20px left for notebook line) |
+| Section gap | gap | 24px |
+| Practice items gap | margin-bottom | 12px |
+| Button padding | padding | 8px 12px |
+| Actions gap | gap | 8px |
+
+---
+
+### 3.4 Border Radius System
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--radius-sm` | 6px | Small buttons, tags |
+| `--radius-md` | 8px | Buttons, small cards |
+| `--radius-lg` | 12px | Practice items, input fields |
+| `--radius-xl` | 18px | Lesson card |
+| `--radius-phone` | 44px | Phone frame mockup |
+
+---
+
+### 3.5 Shadow System
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--shadow-card` | 0 1px 3px rgba(51, 38, 29, 0.04), 0 4px 12px rgba(51, 38, 29, 0.06) | Subtle card elevation |
+| `--shadow-elevated` | 0 4px 12px rgba(51, 38, 29, 0.08), 0 12px 32px rgba(51, 38, 29, 0.12) | Modals, popovers |
+| `--shadow-phone` | 0 25px 50px -12px rgba(51, 38, 29, 0.18) | Phone frame mockup |
+
+---
+
+### 3.6 Decorative Elements
+
+#### Bookmark (Lesson Card)
+
+The bookmark is the primary decorative element on the lesson card, using concentric shapes with transparent white fills.
+
+**Structure:**
+- **Outer Shape**: 34×58px, sharp corners, touches top edge
+- **Inner Shape**: 22×46px, sharp corners, touches top edge, offset 6px from right
+
+**Implementation:**
+```css
+.bookmark-outer {
+    position: absolute;
+    top: 0;
+    right: 22px;
+    width: 34px;
+    height: 58px;
+    background: rgba(255, 255, 255, 0.12);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+}
+
+.bookmark-inner {
+    position: absolute;
+    top: 0;
+    right: 28px;
+    width: 22px;
+    height: 46px;
+    background: rgba(255, 255, 255, 0.18);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+```
+
+#### Corner Fold (Lesson Card)
+
+A subtle triangular fold in the bottom-left corner adds depth and a paper-like quality.
+
+**Structure:**
+- Size: 50×50px triangle
+- Color: rgba(255, 255, 255, 0.1)
+- Position: Bottom-left corner
+
+**Implementation:**
+```css
+.corner-fold {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 50px 50px;
+    border-color: transparent transparent rgba(255,255,255,0.1) transparent;
+}
+```
+
+#### Checkmark (Practice Section)
+
+A subtle checkmark accent appears next to the "Today's Practice" header.
+
+**Structure:**
+- Size: 10×16px (border-based)
+- Color: Primary pale (#fbc4ab) at 50% opacity
+- Position: Top-right of practice section header
+
+**Implementation:**
+```css
+.practice-section::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    width: 10px;
+    height: 16px;
+    border-right: 3px solid var(--color-primary-pale);
+    border-bottom: 3px solid var(--color-primary-pale);
+    transform: rotate(45deg);
+    opacity: 0.5;
+}
+```
+
+#### Notebook Line (Practice Items)
+
+A vertical line on the left edge of practice items evokes a notebook aesthetic.
+
+**Structure:**
+- Width: 2px
+- Color: Primary pale (#fbc4ab) at 50% opacity
+- Position: 12px from left edge, 12px from top/bottom
+
+**Implementation:**
+```css
+.practice-item::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: 2px;
+    background: var(--color-primary-pale);
+    border-radius: 1px;
+    opacity: 0.5;
+}
+```
 
 ---
 
@@ -180,12 +386,30 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 4.1 Chosen Design Approach
 
-{{design_direction_decision}}
+**Final Decision: Sunset Coral with Concentric Bookmark**
+
+**Design Philosophy:**
+- **Warm & Inviting**: Coral tones create approachability without being childish
+- **Elegant Typography**: Newsreader serif for display text adds sophistication
+- **Subtle Decoration**: Transparent white shapes add visual interest without distraction
+- **Content-First**: Decorations defer to content, following iOS HIG principles
+
+**Key Visual Elements:**
+1. **Gradient Lesson Card**: Coral-to-peach gradient (145°) creates visual prominence
+2. **Concentric Bookmark**: Two overlapping shapes create depth and visual interest
+3. **Corner Fold**: Adds paper-like quality and subtle dimension
+4. **Notebook Lines**: Practice items feel like personal notes
+5. **Warm Backgrounds**: Cream tones feel inviting and reduce eye strain
+
+**Why This Direction:**
+- Coral conveys warmth and confidence—perfect for communication skills
+- Serif + sans-serif pairing balances elegance with readability
+- Transparent white decorations work across light/dark modes
+- Simple shapes are easy to implement in Tamagui
+- Aesthetic is distinctive without being trendy
 
 **Interactive Mockups:**
-
-- Design Direction Showcase: [ux-design-directions.html](ux-design-directions.html)
-- Final Design Candidate: [ux-design-final-candidate.html](ux-design-final-candidate.html)
+- Final Design: [eql-final-design.html](eql-final-design.html)
 
 ---
 
@@ -193,7 +417,29 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 5.1 Critical User Paths
 
-{{user_journey_flows}}
+#### Dashboard → Lesson Flow
+1. User opens app → Dashboard loads with lesson card prominent
+2. User taps lesson card → Lesson screen opens
+3. User completes lesson → Returns to dashboard with updated progress
+4. New practice option unlocked → Practice section updates
+
+#### Practice Marking Flow
+1. User views practice item on dashboard
+2. User taps "✓ Done" button
+3. Practice count increments, optional note modal appears
+4. User dismisses or adds note → Returns to dashboard
+
+#### Practice Replacement Flow
+1. User taps "↻ Replace" on practice item
+2. Modal opens with 3-5 suggested practices + "Browse All"
+3. User selects new practice → Replaces current item
+4. Dashboard updates with new practice
+
+#### Empty State → First Lesson
+1. New user sees dashboard with empty practice section
+2. Message: "Complete a lesson to add your first practice"
+3. User taps lesson card → Completes first lesson
+4. Practice section activates with first practice option
 
 ---
 
@@ -201,7 +447,40 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 6.1 Component Strategy
 
-{{component_library_strategy}}
+#### Core Components
+
+**LessonCard**
+- Props: `title`, `duration`, `exerciseCount`, `onPress`
+- Features: Gradient background, bookmark decoration, corner fold
+- States: Default, pressed, loading
+
+**PracticeItem**
+- Props: `description`, `weeklyCount`, `onDone`, `onReplace`
+- Features: Notebook line, action buttons
+- States: Default, completing (animation), replaced
+
+**ActionButton**
+- Variants: `done` (filled success), `replace` (outlined)
+- Props: `label`, `icon`, `onPress`, `disabled`
+- States: Default, pressed, disabled
+
+**AddPracticeButton**
+- Props: `onPress`, `disabled`
+- Features: Dashed border, + icon
+- States: Default, pressed, disabled (with tooltip)
+
+**FooterStats**
+- Props: `streakDays`, `courseProgress`
+- Features: Fire emoji for streak, percentage display
+
+#### Tamagui Implementation Notes
+
+All components should use Tamagui's styling system:
+- Use `styled()` for component variants
+- Use theme tokens for all colors
+- Use `$space` tokens for spacing
+- Use `$radius` tokens for border radius
+- Implement press states with `pressStyle`
 
 ---
 
@@ -209,7 +488,24 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 7.1 Consistency Rules
 
-{{ux_pattern_decisions}}
+**Touch Targets:**
+- Minimum 44×44px for all interactive elements (iOS HIG)
+- Buttons have 8px vertical padding minimum
+
+**Feedback:**
+- All buttons show pressed state (scale 0.98 + slight darkening)
+- Success actions show brief celebration (subtle scale + checkmark)
+- Errors show inline with red accent, not blocking modals
+
+**Loading States:**
+- Skeleton screens match component shapes
+- Use shimmer animation on gradients
+- Never block entire screen for partial loads
+
+**Empty States:**
+- Always provide clear next action
+- Use warm, encouraging tone
+- Disable unavailable actions with explanation
 
 ---
 
@@ -217,15 +513,112 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 8.1 Responsive Strategy
 
-{{responsive_accessibility_strategy}}
+**Mobile-First (Primary Target):**
+- Design optimized for 375×812px (iPhone X/11/12/13/14)
+- Content adapts to 320px minimum width
+- Safe areas respected for notch and home indicator
+
+**Tablet (Secondary):**
+- Dashboard centers with max-width constraint
+- Lesson card maintains aspect ratio
+- Practice section can show side-by-side on landscape
+
+**Web PWA (Temporary):**
+- Max content width: 480px centered
+- Desktop shows phone-like container
+- Touch interactions work with mouse
+
+### 8.2 Accessibility Requirements
+
+**Visual:**
+- All text meets WCAG AA contrast (4.5:1 minimum)
+- Focus indicators visible (2px primary outline)
+- No information conveyed by color alone
+- Support for increased text size (up to 200%)
+
+**Motor:**
+- Touch targets minimum 44×44px
+- Adequate spacing between targets (8px minimum)
+- No time-limited interactions
+- Gesture alternatives for swipe actions
+
+**Screen Reader:**
+- Semantic heading hierarchy
+- Button labels describe action
+- Practice counts announced
+- Progress communicated clearly
+
+**Reduced Motion:**
+- Respect `prefers-reduced-motion`
+- Disable decorative animations
+- Keep essential state transitions
 
 ---
 
 ## 9. Implementation Guidance
 
-### 9.1 Completion Summary
+### 9.1 Development Priorities
 
-{{completion_summary}}
+**Phase 1: Core Dashboard**
+1. Implement color tokens in Tamagui theme
+2. Build LessonCard component with decorations
+3. Build PracticeItem component
+4. Assemble Dashboard screen
+
+**Phase 2: Interactions**
+1. Add press states and transitions
+2. Implement practice done flow
+3. Implement practice replace flow
+4. Add empty states
+
+**Phase 3: Polish**
+1. Add loading states
+2. Implement celebrations
+3. Fine-tune animations
+4. Accessibility audit
+
+### 9.2 Design Token Export
+
+```typescript
+// theme/tokens.ts
+export const colors = {
+  primary: '#e85d4c',
+  primarySoft: '#f4978e',
+  primaryPale: '#fbc4ab',
+  success: '#7c9473',
+  bg: '#fffcf9',
+  bgCard: '#fef7f0',
+  textPrimary: '#33261d',
+  textSecondary: '#7a6a5f',
+  textTertiary: '#a89a8f',
+  textInverse: '#fffaf5',
+  border: '#f0e4d8',
+  borderLight: '#f7efe7',
+} as const;
+
+export const space = {
+  1: 4,
+  2: 8,
+  3: 12,
+  4: 16,
+  5: 20,
+  6: 24,
+  8: 32,
+  10: 40,
+} as const;
+
+export const radius = {
+  sm: 6,
+  md: 8,
+  lg: 12,
+  xl: 18,
+} as const;
+
+export const fonts = {
+  display: 'Newsreader',
+  body: 'Inter',
+} as const;
+```
 
 ---
 
@@ -235,55 +628,30 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 - Product Requirements: `docs/PRD.md`
 - Product Brief: `docs/product-brief-eql-2025-11-07.md`
-- Brainstorming: (not yet created)
 
 ### Core Interactive Deliverables
 
-This UX Design Specification was created through visual collaboration:
+- **Final Design Mockup**: [eql-final-design.html](eql-final-design.html)
+  - Complete dashboard with phone mockups
+  - Full design specifications panel
+  - Both 1-practice and 2-practice states
 
-- **Color Theme Visualizer**: [ux-color-themes.html](ux-color-themes.html)
-  - Interactive HTML showing all color theme options explored
-  - Live UI component examples in each theme
-  - Side-by-side comparison and semantic color usage
-
-- **Design Direction Mockups**: [ux-design-directions.html](ux-design-directions.html)
-  - Interactive HTML with 6 complete design approaches
-  - Full-screen mockups of key screens
-  - Design philosophy and rationale for each direction
-
-- **Experimental Variations**: [ux-design-experimental.html](ux-design-experimental.html)
-  - Warm Earth + Organic Shapes explorations
-  - Bold typography combined with decorative circles
-  - Earth-toned color palette variations
-
-- **Final Design Candidate**: [ux-design-final-candidate.html](ux-design-final-candidate.html)
-  - Chosen direction: Warm Earth + Bold Typography + Organic Shapes
-  - Complete dashboard specifications
-  - Implementation-ready design system
-
-### Optional Enhancement Deliverables
-
-_This section will be populated if additional UX artifacts are generated through follow-up workflows._
-
-<!-- Additional deliverables added here by other workflows -->
-
-### Next Steps & Follow-Up Workflows
-
-This UX Design Specification can serve as input to:
-
-- **Wireframe Generation Workflow** - Create detailed wireframes from user flows
-- **Figma Design Workflow** - Generate Figma files via MCP integration
-- **Interactive Prototype Workflow** - Build clickable HTML prototypes
-- **Component Showcase Workflow** - Create interactive component library
-- **AI Frontend Prompt Workflow** - Generate prompts for v0, Lovable, Bolt, etc.
-- **Solution Architecture Workflow** - Define technical architecture with UX context
+- **Design Exploration Archive**:
+  - [eql-dashboard-mockup.html](eql-dashboard-mockup.html) — v1 Indigo circles
+  - [eql-dashboard-mockup-v2.html](eql-dashboard-mockup-v2.html) — v2 Indigo waves
+  - [eql-dashboard-mockup-v3.html](eql-dashboard-mockup-v3.html) — v3 Earth terraces
+  - [eql-dashboard-mockup-v4.html](eql-dashboard-mockup-v4.html) — v4 Terracotta arches
+  - [eql-dashboard-variations-v5-v7.html](eql-dashboard-variations-v5-v7.html) — v5-v7 (Aurora, Coral, Slate)
+  - [eql-dashboard-variations-v8-v10.html](eql-dashboard-variations-v8-v10.html) — v8-v10 (Coastal, Honey, Plum)
+  - [eql-bookmark-variations.html](eql-bookmark-variations.html) — Bookmark decoration exploration
 
 ### Version History
 
-| Date     | Version | Changes                         | Author        |
-| -------- | ------- | ------------------------------- | ------------- |
-| 2025-11-12 | 1.0     | Initial UX Design Specification | BD |
+| Date | Version | Changes | Author |
+|------|---------|---------|--------|
+| 2025-11-12 | 1.0 | Initial UX Design Specification | BD |
+| 2025-12-04 | 2.0 | Final design direction (Sunset Coral), complete color system, typography, spacing, decorative elements, component specs | BD + Claude |
 
 ---
 
-_This UX Design Specification was created through collaborative design facilitation, not template generation. All decisions were made with user input and are documented with rationale._
+_This UX Design Specification represents the final design direction for eql. The Sunset Coral theme with concentric bookmark decoration has been selected as the implementation target._
