@@ -34,13 +34,14 @@ workflow_status:
 
   # Phase 1: Planning
   prd: docs/PRD.md
-  validate-prd: optional
-  create-design: conditional
+  validate-prd: docs/PRD.md
+  create-design: docs/design/ux-design-specification.md
 
   # Phase 2: Solutioning
-  create-architecture: required
-  validate-architecture: optional
-  solutioning-gate-check: required
+  create-architecture: docs/architecture.md
+  create-epics-and-stories: docs/epics.md
+  validate-architecture: docs/architecture.md
+  solutioning-gate-check: docs/implementation-readiness-report-2025-12-04.md
 
   # Phase 3: Implementation
-  sprint-planning: required
+  sprint-planning: docs/sprint-artifacts/sprint-status.yaml
