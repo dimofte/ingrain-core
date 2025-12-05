@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { immer } from 'zustand/middleware/immer';
 
 interface LessonProgress {
     lessonId: string;
@@ -40,71 +39,79 @@ interface ProgressState {
 }
 
 /**
- * Progress Store - Uses Immer (nested state)
- * Per architecture docs: useProgressStore uses Immer middleware
+ * Progress Store
+ * Per architecture docs: useProgressStore manages lesson progress
  */
-export const useProgressStore = create<ProgressState>()(
-    immer((set) => ({
-        currentLesson: null,
-        completedLessons: new Set(),
-        offlineQueue: [],
+export const useProgressStore = create<ProgressState>((set, get) => ({
+    currentLesson: null,
+    completedLessons: new Set(),
+    offlineQueue: [],
 
-        startLesson: (lessonId) =>
-            set((state) => {
-                state.currentLesson = {
-                    lessonId,
-                    currentScreenIndex: 0,
-                    completedScreens: [],
-                    failedExercises: [],
-                    startedAt: new Date().toISOString(),
-                };
-            }),
+    startLesson: (lessonId) =>
+        set({
+            currentLesson: {
+                lessonId,
+                currentScreenIndex: 0,
+                completedScreens: [],
+                failedExercises: [],
+                startedAt: new Date().toISOString(),
+            },
+        }),
 
-        markScreenComplete: (screenId) =>
-            set((state) => {
-                if (state.currentLesson && !state.currentLesson.completedScreens.includes(screenId)) {
-                    state.currentLesson.completedScreens.push(screenId);
-                    state.currentLesson.currentScreenIndex++;
-                }
-            }),
+    markScreenComplete: (screenId) =>
+        set((state) => {
+            if (!state.currentLesson) return state;
+            if (state.currentLesson.completedScreens.includes(screenId)) return state;
+            return {
+                currentLesson: {
+                    ...state.currentLesson,
+                    completedScreens: [...state.currentLesson.completedScreens, screenId],
+                    currentScreenIndex: state.currentLesson.currentScreenIndex + 1,
+                },
+            };
+        }),
 
-        markExerciseFailed: (screenId) =>
-            set((state) => {
-                if (state.currentLesson && !state.currentLesson.failedExercises.includes(screenId)) {
-                    state.currentLesson.failedExercises.push(screenId);
-                }
-            }),
+    markExerciseFailed: (screenId) =>
+        set((state) => {
+            if (!state.currentLesson) return state;
+            if (state.currentLesson.failedExercises.includes(screenId)) return state;
+            return {
+                currentLesson: {
+                    ...state.currentLesson,
+                    failedExercises: [...state.currentLesson.failedExercises, screenId],
+                },
+            };
+        }),
 
-        completeLesson: () =>
-            set((state) => {
-                if (state.currentLesson) {
-                    state.completedLessons.add(state.currentLesson.lessonId);
-                    state.currentLesson = null;
-                }
-            }),
+    completeLesson: () =>
+        set((state) => {
+            if (!state.currentLesson) return state;
+            const newCompleted = new Set(state.completedLessons);
+            newCompleted.add(state.currentLesson.lessonId);
+            return {
+                completedLessons: newCompleted,
+                currentLesson: null,
+            };
+        }),
 
-        clearCurrentLesson: () =>
-            set((state) => {
-                state.currentLesson = null;
-            }),
+    clearCurrentLesson: () => set({ currentLesson: null }),
 
-        addToOfflineQueue: (mutation) =>
-            set((state) => {
-                state.offlineQueue.push({
+    addToOfflineQueue: (mutation) =>
+        set((state) => ({
+            offlineQueue: [
+                ...state.offlineQueue,
+                {
                     ...mutation,
                     id: crypto.randomUUID(),
                     createdAt: new Date().toISOString(),
-                });
-            }),
+                },
+            ],
+        })),
 
-        removeFromOfflineQueue: (id) =>
-            set((state) => {
-                state.offlineQueue = state.offlineQueue.filter((m) => m.id !== id);
-            }),
+    removeFromOfflineQueue: (id) =>
+        set((state) => ({
+            offlineQueue: state.offlineQueue.filter((m) => m.id !== id),
+        })),
 
-        clearOfflineQueue: () =>
-            set((state) => {
-                state.offlineQueue = [];
-            }),
-    }))
-);
+    clearOfflineQueue: () => set({ offlineQueue: [] }),
+}));

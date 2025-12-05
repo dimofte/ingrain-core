@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import { immer } from 'zustand/middleware/immer';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist, createJSONStorage, StateStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -23,41 +23,58 @@ interface SettingsState {
     setOnboardingComplete: () => void;
 }
 
+// SSR-safe storage
+const createSSRSafeStorage = (): StateStorage => {
+    // Skip storage during SSR
+    if (typeof window === 'undefined') {
+        return {
+            getItem: () => null,
+            setItem: () => { },
+            removeItem: () => { },
+        };
+    }
+
+    if (Platform.OS === 'web') {
+        return {
+            getItem: (name) => {
+                const value = localStorage.getItem(name);
+                return value ?? null;
+            },
+            setItem: (name, value) => {
+                localStorage.setItem(name, value);
+            },
+            removeItem: (name) => {
+                localStorage.removeItem(name);
+            },
+        };
+    }
+
+    return AsyncStorage;
+};
+
 /**
- * Settings Store - Uses Immer + Persist
- * Per architecture docs: useSettingsStore uses Immer middleware
+ * Settings Store - With Persist
+ * Per architecture docs: useSettingsStore manages app settings
  */
 export const useSettingsStore = create<SettingsState>()(
     persist(
-        immer((set) => ({
+        (set) => ({
             theme: 'dark',
             notificationsEnabled: false,
             notificationTime: '09:00',
             hasCompletedOnboarding: false,
 
-            setTheme: (theme) =>
-                set((state) => {
-                    state.theme = theme;
-                }),
+            setTheme: (theme) => set({ theme }),
 
-            setNotificationsEnabled: (enabled) =>
-                set((state) => {
-                    state.notificationsEnabled = enabled;
-                }),
+            setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
 
-            setNotificationTime: (time) =>
-                set((state) => {
-                    state.notificationTime = time;
-                }),
+            setNotificationTime: (time) => set({ notificationTime: time }),
 
-            setOnboardingComplete: () =>
-                set((state) => {
-                    state.hasCompletedOnboarding = true;
-                }),
-        })),
+            setOnboardingComplete: () => set({ hasCompletedOnboarding: true }),
+        }),
         {
             name: 'eql-settings',
-            storage: createJSONStorage(() => AsyncStorage),
+            storage: createJSONStorage(() => createSSRSafeStorage()),
         }
     )
 );

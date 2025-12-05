@@ -12,6 +12,7 @@ module.exports = function (api) {
   ]);
 
   plugins.push('react-native-worklets/plugin');
+  plugins.push('transform-import-meta');
 
   return {
     presets: ['babel-preset-expo'],
