@@ -1,0 +1,214 @@
+---
+project_name: 'eql'
+user_name: 'BD'
+date: '2025-12-04'
+architecture_doc: './architecture.md'
+---
+# Project Context for AI Agents
+_This file contains critical rules and patterns that AI agents must follow when implementing code in this project. Focus on unobvious details that agents might otherwise miss._
+---
+## Technology Stack & Versions
+| Technology | Version | Notes |
+|------------|---------|-------|
+| Expo SDK | Latest stable | Use `npx create-expo-stack` for init |
+| React Native Web | Latest | Bundled via Metro |
+| Tamagui | Latest | Static extraction enabled |
+| Supabase | Latest | Auth + DB + Edge Functions |
+| TanStack Query | v5 | With AsyncStorage persist |
+| Zustand | v4 | Selective Immer middleware |
+| TypeScript | Strict mode | No `any` types allowed |
+| Playwright | Latest | E2E testing (web) |
+---
+## Critical Implementation Rules
+### 1. Query Keys: ALWAYS Use Factory
+```typescript
+// ✅ CORRECT - Use the factory
+import { queryKeys } from '@/lib/queryKeys'
+const { data } = useQuery({
+  queryKey: queryKeys.lessons.list(courseId),
+  queryFn: () => fetchLessons(courseId),
+})
+// ❌ WRONG - Never hand-write keys
+const { data } = useQuery({
+  queryKey: ['lessons', 'list', courseId], // BAD!
+  ...
+})
+```
+### 2. Test IDs: ALL Interactive Elements Need Them
+```tsx
+// ✅ CORRECT
+<Input data-testid="email-input" />
+<Button data-testid="login-button" />
+<Card data-testid="option-opt_a" />
+// ❌ WRONG - Missing test IDs
+<Input placeholder="Email" />
+<Button>Login</Button>
+```
+**Convention:**
+- Inputs: `{name}-input`
+- Buttons: `{action}-button`
+- Options: `option-{id}`
+- Feedback: `feedback-{type}`
+- Containers: `{component}-container`
+### 3. Loading States: Use Standard Components
+```tsx
+// ✅ CORRECT
+import { LoadingSkeleton, Spinner, EmptyState } from '@/components/ui'
+if (isPending) return <LoadingSkeleton />
+if (!data?.length) return <EmptyState message="No lessons found" />
+// ❌ WRONG - Inconsistent loading UI
+if (loading) return <Text>Loading...</Text>
+```
+### 4. Zustand: Selective Immer Usage
+```typescript
+// ✅ useProgressStore - HAS Immer (nested state)
+import { immer } from 'zustand/middleware/immer'
+export const useProgressStore = create<ProgressState>()(
+  immer((set) => ({
+    lessons: {},
+    markComplete: (id) => set((state) => { state.lessons[id].completed = true }),
+  }))
+)
+// ✅ useAuthStore - NO Immer (flat state)
+export const useAuthStore = create<AuthState>((set) => ({
+  session: null,
+  setSession: (session) => set({ session }),
+}))
+```
+### 5. API Response Format (Edge Functions)
+```typescript
+// ✅ CORRECT - All Edge Functions return this shape
+type ApiResponse<T> = {
+  data: T | null
+  error: { code: string; message: string } | null
+}
+// In Edge Function:
+return new Response(JSON.stringify({ data: result, error: null }))
+// On error:
+return new Response(JSON.stringify({ data: null, error: { code: 'NOT_FOUND', message: '...' } }))
+```
+### 6. Component Placement
+| Type | Location | Can Import From |
+|------|----------|-----------------|
+| Primitive UI | `/components/ui/` | Tamagui only |
+| Feature-specific | `/components/domain/` | `/components/ui/`, hooks |
+| Complex features | `/features/{name}/` | Everything |
+| Data fetching | `/hooks/` | `/lib/`, `/stores/` |
+| State | `/stores/` | Nothing (pure stores) |
+### 7. Database Naming
+```sql
+-- ✅ CORRECT
+CREATE TABLE user_progress (
+  user_id UUID REFERENCES users(id),
+  lesson_id UUID REFERENCES lessons(id),
+  completed_at TIMESTAMPTZ
+);
+-- ❌ WRONG
+CREATE TABLE UserProgress (...)      -- PascalCase tables
+  UserId UUID ...                    -- PascalCase columns
+  completedAt TIMESTAMP              -- camelCase columns
+```
+---
+## Anti-Patterns to Avoid
+### ❌ Direct Supabase Calls in Components
+```tsx
+// ❌ WRONG - API calls in components
+function LessonScreen() {
+  const [data, setData] = useState()
+  useEffect(() => {
+    supabase.from('lessons').select().then(setData)
+  }, [])
+}
+// ✅ CORRECT - Use React Query hooks
+function LessonScreen() {
+  const { data } = useLessons(sectionId)
+}
+```
+### ❌ Inline Styles Instead of Tamagui
+```tsx
+// ❌ WRONG
+<View style={{ padding: 16, backgroundColor: '#FF6B6B' }}>
+// ✅ CORRECT - Use Tamagui tokens
+<View padding="$4" backgroundColor="$sunsetCoral">
+```
+### ❌ Missing Error Boundaries
+```tsx
+// ✅ CORRECT - Wrap feature routes
+<ErrorBoundary fallback={<ErrorState />}>
+  <LessonFlow />
+</ErrorBoundary>
+```
+### ❌ Forgetting Offline Queue
+```typescript
+// ✅ CORRECT - Use mutation queue for writes
+const { mutate } = useMutation({
+  mutationFn: updateProgress,
+  onMutate: async (data) => {
+    // Optimistic update
+    useProgressStore.getState().markComplete(data.lessonId)
+  },
+  onError: () => {
+    // Queue for retry
+    useProgressStore.getState().queueMutation(data)
+  },
+})
+```
+---
+## File Naming Conventions
+| Type | Convention | Example |
+|------|------------|---------|
+| Components | PascalCase | `LessonCard.tsx` |
+| Hooks | camelCase with `use` | `useLessons.ts` |
+| Stores | camelCase with `use` | `useAuthStore.ts` |
+| Utils | camelCase | `helpers.ts` |
+| Types | camelCase | `lesson.ts` |
+| Tests | Same as source + `.test` | `LessonCard.test.tsx` |
+| E2E Tests | kebab-case + `.spec` | `lesson-flow.spec.ts` |
+---
+## Testing Requirements
+### Unit Tests (Jest)
+- Co-located: `ComponentName.test.tsx`
+- Required for: All components in `/components/ui/` and `/components/domain/`
+### Integration Tests
+- Location: `/__tests__/integration/`
+- Required for: Multi-component flows (Lesson Engine, Auth)
+### E2E Tests (Playwright)
+- Location: `/e2e/tests/`
+- Required for: All user-facing flows
+- Must run in CI before merge
+---
+## Performance Rules
+1. **Lesson Content**: Always fetch via `get-section-bundle` Edge Function (batches lessons + screens)
+2. **Cache**: Set `staleTime: Infinity` for lesson content queries
+3. **Images**: Use Expo Image with proper sizing
+4. **Bundle**: Check bundle size on PRs (web build)
+---
+## Accessibility Rules
+1. All interactive elements need `accessibilityLabel`
+2. All images need `alt` text (via `accessibilityLabel`)
+3. Touch targets: minimum 44x44 points
+4. Color contrast: WCAG AA (4.5:1 for text)
+5. Keyboard navigation must work on web
+---
+## Quick Reference: Imports
+```typescript
+// UI Components
+import { Button, Card, LoadingSkeleton } from '@/components/ui'
+// Domain Components
+import { LessonCard, StreakBadge } from '@/components/domain'
+// Hooks
+import { useLessons, useAuth } from '@/hooks'
+// Stores
+import { useAuthStore, useProgressStore } from '@/stores'
+// Query Keys
+import { queryKeys } from '@/lib/queryKeys'
+// Supabase (only in hooks/lib)
+import { supabase } from '@/lib/supabase'
+// Types
+import type { Lesson, Screen } from '@/types/lesson'
+```
+---
+## When in Doubt
+1. **Check `architecture.md`** for detailed decisions and rationale
+2. **Follow existing patterns** in the codebase
+3. **Ask** rather than assume

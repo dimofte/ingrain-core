@@ -34,66 +34,72 @@ Users bridge in-app learning to real-life behavior change through homework selec
 
 **Goal:** Establish a solid technical foundation with Expo, React Native Web, Tamagui, and Supabase that enables all subsequent feature development. This epic creates the project skeleton, core data models, and deployment infrastructure.
 
-### Story 1.1: Initialize Project with Expo and React Native Web
+### Story 1.1: Initialize Project with create-expo-stack
 
 As a developer,
-I want to set up the project with Expo and React Native Web,
-So that I have a working foundation for cross-platform development.
+I want to set up the project with the create-expo-stack template,
+So that I have a working foundation with Expo Router, Tamagui, and Supabase pre-configured.
 
 **Acceptance Criteria:**
 
 **Given** a new project needs to be created
-**When** I initialize the Expo project with React Native Web support
+**When** I run `npx create-expo-stack@latest eql-ui --expo-router --tamagui --supabase`
 **Then** the project structure is created with TypeScript configuration
-**And** React Native Web is configured for web target
+**And** Expo Router is pre-configured with file-based routing
+**And** Tamagui is integrated with default theme
+**And** Supabase client is initialized with environment variables
 **And** Development server runs on both web and native targets
 **And** Hot reload works for both platforms
 
 **Prerequisites:** None (first story)
 
-**Technical Notes:** Use `npx create-expo-app` with TypeScript template. Configure `app.json` for web support. Set up `webpack.config.js` for web bundling. Ensure Metro bundler config supports React Native Web aliases.
+**Technical Notes:** Use `create-expo-stack` (not `create-expo-app`) as it bundles Expo Router, Tamagui, and Supabase setup. Configure `app.json` for web support. Verify Metro bundler and web bundling work correctly.
+
 
 ---
 
-### Story 1.2: Integrate Tamagui UI Library
+### Story 1.2: Configure Tamagui Theme (Sunset Coral)
 
 As a developer,
-I want to integrate Tamagui for cross-platform UI components,
-So that I can build consistent interfaces across web and future native apps.
+I want to configure Tamagui with the Sunset Coral theme,
+So that I can build consistent branded interfaces across web and native.
 
 **Acceptance Criteria:**
 
-**Given** the Expo project is initialized
-**When** I install and configure Tamagui
-**Then** Tamagui provider wraps the app root
-**And** Theme configuration is set up with light mode
-**And** A test component renders successfully on both web and native
-**And** Tamagui's responsive utilities work correctly
+**Given** the Expo project is initialized with Tamagui
+**When** I configure the custom theme tokens
+**Then** Tamagui provider wraps the app root in `_layout.tsx`
+**And** Sunset Coral theme tokens are defined in `tamagui.config.ts`
+**And** Dark mode is configured as default
+**And** Standard UI components are created: `Button`, `Card`, `Input`, `LoadingSkeleton`, `Spinner`, `EmptyState`
+**And** Components render correctly on both web and native
 
 **Prerequisites:** Story 1.1 (project initialization)
 
-**Technical Notes:** Install `@tamagui/core`, configure `tamagui.config.ts`. Set up custom theme tokens. Test with a simple Button and Text component. Configure SSR support for future use.
+**Technical Notes:** Configure `tamagui.config.ts` with Sunset Coral palette. Create `/components/ui/` folder with primitive components. Set up `LoadingSkeleton` and `Spinner` for standardized loading states. Add `ErrorBoundary` component.
 
 ---
 
-### Story 1.3: Set Up Supabase Backend Connection
+### Story 1.3: Set Up Data Layer (Supabase + TanStack Query)
 
 As a developer,
-I want to configure Supabase as the backend service,
-So that I have a database, authentication, and real-time capabilities ready.
+I want to configure Supabase client and TanStack Query with offline persistence,
+So that I have a robust data layer with caching and offline support.
 
 **Acceptance Criteria:**
 
 **Given** the project structure exists
-**When** I set up Supabase client configuration
-**Then** Supabase client is initialized with project URL and anon key
+**When** I set up the data layer
+**Then** Supabase client is initialized in `lib/supabase.ts`
+**And** TanStack Query is configured with AsyncStorage persist in `lib/queryClient.ts`
+**And** Query key factory is created in `lib/queryKeys.ts` (REQUIRED pattern)
 **And** Environment variables are configured for Supabase credentials
 **And** Database connection is verified with a test query
-**And** Error handling is implemented for connection failures
+**And** Zustand stores are created: `useAuthStore`, `useProgressStore`, `useSettingsStore`
 
 **Prerequisites:** Story 1.1 (project initialization)
 
-**Technical Notes:** Install `@supabase/supabase-js`. Create `.env` file with `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Create `lib/supabase.ts` for client initialization. Test connection with a simple query. Set up proper TypeScript types for Supabase client.
+**Technical Notes:** Install `@supabase/supabase-js`, `@tanstack/react-query`, `@tanstack/react-query-persist-client`. Create `lib/queryKeys.ts` with factory pattern (mandatory for consistency). Configure `staleTime: Infinity` for lesson content. Create Zustand stores in `/stores/` folder. Use Immer middleware selectively (ProgressStore, SettingsStore use Immer; AuthStore skips it).
 
 ---
 
@@ -111,81 +117,90 @@ So that all necessary tables and relationships exist for the application.
 **And** `courses` table exists with metadata
 **And** `sections` table exists linked to courses
 **And** `lessons` table exists linked to sections
-**And** `lesson_screens` table exists with content and type
-**And** `user_progress` table tracks lesson completion
+**And** `screens` table exists with JSONB `content` column containing stable IDs
+**And** `user_progress` table tracks lesson completion with `failed_exercises` JSONB
+**And** `user_answers` table stores individual answer attempts with screen_id references
 **And** `user_streaks` table tracks daily practice
-**And** `homework` table stores practice assignments
+**And** `homework_templates` and `user_homework` tables for practice assignments
 **And** Row Level Security (RLS) policies are enabled on all tables
+**And** Database naming follows `snake_case` convention (tables plural, columns singular)
 
 **Prerequisites:** Story 1.3 (Supabase connection)
 
-**Technical Notes:** Create SQL migration file. Define tables: users (id, email, created_at, last_seen), courses (id, title, description, order), sections (id, course_id, title, order), lessons (id, section_id, title, type, order), lesson_screens (id, lesson_id, type, content, order), user_progress (user_id, lesson_id, completed_at, failed_exercises), user_streaks (user_id, current_streak, longest_streak, last_lesson_date), homework (id, user_id, lesson_id, description, selected_at, completed_count). Add foreign keys and indexes.
+**Technical Notes:** Create migration in `supabase/migrations/00001_initial_schema.sql`. The `screens.content` column uses JSONB with stable IDs for questions and options (e.g., `opt_a`, `opt_b`) to enable analytics and adaptive learning. Foreign keys follow `{singular_table}_id` pattern. Indexes follow `idx_{table}_{column}` pattern. Create Edge Functions for content bundling (`get-section-bundle`) and streak calculation (`calculate-streak`).
 
 ---
 
-### Story 1.5: Set Up Basic Routing with Expo Router
+### Story 1.5: Set Up Routing with Expo Router
 
 As a developer,
-I want to implement basic routing using Expo Router,
-So that navigation between screens is set up for future features.
+I want to implement routing using Expo Router with auth guards,
+So that navigation between screens is set up with proper authentication flow.
 
 **Acceptance Criteria:**
 
-**Given** the project has Tamagui integrated
+**Given** the project has Tamagui and Zustand configured
 **When** I configure Expo Router
 **Then** File-based routing is working with app directory structure
-**And** A root layout wraps all routes with Tamagui provider
-**And** Basic routes exist: `(auth)/login`, `(auth)/signup`, `(app)/dashboard`
-**And** Navigation between routes works on both web and native
-**And** Deep linking is configured for shared URLs
+**And** Root layout (`_layout.tsx`) wraps all routes with TamaguiProvider and QueryClientProvider
+**And** Route groups exist: `(auth)/` for login/signup, `(tabs)/` for main authenticated shell
+**And** Auth guard redirects unauthenticated users to `(auth)/login`
+**And** Tab navigation is configured in `(tabs)/_layout.tsx`
+**And** Routes include: `(tabs)/index.tsx` (dashboard), `(tabs)/course/[courseId].tsx`, `(tabs)/lesson/[lessonId].tsx`, `(tabs)/practice.tsx`, `(tabs)/profile.tsx`
+**And** Navigation works on both web and native
 
-**Prerequisites:** Story 1.2 (Tamagui integration)
+**Prerequisites:** Story 1.2 (Tamagui), Story 1.3 (Zustand stores)
 
-**Technical Notes:** Install `expo-router`. Create `app/` directory with `_layout.tsx`, `(auth)/_layout.tsx`, `(app)/_layout.tsx`. Set up route groups for authenticated and unauthenticated flows. Configure `app.json` for deep linking scheme.
+**Technical Notes:** Create `app/` directory with `_layout.tsx`, `(auth)/_layout.tsx`, `(tabs)/_layout.tsx`. Use `useAuthStore` to check session on app load and redirect accordingly. Configure `app.json` for deep linking. All interactive elements must have `data-testid` attributes for E2E testing.
 
 ---
 
-### Story 1.6: Configure PWA Basics
+### Story 1.6: Configure PWA and Cloudflare Pages
 
 As a developer,
-I want to set up Progressive Web App capabilities,
-So that users can install the app and access it offline.
+I want to set up Progressive Web App capabilities and Cloudflare Pages hosting,
+So that users can install the app, access it offline, and have fast global delivery.
 
 **Acceptance Criteria:**
 
 **Given** the web build is working
-**When** I configure PWA settings
-**Then** `manifest.json` is created with app metadata
+**When** I configure PWA and hosting settings
+**Then** `public/manifest.json` is created with app metadata and Sunset Coral theme
 **And** Service worker is registered for offline support
-**And** App icons are configured for all sizes
+**And** App icons are configured for all sizes (192x192, 512x512)
+**And** `public/_headers` file is created for Cloudflare Pages custom headers
+**And** Cache-Control headers are configured for static assets
+**And** Security headers (CSP, X-Frame-Options) are defined
 **And** "Add to Home Screen" prompt works on mobile browsers
 **And** Lighthouse PWA audit shows installability
 
 **Prerequisites:** Story 1.1 (project initialization)
 
-**Technical Notes:** Use `@expo/webpack-config` PWA plugin. Create `public/manifest.json` with app name, icons, theme colors. Configure service worker with `workbox`. Add app icons (192x192, 512x512). Test on Chrome mobile for install prompt.
+**Technical Notes:** Create `public/manifest.json` with app name, icons, `theme_color: #FF6B6B` (Sunset Coral). Create `public/_headers` file for Cloudflare Pages with security headers and cache policies. Configure service worker with `workbox`. Set up `_headers` entries for `/assets/*` (long cache), `/` (no-cache for HTML). Add CSP header allowing Supabase domains.
 
 ---
 
-### Story 1.7: Set Up Development and Deployment Pipeline
+### Story 1.7: Set Up CI/CD Pipeline with GitHub Actions
 
 As a developer,
-I want to configure build and deployment workflows,
-So that I can deploy updates reliably to production.
+I want to configure CI/CD with GitHub Actions and Playwright E2E testing,
+So that I can deploy updates reliably with automated quality gates.
 
 **Acceptance Criteria:**
 
 **Given** the project is functional locally
-**When** I set up build and deployment scripts
-**Then** `npm run build:web` creates optimized web bundle
-**And** Environment-specific configurations exist (dev, staging, prod)
-**And** Deployment to Vercel/Netlify is configured
+**When** I set up CI/CD pipeline
+**Then** `.github/workflows/ci.yml` runs lint, type-check, and unit tests on PR
+**And** `.github/workflows/e2e.yml` runs Playwright E2E tests on PR
+**And** Cloudflare Pages is configured for automatic deployments
+**And** Preview deployments are created for each PR
+**And** Environment-specific configurations exist (dev, prod)
 **And** Build process completes in under 5 minutes
-**And** Production build passes all linting and type checks
+**And** All tests pass before merge is allowed
 
 **Prerequisites:** Story 1.6 (PWA configuration)
 
-**Technical Notes:** Add build scripts to `package.json`. Configure `.env.production` for production Supabase credentials. Set up Vercel project or Netlify site. Configure build settings (environment variables, build command, output directory). Add ESLint and TypeScript checks to build pipeline.
+**Technical Notes:** Create `.github/workflows/ci.yml` with steps: checkout, install, lint, type-check, test. Create `.github/workflows/e2e.yml` with Playwright setup: `npx expo export --platform web`, `npx playwright test`. Configure Playwright in `/e2e/playwright.config.ts` for `chromium` and `Mobile Safari`. Set up Cloudflare Pages project with build command `npm run build:web` and output directory `dist`. Add `data-testid` convention enforcement in tests.
 
 ---
 
