@@ -1,0 +1,102 @@
+# generated: 2025-12-04
+# project: eql
+# project_key: EQL
+# tracking_system: file-system
+# story_location: docs/sprint-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic exists in epic file but not contexted
+#   - contexted: Epic tech context created (required before drafting stories)
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - drafted: Story file created in stories folder
+#   - ready-for-dev: Draft approved and story context created
+#   - in-progress: Developer actively working on implementation
+#   - review: Under SM review (via code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - completed: Retrospective has been done
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epics should be 'contexted' before stories can be 'drafted'
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically drafts next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', SM reviews, then Dev moves to 'done'
+
+generated: "2025-12-04"
+project: "eql"
+project_key: "EQL"
+tracking_system: "file-system"
+story_location: "docs/sprint-artifacts"
+
+development_status:
+  # Epic 1: Project Foundation & Infrastructure
+  epic-1: backlog
+  1-1-initialize-project-with-expo-and-react-native-web: backlog
+  1-2-integrate-tamagui-ui-library: backlog
+  1-3-set-up-supabase-backend-connection: backlog
+  1-4-create-core-database-schema: backlog
+  1-5-set-up-basic-routing-with-expo-router: backlog
+  1-6-configure-pwa-basics: backlog
+  1-7-set-up-development-and-deployment-pipeline: backlog
+  epic-1-retrospective: optional
+
+  # Epic 2: User Authentication & Onboarding
+  epic-2: backlog
+  2-1-implement-sign-up-flow-with-supabase-auth: backlog
+  2-2-implement-login-flow-with-session-persistence: backlog
+  2-3-implement-authentication-state-management: backlog
+  2-4-create-welcome-onboarding-screen: backlog
+  2-5-set-up-notification-preferences-during-onboarding: backlog
+  2-6-implement-logout-functionality: backlog
+  epic-2-retrospective: optional
+
+  # Epic 3: Lesson Engine & Content Delivery
+  epic-3: backlog
+  3-1-implement-lesson-screen-navigation-system: backlog
+  3-2-render-information-screens: backlog
+  3-3-implement-multiple-choice-exercise-single-answer: backlog
+  3-4-implement-multiple-choice-exercise-multiple-answers: backlog
+  3-5-implement-ordering-exercise: backlog
+  3-6-implement-matching-exercise: backlog
+  3-7-validate-exercises-and-show-immediate-feedback: backlog
+  3-8-track-lesson-completion-and-progress: backlog
+  3-9-handle-lesson-abandonment-and-restart: backlog
+  3-10-create-lesson-content-management-interface: backlog
+  3-11-implement-adaptive-exercise-repetition-queue: backlog
+  3-12-optimize-lesson-loading-performance: backlog
+  epic-3-retrospective: optional
+
+  # Epic 4: Progress, Navigation & Engagement
+  epic-4: backlog
+  4-1-build-dashboard-with-progress-overview: backlog
+  4-2-implement-course-navigation-map: backlog
+  4-3-implement-daily-streak-tracking: backlog
+  4-4-celebrate-milestone-achievements: backlog
+  4-5-implement-push-notification-system: backlog
+  4-6-allow-notification-time-adjustment: backlog
+  4-7-display-section-completion-progress: backlog
+  4-8-implement-quick-lesson-access: backlog
+  4-9-show-recent-activity-feed: backlog
+  4-10-implement-lesson-review-mode: backlog
+  epic-4-retrospective: optional
+
+  # Epic 5: Real-World Practice & Homework
+  epic-5: backlog
+  5-1-generate-homework-options-after-lesson-completion: backlog
+  5-2-display-active-homework-on-dashboard: backlog
+  5-3-view-homework-practice-details-and-examples: backlog
+  5-4-self-report-homework-completion: backlog
+  5-5-track-homework-practice-history: backlog
+  5-6-replace-active-homework-with-new-practice: backlog
+  5-7-show-weekly-homework-summary: backlog
+  5-8-view-homework-practice-archive: backlog
+  5-9-suggest-homework-based-on-recent-lessons: backlog
+  5-10-encourage-homework-practice-via-notifications: backlog
+  epic-5-retrospective: optional
