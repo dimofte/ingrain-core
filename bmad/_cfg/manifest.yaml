@@ -1,7 +1,7 @@
 installation:
-  version: 6.0.0-alpha.7
-  installDate: '2025-11-07T17:15:57.992Z'
-  lastUpdated: '2025-11-07T17:15:57.992Z'
+  version: 6.0.0-alpha.13
+  installDate: '2025-12-06T15:20:17.855Z'
+  lastUpdated: '2025-12-06T15:20:17.855Z'
 modules:
   - core
   - bmm
@@ -9,3 +9,5 @@ ides:
   - claude-code
   - codex
   - cursor
+  - antigravity
+  - gemini
