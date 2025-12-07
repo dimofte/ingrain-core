@@ -1,15 +1,13 @@
 import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { TamaguiProvider, Theme } from 'tamagui';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { StatusBar } from 'expo-status-bar';
 
 import config from '../tamagui.config';
-import { queryClient, asyncStoragePersister } from '@/lib/queryClient';
-import { useAuthStore } from '@/stores/useAuthStore';
-import { useSettingsStore } from '@/stores/useSettingsStore';
-import { supabase } from '@/lib/supabase';
+import { AppQueryProvider } from '../lib/queryClient';
+import { useAuthStore } from '../stores/useAuthStore';
+import { useSettingsStore } from '../stores/useSettingsStore';
+import { supabase } from '../lib/supabase';
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
 	const segments = useSegments();
@@ -31,26 +29,6 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 	}, [isAuthenticated, isLoading, segments]);
 
 	return <>{children}</>;
-}
-
-function QueryProvider({ children }: { children: React.ReactNode }) {
-	// Use PersistQueryClientProvider if persister is available, otherwise use regular QueryClientProvider
-	if (asyncStoragePersister) {
-		return (
-			<PersistQueryClientProvider
-				client={queryClient}
-				persistOptions={{ persister: asyncStoragePersister }}
-			>
-				{children}
-			</PersistQueryClientProvider>
-		);
-	}
-
-	return (
-		<QueryClientProvider client={queryClient}>
-			{children}
-		</QueryClientProvider>
-	);
 }
 
 export default function RootLayout() {
@@ -80,7 +58,7 @@ export default function RootLayout() {
 	}, []);
 
 	return (
-		<QueryProvider>
+		<AppQueryProvider>
 			<TamaguiProvider config={config}>
 				<Theme name={theme === 'system' ? 'dark' : theme}>
 					<AuthGuard>
@@ -89,7 +67,7 @@ export default function RootLayout() {
 					<StatusBar style={theme === 'light' ? 'dark' : 'light'} />
 				</Theme>
 			</TamaguiProvider>
-		</QueryProvider>
+		</AppQueryProvider>
 	);
 }
 

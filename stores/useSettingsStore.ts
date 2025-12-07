@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, StateStorage } from 'zustand/middleware';
+import { immer } from 'zustand/middleware/immer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
@@ -53,25 +54,37 @@ const createSSRSafeStorage = (): StateStorage => {
 };
 
 /**
- * Settings Store - With Persist
- * Per architecture docs: useSettingsStore manages app settings
+ * Settings Store - With Persist & Immer
+ * Per architecture docs: useSettingsStore manages app settings using Immer
  */
 export const useSettingsStore = create<SettingsState>()(
     persist(
-        (set) => ({
+        immer((set) => ({
             theme: 'dark',
             notificationsEnabled: false,
             notificationTime: '09:00',
             hasCompletedOnboarding: false,
 
-            setTheme: (theme) => set({ theme }),
+            setTheme: (theme) =>
+                set((state) => {
+                    state.theme = theme;
+                }),
 
-            setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
+            setNotificationsEnabled: (enabled) =>
+                set((state) => {
+                    state.notificationsEnabled = enabled;
+                }),
 
-            setNotificationTime: (time) => set({ notificationTime: time }),
+            setNotificationTime: (time) =>
+                set((state) => {
+                    state.notificationTime = time;
+                }),
 
-            setOnboardingComplete: () => set({ hasCompletedOnboarding: true }),
-        }),
+            setOnboardingComplete: () =>
+                set((state) => {
+                    state.hasCompletedOnboarding = true;
+                }),
+        })),
         {
             name: 'eql-settings',
             storage: createJSONStorage(() => createSSRSafeStorage()),

@@ -1,7 +1,7 @@
 ---
 id: "1-2-integrate-tamagui-ui-library"
 title: "Configure Tamagui Theme (Sunset Coral)"
-status: "ready-for-review"
+status: "done"
 epic: "epic-1"
 story_key: "1-2-integrate-tamagui-ui-library"
 ---
