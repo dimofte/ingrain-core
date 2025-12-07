@@ -60,7 +60,7 @@ const createSSRSafeStorage = (): StateStorage => {
 export const useSettingsStore = create<SettingsState>()(
     persist(
         immer((set) => ({
-            theme: 'dark',
+            theme: 'light',
             notificationsEnabled: false,
             notificationTime: '09:00',
             hasCompletedOnboarding: false,
