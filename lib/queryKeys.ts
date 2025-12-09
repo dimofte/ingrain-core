@@ -15,4 +15,14 @@ export const queryKeys = {
         progress: (userId: string) => [...queryKeys.user.all, 'progress', userId] as const,
         streaks: (userId: string) => [...queryKeys.user.all, 'streaks', userId] as const,
     },
+    screens: {
+        all: ['screens'] as const,
+        byLesson: (lessonId: string) => [...queryKeys.screens.all, 'byLesson', lessonId] as const,
+    },
+    practice: {
+        all: ['practice'] as const,
+        active: (userId: string) => [...queryKeys.practice.all, 'active', userId] as const,
+        suggestions: (userId: string) => [...queryKeys.practice.all, 'suggestions', userId] as const,
+        history: (userId: string) => [...queryKeys.practice.all, 'history', userId] as const,
+    },
 };
