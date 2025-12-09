@@ -16,9 +16,9 @@ It may contain some differenced from the technical decisions document. This docu
 | `user_lesson_progress` | Tracks lesson completion per user |
 | `user_exercise_mistakes` | Records user answers to exercises |
 | `user_streaks` | Engagement streak tracking |
-| `homework_options` | Real-world practice content library |
-| `lesson_homework` | Links lessons to recommended homework |
-| `user_homework` | User's homework selections and practice stats |
+| `practice_options` | Real-world practice content library |
+| `lesson_practice` | Links lessons to recommended practice |
+| `user_practice` | User's practice selections and practice stats |
 | `user_activities` | Activity feed events |
 
 ---
@@ -76,7 +76,7 @@ Individual learning units containing screens.
 **Relationships:**
 - Belongs to one `section`
 - Has many `screens`
-- Links to many `homework_options` via `lesson_homework`
+- Links to many `practice_options` via `lesson_practice`
 
 ---
 
@@ -129,7 +129,7 @@ User accounts (managed by Supabase Auth, extended with profile data).
 | `onboarding_completed` | BOOLEAN | Whether user finished onboarding |
 | `notifications_enabled` | BOOLEAN | Global notification toggle |
 | `notification_time` | TIME | Preferred notification time |
-| `notification_types` | TEXT[] | Types: 'lesson_reminder', 'homework_reminder' |
+| `notification_types` | TEXT[] | Types: 'lesson_reminder', 'practice_reminder' |
 | `last_notification_at` | TIMESTAMPTZ | When last notification was sent |
 | `created_at` | TIMESTAMPTZ | Account creation (signup) |
 | `last_login_at` | TIMESTAMPTZ | Most recent login |
@@ -157,7 +157,7 @@ Tracks which lessons each user has completed. This table is mostly used for anal
 - Belongs to one `lesson`
 
 **Triggers:**
-- `trg_lesson_completed`: On first completion, creates/updates `user_homework` rows for linked homework
+- `trg_lesson_completed`: On first completion, creates/updates `user_practice` rows for linked practice
 
 ---
 
@@ -220,16 +220,16 @@ Engagement streak tracking per user.
 
 ---
 
-## Homework Tables
+## Practice Tables
 
-### homework_options
+### practice_options
 
 Real-world practice content library (TD-DB-002).
 
 | Column | Type | Description |
 |--------|------|-------------|
 | `id` | UUID | Primary key |
-| `title` | TEXT | Short homework title |
+| `title` | TEXT | Short practice title |
 | `description` | TEXT | 1-2 sentence summary |
 | `guidance` | TEXT | Detailed how-to instructions |
 | `examples` | TEXT[] | 2-3 example scenarios |
@@ -238,71 +238,71 @@ Real-world practice content library (TD-DB-002).
 | `created_at` | TIMESTAMPTZ | Creation timestamp |
 
 **Relationships:**
-- Links to many `lessons` via `lesson_homework`
-- Has many `user_homework` entries
+- Links to many `lessons` via `lesson_practice`
+- Has many `user_practice` entries
 
 ---
 
-### lesson_homework
+### lesson_practice
 
-Links lessons to recommended homework with ideal practice counts (TD-DB-002).
+Links lessons to recommended practice with ideal practice counts (TD-DB-002).
 
 | Column | Type | Description |
 |--------|------|-------------|
 | `lesson_id` | UUID | → lessons.id |
-| `homework_id` | UUID | → homework_options.id |
+| `practice_id` | UUID | → practice_options.id |
 | `ideal_executions` | SMALLINT | Recommended practice count (default: 3) |
 
-**Primary Key:** (lesson_id, homework_id)
+**Primary Key:** (lesson_id, practice_id)
 
 **Relationships:**
 - Belongs to one `lesson`
-- Belongs to one `homework_options`
+- Belongs to one `practice_options`
 
 **Indexes:**
-- `idx_lesson_homework_lesson` on lesson_id
-- `idx_lesson_homework_homework` on homework_id
+- `idx_lesson_practice_lesson` on lesson_id
+- `idx_lesson_practice_practice` on practice_id
 
 ---
 
-### user_homework
+### user_practice
 
-User's homework selections and practice statistics (TD-DB-002).
+User's practice selections and practice statistics (TD-DB-002).
 
-One row per user+homework pair, created via trigger when user completes a lesson that links to the homework.
+One row per user+practice pair, created via trigger when user completes a lesson that links to the practice.
 
 | Column | Type | Description |
 |--------|------|-------------|
 | `user_id` | UUID | → users.id |
-| `homework_id` | UUID | → homework_options.id |
+| `practice_id` | UUID | → practice_options.id |
 | **Suggestion Tracking** | | |
-| `pending_ideal` | INT | Remaining recommended practices (decrements on practice) |
+| `pending_ideal` | INT | Remaining recommended practice (decrements on practice) |
 | **Lifetime Stats** | | |
-| `total_practices` | INT | Total times practiced (cumulative) |
-| `times_selected` | SMALLINT | How many times user selected this homework |
+| `total_practice` | INT | Total times practiced (cumulative) |
+| `times_selected` | SMALLINT | How many times user selected this practice |
 | `times_completed` | SMALLINT | How many times user marked as completed |
 | `first_selected_at` | TIMESTAMPTZ | When user first selected (NULL until selection) |
 | **Current Session** | | |
 | `is_active` | BOOLEAN | Whether currently selected |
 | `current_selected_at` | TIMESTAMPTZ | When current session started |
-| `session_practices` | INT | Practices in current session |
+| `session_practice` | INT | practice in current session |
 | **Today Tracking** | | |
-| `today_practices` | SMALLINT | Practices today (resets on date change) |
+| `today_practice` | SMALLINT | practice today (resets on date change) |
 | `today_date` | DATE | User's local date when last practiced |
 
-**Primary Key:** (user_id, homework_id)
+**Primary Key:** (user_id, practice_id)
 
 **Relationships:**
 - Belongs to one `user`
-- Belongs to one `homework_options`
+- Belongs to one `practice_options`
 
 **Indexes:**
-- `idx_user_homework_active` on user_id WHERE is_active = TRUE
-- `idx_user_homework_suggestions` on (user_id, pending_ideal DESC) WHERE pending_ideal > 0
+- `idx_user_practice_active` on user_id WHERE is_active = TRUE
+- `idx_user_practice_suggestions` on (user_id, pending_ideal DESC) WHERE pending_ideal > 0
 
 **Row Creation:**
-- Rows are created automatically by `trg_lesson_completed` trigger when user completes a lesson linking to homework
-- NOT created when user selects homework (row already exists)
+- Rows are created automatically by `trg_lesson_completed` trigger when user completes a lesson linking to practice
+- NOT created when user selects practice (row already exists)
 
 ---
 
@@ -316,8 +316,8 @@ Activity feed events for tracking notable user actions.
 |--------|------|-------------|
 | `id` | UUID | Primary key |
 | `user_id` | UUID | → users.id |
-| `activity_type` | TEXT | 'lesson_completed', 'homework_practiced', 'milestone_reached', etc. |
-| `reference_id` | UUID | Related entity (lesson_id, homework_id, etc.) |
+| `activity_type` | TEXT | 'lesson_completed', 'practice_logged', 'milestone_reached', etc. |
+| `reference_id` | UUID | Related entity (lesson_id, practice_id, etc.) |
 | `metadata` | JSONB | Additional activity-specific data |
 | `created_at` | TIMESTAMPTZ | When activity occurred |
 
@@ -331,19 +331,19 @@ Activity feed events for tracking notable user actions.
 
 ## Database Functions
 
-### mark_homework_practiced(user_id, homework_id, local_date)
+### mark_practice_completed(user_id, practice_id, local_date)
 
-Atomically updates homework practice counters.
+Atomically updates practice completion counters.
 
 **Parameters:**
 - `p_user_id` UUID
-- `p_homework_id` UUID
+- `p_practice_id` UUID
 - `p_local_date` DATE (user's local date)
 
 **Updates:**
-- Increments `total_practices`, `session_practices`
+- Increments `total_practice`, `session_practice`
 - Decrements `pending_ideal` (minimum 0)
-- Resets or increments `today_practices` based on date
+- Resets or increments `today_practice` based on date
 
 ---
 
@@ -354,8 +354,8 @@ Atomically updates homework practice counters.
 Fires on `user_lesson_progress` INSERT or UPDATE when lesson is completed for the first time.
 
 **Actions:**
-- For each homework linked to the completed lesson via `lesson_homework`:
-  - Creates `user_homework` row if not exists
+- For each practice linked to the completed lesson via `lesson_practice`:
+  - Creates `user_practice` row if not exists
   - Adds `ideal_executions` to `pending_ideal`
 
 ---
@@ -368,19 +368,19 @@ courses
         └── lessons (1:N)
               ├── screens (1:N)
               │     └── user_exercise_mistakes (1:N)
-              ├── lesson_homework (N:M) ─── homework_options
+              ├── lesson_practice (N:M) ─── practice_options
               └── user_lesson_progress (N:M) ─── users
 
 users
   ├── user_lesson_progress (1:N)
   ├── user_exercise_mistakes (1:N)
-  ├── user_homework (1:N)
+  ├── user_practice (1:N)
   ├── user_streaks (1:1)
   └── user_activities (1:N)
 
-homework_options
-  ├── lesson_homework (1:N)
-  └── user_homework (1:N)
+practice_options
+  ├── lesson_practice (1:N)
+  └── user_practice (1:N)
 ```
 
 ---
@@ -392,3 +392,5 @@ homework_options
 - Dates in user context (e.g., `today_date`) are stored as `DATE` without timezone, representing user's local date
 - Foreign keys use `ON DELETE CASCADE` where appropriate
 - Supabase Row Level Security (RLS) policies restrict access by `user_id`
+
+---
