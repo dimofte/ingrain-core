@@ -63,17 +63,17 @@ export type Database = {
       }
       lesson_practice: {
         Row: {
-          ideal_executions: number | null
+          ideal_rep_count: number | null
           lesson_id: string
           practice_id: string
         }
         Insert: {
-          ideal_executions?: number | null
+          ideal_rep_count?: number | null
           lesson_id: string
           practice_id: string
         }
         Update: {
-          ideal_executions?: number | null
+          ideal_rep_count?: number | null
           lesson_id?: string
           practice_id?: string
         }
@@ -282,6 +282,7 @@ export type Database = {
           course_id: string
           current_lesson_id: string | null
           current_section_id: string | null
+          started_at: string | null
           user_id: string
         }
         Insert: {
@@ -289,6 +290,7 @@ export type Database = {
           course_id: string
           current_lesson_id?: string | null
           current_section_id?: string | null
+          started_at?: string | null
           user_id: string
         }
         Update: {
@@ -296,6 +298,7 @@ export type Database = {
           course_id?: string
           current_lesson_id?: string | null
           current_section_id?: string | null
+          started_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -331,25 +334,25 @@ export type Database = {
       }
       user_exercise_mistakes: {
         Row: {
-          attempted_at: string | null
           id: string
           is_last_correct: boolean | null
+          rep_count: number
           screen_id: string | null
           selected_answer: Json | null
           user_id: string | null
         }
         Insert: {
-          attempted_at?: string | null
           id?: string
           is_last_correct?: boolean | null
+          rep_count?: number
           screen_id?: string | null
           selected_answer?: Json | null
           user_id?: string | null
         }
         Update: {
-          attempted_at?: string | null
           id?: string
           is_last_correct?: boolean | null
+          rep_count?: number
           screen_id?: string | null
           selected_answer?: Json | null
           user_id?: string | null

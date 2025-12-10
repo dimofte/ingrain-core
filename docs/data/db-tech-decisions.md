@@ -342,7 +342,7 @@ CREATE TABLE homework_options (
 CREATE TABLE lesson_homework (
   lesson_id UUID NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
   homework_id UUID NOT NULL REFERENCES homework_options(id) ON DELETE CASCADE,
-  ideal_executions SMALLINT NOT NULL DEFAULT 3 CHECK (ideal_executions > 0),
+  ideal_rep_count SMALLINT NOT NULL DEFAULT 3 CHECK (ideal_rep_count > 0),
   PRIMARY KEY (lesson_id, homework_id)
 );
 
@@ -406,7 +406,7 @@ BEGIN
 
     -- Upsert user_homework for each linked homework
     INSERT INTO user_homework (user_id, homework_id, pending_ideal)
-    SELECT NEW.user_id, lh.homework_id, lh.ideal_executions
+    SELECT NEW.user_id, lh.homework_id, lh.ideal_rep_count
     FROM lesson_homework lh
     WHERE lh.lesson_id = NEW.lesson_id
     ON CONFLICT (user_id, homework_id) DO UPDATE
@@ -423,7 +423,7 @@ FOR EACH ROW EXECUTE FUNCTION on_lesson_completed();
 ```
 
 **Key behavior:**
-- First lesson completion creates `user_homework` row with `pending_ideal = ideal_executions`
+- First lesson completion creates `user_homework` row with `pending_ideal = ideal_rep_count`
 - Subsequent lesson completions (for same homework) add to `pending_ideal`
 - Trigger only fires once per lesson (on first completion)
 
@@ -465,7 +465,7 @@ interface HomeworkOption {
 interface LessonHomework {
   lesson_id: string;
   homework_id: string;
-  ideal_executions: number;
+  ideal_rep_count: number;
 }
 
 interface UserHomework {
@@ -690,7 +690,7 @@ export function useHomeworkSuggestions(userId: string) {
 
 The `pending_ideal` counter is pre-computed via database trigger:
 
-1. **On lesson completion**: Trigger fires, adds `ideal_executions` to `pending_ideal` for each linked homework
+1. **On lesson completion**: Trigger fires, adds `ideal_rep_count` to `pending_ideal` for each linked homework
 2. **On practice**: `pending_ideal` decrements by 1 (minimum 0)
 3. **Suggestions query**: Simply filters `pending_ideal > 0` and sorts descending
 
@@ -751,7 +751,7 @@ user_homework (
 
 ### Rationale
 
-1. **Direct Lesson→Homework Links**: Explicit, no abstraction overhead, supports ideal_executions
+1. **Direct Lesson→Homework Links**: Explicit, no abstraction overhead, supports ideal_rep_count
 2. **Denormalized Counters**: O(1) reads for today/session/total/pending counts
 3. **Single Row Per User+Homework**: Lifetime stats preserved across selections
 4. **Client-Provided Local Date**: Simplest timezone handling, no server-side complexity

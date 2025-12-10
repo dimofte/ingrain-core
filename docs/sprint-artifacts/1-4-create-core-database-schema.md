@@ -449,10 +449,22 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 - `lib/queryKeys.ts` - Added screen and practice query keys
 - `package.json` - Added `pnpm` config for supabase script, installed `babel-jest`
 
+
+## BD's feedback
+### Iteration 1
+Must make a few changes to the data structures (make sure all schemas, functions and triggers are updated! think hard about the references!):
+1. lesson_practice table: rename ideal_executions to ideal_rep_count
+2. user_course_progress: add started_at (timestamp)
+3. user_exercise_mistake: remove attempted_ad and add rep_count (short positive number, meaning the number of times the user has done the exercise)
+
+**Implemented on 2025-12-10:** All changes applied via migration `20251210142709_feedback_schema_updates.sql`. Updated documentation accordingly.
+
 ---
 
 ## Change Log
 
+- 2025-12-10: Implemented feedback changes (ideal_rep_count, started_at, rep_count).
 - 2025-12-09: Story file created via create-story workflow.
 - 2025-12-09: Started implementation - completed prerequisites.
 - 2025-12-09: Completed implementation. Fixed local Supabase env, created full migration, generated types, verified with tests. Story marked Ready for Review.
+

@@ -81,7 +81,7 @@ erDiagram
     lesson_homework {
         uuid lesson_id PK, FK
         uuid homework_id PK, FK
-        int ideal_executions
+        int ideal_rep_count
     }
 
     user_homework {

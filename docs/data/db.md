@@ -170,7 +170,8 @@ Tracks user progress through courses. This is actively used to show the user whe
 | `user_id` | UUID | → users.id |
 | `course_id` | UUID | → courses.id |
 | `completed_at` | TIMESTAMPTZ | If complete, when the course was completed; otherwise null |
-| `current_section_id` | UUID | → sections.id; the section containing the next lesson to be completed | 
+| `started_at` | TIMESTAMPTZ | When user started the course |
+| `current_section_id` | UUID | → sections.id; the section containing the next lesson to be completed |
 | `current_lesson_id` | UUID | → lessons.id; the next lesson to be completed |
 
 **Primary Key:** (user_id, course_id)
@@ -192,7 +193,7 @@ Records user wrong answers to exercise screens for adaptive repetition.
 | `screen_id` | UUID | → screens.id |
 | `is_last_correct` | BOOLEAN | Whether answer was correct the last time it was attempted |
 | `selected_answer` | JSONB | What user selected, when they made the mistake |
-| `attempted_at` | TIMESTAMPTZ | When attempt was made |
+| `rep_count` | SMALLINT | Number of times the user has done the exercise |
 
 **Relationships:**
 - Belongs to one `user`
@@ -251,7 +252,7 @@ Links lessons to recommended practice with ideal practice counts (TD-DB-002).
 |--------|------|-------------|
 | `lesson_id` | UUID | → lessons.id |
 | `practice_id` | UUID | → practice_options.id |
-| `ideal_executions` | SMALLINT | Recommended practice count (default: 3) |
+| `ideal_rep_count` | SMALLINT | Recommended practice count (default: 3) |
 
 **Primary Key:** (lesson_id, practice_id)
 
@@ -356,7 +357,7 @@ Fires on `user_lesson_progress` INSERT or UPDATE when lesson is completed for th
 **Actions:**
 - For each practice linked to the completed lesson via `lesson_practice`:
   - Creates `user_practice` row if not exists
-  - Adds `ideal_executions` to `pending_ideal`
+  - Adds `ideal_rep_count` to `pending_ideal`
 
 ---
 
