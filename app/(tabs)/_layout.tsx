@@ -19,6 +19,9 @@ export default function TabsLayout() {
                 options={{
                     title: 'Home',
                     tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+                    // @ts-ignore
+                    tabBarTestID: 'tab-home',
+                    tabBarAccessibilityLabel: 'Home tab',
                 }}
             />
             <Tabs.Screen
@@ -26,6 +29,9 @@ export default function TabsLayout() {
                 options={{
                     title: 'Course',
                     tabBarIcon: ({ color, size }) => <BookOpen size={size} color={color} />,
+                    // @ts-ignore
+                    tabBarTestID: 'tab-course',
+                    tabBarAccessibilityLabel: 'Course tab',
                 }}
             />
             <Tabs.Screen
@@ -33,6 +39,9 @@ export default function TabsLayout() {
                 options={{
                     title: 'Practice',
                     tabBarIcon: ({ color, size }) => <Target size={size} color={color} />,
+                    // @ts-ignore
+                    tabBarTestID: 'tab-practice',
+                    tabBarAccessibilityLabel: 'Practice tab',
                 }}
             />
             <Tabs.Screen
@@ -40,6 +49,9 @@ export default function TabsLayout() {
                 options={{
                     title: 'Profile',
                     tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
+                    // @ts-ignore
+                    tabBarTestID: 'tab-profile',
+                    tabBarAccessibilityLabel: 'Profile tab',
                 }}
             />
         </Tabs>

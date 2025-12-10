@@ -6,7 +6,7 @@ export default function DashboardScreen() {
     const user = useAuthStore((s) => s.user);
 
     return (
-        <YStack flex={1} backgroundColor="$background" padding="$4" gap="$4">
+        <YStack flex={1} backgroundColor="$background" padding="$4" gap="$4" testID="dashboard-container" data-testid="dashboard-container">
             {/* Header */}
             <YStack paddingTop="$6" gap="$2">
                 <Text color="$textMuted">Welcome back,</Text>
@@ -24,7 +24,7 @@ export default function DashboardScreen() {
                     <YStack>
                         <Text color="$textMuted" fontSize="$3">Current Streak</Text>
                         <XStack alignItems="baseline" gap="$2">
-                            <H2 color="$primary">0</H2>
+                            <H2 color="$primary" testID="streak-display" data-testid="streak-display">0</H2>
                             <Text color="$color">days</Text>
                         </XStack>
                     </YStack>
@@ -43,13 +43,16 @@ export default function DashboardScreen() {
                 <Paragraph color="$textMuted">
                     Start your first lesson to begin your journey.
                 </Paragraph>
-                <Button
-                    backgroundColor="$primary"
-                    color="white"
-                    data-testid="continue-learning-button"
-                >
-                    Start First Lesson
-                </Button>
+                <Link href="/(tabs)/lesson/1" asChild>
+                    <Button
+                        backgroundColor="$primary"
+                        color="white"
+                        data-testid="continue-learning-button"
+                        accessibilityLabel="Start first lesson"
+                    >
+                        Start First Lesson
+                    </Button>
+                </Link>
             </Card>
 
             {/* Progress Overview */}

@@ -43,6 +43,8 @@ export default function ProfileScreen() {
                             size="$2"
                             backgroundColor={theme === 'dark' ? '$primary' : '$background'}
                             onPress={() => setTheme('dark')}
+                            testID="theme-toggle-dark" data-testid="theme-toggle-dark"
+                            accessibilityLabel="Switch to dark theme"
                         >
                             Dark
                         </Button>
@@ -50,6 +52,8 @@ export default function ProfileScreen() {
                             size="$2"
                             backgroundColor={theme === 'light' ? '$primary' : '$background'}
                             onPress={() => setTheme('light')}
+                            testID="theme-toggle-light" data-testid="theme-toggle-light"
+                            accessibilityLabel="Switch to light theme"
                         >
                             Light
                         </Button>
@@ -73,6 +77,7 @@ export default function ProfileScreen() {
                 marginTop="auto"
                 marginBottom="$4"
                 data-testid="logout-button"
+                accessibilityLabel="Log out"
             >
                 Log Out
             </Button>

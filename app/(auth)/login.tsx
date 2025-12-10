@@ -85,7 +85,7 @@ export default function LoginScreen() {
             </YStack>
 
             <XStack justifyContent="center" gap="$2" marginTop="$4">
-                <Text color="$textMuted">Don't have an account?</Text>
+                <Text color="$textMuted">Don&apos;t have an account?</Text>
                 <Link href="/(auth)/signup" asChild>
                     <Text color="$primary" pressStyle={{ opacity: 0.7 }}>
                         Sign Up

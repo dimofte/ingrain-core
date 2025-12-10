@@ -42,7 +42,7 @@ development_status:
   1-2-integrate-tamagui-ui-library: done
   1-3-set-up-supabase-backend-connection: done
   1-4-create-core-database-schema: done
-  1-5-set-up-basic-routing-with-expo-router: ready-for-dev
+  1-5-set-up-basic-routing-with-expo-router: done
   1-6-configure-pwa-basics: backlog
   1-7-set-up-development-and-deployment-pipeline: backlog
   epic-1-retrospective: optional

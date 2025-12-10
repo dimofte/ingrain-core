@@ -40,7 +40,7 @@ export default function OnboardingScreen() {
                 <YStack gap="$2">
                     <H3 color="$primary">📅 Long-term Journey</H3>
                     <Text color="$color">
-                        This isn't a quick fix. Expect weeks and months of practice for real transformation.
+                        This isn&apos;t a quick fix. Expect weeks and months of practice for real transformation.
                     </Text>
                 </YStack>
 
