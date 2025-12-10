@@ -192,7 +192,7 @@ Records user wrong answers to exercise screens for adaptive repetition.
 | `screen_id` | UUID | → screens.id |
 | `is_last_correct` | BOOLEAN | Whether answer was correct the last time it was attempted |
 | `selected_answer` | JSONB | What user selected, when they made the mistake |
-| `attempted_count` | TIMESTAMPTZ | When attempt was made |
+| `attempted_at` | TIMESTAMPTZ | When attempt was made |
 
 **Relationships:**
 - Belongs to one `user`
