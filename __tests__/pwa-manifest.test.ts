@@ -19,15 +19,16 @@ describe('PWA manifest', () => {
 
     const icons = manifest.icons || [];
     const iconSrcs = icons.map((icon: { src: string }) => icon.src).sort();
-    expect(iconSrcs).toEqual([
-      '/icons/icon-192.png',
-      '/icons/icon-512-maskable.png',
-      '/icons/icon-512.png',
-    ].sort());
+    expect(iconSrcs).toEqual(
+      ['/icons/icon-192.png', '/icons/icon-512-maskable.png', '/icons/icon-512.png'].sort()
+    );
 
     const icon192 = icons.find((icon: { sizes: string }) => icon.sizes === '192x192');
     expect(icon192?.type).toBe('image/png');
-    const icon512 = icons.find((icon: { sizes: string; purpose?: string }) => icon.sizes === '512x512' && icon.purpose !== 'maskable');
+    const icon512 = icons.find(
+      (icon: { sizes: string; purpose?: string }) =>
+        icon.sizes === '512x512' && icon.purpose !== 'maskable'
+    );
     expect(icon512?.type).toBe('image/png');
     const maskable512 = icons.find((icon: { purpose?: string }) => icon.purpose === 'maskable');
     expect(maskable512?.sizes).toBe('512x512');

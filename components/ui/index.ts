@@ -7,16 +7,16 @@ export { EmptyState } from './EmptyState';
 
 // Re-export common Tamagui components for convenience
 export {
-    Button,
-    Card,
-    Input,
-    Text,
-    H1,
-    H2,
-    H3,
-    Paragraph,
-    XStack,
-    YStack,
-    Separator,
-    Spinner as TamaguiSpinner,
+  Button,
+  Card,
+  Input,
+  Text,
+  H1,
+  H2,
+  H3,
+  Paragraph,
+  XStack,
+  YStack,
+  Separator,
+  Spinner as TamaguiSpinner,
 } from 'tamagui';

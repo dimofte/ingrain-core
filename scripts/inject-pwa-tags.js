@@ -11,8 +11,8 @@ const path = require('path');
 const indexPath = path.join(process.cwd(), 'dist', 'index.html');
 
 if (!fs.existsSync(indexPath)) {
-	console.error('Error: dist/index.html not found. Run expo export first.');
-	process.exit(1);
+  console.error('Error: dist/index.html not found. Run expo export first.');
+  process.exit(1);
 }
 
 let html = fs.readFileSync(indexPath, 'utf8');
@@ -32,8 +32,8 @@ const pwaTags = `
 
 // Check if already injected
 if (html.includes('rel="manifest"')) {
-	console.log('PWA tags already present in index.html');
-	process.exit(0);
+  console.log('PWA tags already present in index.html');
+  process.exit(0);
 }
 
 // Inject before </head>
