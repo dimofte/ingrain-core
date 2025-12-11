@@ -40,10 +40,6 @@ So that I can deploy updates reliably with automated quality gates.
    **When** I measure the build time
    **Then** Build process completes in under 5 minutes
 
-7. **Given** all CI checks are configured
-   **When** a PR has failing tests or lint errors
-   **Then** All tests must pass before merge is allowed (branch protection)
-
 ---
 
 ## Tasks / Subtasks
@@ -78,18 +74,14 @@ So that I can deploy updates reliably with automated quality gates.
   - [ ] 4.3 Configure production vs preview environment variables in Cloudflare
   - [ ] 4.4 Add GitHub Actions secrets for Supabase credentials (for E2E tests)
 
-- [ ] **Task 5: Configure Branch Protection** (AC: #7)
-  - [ ] 5.1 Document required branch protection settings for `main`
-  - [ ] 5.2 Enable "Require status checks to pass before merging"
-  - [ ] 5.3 Add CI and E2E workflows as required checks
-  - [ ] 5.4 Enable "Require branches to be up to date before merging"
 
-- [ ] **Task 6: Validation & Testing** (AC: #1-7)
-  - [ ] 6.1 Open test PR to verify CI workflow runs
-  - [ ] 6.2 Verify E2E workflow runs and Playwright tests pass
-  - [ ] 6.3 Verify preview deployment is created for PR
-  - [ ] 6.4 Merge to main and verify production deployment
-  - [ ] 6.5 Verify build completes under 5 minutes
+
+- [ ] **Task 5: Validation & Testing** (AC: #1-6)
+  - [ ] 5.1 Open test PR to verify CI workflow runs
+  - [ ] 5.2 Verify E2E workflow runs and Playwright tests pass
+  - [ ] 5.3 Verify preview deployment is created for PR
+  - [ ] 5.4 Merge to main and verify production deployment
+  - [ ] 5.5 Verify build completes under 5 minutes
 
 ---
 
@@ -294,12 +286,7 @@ e2e/
 | `SUPABASE_URL` | Supabase project URL (for E2E tests) |
 | `SUPABASE_ANON_KEY` | Supabase anonymous key (for E2E tests) |
 
-**Branch Protection Rules (GitHub Settings > Branches > main):**
-- [x] Require a pull request before merging
-- [x] Require status checks to pass before merging
-  - Required checks: `ci`, `e2e`
-- [x] Require branches to be up to date before merging
-- [ ] Require conversation resolution before merging (optional)
+
 
 ### Previous Story Intelligence
 
@@ -392,7 +379,6 @@ _To be populated during implementation_
 
 **Documentation (Manual Steps):**
 - Cloudflare Pages project setup
-- GitHub branch protection rules
 - GitHub Actions secrets configuration
 
 ## Change Log
