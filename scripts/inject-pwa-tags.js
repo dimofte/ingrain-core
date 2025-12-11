@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-env node */
 /**
  * Post-build script to inject PWA meta tags into dist/index.html
  * Required because Expo's Metro bundler (SPA mode) doesn't use +html.tsx
@@ -7,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const indexPath = path.join(__dirname, '..', 'dist', 'index.html');
+const indexPath = path.join(process.cwd(), 'dist', 'index.html');
 
 if (!fs.existsSync(indexPath)) {
 	console.error('Error: dist/index.html not found. Run expo export first.');

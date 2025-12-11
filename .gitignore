@@ -11,6 +11,9 @@ npm-debug.*
 web-build/
 # expo router
 expo-env.d.ts
+playwright-report/
+test-results/
+blob-report/
 
 # firebase/supabase/vexo
 .env

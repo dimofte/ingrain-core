@@ -44,7 +44,7 @@ development_status:
   1-4-create-core-database-schema: done
   1-5-set-up-basic-routing-with-expo-router: done
   1-6-configure-pwa-basics: done
-  1-7-set-up-development-and-deployment-pipeline: ready-for-dev
+  1-7-set-up-development-and-deployment-pipeline: in-progress
   epic-1-retrospective: optional
 
   # Epic 2: User Authentication & Onboarding

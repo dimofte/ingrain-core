@@ -4,4 +4,5 @@ module.exports = {
         '^.+\\.[jt]sx?$': 'babel-jest',
     },
     transformIgnorePatterns: [],
+    testPathIgnorePatterns: ['/e2e/'],
 };
