@@ -12,7 +12,11 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "themeColor": "#FF6B6B",
+      "backgroundColor": "#151515",
+      "name": "eql: Behavioral Learning",
+      "shortName": "eql"
     },
     "plugins": [
       "expo-router"

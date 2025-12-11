@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { TamaguiProvider, Theme } from 'tamagui';
 import { StatusBar } from 'expo-status-bar';
@@ -57,6 +58,14 @@ export default function RootLayout() {
 		return () => subscription.unsubscribe();
 	}, []);
 
+	useEffect(() => {
+		if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
+			navigator.serviceWorker.register('/sw.js').catch((error) => {
+				console.warn('SW registration failed:', error);
+			});
+		}
+	}, []);
+
 	return (
 		<AppQueryProvider>
 			<TamaguiProvider config={config}>
@@ -70,4 +79,3 @@ export default function RootLayout() {
 		</AppQueryProvider>
 	);
 }
-

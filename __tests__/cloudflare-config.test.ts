@@ -1,0 +1,25 @@
+import fs from 'fs';
+import path from 'path';
+
+describe('Cloudflare Pages configuration', () => {
+  const headersPath = path.join(process.cwd(), 'public', '_headers');
+  const redirectsPath = path.join(process.cwd(), 'public', '_redirects');
+
+  it('defines Cloudflare security and cache headers', () => {
+    expect(fs.existsSync(headersPath)).toBe(true);
+    const content = fs.readFileSync(headersPath, 'utf-8');
+
+    expect(content.includes('X-Frame-Options: DENY')).toBe(true);
+    expect(content.includes('Content-Security-Policy:')).toBe(true);
+    expect(content.includes("connect-src 'self' https://*.supabase.co wss://*.supabase.co")).toBe(true);
+    expect(content.includes('Cache-Control: public, max-age=31536000, immutable')).toBe(true);
+    expect(content.includes('Cache-Control: public, max-age=0, must-revalidate')).toBe(true);
+  });
+
+  it('configures SPA fallback redirects', () => {
+    expect(fs.existsSync(redirectsPath)).toBe(true);
+    const content = fs.readFileSync(redirectsPath, 'utf-8');
+
+    expect(content.includes('/* /index.html 200')).toBe(true);
+  });
+});
