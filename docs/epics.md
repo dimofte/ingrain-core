@@ -207,6 +207,29 @@ So that I can deploy updates reliably with automated quality gates.
 
 ---
 
+### Story 1.8: Add Frontend i18n Plumbing (English-Only)
+
+As a developer,
+I want to add lightweight i18n support for UI copy with an English baseline,
+So that the app is translation-ready without over-engineering while we are English-only.
+
+**Acceptance Criteria:**
+
+**Given** the app has an Expo Router root layout
+**When** i18n is set up
+**Then** an i18n provider is initialized at app startup (web + native)
+**And** the default locale is `en` with no in-app language switch UI (for now)
+**And** a translation resource file exists for `en` and is the single source of UI copy strings
+**And** UI chrome strings (buttons/labels/errors/placeholders) are retrieved via `t('...')` (no new hardcoded UI copy)
+**And** at least these existing screens/components are migrated to `t('...')`: `(auth)/login`, `(auth)/signup`, `(auth)/onboarding`, `components/ui/EmptyState`, `components/ui/Spinner`
+**And** unit/E2E tests continue to assert English text where needed
+
+**Prerequisites:** Story 1.5 (routing)
+
+**Technical Notes:** Prefer a simple, widely-supported setup (`i18next` + `react-i18next`) with a single `en` namespace/file to start. Keep locale selection hardcoded to `en` initially; later, integrate device locale detection and a settings toggle. Do not change the database schema as part of this story; DB content remains canonical English until translation tables and localized read surfaces are introduced.
+
+---
+
 ## Epic 2: User Authentication & Onboarding
 
 **Goal:** Enable users to create accounts, log in securely, and understand eql's behavior change philosophy before starting their learning journey. This epic establishes authentication flows and communicates the long-term practice approach.
@@ -1118,9 +1141,9 @@ So that daily reminders arrive when I'm most likely to practice.
 
 ## Epic Breakdown Summary
 
-This epic breakdown decomposes the eql-ui PRD into 6 epics containing 47 implementation-ready user stories:
+This epic breakdown decomposes the eql-ui PRD into 6 epics containing 48 implementation-ready user stories:
 
-- **Epic 1: Project Foundation & Infrastructure** - 7 stories
+- **Epic 1: Project Foundation & Infrastructure** - 8 stories
 - **Epic 2: User Authentication & Onboarding** - 4 stories
 - **Epic 3: Lesson Engine & Content Delivery** - 12 stories
 - **Epic 4: Progress, Navigation & Engagement** - 10 stories
