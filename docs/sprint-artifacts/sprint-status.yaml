@@ -17,6 +17,7 @@
 #   - in-progress: Developer actively working on implementation
 #   - review: Under SM review (via code-review workflow)
 #   - done: Story completed
+#   - deferred: Intentionally postponed (out of current MVP scope)
 #
 # Retrospective Status:
 #   - optional: Can be completed but not required
@@ -52,8 +53,6 @@ development_status:
   2-1-implement-sign-up-flow-with-supabase-auth: ready-for-dev
   2-2-implement-login-flow-with-session-persistence: ready-for-dev
   2-3-implement-authentication-state-management: ready-for-dev
-  2-4-create-welcome-onboarding-screen: backlog
-  2-5-set-up-notification-preferences-during-onboarding: backlog
   2-6-implement-logout-functionality: backlog
   epic-2-retrospective: optional
 
@@ -100,3 +99,11 @@ development_status:
   5-9-suggest-homework-based-on-recent-lessons: backlog
   5-10-encourage-homework-practice-via-notifications: backlog
   epic-5-retrospective: optional
+
+  # Epic 6: MVP Release Readiness & Final Touches
+  epic-6: backlog
+  6-1-create-mvp-release-smoke-test-checklist: backlog
+  6-2-polish-loading-empty-and-error-states: backlog
+  6-3-create-welcome-onboarding-screen: backlog
+  6-4-set-up-notification-preferences-during-onboarding: backlog
+  epic-6-retrospective: optional
