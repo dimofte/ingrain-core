@@ -1,13 +1,12 @@
 name: E2E Tests
 
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    types: [labeled]
 
 jobs:
   e2e:
+    if: github.event.label.name == 'run-e2e'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

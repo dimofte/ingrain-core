@@ -1,9 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [none]
-# DISABLED FOR NOW - using only the E2E workflow
+  workflow_dispatch:
+# DISABLE AUTORUN FOR NOW
+#   push:
 #     branches: [main]
 #   pull_request:
 #     branches: [main]
