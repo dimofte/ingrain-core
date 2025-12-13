@@ -13,7 +13,10 @@
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:e2e:ui": "playwright test --ui -c e2e/playwright.config.ts",
     "web": "expo start --web",
-    "build:web": "expo export --platform web && node scripts/inject-pwa-tags.js"
+    "build:web": "expo export --platform web && node scripts/inject-pwa-tags.js",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop",
+    "supabase:status": "supabase status"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
