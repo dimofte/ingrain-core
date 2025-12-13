@@ -1095,7 +1095,7 @@ So that the app feels reliable and understandable.
 
 ---
 
-### Story 6.3: Create Welcome/Onboarding Screen (Deferred)
+### Story 6.3: Create Welcome/Onboarding Screen 
 
 As a new user,
 I want to understand eql's approach to behavior change,
@@ -1117,7 +1117,7 @@ So that I have realistic expectations about the long-term practice journey.
 
 ---
 
-### Story 6.4: Set Up Notification Preferences During Onboarding (Deferred)
+### Story 6.4: Set Up Notification Preferences During Onboarding
 
 As a user,
 I want to set my preferred notification time during onboarding,
