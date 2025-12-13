@@ -11,7 +11,9 @@ describe('Cloudflare Pages configuration', () => {
 
     expect(content.includes('X-Frame-Options: DENY')).toBe(true);
     expect(content.includes('Content-Security-Policy:')).toBe(true);
-    expect(content.includes("connect-src 'self' https://*.supabase.co wss://*.supabase.co")).toBe(true);
+    expect(content.includes("connect-src 'self' https://*.supabase.co wss://*.supabase.co")).toBe(
+      true
+    );
     expect(content.includes('Cache-Control: public, max-age=31536000, immutable')).toBe(true);
     expect(content.includes('Cache-Control: public, max-age=0, must-revalidate')).toBe(true);
   });

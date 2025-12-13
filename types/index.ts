@@ -1,35 +1,43 @@
 // Re-export all types for convenient importing
 
 // Database types (auto-generated)
-export type { Database, Json, Tables, TablesInsert, TablesUpdate, Enums, CompositeTypes } from './database';
+// Convenience type aliases for common tables
+import type { Tables } from './database';
+
+export type {
+  Database,
+  Json,
+  Tables,
+  TablesInsert,
+  TablesUpdate,
+  Enums,
+  CompositeTypes,
+} from './database';
 
 // Screen types (manual definitions for JSONB content)
 export type {
-    ScreenType,
-    BaseScreenContent,
-    InfoScreenContent,
-    Option,
-    MultipleChoiceSingleContent,
-    MultipleChoiceMultiContent,
-    OrderItem,
-    OrderingContent,
-    MatchPair,
-    MatchingContent,
-    ScreenContent,
+  ScreenType,
+  BaseScreenContent,
+  InfoScreenContent,
+  Option,
+  MultipleChoiceSingleContent,
+  MultipleChoiceMultiContent,
+  OrderItem,
+  OrderingContent,
+  MatchPair,
+  MatchingContent,
+  ScreenContent,
 } from './screen';
 
 // Practice types
 export type {
-    PracticeOption,
-    UserPractice,
-    LessonPractice,
-    PracticeWithUserProgress,
-    PracticeSuggestion,
-    ActivePracticeView,
+  PracticeOption,
+  UserPractice,
+  LessonPractice,
+  PracticeWithUserProgress,
+  PracticeSuggestion,
+  ActivePracticeView,
 } from './practice';
-
-// Convenience type aliases for common tables
-import type { Tables } from './database';
 
 export type User = Tables<'users'>;
 export type Course = Tables<'courses'>;

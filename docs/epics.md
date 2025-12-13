@@ -17,7 +17,7 @@ This document provides the complete epic and story breakdown for eql-ui, decompo
 Establishes the technical foundation with Expo, React Native Web, Tamagui, and Supabase, enabling all subsequent development.
 
 **Epic 2: User Authentication & Onboarding**
-Users can create accounts, log in securely, and understand the behavior change philosophy before starting their first lesson.
+Users can create accounts, log in securely, and manage sessions. (The onboarding welcome screen is deferred to Epic 6.)
 
 **Epic 3: Lesson Engine & Content Delivery**
 The core learning experience - users complete interactive lessons with multiple exercise types (multiple choice, ordering, matching) in a screen-by-screen flow.
@@ -27,6 +27,9 @@ Users stay motivated through progress tracking, streaks, milestones, and daily n
 
 **Epic 5: Real-World Practice & Homework**
 Users bridge in-app learning to real-life behavior change through homework selection, tracking, and self-reporting.
+
+**Epic 6: MVP Release Readiness & Final Touches**
+Prepare the MVP for release with a lightweight QA checklist and final UX polish. Includes deferred/optional items moved out of the core MVP path.
 
 ---
 
@@ -204,6 +207,29 @@ So that I can deploy updates reliably with automated quality gates.
 
 ---
 
+### Story 1.8: Add Frontend i18n Plumbing (English-Only)
+
+As a developer,
+I want to add lightweight i18n support for UI copy with an English baseline,
+So that the app is translation-ready without over-engineering while we are English-only.
+
+**Acceptance Criteria:**
+
+**Given** the app has an Expo Router root layout
+**When** i18n is set up
+**Then** an i18n provider is initialized at app startup (web + native)
+**And** the default locale is `en` with no in-app language switch UI (for now)
+**And** a translation resource file exists for `en` and is the single source of UI copy strings
+**And** UI chrome strings (buttons/labels/errors/placeholders) are retrieved via `t('...')` (no new hardcoded UI copy)
+**And** at least these existing screens/components are migrated to `t('...')`: `(auth)/login`, `(auth)/signup`, `(auth)/onboarding`, `components/ui/EmptyState`, `components/ui/Spinner`
+**And** unit/E2E tests continue to assert English text where needed
+
+**Prerequisites:** Story 1.5 (routing)
+
+**Technical Notes:** Prefer a simple, widely-supported setup (`i18next` + `react-i18next`) with a single `en` namespace/file to start. Keep locale selection hardcoded to `en` initially; later, integrate device locale detection and a settings toggle. Do not change the database schema as part of this story; DB content remains canonical English until translation tables and localized read surfaces are introduced.
+
+---
+
 ## Epic 2: User Authentication & Onboarding
 
 **Goal:** Enable users to create accounts, log in securely, and understand eql's behavior change philosophy before starting their learning journey. This epic establishes authentication flows and communicates the long-term practice approach.
@@ -222,7 +248,7 @@ So that I can save my progress and access the app across sessions.
 **And** I receive an email verification link (optional for MVP, can be enabled later)
 **And** I am automatically logged in after signup
 **And** My user record is created in the database
-**And** I am redirected to the onboarding welcome screen
+**And** I am redirected to the dashboard
 
 **Prerequisites:** Story 1.3 (Supabase connection), Story 1.5 (routing)
 
@@ -271,50 +297,6 @@ So that the app knows whether user is logged in across all screens.
 **Prerequisites:** Story 2.2 (login flow), Story 1.5 (routing)
 
 **Technical Notes:** Create `AuthContext` with React Context API. Provide `useAuth()` hook. Implement auth guards for route groups. Handle loading states during session check. Add logout function clearing Supabase session and local storage.
-
----
-
-### Story 2.4: Create Welcome/Onboarding Screen
-
-As a new user,
-I want to understand eql's approach to behavior change,
-So that I have realistic expectations about the long-term practice journey.
-
-**Acceptance Criteria:**
-
-**Given** I just signed up
-**When** I reach the welcome screen
-**Then** I see a concise explanation (30 seconds read) of the long-term practice philosophy
-**And** The message emphasizes habit formation over quick wins
-**And** Key points are visually highlighted: daily practice, weeks/months timeline, real-world application
-**And** A "Start First Lesson" button is prominently displayed
-**And** The design is calming and encouraging (not overwhelming)
-
-**Prerequisites:** Story 2.1 (signup flow)
-
-**Technical Notes:** Create `(app)/onboarding.tsx` screen. Use Tamagui Card and Text components for content. Keep text concise (3-4 short paragraphs). Add simple illustration or icon. Button navigates to first lesson (Epic 3 dependency). Store onboarding completion in user profile to skip on subsequent logins.
-
----
-
-### Story 2.5: Set Up Notification Preferences During Onboarding
-
-As a user,
-I want to set my preferred notification time during onboarding,
-So that daily reminders arrive when I'm most likely to practice.
-
-**Acceptance Criteria:**
-
-**Given** I am on the onboarding screen
-**When** I select my preferred notification time
-**Then** The time is saved to my user profile
-**And** A permission prompt requests notification access (browser/device)
-**And** If permission denied, I can still use the app
-**And** I can skip this step and configure later in settings
-**And** A time picker shows hour options in 12-hour format
-
-**Prerequisites:** Story 2.4 (welcome screen)
-
-**Technical Notes:** Use Tamagui Select or custom time picker. Save preference to `users` table (`notification_time` column). Request notification permission with browser Notification API. Handle permission states (granted, denied, default). Link to settings for future changes.
 
 ---
 
@@ -726,7 +708,7 @@ So that I maintain my practice habit.
 **And** Notification shows even if app is closed (PWA capability)
 **And** Notification does not send if I already completed a lesson today
 
-**Prerequisites:** Story 2.5 (notification preferences), Story 4.1 (dashboard)
+**Prerequisites:** Story 6.4 (notification preferences - deferred), Story 4.1 (dashboard)
 
 **Technical Notes:** Use Web Push API for PWA notifications. Schedule notifications via service worker or scheduled function (Supabase Edge Functions). Check `user_streaks.last_lesson_date` before sending - skip if already practiced today. Rotate notification messages for variety. Store notification permission state. Handle notification click to navigate to app. Configure notification badge icon.
 
@@ -748,7 +730,7 @@ So that reminders arrive when I'm most available.
 **And** I can also disable notifications entirely
 **And** Re-enabling notifications prompts permission request if needed
 
-**Prerequisites:** Story 2.5 (notification preferences), Story 4.5 (notification system)
+**Prerequisites:** Story 6.4 (notification preferences - deferred), Story 4.5 (notification system)
 
 **Technical Notes:** Create `(app)/settings.tsx` route. Add time picker for notification preference. Update `users.notification_time` column. Add `notifications_enabled` boolean column. When changed, cancel existing scheduled notifications and reschedule at new time. Use Tamagui Switch for enable/disable toggle.
 
@@ -1068,15 +1050,105 @@ So that I stay engaged with real-world application.
 
 ---
 
+## Epic 6: MVP Release Readiness & Final Touches
+
+**Goal:** Ensure the MVP is stable, understandable, and presentable for a first beta release, without expanding core scope. This epic focuses on QA, polish, and explicitly deferred nice-to-haves.
+
+### Story 6.1: Create MVP Release Smoke Test Checklist
+
+As a product owner,
+I want a lightweight smoke test checklist for the MVP,
+So that each release can be validated quickly and consistently.
+
+**Acceptance Criteria:**
+
+**Given** a new MVP build is ready
+**When** I run the smoke test checklist
+**Then** I can validate the core flows in under 15 minutes
+**And** The checklist covers at least: sign up, login, logout, lesson start/progress, basic navigation, offline/slow-network behavior
+**And** Any failures are recorded with clear reproduction steps
+
+**Prerequisites:** None
+
+**Technical Notes:** Add a short, versioned checklist section under this story (or as a dedicated doc referenced here) with step-by-step actions and expected results. Prefer web + mobile browser coverage if possible (PWA + responsive).
+
+---
+
+### Story 6.2: Polish Loading, Empty, and Error States
+
+As a user,
+I want clear loading, empty, and error states across key screens,
+So that the app feels reliable and understandable.
+
+**Acceptance Criteria:**
+
+**Given** I navigate through the core MVP screens
+**When** data is loading, missing, or fails to load
+**Then** I see a consistent loading UI (skeleton/spinner) with no layout jumps
+**And** Empty states explain what to do next (not just "No data")
+**And** Error states provide a retry action and a friendly explanation
+**And** The app never shows raw error strings or stack traces to end users
+
+**Prerequisites:** Core screens exist (Epic 2+)
+
+**Technical Notes:** Standardize `LoadingSkeleton`, `Spinner`, and `EmptyState` usage. Ensure error boundaries and query error handling are consistent for both web and native targets.
+
+---
+
+### Story 6.3: Create Welcome/Onboarding Screen 
+
+As a new user,
+I want to understand eql's approach to behavior change,
+So that I have realistic expectations about the long-term practice journey.
+
+**Acceptance Criteria:**
+
+**Given** I just signed up
+**When** I reach the welcome screen
+**Then** I see a concise explanation (30 seconds read) of the long-term practice philosophy
+**And** The message emphasizes habit formation over quick wins
+**And** Key points are visually highlighted: daily practice, weeks/months timeline, real-world application
+**And** A "Start First Lesson" button is prominently displayed
+**And** The design is calming and encouraging (not overwhelming)
+
+**Prerequisites:** Story 2.1 (signup flow)
+
+**Technical Notes:** Create `app/(auth)/onboarding.tsx` screen. Use Tamagui Card and Text components for content. Keep text concise (3-4 short paragraphs). Add simple illustration or icon. Button navigates to first lesson (Epic 3 dependency). Store onboarding completion in user profile to skip on subsequent logins. Mark this story as deferred unless explicitly pulled into the current MVP scope.
+
+---
+
+### Story 6.4: Set Up Notification Preferences During Onboarding
+
+As a user,
+I want to set my preferred notification time during onboarding,
+So that daily reminders arrive when I'm most likely to practice.
+
+**Acceptance Criteria:**
+
+**Given** I am on the onboarding screen
+**When** I select my preferred notification time
+**Then** The time is saved to my user profile
+**And** A permission prompt requests notification access (browser/device)
+**And** If permission denied, I can still use the app
+**And** I can skip this step and configure later in settings
+**And** A time picker shows hour options in 12-hour format
+
+**Prerequisites:** Story 6.3 (welcome screen - deferred)
+
+**Technical Notes:** Use Tamagui Select or custom time picker. Save preference to `users` table (`notification_time` column). Request notification permission with browser Notification API. Handle permission states (granted, denied, default). Link to settings for future changes. Mark this story as deferred unless onboarding is pulled into MVP scope.
+
+---
+
 ## Epic Breakdown Summary
 
-This epic breakdown decomposes the eql-ui PRD into 5 epics containing 55 implementation-ready user stories:
+This epic breakdown decomposes the eql-ui PRD into 6 epics containing 48 implementation-ready user stories:
 
-- **Epic 1: Project Foundation & Infrastructure** - 7 stories
-- **Epic 2: User Authentication & Onboarding** - 6 stories
+- **Epic 1: Project Foundation & Infrastructure** - 8 stories
+- **Epic 2: User Authentication & Onboarding** - 4 stories
 - **Epic 3: Lesson Engine & Content Delivery** - 12 stories
 - **Epic 4: Progress, Navigation & Engagement** - 10 stories
 - **Epic 5: Real-World Practice & Homework** - 10 stories
+- **Epic 6: MVP Release Readiness & Final Touches** - 4 stories
 
 All stories follow BDD-style acceptance criteria (Given/When/Then format), include prerequisite dependencies, and provide technical implementation guidance. Stories are vertically sliced, sequentially ordered, and sized for single-session completion by development agents.
 
@@ -1088,4 +1160,3 @@ All stories follow BDD-style acceptance criteria (Given/When/Then format), inclu
 ---
 
 _For implementation: Use the `create-story` workflow to generate individual story implementation plans from this epic breakdown._
-

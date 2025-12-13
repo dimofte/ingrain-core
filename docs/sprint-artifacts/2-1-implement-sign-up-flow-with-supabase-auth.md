@@ -34,7 +34,7 @@ So that I can save my progress and access the app across sessions.
 
 5. **Given** I am logged in after signup
    **When** I am redirected
-   **Then** I am redirected to the onboarding welcome screen
+   **Then** I am redirected to the dashboard
 
 6. **Given** I enter invalid data
    **When** I submit the form
@@ -53,7 +53,6 @@ So that I can save my progress and access the app across sessions.
 | Password confirmation | Done | Checks passwords match |
 | Min 8 char validation | Done | Client-side check |
 | Supabase `signUp()` call | Done | Using `supabase.auth.signUp()` |
-| Redirect to onboarding | Done | `router.replace('/(auth)/onboarding')` |
 | Database trigger | Done | `handle_new_user()` creates user profile |
 | Streaks initialization | Done | Trigger also creates `user_streaks` row |
 | Error display | Done | Shows `authError.message` |
@@ -66,6 +65,7 @@ So that I can save my progress and access the app across sessions.
 | Add password visibility toggle | Should | UX improvement per architecture |
 | Add loading skeleton | Should | Per architecture patterns |
 | Improve error messages | Should | Map Supabase errors to user-friendly text |
+| Update post-signup redirect to dashboard | Must | Onboarding screen is deferred |
 | Add E2E test | Must | Per architecture testing requirements |
 | Add unit test | Should | Test form validation logic |
 
@@ -90,12 +90,16 @@ So that I can save my progress and access the app across sessions.
   - [ ] 3.2 Show Spinner component in button during loading
   - [ ] 3.3 Prevent double-submission
 
-- [ ] **Task 4: Add Tests** (AC: all)
-  - [ ] 4.1 Create `app/(auth)/signup.test.tsx` unit test
-  - [ ] 4.2 Test form validation (empty fields, password mismatch, short password)
-  - [ ] 4.3 Create `e2e/tests/auth/signup.spec.ts` E2E test
-  - [ ] 4.4 Test successful signup flow
-  - [ ] 4.5 Test error scenarios
+- [ ] **Task 4: Redirect to Dashboard After Signup** (AC: #5)
+  - [ ] 4.1 Replace `router.replace('/(auth)/onboarding')` with `router.replace('/(tabs)')`
+  - [ ] 4.2 Ensure this aligns with auth guard behavior on app start
+
+- [ ] **Task 5: Add Tests** (AC: all)
+  - [ ] 5.1 Create `app/(auth)/signup.test.tsx` unit test
+  - [ ] 5.2 Test form validation (empty fields, password mismatch, short password)
+  - [ ] 5.3 Create `e2e/tests/auth/signup.spec.ts` E2E test
+  - [ ] 5.4 Test successful signup flow
+  - [ ] 5.5 Test error scenarios
 
 ---
 
@@ -109,10 +113,10 @@ So that I can save my progress and access the app across sessions.
 - [Source: docs/project-context.md#Loading-States] - Standard loading components
 
 **Existing Implementation Analysis:**
-The signup flow is 90% complete. The core functionality works:
-- Form submits to Supabase
-- Database trigger creates user profile and streaks
-- Redirects to onboarding on success
+	The signup flow is 90% complete. The core functionality works:
+	- Form submits to Supabase
+	- Database trigger creates user profile and streaks
+	- Redirect behavior needs updating now that onboarding is deferred
 
 ### Technical Requirements
 
@@ -170,8 +174,8 @@ test.describe('Sign Up', () => {
     await page.fill('[data-testid="confirm-password-input"]', 'testpassword123');
     await page.click('[data-testid="signup-button"]');
 
-    // Should redirect to onboarding
-    await expect(page).toHaveURL(/.*onboarding/);
+	    // Should redirect to dashboard
+	    await expect(page).toHaveURL(/.*\\(tabs\\).*/);
   });
 
   test('shows error for mismatched passwords', async ({ page }) => {
@@ -202,7 +206,7 @@ app/(auth)/
 ├── signup.tsx          # Already exists - needs minor updates
 ├── signup.test.tsx     # To be created
 ├── login.tsx           # Already exists
-├── onboarding.tsx      # Already exists
+├── onboarding.tsx      # Exists, but onboarding story is deferred
 └── _layout.tsx         # Already exists
 
 e2e/tests/auth/

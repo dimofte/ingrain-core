@@ -5,7 +5,7 @@
 *   **Global State Management**: Zustand
 *   **Lesson Content Schema**: Hybrid (DB-first with aggressive caching)
 **Important Decisions (Shape Architecture):**
-*   **Testing Strategy**: Jest + React Native Testing Library (Unit/Integration focus)
+*   **Testing Strategy**: Playwright E2E (Primary) + Jest + React Native Testing Library (unit testing only business logic and utility functions)
 *   **Analytics**: PostHog (Privacy-friendly, works with Expo)
 **Deferred Decisions (Post-MVP):**
 *   **Advanced Gamification Engine**: Simple streaks for MVP, complex rules engine later.
@@ -120,8 +120,10 @@
   /integration          # Multi-component flow tests
 ```
 **Test Location:**
-*   **Unit Tests**: Co-located `ComponentName.test.tsx` next to `ComponentName.tsx`
+*   **Unit Tests**: Co-located `Filename.test.ts` for logic/utils ONLY. No component unit tests.
 *   **Integration Tests**: `__tests__/integration/` for multi-component flows (e.g., Lesson Engine flow)
+*   **E2E Tests**: `/e2e/tests/` using Playwright (Preferred, main testing method).
+
 ### Format Patterns
 **API Response Format (Edge Functions):**
 ```typescript
@@ -188,8 +190,8 @@ export const queryKeys = {
 **All AI Agents MUST:**
 1.  Follow the naming conventions above without deviation
 2.  Place new components in `/components/ui` or `/components/domain` appropriately
-3.  Create unit tests co-located with components (`*.test.tsx`)
-4.  Create integration tests in `__tests__/integration/` for multi-step flows
+3.  Create E2E tests in `/e2e/tests/` for new features (primary testing strategy)
+4.  Do NOT write unit tests for components unless asked.
 5.  Use the `queryKeys` factory for ALL React Query keys
 6.  Use the standard loading components (`LoadingSkeleton`, `Spinner`, `EmptyState`)
 7.  Use the standard API response wrapper format in all Edge Functions
@@ -632,9 +634,9 @@ test.describe('Lesson Engine', () => {
 - [x] Integration points mapped
 - [x] E2E test structure defined
 **✅ Testing Strategy**
-- [x] Unit tests: Jest + React Native Testing Library
+- [x] Unit tests: Jest (Business Logic Only)
 - [x] Integration tests: `__tests__/integration/`
-- [x] E2E tests (Web): Playwright (MVP)
+- [x] E2E tests (Web): Playwright (Primary testing method)
 - [x] E2E tests (Mobile): Maestro (post-MVP)
 - [x] CI pipeline: GitHub Actions with Playwright
 ---

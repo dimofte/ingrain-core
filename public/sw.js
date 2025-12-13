@@ -43,21 +43,17 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 </html>`;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS)));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
       )
-    )
   );
   self.clients.claim();
 });
@@ -76,7 +72,7 @@ self.addEventListener('fetch', (event) => {
           // Try network first
           const networkResponse = await fetch(event.request);
           return networkResponse;
-        } catch (error) {
+        } catch (_error) {
           // Network failed, return offline page from cache
           const cache = await caches.open(CACHE_NAME);
           const cachedResponse = await cache.match(OFFLINE_URL);
@@ -108,7 +104,7 @@ self.addEventListener('fetch', (event) => {
           cache.put(event.request, networkResponse.clone());
         }
         return networkResponse;
-      } catch (error) {
+      } catch (_error) {
         // Return empty response for failed asset requests
         return new Response('', { status: 503 });
       }

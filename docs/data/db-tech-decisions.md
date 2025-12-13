@@ -775,3 +775,60 @@ user_homework (
 - Suggestions query no longer needs RPC — use direct Supabase client query
 
 ---
+
+## TD-DB-003: Localization Strategy for DB-Backed Content
+
+**Date:** 2025-12-12
+**Status:** Approved
+**Participants:** Winston (Architect), Mary (Analyst), John (PM), Amelia (Dev)
+
+### Context
+
+The product will need multi-language support (i18n/l10n) in the future. For the next ~year, the app will run in English only, but we want to minimize future development effort by:
+
+- Avoiding premature schema changes in the MVP
+- Keeping a clean boundary between UI copy (app-owned) and content (DB-owned)
+- Ensuring the app can later request localized content without widespread refactors
+
+We also expect future user-generated content (e.g., notes), which should remain stored and displayed “as written” (no automatic translation of user content).
+
+### Decision
+
+**MVP (English-only): Keep current schema as canonical English**
+
+- Treat all existing DB-backed text fields as canonical `en` content.
+- Do not add translation tables or locale columns in Epic 1 / MVP.
+- Add frontend i18n plumbing for UI copy (labels, buttons, errors) immediately, but continue to read DB content as English.
+
+**Future (multi-language): Add translation tables + localized read surface with fallback**
+
+When additional languages are introduced:
+
+- Add per-entity translation tables (e.g., `{entity}_translations`) keyed by `(entity_id, locale)` and containing translated fields.
+- Provide a stable localized read surface (Postgres views and/or RPC functions) that resolves translated fields for a requested `locale` with fallback to base English content.
+- Keep base tables as the canonical English source; do not overwrite base text with translations.
+
+**User-generated content (future): store as written**
+
+- User-generated text (e.g., notes) remains stored and displayed as-authored.
+- When notes are introduced, store an explicit `language_code` (or equivalent) on the note at creation time for display/UX purposes, without translating/mutating the original content.
+
+### Rationale
+
+1. **Zero schema churn in MVP**: avoids migrations, backfills, and query complexity while we are English-only.
+2. **Minimize future app refactors**: a localized read surface keeps UI code stable when DB translations are introduced.
+3. **Clear ownership boundary**: UI copy stays in the app i18n system; product content stays DB-owned and becomes localized later.
+4. **Preserve user intent**: user-generated notes should not be translated automatically, preventing semantic drift and trust issues.
+
+### Trade-offs Accepted
+
+- **Short-term limitation**: DB content cannot be localized until translation tables/read surface are added.
+- **Later work required**: adding localized views/RPC and translation tables is a non-trivial project, but it is intentionally deferred until needed.
+
+### Implementation Notes
+
+- When introducing translations, standardize locale strings (e.g., `en`, `es`, `pt-BR`) and enforce uniqueness: `UNIQUE(entity_id, locale)`.
+- Prefer a consistent fallback rule: `requested locale → base en`.
+- For JSONB content (e.g., `screens.content`), translations should mirror the JSON shape and only replace human-readable strings; consider storing the translated JSONB payload in the translation table.
+
+---

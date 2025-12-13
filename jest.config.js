@@ -1,7 +1,8 @@
 module.exports = {
-    preset: 'jest-expo',
-    transform: {
-        '^.+\\.[jt]sx?$': 'babel-jest',
-    },
-    transformIgnorePatterns: [],
+  preset: 'jest-expo',
+  transform: {
+    '^.+\\.[jt]sx?$': 'babel-jest',
+  },
+  transformIgnorePatterns: [],
+  testPathIgnorePatterns: ['/e2e/'],
 };

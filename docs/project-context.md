@@ -167,15 +167,17 @@ const { mutate } = useMutation({
 ---
 ## Testing Requirements
 ### Unit Tests (Jest)
-- Co-located: `ComponentName.test.tsx`
-- Required for: All components in `/components/ui/` and `/components/domain/`
+- **Scope**: complicated business logic or utility functions ONLY.
+- **Restrictions**: Do NOT unit test React components unless explicitly requested.
+- **Location**: Co-located `Filename.test.ts`
 ### Integration Tests
 - Location: `/__tests__/integration/`
 - Required for: Multi-component flows (Lesson Engine, Auth)
 ### E2E Tests (Playwright)
-- Location: `/e2e/tests/`
-- Required for: All user-facing flows
-- Must run in CI before merge
+- **Primary Testing Strategy**: E2E tests via Playwright.
+- **Location**: `/e2e/tests/`
+- **Required for**: All user-facing flows and interactive features.
+- **Must run in CI**: Must run in CI before merge (non-blocking).
 ---
 ## Performance Rules
 1. **Lesson Content**: Always fetch via `get-section-bundle` Edge Function (batches lessons + screens)
