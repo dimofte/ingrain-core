@@ -1,0 +1,73 @@
+<!--
+SYNC IMPACT REPORT
+==================
+Version change: 1.0.0 → 1.1.0 (DRY refactor)
+Modified principles: None (content unchanged)
+Structural change: Constitution is now a light proxy to `docs/project-context.md`
+-->
+
+# EQL Constitution
+
+This Constitution is intentionally minimal: it defines the project's 5 non-negotiable principles.
+
+For all detailed implementation rules, patterns, conventions, and examples, treat `docs/project-context.md` as the source of truth.
+
+## Core Principles
+
+### I. E2E Testing First
+
+Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/e2e/tests/` before it can be considered complete.
+
+**Rationale**: E2E tests provide the highest confidence that user flows work correctly across the entire stack.
+
+See [docs/project-context.md](../../docs/project-context.md) → `Testing Requirements`.
+
+### II. Query Key Factory 
+
+ALL TanStack Query keys MUST use the `queryKeys` factory from `@/lib/queryKeys`. Hand-written query key arrays are forbidden.
+
+**Rationale**: Cache invalidation bugs are extremely difficult to debug. The factory pattern ensures consistent cache keys across the codebase and prevents cache miss issues.
+
+See [docs/project-context.md](../../docs/project-context.md) → `Critical Implementation Rules` → `Query Keys: ALWAYS Use Factory`.
+
+### III. Offline-First Architecture
+
+The application MUST function offline for read operations and queue writes for later sync.
+
+**Rationale**: Users may learn in environments with poor connectivity (commute, planes, rural areas). The app must not block learning due to network issues.
+
+See [docs/project-context.md](../../docs/project-context.md) → `Anti-Patterns to Avoid` → `Forgetting Offline Queue`.
+
+### IV. Component Boundary Separation
+
+Components MUST respect the project's placement rules and import boundaries.
+
+**Rationale**: Clear boundaries prevent spaghetti dependencies and make code easier to test, refactor, and reason about.
+
+See [docs/project-context.md](../../docs/project-context.md) → `Critical Implementation Rules` → `Component Placement` and `Quick Reference: Imports`.
+
+### V. Consistent Loading States
+
+ALL loading states MUST use standard components: `<LoadingSkeleton />`, `<Spinner />`, `<EmptyState />`. Custom loading UI is forbidden.
+
+**Rationale**: Consistent loading states improve perceived performance and reduce visual jank. Users learn to recognize loading patterns, improving UX.
+
+See [docs/project-context.md](../../docs/project-context.md) → `Critical Implementation Rules` → `Loading States: Use Standard Components`.
+
+## How To Use This Document
+
+Use this file as a quick index of non-negotiable principles. For everything else, go to the primary docs:
+
+- **Project Context** (`docs/project-context.md`) — primary source of truth for implementation rules
+- **Architecture** (`docs/architecture.md`) — architectural decisions and rationale
+- **Feature Specs** (`specs/{epic}/`) — per-epic requirements and plans
+
+In case of conflict:
+- A Constitution principle overrides everything.
+- For non-principle implementation rules, `docs/project-context.md` is authoritative.
+
+## Change Process
+
+To change implementation rules/patterns, update `docs/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
+
+**Version**: 1.1.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-14
