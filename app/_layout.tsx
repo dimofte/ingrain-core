@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { TamaguiProvider, Theme } from 'tamagui';
 import { StatusBar } from 'expo-status-bar';
+import * as WebBrowser from 'expo-web-browser';
 
 import tamaguiConfig from '../tamagui.config';
 import { AppQueryProvider } from '../lib/queryClient';
@@ -10,6 +11,9 @@ import { useAuthStore } from '../stores/useAuthStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { supabase } from '../lib/supabase';
 import '@/lib/i18n'; // Initialize i18n at startup
+
+// Complete OAuth session on web (must be called at module level)
+WebBrowser.maybeCompleteAuthSession();
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const segments = useSegments();

@@ -7,10 +7,12 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: [['html', { open: 'never' }]],
+  globalSetup: require.resolve('./global-setup'),
   use: {
     baseURL: 'http://localhost:8081',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    storageState: '.auth/storageState.json',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

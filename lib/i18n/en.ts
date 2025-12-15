@@ -4,6 +4,16 @@
  */
 export const en = {
   translation: {
+    // Auth - Social Auth
+    'auth.continueWithGoogle': 'Continue with Google',
+    'auth.continueWithApple': 'Continue with Apple',
+    'auth.continueWith': 'Continue with {{provider}}',
+    'auth.error.providerMismatch':
+      'No account found with this provider. Please use the provider you originally signed up with.',
+    'auth.error.oauthCancelled': 'Sign in was cancelled',
+    'auth.error.oauthFailed': 'Sign in failed. Please try again.',
+    'auth.error.sessionExpired': 'Your session has expired. Please sign in again.',
+
     // Auth - Login Screen
     'auth.login.title': 'Welcome Back',
     'auth.login.email.placeholder': 'Email',
