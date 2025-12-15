@@ -10,6 +10,7 @@ export const en = {
     'auth.login.password.placeholder': 'Password',
     'auth.login.button': 'Log In',
     'auth.login.error.invalid': 'Invalid email or password',
+    'auth.login.error.fields': 'Please enter your email and password',
     'auth.login.error.generic': 'Login failed. Please try again.',
     'auth.login.signup.prompt': "Don't have an account?",
     'auth.login.signup.link': 'Sign Up',

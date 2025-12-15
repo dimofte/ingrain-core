@@ -9,7 +9,7 @@ import { AppQueryProvider } from '../lib/queryClient';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { supabase } from '../lib/supabase';
-import '../lib/i18n'; // Initialize i18n at startup
+import '@/lib/i18n'; // Initialize i18n at startup
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const segments = useSegments();

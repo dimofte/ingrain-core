@@ -46,7 +46,7 @@ development_status:
   1-5-set-up-basic-routing-with-expo-router: done
   1-6-configure-pwa-basics: done
   1-7-set-up-development-and-deployment-pipeline: done
-  1-8-add-frontend-i18n-plumbing-english-only: review
+  1-8-add-frontend-i18n-plumbing-english-only: done
   epic-1-retrospective: optional
 
   # Epic 2: User Authentication & Onboarding

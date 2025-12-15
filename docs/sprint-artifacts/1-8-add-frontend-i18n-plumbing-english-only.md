@@ -1,6 +1,6 @@
 # Story 1.8: Add Frontend i18n Plumbing (English-Only)
 
-Status: Ready for Review
+Status: done
 Epic: 1 - Project Foundation & Infrastructure
 Story Key: 1-8-add-frontend-i18n-plumbing-english-only
 Prerequisites: Story 1.5 (routing)
@@ -194,7 +194,10 @@ GPT-5.2 (Codex CLI)
 - Added comprehensive unit tests for i18n (6 test cases, all passing).
 - All existing tests pass (30 tests in 9 suites).
 - TypeScript compilation successful with no errors.
-- Code formatted and linting passed (1 informational warning about i18next exports, safe to ignore).
+- Standardized i18n imports and removed local `useTranslation` re-export.
+- Mapped signup auth errors to translated strings (no raw Supabase messages).
+- Added `accessibilityLabel` to interactive auth UI elements.
+- Code formatted and linting passed.
 
 ### File List
 
@@ -207,4 +210,7 @@ GPT-5.2 (Codex CLI)
   - `app/(auth)/login.tsx` - Migrated UI strings to t()
   - `app/(auth)/signup.tsx` - Migrated UI strings to t()
   - `app/(auth)/onboarding.tsx` - Migrated UI strings to t()
+  - `docs/sprint-artifacts/1-8-add-frontend-i18n-plumbing-english-only.md` - Updated story status and record
+  - `docs/sprint-artifacts/sprint-status.yaml` - Marked story as done
   - `package.json` - Added i18next and react-i18next dependencies
+  - `pnpm-lock.yaml` - Updated lockfile for new dependencies

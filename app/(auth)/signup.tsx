@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { YStack, XStack, Text, Input, Button, H1 } from 'tamagui';
 import { Link, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
-import { useTranslation } from '@/lib/i18n';
+import { useTranslation } from 'react-i18next';
 
 export default function SignupScreen() {
   const { t } = useTranslation();
@@ -40,7 +40,17 @@ export default function SignupScreen() {
     setLoading(false);
 
     if (authError) {
-      setError(authError.message);
+      if (authError.code === 'user_already_exists' || authError.code === 'email_exists') {
+        setError(t('auth.signup.error.exists'));
+        return;
+      }
+
+      if (authError.code === 'weak_password') {
+        setError(t('auth.signup.error.weak'));
+        return;
+      }
+
+      setError(t('auth.signup.error.generic'));
       return;
     }
 
@@ -57,6 +67,7 @@ export default function SignupScreen() {
       <YStack gap="$3">
         <Input
           placeholder={t('auth.signup.email.placeholder')}
+          accessibilityLabel={t('auth.signup.email.placeholder')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -66,6 +77,7 @@ export default function SignupScreen() {
 
         <Input
           placeholder={t('auth.signup.password.placeholder')}
+          accessibilityLabel={t('auth.signup.password.placeholder')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -74,6 +86,7 @@ export default function SignupScreen() {
 
         <Input
           placeholder={t('auth.signup.confirmPassword.placeholder')}
+          accessibilityLabel={t('auth.signup.confirmPassword.placeholder')}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           secureTextEntry
@@ -88,6 +101,7 @@ export default function SignupScreen() {
 
         <Button
           onPress={handleSignup}
+          accessibilityLabel={loading ? t('auth.signup.button.loading') : t('auth.signup.button')}
           disabled={loading}
           backgroundColor="$primary"
           color="white"
@@ -99,7 +113,10 @@ export default function SignupScreen() {
       <XStack justifyContent="center" gap="$2" marginTop="$4">
         <Text color="$textMuted">{t('auth.signup.login.prompt')}</Text>
         <Link href="/(auth)/login" asChild>
-          <Text color="$primary" pressStyle={{ opacity: 0.7 }}>
+          <Text
+            color="$primary"
+            accessibilityLabel={t('auth.signup.login.link')}
+            pressStyle={{ opacity: 0.7 }}>
             {t('auth.signup.login.link')}
           </Text>
         </Link>

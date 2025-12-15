@@ -1,7 +1,7 @@
 import { YStack, Text, Button, H1, H3, Paragraph } from 'tamagui';
 import { useRouter } from 'expo-router';
 import { useSettingsStore } from '@/stores/useSettingsStore';
-import { useTranslation } from '@/lib/i18n';
+import { useTranslation } from 'react-i18next';
 
 export default function OnboardingScreen() {
   const { t } = useTranslation();
@@ -44,6 +44,7 @@ export default function OnboardingScreen() {
 
       <Button
         onPress={handleStart}
+        accessibilityLabel={t('auth.onboarding.button')}
         size="$5"
         backgroundColor="$primary"
         color="white"

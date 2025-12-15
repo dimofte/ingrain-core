@@ -3,7 +3,7 @@ import { YStack, XStack, Text, Input, Button, H1 } from 'tamagui';
 import { Link } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { useTranslation } from '@/lib/i18n';
+import { useTranslation } from 'react-i18next';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -16,7 +16,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      setError(t('auth.login.error.generic'));
+      setError(t('auth.login.error.fields'));
       return;
     }
 
@@ -48,6 +48,7 @@ export default function LoginScreen() {
       <YStack gap="$3">
         <Input
           placeholder={t('auth.login.email.placeholder')}
+          accessibilityLabel={t('auth.login.email.placeholder')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -57,6 +58,7 @@ export default function LoginScreen() {
 
         <Input
           placeholder={t('auth.login.password.placeholder')}
+          accessibilityLabel={t('auth.login.password.placeholder')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -71,6 +73,7 @@ export default function LoginScreen() {
 
         <Button
           onPress={handleLogin}
+          accessibilityLabel={loading ? t('ui.loading') : t('auth.login.button')}
           disabled={loading}
           backgroundColor="$primary"
           color="white"
@@ -82,7 +85,10 @@ export default function LoginScreen() {
       <XStack justifyContent="center" gap="$2" marginTop="$4">
         <Text color="$textMuted">{t('auth.login.signup.prompt')}</Text>
         <Link href="/(auth)/signup" asChild>
-          <Text color="$primary" pressStyle={{ opacity: 0.7 }}>
+          <Text
+            color="$primary"
+            accessibilityLabel={t('auth.login.signup.link')}
+            pressStyle={{ opacity: 0.7 }}>
             {t('auth.login.signup.link')}
           </Text>
         </Link>

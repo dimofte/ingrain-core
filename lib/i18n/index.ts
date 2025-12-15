@@ -2,11 +2,13 @@
  * i18n initialization module
  * Configures i18next for Expo (native + web) with English baseline
  */
-import i18n from 'i18next';
+import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { en } from './en';
 
-i18n
+const i18nInstance = i18next;
+
+i18nInstance
   .use(initReactI18next)
   .init({
     resources: {
@@ -26,5 +28,4 @@ i18n
     console.error('i18n initialization failed:', error);
   });
 
-export { i18n };
-export { useTranslation } from 'react-i18next';
+export const i18n = i18nInstance;
