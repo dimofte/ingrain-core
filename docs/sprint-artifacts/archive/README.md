@@ -1,0 +1,1 @@
+This directory contains specs for stories from Epic 1, fully implemented.
