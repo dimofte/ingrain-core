@@ -12,6 +12,8 @@ This Constitution is intentionally minimal: it defines the project's 5 non-negot
 
 For all detailed implementation rules, patterns, conventions, and examples, treat `docs/project-context.md` as the source of truth.
 
+For external library/framework APIs and best practices, use Context7 as the documentation source (see `docs/project-context.md`).
+
 ## Core Principles
 
 ### I. E2E Testing First

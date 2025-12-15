@@ -7,6 +7,19 @@ architecture_doc: './architecture.md'
 # Project Context for AI Agents
 _This file contains critical rules and patterns that AI agents must follow when implementing code in this project. Focus on unobvious details that agents might otherwise miss._
 ---
+## Context7 (Required for Technical Work)
+For any technical work that involves external libraries/frameworks (planning, implementation, debugging, or technical decisions), use **Context7** to consult up-to-date documentation instead of relying on memory or guesswork.
+
+**Rules**
+- Prefer Context7 docs over model memory for API shapes, options, and behavior.
+- If docs are unavailable/ambiguous, explicitly state assumptions and choose the safest, most conventional approach.
+- If Context7 guidance conflicts with this document, follow this document (and then reconcile/update docs as needed).
+
+**Operational workflow**
+1. Resolve the library: `resolve-library-id` (e.g. Expo, React Native, Tamagui, Supabase, TanStack Query, Zustand, Playwright).
+2. Read docs: `get-library-docs` with an explicit `topic` (use `mode=code` for APIs/examples, `mode=info` for concepts).
+3. Apply decisions/changes with the doc constraints in mind (versions, deprecations, recommended patterns).
+
 ## Technology Stack & Versions
 | Technology | Version | Notes |
 |------------|---------|-------|
@@ -211,6 +224,7 @@ import type { Lesson, Screen } from '@/types/lesson'
 ```
 ---
 ## When in Doubt
-1. **Check `architecture.md`** for detailed decisions and rationale
-2. **Follow existing patterns** in the codebase
-3. **Ask** rather than assume
+1. **Use Context7** to verify APIs/patterns against current docs
+2. **Check `architecture.md`** for detailed decisions and rationale
+3. **Follow existing patterns** in the codebase
+4. **Ask** rather than assume
