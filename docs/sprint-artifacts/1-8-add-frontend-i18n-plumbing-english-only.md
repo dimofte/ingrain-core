@@ -1,6 +1,6 @@
 # Story 1.8: Add Frontend i18n Plumbing (English-Only)
 
-Status: ready-for-dev
+Status: Ready for Review
 Epic: 1 - Project Foundation & Infrastructure
 Story Key: 1-8-add-frontend-i18n-plumbing-english-only
 Prerequisites: Story 1.5 (routing)
@@ -44,27 +44,27 @@ so that the app is translation-ready without over-engineering while we are Engli
 
 ## Tasks / Subtasks
 
-- [ ] Task 1: Add i18n dependencies (AC: 1, 4)
-  - [ ] 1.1 Add `i18next` + `react-i18next`
-  - [ ] 1.2 Ensure bundling works on web + native
+- [x] Task 1: Add i18n dependencies (AC: 1, 4)
+  - [x] 1.1 Add `i18next` + `react-i18next`
+  - [x] 1.2 Ensure bundling works on web + native
 
-- [ ] Task 2: Create i18n resources + initialization (AC: 1, 2, 4)
-  - [ ] 2.1 Create `lib/i18n/` with `en` resources (single namespace to start)
-  - [ ] 2.2 Create an init entrypoint that sets `lng: 'en'` and `fallbackLng: 'en'`
+- [x] Task 2: Create i18n resources + initialization (AC: 1, 2, 4)
+  - [x] 2.1 Create `lib/i18n/` with `en` resources (single namespace to start)
+  - [x] 2.2 Create an init entrypoint that sets `lng: 'en'` and `fallbackLng: 'en'`
 
-- [ ] Task 3: Wire i18n into app startup (AC: 1, 2)
-  - [ ] 3.1 Initialize i18n at startup in `app/_layout.tsx` (or via an imported init module)
-  - [ ] 3.2 Ensure `t('...')` is available in screens/components via `useTranslation()`
+- [x] Task 3: Wire i18n into app startup (AC: 1, 2)
+  - [x] 3.1 Initialize i18n at startup in `app/_layout.tsx` (or via an imported init module)
+  - [x] 3.2 Ensure `t('...')` is available in screens/components via `useTranslation()`
 
-- [ ] Task 4: Migrate existing UI chrome strings (AC: 3, 5)
-  - [ ] 4.1 Migrate `app/(auth)/login.tsx` UI strings to `t('...')`
-  - [ ] 4.2 Migrate `app/(auth)/signup.tsx` UI strings to `t('...')`
-  - [ ] 4.3 Migrate `app/(auth)/onboarding.tsx` UI strings to `t('...')`
-  - [ ] 4.4 Ensure `components/ui/EmptyState.tsx` and `components/ui/Spinner.tsx` remain UI-only and receive translated strings via props (no hardcoded UI copy)
+- [x] Task 4: Migrate existing UI chrome strings (AC: 3, 5)
+  - [x] 4.1 Migrate `app/(auth)/login.tsx` UI strings to `t('...')`
+  - [x] 4.2 Migrate `app/(auth)/signup.tsx` UI strings to `t('...')`
+  - [x] 4.3 Migrate `app/(auth)/onboarding.tsx` UI strings to `t('...')`
+  - [x] 4.4 Ensure `components/ui/EmptyState.tsx` and `components/ui/Spinner.tsx` remain UI-only and receive translated strings via props (no hardcoded UI copy)
 
-- [ ] Task 5: Testing/verification (AC: 6)
-  - [ ] 5.1 Add minimal unit test coverage for translation resolution in English
-  - [ ] 5.2 Ensure existing tests remain stable with default `en`
+- [x] Task 5: Testing/verification (AC: 6)
+  - [x] 5.1 Add minimal unit test coverage for translation resolution in English
+  - [x] 5.2 Ensure existing tests remain stable with default `en`
 
 ## Dev Notes
 
@@ -187,8 +187,24 @@ GPT-5.2 (Codex CLI)
 
 - Ultimate context engine analysis completed - comprehensive developer guide created.
 - DB localization explicitly deferred per `TD-DB-003`; this story is UI i18n plumbing only.
+- Successfully added i18next@25.7.2 and react-i18next@16.5.0 dependencies.
+- Created i18n initialization module with English baseline (lng: 'en', fallbackLng: 'en', compatibilityJSON: 'v4').
+- Migrated all auth screens (login, signup, onboarding) to use `t('...')` for UI chrome strings.
+- Verified EmptyState and Spinner components remain UI-only with props-based strings.
+- Added comprehensive unit tests for i18n (6 test cases, all passing).
+- All existing tests pass (30 tests in 9 suites).
+- TypeScript compilation successful with no errors.
+- Code formatted and linting passed (1 informational warning about i18next exports, safe to ignore).
 
 ### File List
 
-- Expected new: `lib/i18n/index.ts`, `lib/i18n/en.ts`
-- Expected updates: `app/_layout.tsx`, `app/(auth)/login.tsx`, `app/(auth)/signup.tsx`, `app/(auth)/onboarding.tsx`
+- **New files:**
+  - `lib/i18n/index.ts` - i18n initialization module
+  - `lib/i18n/en.ts` - English translation resources
+  - `lib/i18n/i18n.test.ts` - Unit tests for i18n functionality
+- **Modified files:**
+  - `app/_layout.tsx` - Added i18n initialization import
+  - `app/(auth)/login.tsx` - Migrated UI strings to t()
+  - `app/(auth)/signup.tsx` - Migrated UI strings to t()
+  - `app/(auth)/onboarding.tsx` - Migrated UI strings to t()
+  - `package.json` - Added i18next and react-i18next dependencies

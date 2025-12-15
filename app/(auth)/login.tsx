@@ -3,8 +3,10 @@ import { YStack, XStack, Text, Input, Button, H1 } from 'tamagui';
 import { Link } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useTranslation } from '@/lib/i18n';
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -14,7 +16,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      setError('Please fill in all fields');
+      setError(t('auth.login.error.generic'));
       return;
     }
 
@@ -29,7 +31,7 @@ export default function LoginScreen() {
     setLoading(false);
 
     if (authError) {
-      setError('Invalid email or password');
+      setError(t('auth.login.error.invalid'));
       return;
     }
 
@@ -40,12 +42,12 @@ export default function LoginScreen() {
   return (
     <YStack flex={1} padding="$6" justifyContent="center" backgroundColor="$background" gap="$4">
       <H1 color="$color" textAlign="center" marginBottom="$4">
-        Welcome to eql
+        {t('auth.login.title')}
       </H1>
 
       <YStack gap="$3">
         <Input
-          placeholder="Email"
+          placeholder={t('auth.login.email.placeholder')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -54,7 +56,7 @@ export default function LoginScreen() {
         />
 
         <Input
-          placeholder="Password"
+          placeholder={t('auth.login.password.placeholder')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -73,15 +75,15 @@ export default function LoginScreen() {
           backgroundColor="$primary"
           color="white"
           data-testid="login-button">
-          {loading ? 'Signing in...' : 'Sign In'}
+          {loading ? t('ui.loading') : t('auth.login.button')}
         </Button>
       </YStack>
 
       <XStack justifyContent="center" gap="$2" marginTop="$4">
-        <Text color="$textMuted">Don&apos;t have an account?</Text>
+        <Text color="$textMuted">{t('auth.login.signup.prompt')}</Text>
         <Link href="/(auth)/signup" asChild>
           <Text color="$primary" pressStyle={{ opacity: 0.7 }}>
-            Sign Up
+            {t('auth.login.signup.link')}
           </Text>
         </Link>
       </XStack>

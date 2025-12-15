@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { YStack, XStack, Text, Input, Button, H1 } from 'tamagui';
 import { Link, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
+import { useTranslation } from '@/lib/i18n';
 
 export default function SignupScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -13,17 +15,17 @@ export default function SignupScreen() {
 
   const handleSignup = async () => {
     if (!email || !password || !confirmPassword) {
-      setError('Please fill in all fields');
+      setError(t('auth.signup.error.fields'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('auth.signup.error.mismatch'));
       return;
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters');
+      setError(t('auth.signup.error.weak'));
       return;
     }
 
@@ -49,12 +51,12 @@ export default function SignupScreen() {
   return (
     <YStack flex={1} padding="$6" justifyContent="center" backgroundColor="$background" gap="$4">
       <H1 color="$color" textAlign="center" marginBottom="$4">
-        Create Account
+        {t('auth.signup.title')}
       </H1>
 
       <YStack gap="$3">
         <Input
-          placeholder="Email"
+          placeholder={t('auth.signup.email.placeholder')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -63,7 +65,7 @@ export default function SignupScreen() {
         />
 
         <Input
-          placeholder="Password (min 8 characters)"
+          placeholder={t('auth.signup.password.placeholder')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -71,7 +73,7 @@ export default function SignupScreen() {
         />
 
         <Input
-          placeholder="Confirm Password"
+          placeholder={t('auth.signup.confirmPassword.placeholder')}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           secureTextEntry
@@ -90,15 +92,15 @@ export default function SignupScreen() {
           backgroundColor="$primary"
           color="white"
           data-testid="signup-button">
-          {loading ? 'Creating account...' : 'Sign Up'}
+          {loading ? t('auth.signup.button.loading') : t('auth.signup.button')}
         </Button>
       </YStack>
 
       <XStack justifyContent="center" gap="$2" marginTop="$4">
-        <Text color="$textMuted">Already have an account?</Text>
+        <Text color="$textMuted">{t('auth.signup.login.prompt')}</Text>
         <Link href="/(auth)/login" asChild>
           <Text color="$primary" pressStyle={{ opacity: 0.7 }}>
-            Sign In
+            {t('auth.signup.login.link')}
           </Text>
         </Link>
       </XStack>
