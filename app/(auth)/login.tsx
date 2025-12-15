@@ -1,42 +1,38 @@
-import { useState } from 'react';
-import { YStack, XStack, Text, Input, Button, H1 } from 'tamagui';
-import { Link } from 'expo-router';
-import { supabase } from '@/lib/supabase';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useState, useEffect } from 'react';
+import { YStack, XStack, Text, H1 } from 'tamagui';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { SocialAuthButton } from '@/components/ui';
+import { startOAuthFlow } from '@/lib/auth/oauth';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const setSession = useAuthStore((s) => s.setSession);
-  const setUser = useAuthStore((s) => s.setUser);
+  const params = useLocalSearchParams<{ error?: string }>();
 
-  const handleLogin = async () => {
-    if (!email || !password) {
-      setError(t('auth.login.error.fields'));
-      return;
+  // Handle provider mismatch error from callback redirect
+  useEffect(() => {
+    if (params.error === 'provider_mismatch') {
+      setError(t('auth.error.providerMismatch'));
     }
+  }, [params.error, t]);
 
-    setLoading(true);
+  const handleOAuthLogin = async (provider: 'google' | 'apple') => {
     setError('');
 
-    const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    const result = await startOAuthFlow({
+      provider,
+      flow: 'login',
     });
 
-    setLoading(false);
-
-    if (authError) {
-      setError(t('auth.login.error.invalid'));
-      return;
+    if (!result.success && result.error) {
+      // Handle specific error cases
+      if (result.error.includes('cancel') || result.error.includes('dismiss')) {
+        setError(t('auth.error.oauthCancelled'));
+      } else {
+        setError(t('auth.error.oauthFailed'));
+      }
     }
-
-    setSession(data.session);
-    setUser(data.user);
   };
 
   return (
@@ -45,41 +41,24 @@ export default function LoginScreen() {
         {t('auth.login.title')}
       </H1>
 
-      <YStack gap="$3">
-        <Input
-          placeholder={t('auth.login.email.placeholder')}
-          accessibilityLabel={t('auth.login.email.placeholder')}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          data-testid="email-input"
+      <YStack gap="$3" maxWidth={400} width="100%" alignSelf="center">
+        <SocialAuthButton
+          provider="google"
+          onPress={() => handleOAuthLogin('google')}
+          testID="google-login-button"
         />
 
-        <Input
-          placeholder={t('auth.login.password.placeholder')}
-          accessibilityLabel={t('auth.login.password.placeholder')}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          data-testid="password-input"
+        <SocialAuthButton
+          provider="apple"
+          onPress={() => handleOAuthLogin('apple')}
+          testID="apple-login-button"
         />
 
         {error ? (
-          <Text color="$error" textAlign="center" data-testid="error-toast">
+          <Text color="$red10" textAlign="center" data-testid="error-message">
             {error}
           </Text>
         ) : null}
-
-        <Button
-          onPress={handleLogin}
-          accessibilityLabel={loading ? t('ui.loading') : t('auth.login.button')}
-          disabled={loading}
-          backgroundColor="$primary"
-          color="white"
-          data-testid="login-button">
-          {loading ? t('ui.loading') : t('auth.login.button')}
-        </Button>
       </YStack>
 
       <XStack justifyContent="center" gap="$2" marginTop="$4">
