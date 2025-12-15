@@ -22,7 +22,7 @@ This document resolves all open technical questions for `specs/002-2-auth/spec.m
 
 ### 2) Deep linking + callback routing
 
-- **Decision**: Add a dedicated Expo Router route for auth callback handling: `app/(auth)/callback.tsx` (or equivalent), which:
+- **Decision**: Add a dedicated Expo Router route for auth callback handling: `app/(auth)/auth/callback.tsx`, which:
   - extracts `code` from the redirect URL,
   - calls `supabase.auth.exchangeCodeForSession(code)`,
   - routes to onboarding or tabs depending on onboarding state.

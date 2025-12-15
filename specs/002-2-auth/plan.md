@@ -118,12 +118,12 @@ None.
 ### UI + Routing
 
 1) Replace email/password screens with social auth UI:
-   - Login + signup screens render Google + Apple buttons (Apple hidden on web).
+   - Login + signup screens render Google + Apple buttons (Apple supported on web).
    - All interactive elements have `data-testid`.
    - Use standard loading components (`Spinner` / `LoadingSkeleton`) during auth.
 
 2) Add auth callback route:
-   - `/(auth)/callback` parses `code` and exchanges via `supabase.auth.exchangeCodeForSession(code)`.
+   - `/auth/callback` parses `code` and exchanges via `supabase.auth.exchangeCodeForSession(code)`.
    - Redirect:
      - new user → onboarding
      - returning user → tabs
