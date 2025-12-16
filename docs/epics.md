@@ -1166,16 +1166,43 @@ So that my profile and associated data are removed when I request it.
 
 ---
 
+### Story 6.6: Set Up and Enable Login with Apple
+
+As a user,
+I want to sign up and log in with Apple,
+So that I can access eql without creating a separate password.
+
+**Acceptance Criteria:**
+
+**Given** Apple login is enabled
+**When** I view the authentication screen
+**Then** I see a "Continue with Apple" option alongside other login methods
+
+**Given** I complete Apple sign-in successfully
+**When** the flow returns to the app
+**Then** I am authenticated and routed into the app
+**And** My session persists after app relaunch
+
+**Given** Apple login is disabled or unavailable
+**When** I view the authentication screen
+**Then** Apple login is hidden or clearly unavailable without breaking other login methods
+
+**Prerequisites:** Core auth flow exists (Epic 2)
+
+**Technical Notes:** Configure Apple as an auth provider, wire up native + web flows as applicable, and gate the UI behind a single "Apple login enabled" switch so it can be disabled safely.
+
+---
+
 ## Epic Breakdown Summary
 
-This epic breakdown decomposes the eql-ui PRD into 6 epics containing 49 implementation-ready user stories:
+This epic breakdown decomposes the eql-ui PRD into 6 epics containing 50 implementation-ready user stories:
 
 - **Epic 1: Project Foundation & Infrastructure** - 8 stories
 - **Epic 2: User Authentication & Onboarding** - 4 stories
 - **Epic 3: Lesson Engine & Content Delivery** - 12 stories
 - **Epic 4: Progress, Navigation & Engagement** - 10 stories
 - **Epic 5: Real-World Practice & Homework** - 10 stories
-- **Epic 6: MVP Release Readiness & Final Touches** - 5 stories
+- **Epic 6: MVP Release Readiness & Final Touches** - 6 stories
 
 All stories follow BDD-style acceptance criteria (Given/When/Then format), include prerequisite dependencies, and provide technical implementation guidance. Stories are vertically sliced, sequentially ordered, and sized for single-session completion by development agents.
 
