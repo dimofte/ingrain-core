@@ -3,6 +3,7 @@ name: E2E Tests
 on:
   pull_request:
     types: [labeled]
+  workflow_dispatch:
 
 jobs:
   e2e:
@@ -35,6 +36,8 @@ jobs:
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
 
       - name: Upload test results
         if: always()

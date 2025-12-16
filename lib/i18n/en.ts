@@ -18,11 +18,14 @@ export const en = {
 
     // Auth - Login Screen
     'auth.login.title': 'Welcome Back',
+    'auth.login.email.placeholder': 'Email',
+    'auth.login.button': 'Log In',
     'auth.login.signup.prompt': "Don't have an account?",
     'auth.login.signup.link': 'Sign Up',
 
     // Auth - Signup Screen
     'auth.signup.title': 'Create Account',
+    'auth.signup.button': 'Sign Up',
     'auth.signup.login.prompt': 'Already have an account?',
     'auth.signup.login.link': 'Sign In',
 

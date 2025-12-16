@@ -4,7 +4,7 @@ test.describe('Provider Mismatch Error', () => {
   test('displays provider mismatch error when redirected from callback', async ({ page }) => {
     // Navigate to login with provider_mismatch error query param
     // This simulates the redirect from the callback route when a provider mismatch is detected
-    await page.goto('/(auth)/login?error=provider_mismatch');
+    await page.goto('/login?error=provider_mismatch');
     await page.waitForLoadState('networkidle');
 
     // Verify the error message is displayed
@@ -18,14 +18,17 @@ test.describe('Provider Mismatch Error', () => {
 
     // Verify login buttons are still visible
     const googleButton = page.getByTestId('google-login-button');
-    const appleButton = page.getByTestId('apple-login-button');
     await expect(googleButton).toBeVisible();
-    await expect(appleButton).toBeVisible();
+    /*
+      TODO - Apple login: Re-enable this expectation once the Apple login button is restored.
+      const appleButton = page.getByTestId('apple-login-button');
+      await expect(appleButton).toBeVisible();
+    */
   });
 
   test('error message is not displayed without error param', async ({ page }) => {
     // Navigate to login without error param
-    await page.goto('/(auth)/login');
+    await page.goto('/login');
     await page.waitForLoadState('networkidle');
 
     await expect(page.getByTestId('error-message')).toHaveCount(0);
@@ -33,7 +36,7 @@ test.describe('Provider Mismatch Error', () => {
 
   test('can attempt login again after provider mismatch error', async ({ page, context }) => {
     // Start with provider mismatch error
-    await page.goto('/(auth)/login?error=provider_mismatch');
+    await page.goto('/login?error=provider_mismatch');
     await page.waitForLoadState('networkidle');
 
     // Verify error is shown
@@ -63,7 +66,7 @@ test.describe('Provider Mismatch Error', () => {
 
   test('navigates to signup from login with error', async ({ page }) => {
     // Start with error displayed
-    await page.goto('/(auth)/login?error=provider_mismatch');
+    await page.goto('/login?error=provider_mismatch');
     await page.waitForLoadState('networkidle');
 
     // Verify error is shown
@@ -80,6 +83,8 @@ test.describe('Provider Mismatch Error', () => {
     await expect(signupTitle).toBeVisible();
 
     // Verify no error on signup page
-    await expect(page.getByTestId('error-message')).toHaveCount(0);
+    // Note: React Navigation stacks can keep previous screens mounted off-screen on web.
+    // `toBeHidden` passes if the element is detached or not visible.
+    await expect(page.getByTestId('error-message')).toBeHidden();
   });
 });

@@ -1,4 +1,4 @@
-import { chromium, FullConfig } from '@playwright/test';
+import { FullConfig } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -19,10 +19,54 @@ async function globalSetup(config: FullConfig) {
   const testEmail = process.env.E2E_TEST_EMAIL;
   const testPassword = process.env.E2E_TEST_PASSWORD;
 
+  const baseURL = (config.projects[0]?.use?.baseURL as string | undefined) || 'http://localhost:8081';
+  const origin = new URL(baseURL).origin;
+
+  const storageStatePath = path.resolve(__dirname, '..', '.auth', 'storageState.json');
+  const storageStateDir = path.dirname(storageStatePath);
+
+  if (!fs.existsSync(storageStateDir)) {
+    fs.mkdirSync(storageStateDir, { recursive: true });
+  }
+
+  const writeStorageState = (authValue: string | null) => {
+    const localStorage: Array<{ name: string; value: string }> = [
+      {
+        name: SETTINGS_STORAGE_KEY,
+        value: JSON.stringify({
+          state: {
+            theme: 'light',
+            notificationsEnabled: false,
+            notificationTime: '09:00',
+            hasCompletedOnboarding: true,
+          },
+          version: 0,
+        }),
+      },
+    ];
+
+    if (authValue) {
+      localStorage.push({ name: SUPABASE_AUTH_STORAGE_KEY, value: authValue });
+    }
+
+    fs.writeFileSync(
+      storageStatePath,
+      JSON.stringify(
+        {
+          cookies: [],
+          origins: [{ origin, localStorage }],
+        },
+        null,
+        2
+      )
+    );
+  };
+
   if (!supabaseUrl || !supabaseAnonKey) {
     console.warn(
       'Warning: SUPABASE_URL or SUPABASE_ANON_KEY not set. Skipping auth setup. Tests requiring auth will fail.'
     );
+    writeStorageState(null);
     return;
   }
 
@@ -30,6 +74,7 @@ async function globalSetup(config: FullConfig) {
     console.warn(
       'Warning: E2E_TEST_EMAIL or E2E_TEST_PASSWORD not set. Skipping auth setup. Tests requiring auth will fail.'
     );
+    writeStorageState(null);
     return;
   }
 
@@ -55,64 +100,16 @@ async function globalSetup(config: FullConfig) {
 
   console.log('Test user authenticated successfully');
 
-  // Create browser context and inject auth state
-  const browser = await chromium.launch();
-  const context = await browser.newContext();
-  const page = await context.newPage();
+  const authData = {
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+    expires_at: data.session.expires_at,
+    expires_in: data.session.expires_in,
+    token_type: data.session.token_type,
+    user: data.session.user,
+  };
 
-  // Navigate to the app to ensure localStorage is available
-  const baseURL = config.projects[0]?.use?.baseURL || 'http://localhost:8081';
-  await page.goto(baseURL);
-
-  // Inject the Supabase auth token into localStorage
-  await page.evaluate(
-    ({ session, storageKey }) => {
-      const authData = {
-        access_token: session.access_token,
-        refresh_token: session.refresh_token,
-        expires_at: session.expires_at,
-        expires_in: session.expires_in,
-        token_type: session.token_type,
-        user: session.user,
-      };
-
-      window.localStorage.setItem(storageKey, JSON.stringify(authData));
-    },
-    {
-      session: data.session,
-      storageKey: SUPABASE_AUTH_STORAGE_KEY,
-    }
-  );
-
-  // Ensure tests that require authenticated access to tabs aren't forced into onboarding.
-  await page.evaluate(
-    ({ settingsKey }) => {
-      const persisted = {
-        state: {
-          theme: 'light',
-          notificationsEnabled: false,
-          notificationTime: '09:00',
-          hasCompletedOnboarding: true,
-        },
-        version: 0,
-      };
-
-      window.localStorage.setItem(settingsKey, JSON.stringify(persisted));
-    },
-    { settingsKey: SETTINGS_STORAGE_KEY }
-  );
-
-  // Save storage state
-  const storageStatePath = path.join(__dirname, '.auth', 'storageState.json');
-  const storageStateDir = path.dirname(storageStatePath);
-
-  // Ensure .auth directory exists
-  if (!fs.existsSync(storageStateDir)) {
-    fs.mkdirSync(storageStateDir, { recursive: true });
-  }
-
-  await context.storageState({ path: storageStatePath });
-  await browser.close();
+  writeStorageState(JSON.stringify(authData));
 
   console.log(`Storage state saved to ${storageStatePath}`);
 }

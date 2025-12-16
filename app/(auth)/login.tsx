@@ -17,7 +17,7 @@ export default function LoginScreen() {
     }
   }, [params.error, t]);
 
-  const handleOAuthLogin = async (provider: 'google' | 'apple') => {
+  const handleOAuthLogin = async (provider: 'google' /* | 'apple' */) => {
     setError('');
 
     const result = await startOAuthFlow({
@@ -48,11 +48,14 @@ export default function LoginScreen() {
           testID="google-login-button"
         />
 
-        <SocialAuthButton
-          provider="apple"
-          onPress={() => handleOAuthLogin('apple')}
-          testID="apple-login-button"
-        />
+        {/*
+          TODO - Apple login: Re-enable once Apple Developer setup + Supabase Apple provider are ready.
+          <SocialAuthButton
+            provider="apple"
+            onPress={() => handleOAuthLogin('apple')}
+            testID="apple-login-button"
+          />
+        */}
 
         {error ? (
           <Text color="$red10" textAlign="center" data-testid="error-message">

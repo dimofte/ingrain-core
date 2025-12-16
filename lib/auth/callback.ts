@@ -4,7 +4,9 @@ import { exchangeCodeForSession, type OAuthFlow, type OAuthProvider } from '@/li
 type CallbackParams = {
   code?: string;
   flow?: OAuthFlow;
-  provider?: OAuthProvider;
+  // NOTE: Value originates from URL params; validate before treating as an OAuthProvider.
+  // TODO - Apple login: Allow provider=apple when Apple OAuth is re-enabled.
+  provider?: string;
   error?: string;
   error_description?: string;
 };
@@ -91,6 +93,21 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
     return { type: 'error', message: 'Missing flow or provider information' };
   }
 
+  const providerNormalized = normalizeProvider(params.provider);
+  if (!providerNormalized) {
+    return { type: 'error', message: 'Missing flow or provider information' };
+  }
+
+  if (providerNormalized === 'apple') {
+    return { type: 'error', message: 'Apple login is temporarily disabled' };
+  }
+
+  if (providerNormalized !== 'google') {
+    return { type: 'error', message: 'Unsupported OAuth provider' };
+  }
+
+  const provider: OAuthProvider = providerNormalized;
+
   const exchanged = await exchangeCodeForSession(params.code);
   if (!exchanged.success) {
     return { type: 'error', message: exchanged.error || 'Failed to complete authentication' };
@@ -108,7 +125,7 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
   if (params.flow === 'signup') {
     if (user?.id) {
       try {
-        await ensureProfileHasProvider(user.id, params.provider);
+        await ensureProfileHasProvider(user.id, provider);
       } catch {
         // Best-effort; do not block signup redirect on profile update failures.
       }
@@ -119,7 +136,7 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
   // flow === 'login'
   if (user?.id) {
     try {
-      await ensureProfileHasProvider(user.id, params.provider);
+      await ensureProfileHasProvider(user.id, provider);
     } catch {
       // Best-effort; continue login even if profile sync fails.
     }
@@ -127,7 +144,7 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
     const email = user.email?.trim();
     if (email) {
       try {
-        const mismatch = await detectProviderMismatchByEmail(email, params.provider);
+        const mismatch = await detectProviderMismatchByEmail(email, provider);
         if (mismatch) {
           await supabase.auth.signOut();
           return {

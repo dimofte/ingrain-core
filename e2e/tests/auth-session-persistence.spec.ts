@@ -1,75 +1,83 @@
 import { expect, test } from '@playwright/test';
 
+const hasE2EAuth =
+  !!(process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL) &&
+  !!(process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) &&
+  !!process.env.E2E_TEST_EMAIL &&
+  !!process.env.E2E_TEST_PASSWORD;
+
 test.describe('Session Persistence', () => {
-  test('authenticated user remains logged in after page reload', async ({ page }) => {
-    // This test uses storageState from global-setup (user is authenticated)
+  test.describe('Authenticated', () => {
+    test.use({ storageState: '.auth/storageState.json' });
+    test.skip(!hasE2EAuth, 'E2E auth env vars not set');
 
-    // Navigate to protected route
-    await page.goto('/(tabs)');
-    await page.waitForLoadState('networkidle');
-
-    // Verify we're on the protected route (not redirected to login)
-    const url = page.url();
-    expect(url).toContain('/(tabs)');
-    expect(url).not.toContain('/(auth)/login');
-
-    // Reload the page
-    await page.reload();
-    await page.waitForLoadState('networkidle');
-
-    // After reload, should still be on the protected route (session persisted)
-    const urlAfterReload = page.url();
-    expect(urlAfterReload).toContain('/(tabs)');
-    expect(urlAfterReload).not.toContain('/(auth)/login');
-  });
-
-  test('session persists across multiple page navigations', async ({ page }) => {
-    // Start on tabs
-    await page.goto('/(tabs)');
-    await page.waitForLoadState('networkidle');
-
-    // Verify authenticated
-    let url = page.url();
-    expect(url).toContain('/(tabs)');
-
-    // Navigate to another tab (if profile exists)
-    // Note: Adjust based on actual tab routes in the app
-    await page.goto('/(tabs)/profile');
-    await page.waitForLoadState('networkidle');
-
-    // Should still be authenticated
-    url = page.url();
-    expect(url).not.toContain('/(auth)/login');
-
-    // Go back to main tab
-    await page.goto('/(tabs)');
-    await page.waitForLoadState('networkidle');
-
-    // Still authenticated
-    url = page.url();
-    expect(url).toContain('/(tabs)');
-    expect(url).not.toContain('/(auth)/login');
-  });
-
-  test('session persists after browser context recreation', async ({ browser }) => {
-    // Create a new context with the same storageState
-    const context = await browser.newContext({
-      storageState: '.auth/storageState.json',
-    });
-    const page = await context.newPage();
-
-    try {
+    test('authenticated user remains logged in after page reload', async ({ page }) => {
       // Navigate to protected route
-      await page.goto('/(tabs)');
+      await page.goto('/profile');
       await page.waitForLoadState('networkidle');
 
-      // Should be authenticated (not redirected to login)
+      // Verify we're on the protected route (not redirected to login)
       const url = page.url();
-      expect(url).toContain('/(tabs)');
-      expect(url).not.toContain('/(auth)/login');
-    } finally {
-      await context.close();
-    }
+      expect(url).toContain('/profile');
+      expect(url).not.toContain('/login');
+
+      // Reload the page
+      await page.reload();
+      await page.waitForLoadState('networkidle');
+
+      // After reload, should still be on the protected route (session persisted)
+      const urlAfterReload = page.url();
+      expect(urlAfterReload).toContain('/profile');
+      expect(urlAfterReload).not.toContain('/login');
+    });
+
+    test('session persists across multiple page navigations', async ({ page }) => {
+      // Start on tabs
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+
+      // Verify authenticated
+      let url = page.url();
+      expect(url).not.toContain('/login');
+
+      // Navigate to another tab (if profile exists)
+      // Note: Adjust based on actual tab routes in the app
+      await page.goto('/profile');
+      await page.waitForLoadState('networkidle');
+
+      // Should still be authenticated
+      url = page.url();
+      expect(url).not.toContain('/login');
+
+      // Go back to main tab
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+
+      // Still authenticated
+      url = page.url();
+      expect(url).not.toContain('/login');
+    });
+
+    test('session persists after browser context recreation', async ({ browser }) => {
+      // Create a new context with the same storageState
+      const context = await browser.newContext({
+        storageState: '.auth/storageState.json',
+      });
+      const page = await context.newPage();
+
+      try {
+        // Navigate to protected route
+        await page.goto('/profile');
+        await page.waitForLoadState('networkidle');
+
+        // Should be authenticated (not redirected to login)
+        const url = page.url();
+        expect(url).toContain('/profile');
+        expect(url).not.toContain('/login');
+      } finally {
+        await context.close();
+      }
+    });
   });
 
   test('expired session redirects to login', async ({ browser }) => {
@@ -79,12 +87,12 @@ test.describe('Session Persistence', () => {
 
     try {
       // Try to access protected route
-      await page.goto('/(tabs)');
+      await page.goto('/profile');
       await page.waitForLoadState('networkidle');
 
       // Should redirect to login (no valid session)
       const url = page.url();
-      expect(url).toContain('/(auth)/login');
+      expect(url).toContain('/login');
 
       // Verify login page is displayed
       const loginTitle = page.getByRole('heading', { name: 'Welcome Back' });
@@ -101,7 +109,7 @@ test.describe('Session Persistence', () => {
 
     try {
       // Try multiple protected routes
-      const protectedRoutes = ['/(tabs)', '/(tabs)/profile'];
+      const protectedRoutes = ['/', '/profile'];
 
       for (const route of protectedRoutes) {
         await page.goto(route);
@@ -109,7 +117,7 @@ test.describe('Session Persistence', () => {
 
         // Should always redirect to login
         const url = page.url();
-        expect(url).toContain('/(auth)/login');
+        expect(url).toContain('/login');
       }
     } finally {
       await context.close();

@@ -20,7 +20,8 @@ export default function AuthCallback() {
   const params = useLocalSearchParams<{
     code?: string;
     flow?: 'login' | 'signup';
-    provider?: 'google' | 'apple';
+    // TODO - Apple login: Narrow this type again when Apple OAuth is re-enabled.
+    provider?: string;
     error?: string;
     error_description?: string;
   }>();

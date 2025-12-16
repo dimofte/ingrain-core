@@ -1,9 +1,15 @@
 import { expect, test } from '@playwright/test';
 
+const hasE2EAuth =
+  !!(process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL) &&
+  !!(process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) &&
+  !!process.env.E2E_TEST_EMAIL &&
+  !!process.env.E2E_TEST_PASSWORD;
+
 test.describe('Login with Social Auth', () => {
-  test('displays Google and Apple login buttons', async ({ page }) => {
+  test('displays Google login button', async ({ page }) => {
     // Navigate to login page
-    await page.goto('/(auth)/login');
+    await page.goto('/login');
     await page.waitForLoadState('networkidle');
 
     // Verify page title
@@ -15,10 +21,12 @@ test.describe('Login with Social Auth', () => {
     await expect(googleButton).toBeVisible();
     await expect(googleButton).toBeEnabled();
 
-    // Verify Apple login button is present
-    const appleButton = page.getByTestId('apple-login-button');
-    await expect(appleButton).toBeVisible();
-    await expect(appleButton).toBeEnabled();
+    /*
+      TODO - Apple login: Re-enable these expectations once the Apple login button is restored.
+      const appleButton = page.getByTestId('apple-login-button');
+      await expect(appleButton).toBeVisible();
+      await expect(appleButton).toBeEnabled();
+    */
 
     // Verify "Don't have an account?" link
     const signupLink = page.getByText('Sign Up');
@@ -26,7 +34,7 @@ test.describe('Login with Social Auth', () => {
   });
 
   test('navigates to signup page from login', async ({ page }) => {
-    await page.goto('/(auth)/login');
+    await page.goto('/login');
     await page.waitForLoadState('networkidle');
 
     // Click "Sign Up" link
@@ -50,7 +58,7 @@ test.describe('Login with Social Auth', () => {
     // Set up listener for new pages (OAuth popup/redirect)
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
 
-    await page.goto('/(auth)/login');
+    await page.goto('/login');
     await page.waitForLoadState('networkidle');
 
     const googleButton = page.getByTestId('google-login-button');
@@ -86,37 +94,46 @@ test.describe('Login with Social Auth', () => {
   });
 });
 
-test.describe('Auth Guard with storageState', () => {
-  test('authenticated user can access protected routes', async ({ page }) => {
-    // This test uses the storageState from global-setup, so user is already authenticated
-    await page.goto('/(tabs)');
-    await page.waitForLoadState('networkidle');
+test.describe('Auth Guard', () => {
+  test.describe('Authenticated', () => {
+    test.use({ storageState: '.auth/storageState.json' });
+    test.skip(!hasE2EAuth, 'E2E auth env vars not set');
 
-    // Should not redirect to login (would redirect if not authenticated)
-    const url = page.url();
-    expect(url).not.toContain('/(auth)/login');
-    expect(url).toContain('/(tabs)');
-  });
-
-  test('unauthenticated user redirects to login', async ({ browser }) => {
-    // Create a new context WITHOUT storageState (unauthenticated)
-    const context = await browser.newContext();
-    const page = await context.newPage();
-
-    try {
-      // Try to access protected route
-      await page.goto('/(tabs)');
+    test('authenticated user can access protected routes', async ({ page }) => {
+      // This test uses the storageState from global-setup, so user is already authenticated
+      await page.goto('/profile');
       await page.waitForLoadState('networkidle');
 
-      // Should redirect to login
+      // Should not redirect to login (would redirect if not authenticated)
       const url = page.url();
-      expect(url).toContain('/(auth)/login');
+      expect(url).not.toContain('/login');
+      expect(url).toContain('/profile');
+    });
+  });
 
-      // Verify login page content
-      const loginTitle = page.getByRole('heading', { name: 'Welcome Back' });
-      await expect(loginTitle).toBeVisible();
-    } finally {
-      await context.close();
-    }
+  test.describe('Unauthenticated', () => {
+    test.use({ storageState: undefined });
+
+    test('unauthenticated user redirects to login', async ({ browser }) => {
+      // Create a new context WITHOUT storageState (unauthenticated)
+      const context = await browser.newContext();
+      const page = await context.newPage();
+
+      try {
+        // Try to access protected route
+        await page.goto('/profile');
+        await page.waitForLoadState('networkidle');
+
+        // Should redirect to login
+        const url = page.url();
+        expect(url).toContain('/login');
+
+        // Verify login page content
+        const loginTitle = page.getByRole('heading', { name: 'Welcome Back' });
+        await expect(loginTitle).toBeVisible();
+      } finally {
+        await context.close();
+      }
+    });
   });
 });

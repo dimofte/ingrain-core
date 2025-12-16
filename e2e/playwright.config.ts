@@ -12,14 +12,14 @@ export default defineConfig({
     baseURL: 'http://localhost:8081',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    storageState: '.auth/storageState.json',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'Mobile Safari', use: { ...devices['iPhone 13'] } },
   ],
   webServer: {
-    command: 'pnpm exec serve dist -l 8081',
+    // Serve as an SPA so deep links like '/(auth)/login' return index.html (client-side routing).
+    command: 'pnpm exec serve -s dist -l 8081',
     url: 'http://localhost:8081',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

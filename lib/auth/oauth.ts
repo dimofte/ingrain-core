@@ -3,7 +3,8 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { supabase } from '../supabase';
 
-export type OAuthProvider = 'google' | 'apple';
+// TODO - Apple login: Add 'apple' back once Apple Developer setup + Supabase provider are ready.
+export type OAuthProvider = 'google' /* | 'apple' */;
 export type OAuthFlow = 'login' | 'signup';
 
 interface OAuthOptions {
@@ -19,7 +20,8 @@ interface OAuthResult {
 /**
  * Build the OAuth redirect URL for the callback route.
  *
- * Format: /auth/callback?flow=login|signup&provider=google|apple
+ * Format: /auth/callback?flow=login|signup&provider=google
+ * TODO - Apple login: Update format to include provider=apple when re-enabled.
  */
 const buildRedirectUrl = (flow: OAuthFlow, provider: OAuthProvider): string => {
   const baseUrl = Linking.createURL('/');
