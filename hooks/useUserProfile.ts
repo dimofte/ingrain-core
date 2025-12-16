@@ -5,13 +5,17 @@ import { useAuthStore } from '@/stores/useAuthStore';
 
 export interface UserProfile {
   id: string;
-  email: string;
-  full_name: string | null;
-  avatar_url: string | null;
+  email: string | null;
   auth_provider: string | null;
   last_login_at: string | null;
   created_at: string;
-  updated_at: string;
+  display_name: string | null;
+  timezone: string | null;
+  onboarding_completed: boolean;
+  notifications_enabled: boolean;
+  notification_time: string | null;
+  notification_types: string[] | null;
+  last_notification_at: string | null;
 }
 
 /**
@@ -33,7 +37,22 @@ export const useUserProfile = () => {
 
       const { data, error } = await supabase
         .from('users')
-        .select('*')
+        .select(
+          [
+            'id',
+            'email',
+            'display_name',
+            'timezone',
+            'onboarding_completed',
+            'notifications_enabled',
+            'notification_time',
+            'notification_types',
+            'last_notification_at',
+            'created_at',
+            'last_login_at',
+            'auth_provider',
+          ].join(',')
+        )
         .eq('id', userId)
         .single();
 
@@ -45,7 +64,7 @@ export const useUserProfile = () => {
         throw new Error('User profile not found');
       }
 
-      return data as UserProfile;
+      return data as unknown as UserProfile;
     },
     enabled: !!userId,
     staleTime: 1000 * 60 * 5, // 5 minutes

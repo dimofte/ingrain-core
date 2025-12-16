@@ -4,11 +4,22 @@
 ALTER TABLE public.users
 ADD COLUMN IF NOT EXISTS auth_provider TEXT;
 
--- Backfill existing users with 'unknown' provider
--- (In production, you might want to inspect auth.identities to determine the actual provider)
+-- Backfill existing users from auth.users metadata when possible.
+-- Prefer provider values from `raw_app_meta_data` (present for OAuth sign-ins).
+UPDATE public.users u
+SET auth_provider = COALESCE(
+  au.raw_app_meta_data->>'provider',
+  au.raw_app_meta_data->'providers'->>0,
+  'unknown'
+)
+FROM auth.users au
+WHERE au.id = u.id
+  AND (u.auth_provider IS NULL OR u.auth_provider IN ('', 'unknown', 'email'));
+
+-- Ensure any remaining NULLs are set.
 UPDATE public.users
 SET auth_provider = 'unknown'
-WHERE auth_provider IS NULL;
+WHERE auth_provider IS NULL OR auth_provider = '';
 
 -- Update the handle_new_user function to set auth_provider and last_login_at
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -16,14 +27,13 @@ RETURNS TRIGGER AS $$
 DECLARE
   v_provider TEXT;
 BEGIN
-  -- Extract the provider from raw_app_meta_data or raw_user_meta_data
-  -- Supabase stores the provider in auth.identities table
-  -- For simplicity, we'll try to get it from the first identity
-  SELECT provider INTO v_provider
-  FROM auth.identities
-  WHERE user_id = NEW.id
-  ORDER BY created_at ASC
-  LIMIT 1;
+  -- Extract provider from auth.users metadata.
+  -- For OAuth users, Supabase populates raw_app_meta_data with `provider` and/or `providers`.
+  v_provider := COALESCE(
+    NULLIF(NEW.raw_app_meta_data->>'provider', ''),
+    NULLIF(NEW.raw_app_meta_data->'providers'->>0, ''),
+    'unknown'
+  );
 
   -- Insert user profile with auth_provider and last_login_at
   INSERT INTO public.users (id, email, display_name, auth_provider, last_login_at)
@@ -31,7 +41,7 @@ BEGIN
     NEW.id,
     NEW.email,
     NEW.raw_user_meta_data->>'display_name',
-    COALESCE(v_provider, 'email'), -- default to 'email' if no provider found
+    v_provider,
     NOW()
   );
 

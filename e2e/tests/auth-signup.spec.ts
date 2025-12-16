@@ -26,6 +26,11 @@ test.describe('Signup with Social Auth', () => {
   });
 
   test('Google button initiates OAuth flow', async ({ page, context }) => {
+    test.skip(
+      !process.env.EXPO_PUBLIC_SUPABASE_URL && !process.env.SUPABASE_URL,
+      'Supabase URL not set; cannot assert OAuth authorize request'
+    );
+
     // Set up listener for new pages (OAuth popup/redirect)
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
 
@@ -35,8 +40,20 @@ test.describe('Signup with Social Auth', () => {
     const googleButton = page.getByTestId('google-signup-button');
     await expect(googleButton).toBeVisible();
 
+    await page.route('**/auth/v1/authorize**', async (route) => {
+      await route.abort();
+    });
+
+    const authRequestPromise = page.waitForRequest((req) => req.url().includes('/auth/v1/authorize'));
+
     // Click Google button
     await googleButton.click();
+
+    const authRequest = await authRequestPromise;
+    const url = new URL(authRequest.url());
+    expect(url.pathname).toContain('/auth/v1/authorize');
+    expect(url.searchParams.get('provider')).toBe('google');
+    expect(url.searchParams.get('redirect_to')).toContain('/auth/callback');
 
     // Wait a moment for OAuth to initiate
     await page.waitForTimeout(1000);
@@ -58,6 +75,11 @@ test.describe('Signup with Social Auth', () => {
   });
 
   test('Apple button initiates OAuth flow', async ({ page, context }) => {
+    test.skip(
+      !process.env.EXPO_PUBLIC_SUPABASE_URL && !process.env.SUPABASE_URL,
+      'Supabase URL not set; cannot assert OAuth authorize request'
+    );
+
     // Set up listener for new pages (OAuth popup/redirect)
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
 
@@ -67,8 +89,20 @@ test.describe('Signup with Social Auth', () => {
     const appleButton = page.getByTestId('apple-signup-button');
     await expect(appleButton).toBeVisible();
 
+    await page.route('**/auth/v1/authorize**', async (route) => {
+      await route.abort();
+    });
+
+    const authRequestPromise = page.waitForRequest((req) => req.url().includes('/auth/v1/authorize'));
+
     // Click Apple button
     await appleButton.click();
+
+    const authRequest = await authRequestPromise;
+    const url = new URL(authRequest.url());
+    expect(url.pathname).toContain('/auth/v1/authorize');
+    expect(url.searchParams.get('provider')).toBe('apple');
+    expect(url.searchParams.get('redirect_to')).toContain('/auth/callback');
 
     // Wait a moment for OAuth to initiate
     await page.waitForTimeout(1000);
@@ -90,9 +124,7 @@ test.describe('Signup with Social Auth', () => {
 
     // We can't actually cancel OAuth in the test, but we can verify
     // the error message element exists and would be shown
-    const errorMessage = page.getByTestId('error-message');
-    // Initially it should not be visible (no error yet)
-    await expect(errorMessage).not.toBeVisible();
+    await expect(page.getByTestId('error-message')).toHaveCount(0);
   });
 
   test('navigates to login page from signup', async ({ page }) => {

@@ -18,7 +18,7 @@ export const SUPABASE_AUTH_STORAGE_KEY = 'eql-auth';
 export const REACT_QUERY_CACHE_KEY = 'eql-query-cache';
 
 /**
- * Onboarding completion flag key.
- * Used to track whether user has completed onboarding.
+ * Zustand persisted settings key.
+ * Used by `stores/useSettingsStore.ts`.
  */
-export const ONBOARDING_COMPLETE_KEY = 'eql-onboarding-complete';
+export const SETTINGS_STORAGE_KEY = 'eql-settings';

@@ -1,7 +1,20 @@
 import { Platform } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
-import type { StorageAdapter } from '@supabase/supabase-js';
 import { SUPABASE_AUTH_STORAGE_KEY } from './storageKeys';
+
+type SupabaseAuthStorageAdapter = {
+  getItem: (key: string) => Promise<string | null>;
+  setItem: (key: string, value: string) => Promise<void>;
+  removeItem: (key: string) => Promise<void>;
+};
+
+type SecureStoreModule = {
+  getItemAsync: (key: string) => Promise<string | null>;
+  setItemAsync: (key: string, value: string) => Promise<void>;
+  deleteItemAsync: (key: string) => Promise<void>;
+};
+
+const SecureStore: SecureStoreModule | null =
+  Platform.OS === 'web' ? null : (require('expo-secure-store') as SecureStoreModule);
 
 /**
  * Cross-platform storage adapter for Supabase auth.
@@ -12,7 +25,7 @@ import { SUPABASE_AUTH_STORAGE_KEY } from './storageKeys';
  * This ensures secure token storage on mobile while maintaining
  * compatibility with web builds.
  */
-export const supabaseStorage: StorageAdapter = {
+export const supabaseStorage: SupabaseAuthStorageAdapter = {
   getItem: async (key: string): Promise<string | null> => {
     if (Platform.OS === 'web') {
       if (typeof window !== 'undefined' && window.localStorage) {
@@ -21,7 +34,7 @@ export const supabaseStorage: StorageAdapter = {
       return null;
     }
     // Native: use SecureStore
-    return await SecureStore.getItemAsync(key);
+    return await SecureStore!.getItemAsync(key);
   },
 
   setItem: async (key: string, value: string): Promise<void> => {
@@ -32,7 +45,7 @@ export const supabaseStorage: StorageAdapter = {
       return;
     }
     // Native: use SecureStore
-    await SecureStore.setItemAsync(key, value);
+    await SecureStore!.setItemAsync(key, value);
   },
 
   removeItem: async (key: string): Promise<void> => {
@@ -43,7 +56,7 @@ export const supabaseStorage: StorageAdapter = {
       return;
     }
     // Native: use SecureStore
-    await SecureStore.deleteItemAsync(key);
+    await SecureStore!.deleteItemAsync(key);
   },
 };
 

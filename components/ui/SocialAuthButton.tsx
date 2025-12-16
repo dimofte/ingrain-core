@@ -37,7 +37,7 @@ export function SocialAuthButton({
     }
   };
 
-  const getProviderLabel = () => {
+  const label = (() => {
     switch (provider) {
       case 'google':
         return t('auth.continueWithGoogle');
@@ -46,9 +46,9 @@ export function SocialAuthButton({
       default:
         return t('auth.continueWith', { provider });
     }
-  };
+  })();
 
-  const getProviderIcon = () => {
+  const iconText = (() => {
     // Icons can be added later using @tamagui/lucide-icons or similar
     // For now, just return the provider name
     switch (provider) {
@@ -59,7 +59,7 @@ export function SocialAuthButton({
       default:
         return '';
     }
-  };
+  })();
 
   return (
     <Button
@@ -70,21 +70,22 @@ export function SocialAuthButton({
       onPress={handlePress}
       disabled={isLoading || disabled}
       opacity={isLoading || disabled ? 0.5 : 1}
+      testID={testID}
       data-testid={testID || `${provider}-auth-button`}
-      accessibilityLabel={getProviderLabel()}
+      accessibilityLabel={label}
       width="100%"
       marginVertical="$2">
       {isLoading ? (
         <Spinner size="small" />
       ) : (
         <XStack gap="$2" alignItems="center">
-          {getProviderIcon() && (
+          {iconText && (
             <Text fontSize="$6" fontWeight="bold">
-              {getProviderIcon()}
+              {iconText}
             </Text>
           )}
           <Text fontSize="$4" fontWeight="600">
-            {getProviderLabel()}
+            {label}
           </Text>
         </XStack>
       )}

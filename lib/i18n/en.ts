@@ -13,6 +13,8 @@ export const en = {
     'auth.error.oauthCancelled': 'Sign in was cancelled',
     'auth.error.oauthFailed': 'Sign in failed. Please try again.',
     'auth.error.sessionExpired': 'Your session has expired. Please sign in again.',
+    'auth.callback.errorTitle': 'Authentication Error',
+    'auth.callback.returnToLogin': 'Return to Login',
 
     // Auth - Login Screen
     'auth.login.title': 'Welcome Back',

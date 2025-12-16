@@ -2,6 +2,7 @@ import { chromium, FullConfig } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 import * as path from 'path';
+import { SETTINGS_STORAGE_KEY, SUPABASE_AUTH_STORAGE_KEY } from '../lib/storageKeys';
 
 /**
  * Global setup for Playwright tests.
@@ -18,42 +19,6 @@ async function globalSetup(config: FullConfig) {
   const testEmail = process.env.E2E_TEST_EMAIL;
   const testPassword = process.env.E2E_TEST_PASSWORD;
 
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn(
-      'Warning: SUPABASE_URL or SUPABASE_ANON_KEY not set. Skipping auth setup. Tests requiring auth will fail.'
-    );
-    return;
-  }
-
-  if (!testEmail || !testPassword) {
-    console.warn(
-      'Warning: E2E_TEST_EMAIL or E2E_TEST_PASSWORD not set. Skipping auth setup. Tests requiring auth will fail.'
-    );
-    return;
-  }
-
-  console.log('Setting up authenticated test user...');
-
-  // Create Supabase client
-  const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-  // Sign in with test credentials
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: testEmail,
-    password: testPassword,
-  });
-
-  if (error) {
-    console.error('Failed to authenticate test user:', error.message);
-    throw new Error(`Auth setup failed: ${error.message}`);
-  }
-
-  if (!data.session) {
-    throw new Error('Auth setup failed: No session returned');
-  }
-
-  console.log('Test user authenticated successfully');
-
   // Create browser context and inject auth state
   const browser = await chromium.launch();
   const context = await browser.newContext();
@@ -63,24 +28,66 @@ async function globalSetup(config: FullConfig) {
   const baseURL = config.projects[0]?.use?.baseURL || 'http://localhost:8081';
   await page.goto(baseURL);
 
-  // Inject the Supabase auth token into localStorage
+  let session: any | null = null;
+
+  if (supabaseUrl && supabaseAnonKey && testEmail && testPassword) {
+    console.log('Setting up authenticated test user via Supabase...');
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: testEmail,
+      password: testPassword,
+    });
+    if (error) {
+      console.error('Failed to authenticate test user:', error.message);
+      throw new Error(`Auth setup failed: ${error.message}`);
+    }
+    session = data.session ?? null;
+  } else {
+    console.warn(
+      'Warning: Supabase E2E credentials not set; using a fake auth session for routing/UI tests.'
+    );
+    session = {
+      access_token: 'e2e-access-token',
+      refresh_token: 'e2e-refresh-token',
+      expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365,
+      expires_in: 60 * 60 * 24 * 365,
+      token_type: 'bearer',
+      user: {
+        id: '00000000-0000-0000-0000-000000000000',
+        email: 'e2e@example.com',
+        app_metadata: { provider: 'google', providers: ['google'] },
+        user_metadata: {},
+      },
+    };
+  }
+
+  if (!session) {
+    throw new Error('Auth setup failed: no session available');
+  }
+
   await page.evaluate(
     ({ session, storageKey }) => {
-      const authData = {
-        access_token: session.access_token,
-        refresh_token: session.refresh_token,
-        expires_at: session.expires_at,
-        expires_in: session.expires_in,
-        token_type: session.token_type,
-        user: session.user,
+      window.localStorage.setItem(storageKey, JSON.stringify(session));
+    },
+    { session, storageKey: SUPABASE_AUTH_STORAGE_KEY }
+  );
+
+  // Ensure tests that require authenticated access to tabs aren't forced into onboarding.
+  await page.evaluate(
+    ({ settingsKey }) => {
+      const persisted = {
+        state: {
+          theme: 'light',
+          notificationsEnabled: false,
+          notificationTime: '09:00',
+          hasCompletedOnboarding: true,
+        },
+        version: 0,
       };
 
-      window.localStorage.setItem(storageKey, JSON.stringify(authData));
+      window.localStorage.setItem(settingsKey, JSON.stringify(persisted));
     },
-    {
-      session: data.session,
-      storageKey: 'eql-auth', // Must match SUPABASE_AUTH_STORAGE_KEY
-    }
+    { settingsKey: SETTINGS_STORAGE_KEY }
   );
 
   // Save storage state

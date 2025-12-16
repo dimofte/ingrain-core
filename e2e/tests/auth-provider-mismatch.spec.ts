@@ -28,9 +28,7 @@ test.describe('Provider Mismatch Error', () => {
     await page.goto('/(auth)/login');
     await page.waitForLoadState('networkidle');
 
-    // Verify no error message is displayed
-    const errorMessage = page.getByTestId('error-message');
-    await expect(errorMessage).not.toBeVisible();
+    await expect(page.getByTestId('error-message')).toHaveCount(0);
   });
 
   test('can attempt login again after provider mismatch error', async ({ page, context }) => {
@@ -82,7 +80,6 @@ test.describe('Provider Mismatch Error', () => {
     await expect(signupTitle).toBeVisible();
 
     // Verify no error on signup page
-    const signupError = page.getByTestId('error-message');
-    await expect(signupError).not.toBeVisible();
+    await expect(page.getByTestId('error-message')).toHaveCount(0);
   });
 });

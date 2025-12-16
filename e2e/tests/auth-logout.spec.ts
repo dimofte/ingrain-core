@@ -25,9 +25,7 @@ test.describe('Logout', () => {
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
 
-    // Wait for navigation to login
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000); // Give time for redirect
+    await expect(page).toHaveURL(/\/\(auth\)\/login/);
 
     // Should be redirected to login
     const url = page.url();
@@ -46,8 +44,7 @@ test.describe('Logout', () => {
     // Logout
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
+    await expect(page).toHaveURL(/\/\(auth\)\/login/);
 
     // Verify redirected to login
     let url = page.url();
@@ -79,13 +76,12 @@ test.describe('Logout', () => {
     const authStorageBefore = await page.evaluate(() => {
       return window.localStorage.getItem('eql-auth');
     });
-    // Should have auth data (or null if not persisted to localStorage on web during test)
+    expect(authStorageBefore).not.toBeNull();
 
     // Logout
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
+    await expect(page).toHaveURL(/\/\(auth\)\/login/);
 
     // Check that auth storage is cleared after logout
     const authStorageAfter = await page.evaluate(() => {
@@ -102,8 +98,7 @@ test.describe('Logout', () => {
     // Logout
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
+    await expect(page).toHaveURL(/\/\(auth\)\/login/);
 
     // Should be on login page
     const loginTitle = page.getByRole('heading', { name: 'Welcome Back' });

@@ -1,6 +1,8 @@
 import { supabase } from '../supabase';
 import { clearAllLocalData } from '../clearLocalData';
 import { queryClient } from '../queryClient';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
 
 /**
  * Logout user and clear all local data.
@@ -25,6 +27,10 @@ export const logout = async (): Promise<void> => {
     // Clear all persisted local data
     await clearAllLocalData();
 
+    // Reset in-memory stores
+    useAuthStore.getState().clear();
+    useSettingsStore.getState().reset();
+
     // Clear React Query cache in memory
     queryClient.clear();
 
@@ -36,6 +42,8 @@ export const logout = async (): Promise<void> => {
     // Still try to clear local data
     try {
       await clearAllLocalData();
+      useAuthStore.getState().clear();
+      useSettingsStore.getState().reset();
       queryClient.clear();
     } catch (cleanupError) {
       console.error('Error during cleanup after logout failure:', cleanupError);
