@@ -54,7 +54,7 @@ Use this file as a quick index of non-negotiable principles. For everything else
 
 - **Project Context** (`docs/project-context.md`) — primary source of truth for implementation rules
 - **Architecture** (`docs/architecture.md`) — architectural decisions and rationale
-- **Feature Specs** (`specs/{epic}/`) — per-epic requirements and plans
+- **Project (Initial) Specs** (`docs/epics.md`) — broad requirements, organized in epics and stories. This is the initial source of truth when creating detailed per-feature specs, but it's allowed to remain out of sync with the final specs. Once created, the detailed specs are ALWAYS considered the final source of truth in terms of specs.
 
 In case of conflict:
 - A Constitution principle overrides everything.
