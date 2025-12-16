@@ -19,11 +19,6 @@
 #   - done: Story completed
 #   - deferred: Intentionally postponed (out of current MVP scope)
 #
-# Retrospective Status:
-#   - optional: Can be completed but not required
-#   - skipped: Retrospective intentionally skipped
-#   - completed: Retrospective has been done
-#
 # WORKFLOW NOTES:
 # ===============
 # - Epics should be 'contexted' before stories can be 'drafted'
@@ -48,15 +43,13 @@ development_status:
   1-6-configure-pwa-basics: done
   1-7-set-up-development-and-deployment-pipeline: done
   1-8-add-frontend-i18n-plumbing-english-only: done
-  epic-1-retrospective: skipped
 
   # Epic 2: User Authentication & Onboarding
-  epic-2: backlog
-  2-1-implement-sign-up-flow-with-supabase-auth: ready-for-dev
-  2-2-implement-login-flow-with-session-persistence: ready-for-dev
-  2-3-implement-authentication-state-management: ready-for-dev
-  2-6-implement-logout-functionality: backlog
-  epic-2-retrospective: optional
+  epic-2: review
+  2-1-implement-sign-up-flow-with-supabase-auth: review
+  2-2-implement-login-flow-with-session-persistence: review
+  2-3-implement-authentication-state-management: review
+  2-6-implement-logout-functionality: review
 
   # Epic 3: Lesson Engine & Content Delivery
   epic-3: backlog
@@ -72,7 +65,6 @@ development_status:
   3-10-create-lesson-content-management-interface: backlog
   3-11-implement-adaptive-exercise-repetition-queue: backlog
   3-12-optimize-lesson-loading-performance: backlog
-  epic-3-retrospective: optional
 
   # Epic 4: Progress, Navigation & Engagement
   epic-4: backlog
@@ -86,7 +78,6 @@ development_status:
   4-8-implement-quick-lesson-access: backlog
   4-9-show-recent-activity-feed: backlog
   4-10-implement-lesson-review-mode: backlog
-  epic-4-retrospective: optional
 
   # Epic 5: Real-World Practice & Homework
   epic-5: backlog
@@ -100,7 +91,6 @@ development_status:
   5-8-view-homework-practice-archive: backlog
   5-9-suggest-homework-based-on-recent-lessons: backlog
   5-10-encourage-homework-practice-via-notifications: backlog
-  epic-5-retrospective: optional
 
   # Epic 6: MVP Release Readiness & Final Touches
   epic-6: backlog
@@ -108,4 +98,3 @@ development_status:
   6-2-polish-loading-empty-and-error-states: backlog
   6-3-create-welcome-onboarding-screen: backlog
   6-4-set-up-notification-preferences-during-onboarding: backlog
-  epic-6-retrospective: optional

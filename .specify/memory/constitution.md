@@ -1,11 +1,3 @@
-<!--
-SYNC IMPACT REPORT
-==================
-Version change: 1.0.0 → 1.1.0 (DRY refactor)
-Modified principles: None (content unchanged)
-Structural change: Constitution is now a light proxy to `docs/project-context.md`
--->
-
 # EQL Constitution
 
 This Constitution is intentionally minimal: it defines the project's 5 non-negotiable principles.
@@ -68,8 +60,10 @@ In case of conflict:
 - A Constitution principle overrides everything.
 - For non-principle implementation rules, `docs/project-context.md` is authoritative.
 
+After features that belong to stories (as described in `docs/epics.md`) are planned, implemented, reviewed, or otherwise change status, update `docs/sprint-artifacts/sprint-status.yaml` so spec-kit and BMAD stay in sync.
+
 ## Change Process
 
 To change implementation rules/patterns, update `docs/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
 
-**Version**: 1.1.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-14
+**Version**: 1.1.1 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-16
