@@ -1139,16 +1139,43 @@ So that daily reminders arrive when I'm most likely to practice.
 
 ---
 
+### Story 6.5: Delete Account and Associated Data
+
+As a user,
+I want to delete my account from the settings page,
+So that my profile and associated data are removed when I request it.
+
+**Acceptance Criteria:**
+
+**Given** I am logged in
+**When** I tap "Delete Account"
+**Then** I must confirm the action before deletion proceeds
+**And** If I cancel, no deletion occurs
+
+**Given** I confirm deletion
+**When** the deletion request completes
+**Then** I am signed out and see a clear completion message
+
+**Given** my account is deleted
+**When** I attempt to log in again
+**Then** I cannot access the account
+
+**Prerequisites:** Settings page exists (Epic 2+)
+
+**Technical Notes:** Implement server-side deletion/anonymization of user-linked records (profile, progress, homework) per policy, and ensure the client handles success/error states cleanly.
+
+---
+
 ## Epic Breakdown Summary
 
-This epic breakdown decomposes the eql-ui PRD into 6 epics containing 48 implementation-ready user stories:
+This epic breakdown decomposes the eql-ui PRD into 6 epics containing 49 implementation-ready user stories:
 
 - **Epic 1: Project Foundation & Infrastructure** - 8 stories
 - **Epic 2: User Authentication & Onboarding** - 4 stories
 - **Epic 3: Lesson Engine & Content Delivery** - 12 stories
 - **Epic 4: Progress, Navigation & Engagement** - 10 stories
 - **Epic 5: Real-World Practice & Homework** - 10 stories
-- **Epic 6: MVP Release Readiness & Final Touches** - 4 stories
+- **Epic 6: MVP Release Readiness & Final Touches** - 5 stories
 
 All stories follow BDD-style acceptance criteria (Given/When/Then format), include prerequisite dependencies, and provide technical implementation guidance. Stories are vertically sliced, sequentially ordered, and sized for single-session completion by development agents.
 

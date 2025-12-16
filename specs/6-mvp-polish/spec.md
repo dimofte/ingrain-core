@@ -93,6 +93,23 @@ As a user, I want to set notification time during onboarding, so that reminders 
 
 ---
 
+### User Story 5 - Delete Account from Settings (Priority: P1)
+
+As a user, I want to delete my account from the settings page, so that my profile and associated data are removed when I request it.
+
+**Why this priority**: Required for MVP release readiness and user trust.
+
+**Independent Test**: From Settings, request deletion, confirm, verify logout and subsequent login/account access fails.
+
+**Acceptance Scenarios**:
+
+1. **Given** I am logged in, **When** I tap "Delete Account", **Then** I must confirm the action before deletion proceeds
+2. **Given** I confirm deletion, **When** the request completes, **Then** I am signed out and see a clear completion message
+3. **Given** my account is deleted, **When** I attempt to log in again, **Then** I cannot access the account
+4. **Given** deletion is requested, **When** the backend processes it, **Then** user-associated data (e.g., profile, progress, homework) is deleted or anonymized per policy
+
+---
+
 ### Edge Cases
 
 - What happens if user dismisses onboarding mid-flow? Mark as incomplete, show again on next login.
@@ -113,6 +130,7 @@ As a user, I want to set notification time during onboarding, so that reminders 
 - **FR-008**: All interactive elements MUST have data-testid attributes
 - **FR-009**: Web build MUST pass Lighthouse performance audit (score > 80)
 - **FR-010**: PWA MUST be installable from mobile browsers
+- **FR-011**: Users MUST be able to request account deletion from Settings, removing associated data per policy
 
 ### Key Entities
 
