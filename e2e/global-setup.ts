@@ -19,6 +19,42 @@ async function globalSetup(config: FullConfig) {
   const testEmail = process.env.E2E_TEST_EMAIL;
   const testPassword = process.env.E2E_TEST_PASSWORD;
 
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.warn(
+      'Warning: SUPABASE_URL or SUPABASE_ANON_KEY not set. Skipping auth setup. Tests requiring auth will fail.'
+    );
+    return;
+  }
+
+  if (!testEmail || !testPassword) {
+    console.warn(
+      'Warning: E2E_TEST_EMAIL or E2E_TEST_PASSWORD not set. Skipping auth setup. Tests requiring auth will fail.'
+    );
+    return;
+  }
+
+  console.log('Setting up authenticated test user...');
+
+  // Create Supabase client
+  const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+  // Sign in with test credentials
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: testEmail,
+    password: testPassword,
+  });
+
+  if (error) {
+    console.error('Failed to authenticate test user:', error.message);
+    throw new Error(`Auth setup failed: ${error.message}`);
+  }
+
+  if (!data.session) {
+    throw new Error('Auth setup failed: No session returned');
+  }
+
+  console.log('Test user authenticated successfully');
+
   // Create browser context and inject auth state
   const browser = await chromium.launch();
   const context = await browser.newContext();
@@ -28,48 +64,24 @@ async function globalSetup(config: FullConfig) {
   const baseURL = config.projects[0]?.use?.baseURL || 'http://localhost:8081';
   await page.goto(baseURL);
 
-  let session: any | null = null;
-
-  if (supabaseUrl && supabaseAnonKey && testEmail && testPassword) {
-    console.log('Setting up authenticated test user via Supabase...');
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: testEmail,
-      password: testPassword,
-    });
-    if (error) {
-      console.error('Failed to authenticate test user:', error.message);
-      throw new Error(`Auth setup failed: ${error.message}`);
-    }
-    session = data.session ?? null;
-  } else {
-    console.warn(
-      'Warning: Supabase E2E credentials not set; using a fake auth session for routing/UI tests.'
-    );
-    session = {
-      access_token: 'e2e-access-token',
-      refresh_token: 'e2e-refresh-token',
-      expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365,
-      expires_in: 60 * 60 * 24 * 365,
-      token_type: 'bearer',
-      user: {
-        id: '00000000-0000-0000-0000-000000000000',
-        email: 'e2e@example.com',
-        app_metadata: { provider: 'google', providers: ['google'] },
-        user_metadata: {},
-      },
-    };
-  }
-
-  if (!session) {
-    throw new Error('Auth setup failed: no session available');
-  }
-
+  // Inject the Supabase auth token into localStorage
   await page.evaluate(
     ({ session, storageKey }) => {
-      window.localStorage.setItem(storageKey, JSON.stringify(session));
+      const authData = {
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+        expires_at: session.expires_at,
+        expires_in: session.expires_in,
+        token_type: session.token_type,
+        user: session.user,
+      };
+
+      window.localStorage.setItem(storageKey, JSON.stringify(authData));
     },
-    { session, storageKey: SUPABASE_AUTH_STORAGE_KEY }
+    {
+      session: data.session,
+      storageKey: SUPABASE_AUTH_STORAGE_KEY,
+    }
   );
 
   // Ensure tests that require authenticated access to tabs aren't forced into onboarding.
