@@ -1,0 +1,41 @@
+import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { clearSupabaseAuthStorage } from './supabaseStorage';
+import { REACT_QUERY_CACHE_KEY, SETTINGS_STORAGE_KEY } from './storageKeys';
+
+/**
+ * Clear all persisted local data.
+ *
+ * This includes:
+ * - Supabase auth session (via SecureStore on native, localStorage on web)
+ * - React Query persisted cache
+ * - Persisted settings (theme, onboarding, etc.)
+ *
+ * Used during logout to ensure a clean slate.
+ */
+export const clearAllLocalData = async (): Promise<void> => {
+  try {
+    // Clear Supabase auth storage
+    await clearSupabaseAuthStorage();
+
+    // Clear React Query persisted cache
+    await AsyncStorage.removeItem(REACT_QUERY_CACHE_KEY);
+
+    // Clear persisted settings store
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(SETTINGS_STORAGE_KEY);
+        window.localStorage.removeItem(REACT_QUERY_CACHE_KEY);
+      }
+    } else {
+      await AsyncStorage.removeItem(SETTINGS_STORAGE_KEY);
+    }
+
+    if (__DEV__) {
+      console.log('All local data cleared successfully');
+    }
+  } catch (error) {
+    console.error('Error clearing local data:', error);
+    throw error;
+  }
+};

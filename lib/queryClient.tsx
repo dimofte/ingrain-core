@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { REACT_QUERY_CACHE_KEY } from './storageKeys';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +26,7 @@ export const resetContentCache = async () => {
 
 const persister = createAsyncStoragePersister({
   storage: AsyncStorage,
+  key: REACT_QUERY_CACHE_KEY,
   throttleTime: 3000,
 });
 

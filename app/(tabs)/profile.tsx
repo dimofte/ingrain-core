@@ -1,22 +1,21 @@
 import { YStack, XStack, Text, H1, H2, Card, Button, Separator } from 'tamagui';
-import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
-import { supabase } from '@/lib/supabase';
-import { queryClient } from '@/lib/queryClient';
+import { logout } from '@/lib/auth/logout';
 
 export default function ProfileScreen() {
-  const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const clear = useAuthStore((s) => s.clear);
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    clear();
-    queryClient.clear();
-    router.replace('/(auth)/login');
+    try {
+      await logout();
+      // AuthGuard will handle redirect to login after session is cleared
+    } catch (error) {
+      console.error('Logout failed:', error);
+      // Still let AuthGuard handle redirect
+    }
   };
 
   return (

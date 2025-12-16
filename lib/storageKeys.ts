@@ -1,0 +1,24 @@
+/**
+ * Centralized storage keys for auth, query cache, and other persisted data.
+ *
+ * These keys ensure consistent storage access across the app and prevent
+ * conflicts between different storage systems (Supabase auth, React Query cache, etc.)
+ */
+
+/**
+ * Supabase auth session storage key.
+ * Used by the custom storage adapter to persist auth tokens.
+ */
+export const SUPABASE_AUTH_STORAGE_KEY = 'eql-auth';
+
+/**
+ * React Query persisted cache key.
+ * Used by AsyncStorage persister to store query cache data.
+ */
+export const REACT_QUERY_CACHE_KEY = 'eql-query-cache';
+
+/**
+ * Zustand persisted settings key.
+ * Used by `stores/useSettingsStore.ts`.
+ */
+export const SETTINGS_STORAGE_KEY = 'eql-settings';

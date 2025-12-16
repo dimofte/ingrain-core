@@ -13,6 +13,10 @@ description: "Task list for Epic 2: Auth & Onboarding"
 - **[US#]**: User story label (US1..US4). Setup/Foundational/Polish tasks have no story label.
 - **All tasks include absolute file paths**.
 
+## Note on File Touches
+
+During implementation, some additional repository files may be updated as part of tooling/workflow housekeeping (e.g. `docs/sprint-artifacts/*` status/archival, or root documentation updates). These are not functional requirements for Epic 2, but are expected maintenance changes.
+
 ---
 
 ## Phase 1: Setup (Shared Infrastructure)
@@ -43,7 +47,7 @@ description: "Task list for Epic 2: Auth & Onboarding"
 - [ ] T012 [P] Add profile fetch hook using React Query + queryKeys factory in `/Users/bogdan/eql/ui/hooks/useUserProfile.ts` (reads `public.users` for current user id)
 - [ ] T013 Create a migration to store auth provider in profile: `/Users/bogdan/eql/ui/supabase/migrations/20251215160000_add_auth_provider_to_users.sql` (add `auth_provider` column, backfill if possible)
 - [ ] T014 Update `public.handle_new_user()` trigger to set `auth_provider` (and optionally `last_login_at`) in `/Users/bogdan/eql/ui/supabase/migrations/20251215160000_add_auth_provider_to_users.sql`
-- [ ] T015 [P] Add shared UI button for providers in `/Users/bogdan/eql/ui/components/ui/SocialAuthButton.tsx` (standard loading state, `data-testid`, `accessibilityLabel`)
+- [ ] T015 [P] Add shared UI button for providers in `/Users/bogdan/eql/ui/components/ui/SocialAuthButton.tsx` (standard loading state, `data-testid`, `accessibilityLabel`, and export via `/Users/bogdan/eql/ui/components/ui/index.ts`)
 - [ ] T016 [P] Add i18n strings for social auth UI + errors in `/Users/bogdan/eql/ui/lib/i18n/en.ts`
 - [ ] T017 Implement CI-friendly Playwright `storageState` generation in `/Users/bogdan/eql/ui/e2e/global-setup.ts` (sign in test user via Supabase, write `/Users/bogdan/eql/ui/e2e/.auth/storageState.json`)
 - [ ] T018 Wire Playwright to use storageState in `/Users/bogdan/eql/ui/e2e/playwright.config.ts` (add `globalSetup` + `use.storageState`)
@@ -168,4 +172,3 @@ Run in parallel after Phase 2:
 
 Run in parallel after Phase 2:
 - `T033` (logout helper) and `T035` (logout E2E) can be worked in parallel.
-

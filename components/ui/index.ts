@@ -4,6 +4,7 @@
 export { LoadingSkeleton, AnimatedSkeleton } from './LoadingSkeleton';
 export { Spinner } from './Spinner';
 export { EmptyState } from './EmptyState';
+export { SocialAuthButton } from './SocialAuthButton';
 
 // Re-export common Tamagui components for convenience
 export {

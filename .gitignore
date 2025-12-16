@@ -14,6 +14,7 @@ expo-env.d.ts
 playwright-report/
 test-results/
 blob-report/
+/e2e/.auth/
 
 # firebase/supabase/vexo
 .env
