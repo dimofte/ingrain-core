@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { SETTINGS_STORAGE_KEY, SUPABASE_AUTH_STORAGE_KEY } from '../lib/storageKeys';
+import * as dotenv from 'dotenv';
 
 /**
  * Global setup for Playwright tests.
@@ -14,6 +15,19 @@ import { SETTINGS_STORAGE_KEY, SUPABASE_AUTH_STORAGE_KEY } from '../lib/storageK
  * CI-friendly: Uses real Supabase auth (no app code bypass).
  */
 async function globalSetup(config: FullConfig) {
+  const hasSupabaseUrl = !!(process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL);
+  const hasSupabaseAnonKey = !!(process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+  const hasE2EAuthCreds = !!(process.env.E2E_TEST_EMAIL && process.env.E2E_TEST_PASSWORD);
+
+  // Playwright doesn't automatically load Expo's `.env` files. Load them only in local runs
+  // (CI already provides env vars) and only when we actually need them.
+  if (!process.env.CI && (!hasSupabaseUrl || !hasSupabaseAnonKey || !hasE2EAuthCreds)) {
+    const projectRoot = path.resolve(__dirname, '..');
+    // Load .env first, then .env.local (which takes precedence)
+    dotenv.config({ path: path.join(projectRoot, '.env'), override: false });
+    dotenv.config({ path: path.join(projectRoot, '.env.local'), override: false });
+  }
+
   const supabaseUrl = process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   const testEmail = process.env.E2E_TEST_EMAIL;

@@ -17,8 +17,9 @@ blob-report/
 /e2e/.auth/
 .auth/
 
-# firebase/supabase/vexo
+# supabase etc
 .env
+.env.local
 
 ios
 android

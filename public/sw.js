@@ -64,6 +64,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Skip auth-related routes - let them pass through directly
+  // This prevents issues with OAuth callbacks in browsers like Brave
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/auth/')) {
+    return;
+  }
+
   // Handle navigation requests (page loads)
   if (event.request.mode === 'navigate') {
     event.respondWith(
