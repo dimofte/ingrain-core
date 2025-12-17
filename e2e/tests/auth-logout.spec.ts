@@ -6,6 +6,11 @@ const hasE2EAuth =
   !!process.env.E2E_TEST_EMAIL &&
   !!process.env.E2E_TEST_PASSWORD;
 
+/**
+ * Logout Tests
+ *
+ * These tests verify the logout flow works correctly with the unified auth screen.
+ */
 test.describe('Logout', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasE2EAuth, 'E2E auth env vars not set');
@@ -25,7 +30,7 @@ test.describe('Logout', () => {
     await expect(logoutButton).toBeEnabled();
   });
 
-  test('logout clears session and redirects to login', async ({ page }) => {
+  test('logout clears session and redirects to auth', async ({ page }) => {
     // Start authenticated
     await page.goto('/profile');
     await page.waitForLoadState('networkidle');
@@ -34,15 +39,9 @@ test.describe('Logout', () => {
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
 
-    await expect(page).toHaveURL(/\/login/);
-
-    // Should be redirected to login
-    const url = page.url();
-    expect(url).toContain('/login');
-
-    // Verify login page is displayed
-    const loginTitle = page.getByRole('heading', { name: 'Welcome Back' });
-    await expect(loginTitle).toBeVisible();
+    // Wait for redirect to unified auth screen (may take a moment for state to update)
+    const title = page.getByRole('heading', { name: 'Welcome to eql' });
+    await expect(title).toBeVisible({ timeout: 10000 });
   });
 
   test('after logout, cannot access protected routes', async ({ page }) => {
@@ -53,27 +52,29 @@ test.describe('Logout', () => {
     // Logout
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
-    await expect(page).toHaveURL(/\/login/);
 
-    // Verify redirected to login
-    let url = page.url();
-    expect(url).toContain('/login');
+    // Wait for redirect to auth screen
+    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+      timeout: 10000,
+    });
 
     // Try to access protected route directly
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Should still redirect to login (auth guard blocks access)
-    url = page.url();
-    expect(url).toContain('/login');
+    // Should still show auth screen (auth guard blocks access)
+    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+      timeout: 10000,
+    });
 
     // Try another protected route
     await page.goto('/profile');
     await page.waitForLoadState('networkidle');
 
-    // Should still redirect to login
-    url = page.url();
-    expect(url).toContain('/login');
+    // Should still show auth screen
+    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test('logout clears local storage', async ({ page }) => {
@@ -90,7 +91,11 @@ test.describe('Logout', () => {
     // Logout
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
-    await expect(page).toHaveURL(/\/login/);
+
+    // Wait for redirect to auth screen
+    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+      timeout: 10000,
+    });
 
     // Check that auth storage is cleared after logout
     const authStorageAfter = await page.evaluate(() => {
@@ -107,21 +112,21 @@ test.describe('Logout', () => {
     // Logout
     const logoutButton = page.getByTestId('logout-button');
     await logoutButton.click();
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForLoadState('networkidle');
 
-    // Should be on login page
-    const loginTitle = page.getByRole('heading', { name: 'Welcome Back' });
-    await expect(loginTitle).toBeVisible();
+    // Should be on unified auth screen
+    const title = page.getByRole('heading', { name: 'Welcome to eql' });
+    await expect(title).toBeVisible();
 
-    // Verify login buttons are present and can be clicked
-    const googleButton = page.getByTestId('google-login-button');
+    // Verify Google button is present and can be clicked
+    const googleButton = page.getByTestId('google-auth-button');
     await expect(googleButton).toBeVisible();
     await expect(googleButton).toBeEnabled();
 
     // Set up listener for OAuth popup
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
 
-    // Click login button
+    // Click Google button
     await googleButton.click();
     await page.waitForTimeout(1000);
 

@@ -30,13 +30,13 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     const inOnboarding = inAuthGroup && segments[1] === 'onboarding';
 
     if (!isAuthenticated && !inAuthGroup) {
-      // Redirect to login if not authenticated
-      router.replace('/(auth)/login');
+      // Redirect to unified auth screen if not authenticated
+      router.replace('/(auth)');
       return;
     }
 
     if (!isAuthenticated && inOnboarding) {
-      router.replace('/(auth)/login');
+      router.replace('/(auth)');
       return;
     }
 

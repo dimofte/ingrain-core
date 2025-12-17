@@ -16,7 +16,9 @@ import * as dotenv from 'dotenv';
  */
 async function globalSetup(config: FullConfig) {
   const hasSupabaseUrl = !!(process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL);
-  const hasSupabaseAnonKey = !!(process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+  const hasSupabaseAnonKey = !!(
+    process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
+  );
   const hasE2EAuthCreds = !!(process.env.E2E_TEST_EMAIL && process.env.E2E_TEST_PASSWORD);
 
   // Playwright doesn't automatically load Expo's `.env` files. Load them only in local runs
@@ -29,11 +31,13 @@ async function globalSetup(config: FullConfig) {
   }
 
   const supabaseUrl = process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseAnonKey =
+    process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   const testEmail = process.env.E2E_TEST_EMAIL;
   const testPassword = process.env.E2E_TEST_PASSWORD;
 
-  const baseURL = (config.projects[0]?.use?.baseURL as string | undefined) || 'http://localhost:8081';
+  const baseURL =
+    (config.projects[0]?.use?.baseURL as string | undefined) || 'http://localhost:8081';
   const origin = new URL(baseURL).origin;
 
   const storageStatePath = path.resolve(__dirname, '..', '.auth', 'storageState.json');
@@ -44,7 +48,7 @@ async function globalSetup(config: FullConfig) {
   }
 
   const writeStorageState = (authValue: string | null) => {
-    const localStorage: Array<{ name: string; value: string }> = [
+    const localStorage: { name: string; value: string }[] = [
       {
         name: SETTINGS_STORAGE_KEY,
         value: JSON.stringify({

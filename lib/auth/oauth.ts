@@ -3,13 +3,10 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { supabase } from '../supabase';
 
-// TODO - Apple login: Add 'apple' back once Apple Developer setup + Supabase provider are ready.
-export type OAuthProvider = 'google' /* | 'apple' */;
-export type OAuthFlow = 'login' | 'signup';
+export type OAuthProvider = 'google' | 'apple';
 
 interface OAuthOptions {
   provider: OAuthProvider;
-  flow: OAuthFlow;
 }
 
 interface OAuthResult {
@@ -20,13 +17,13 @@ interface OAuthResult {
 /**
  * Build the OAuth redirect URL for the callback route.
  *
- * Format: /auth/callback?flow=login|signup&provider=google
- * TODO - Apple login: Update format to include provider=apple when re-enabled.
+ * Format: /auth/callback?provider=google|apple
+ * Flow distinction removed - OAuth handles both signup and login identically.
  */
-const buildRedirectUrl = (flow: OAuthFlow, provider: OAuthProvider): string => {
+const buildRedirectUrl = (provider: OAuthProvider): string => {
   const baseUrl = Linking.createURL('/');
   const callbackPath = 'auth/callback';
-  const queryParams = `flow=${flow}&provider=${provider}`;
+  const queryParams = `provider=${provider}`;
 
   // On web, use the current origin
   if (Platform.OS === 'web') {
@@ -43,13 +40,13 @@ const buildRedirectUrl = (flow: OAuthFlow, provider: OAuthProvider): string => {
  *
  * On web: Supabase handles the redirect automatically
  * On native: Opens OAuth URL via WebBrowser.openAuthSessionAsync
+ *
+ * Note: No login/signup distinction needed - OAuth providers handle
+ * account creation automatically on first sign-in.
  */
-export const startOAuthFlow = async ({
-  provider,
-  flow,
-}: OAuthOptions): Promise<OAuthResult> => {
+export const startOAuthFlow = async ({ provider }: OAuthOptions): Promise<OAuthResult> => {
   try {
-    const redirectTo = buildRedirectUrl(flow, provider);
+    const redirectTo = buildRedirectUrl(provider);
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,

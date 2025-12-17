@@ -41,11 +41,8 @@ export function SocialAuthButton({
     switch (provider) {
       case 'google':
         return t('auth.continueWithGoogle');
-      /*
-        TODO - Apple login: Re-enable provider label when Apple OAuth is enabled.
-        case 'apple':
-          return t('auth.continueWithApple');
-      */
+      case 'apple':
+        return t('auth.continueWithApple');
       default:
         return t('auth.continueWith', { provider });
     }
@@ -53,15 +50,12 @@ export function SocialAuthButton({
 
   const iconText = (() => {
     // Icons can be added later using @tamagui/lucide-icons or similar
-    // For now, just return the provider name
+    // For now, just return the provider identifier
     switch (provider) {
       case 'google':
         return 'G';
-      /*
-        TODO - Apple login: Add Apple icon/text when Apple OAuth is enabled.
-        case 'apple':
-          return '';
-      */
+      case 'apple':
+        return '';
       default:
         return '';
     }

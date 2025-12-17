@@ -50,6 +50,7 @@ development_status:
   2-2-implement-login-flow-with-session-persistence: review
   2-3-implement-authentication-state-management: review
   2-6-implement-logout-functionality: review
+  2-7-unify-authentication-screen-with-oauth-providers: backlog
 
   # Epic 3: Lesson Engine & Content Delivery
   epic-3: backlog

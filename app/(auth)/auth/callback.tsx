@@ -10,17 +10,15 @@ import { handleAuthCallback } from '@/lib/auth/callback';
  *
  * Handles the redirect after OAuth provider authentication.
  * Extracts the code from URL params, exchanges it for a session,
- * and redirects based on the flow (signup → onboarding, login → tabs).
+ * and redirects based on user state (new user → onboarding, existing → tabs).
  *
- * For login flow, checks for provider mismatch and signs out if detected.
+ * Checks for provider mismatch and signs out if detected.
  */
 export default function AuthCallback() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{
     code?: string;
-    flow?: 'login' | 'signup';
-    // TODO - Apple login: Narrow this type again when Apple OAuth is re-enabled.
     provider?: string;
     error?: string;
     error_description?: string;
@@ -36,7 +34,7 @@ export default function AuthCallback() {
         return;
       }
       const { destination } = result;
-      if (destination.pathname === '/(auth)/login') {
+      if (destination.pathname === '/(auth)') {
         router.replace({ pathname: destination.pathname, params: destination.params });
         return;
       }
@@ -59,7 +57,7 @@ export default function AuthCallback() {
           color="$blue10"
           fontSize="$4"
           marginTop="$6"
-          onPress={() => router.replace('/(auth)/login')}
+          onPress={() => router.replace('/(auth)')}
           cursor="pointer">
           {t('auth.callback.returnToLogin')}
         </Text>

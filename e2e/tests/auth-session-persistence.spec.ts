@@ -6,6 +6,12 @@ const hasE2EAuth =
   !!process.env.E2E_TEST_EMAIL &&
   !!process.env.E2E_TEST_PASSWORD;
 
+/**
+ * Session Persistence Tests
+ *
+ * These tests verify session persistence and auth guard behavior
+ * with the unified auth screen.
+ */
 test.describe('Session Persistence', () => {
   test.describe('Authenticated', () => {
     test.use({ storageState: '.auth/storageState.json' });
@@ -16,10 +22,9 @@ test.describe('Session Persistence', () => {
       await page.goto('/profile');
       await page.waitForLoadState('networkidle');
 
-      // Verify we're on the protected route (not redirected to login)
+      // Verify we're on the protected route (not redirected to auth)
       const url = page.url();
       expect(url).toContain('/profile');
-      expect(url).not.toContain('/login');
 
       // Reload the page
       await page.reload();
@@ -28,7 +33,6 @@ test.describe('Session Persistence', () => {
       // After reload, should still be on the protected route (session persisted)
       const urlAfterReload = page.url();
       expect(urlAfterReload).toContain('/profile');
-      expect(urlAfterReload).not.toContain('/login');
     });
 
     test('session persists across multiple page navigations', async ({ page }) => {
@@ -36,26 +40,23 @@ test.describe('Session Persistence', () => {
       await page.goto('/');
       await page.waitForLoadState('networkidle');
 
-      // Verify authenticated
-      let url = page.url();
-      expect(url).not.toContain('/login');
+      // Verify authenticated (should not see auth screen)
+      await expect(page.getByRole('heading', { name: 'Welcome to eql' })).not.toBeVisible();
 
-      // Navigate to another tab (if profile exists)
-      // Note: Adjust based on actual tab routes in the app
+      // Navigate to profile
       await page.goto('/profile');
       await page.waitForLoadState('networkidle');
 
       // Should still be authenticated
-      url = page.url();
-      expect(url).not.toContain('/login');
+      const url = page.url();
+      expect(url).toContain('/profile');
 
       // Go back to main tab
       await page.goto('/');
       await page.waitForLoadState('networkidle');
 
-      // Still authenticated
-      url = page.url();
-      expect(url).not.toContain('/login');
+      // Still authenticated - should not redirect to auth
+      await expect(page.getByRole('heading', { name: 'Welcome to eql' })).not.toBeVisible();
     });
 
     test('session persists after browser context recreation', async ({ browser }) => {
@@ -70,17 +71,16 @@ test.describe('Session Persistence', () => {
         await page.goto('/profile');
         await page.waitForLoadState('networkidle');
 
-        // Should be authenticated (not redirected to login)
+        // Should be authenticated (not redirected to auth)
         const url = page.url();
         expect(url).toContain('/profile');
-        expect(url).not.toContain('/login');
       } finally {
         await context.close();
       }
     });
   });
 
-  test('expired session redirects to login', async ({ browser }) => {
+  test('expired session redirects to auth', async ({ browser }) => {
     // Create a new context without storageState (simulates expired/no session)
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -90,13 +90,9 @@ test.describe('Session Persistence', () => {
       await page.goto('/profile');
       await page.waitForLoadState('networkidle');
 
-      // Should redirect to login (no valid session)
-      const url = page.url();
-      expect(url).toContain('/login');
-
-      // Verify login page is displayed
-      const loginTitle = page.getByRole('heading', { name: 'Welcome Back' });
-      await expect(loginTitle).toBeVisible();
+      // Should redirect to unified auth screen (no valid session)
+      const title = page.getByRole('heading', { name: 'Welcome to eql' });
+      await expect(title).toBeVisible();
     } finally {
       await context.close();
     }
@@ -115,9 +111,9 @@ test.describe('Session Persistence', () => {
         await page.goto(route);
         await page.waitForLoadState('networkidle');
 
-        // Should always redirect to login
-        const url = page.url();
-        expect(url).toContain('/login');
+        // Should always redirect to unified auth screen
+        const title = page.getByRole('heading', { name: 'Welcome to eql' });
+        await expect(title).toBeVisible();
       }
     } finally {
       await context.close();

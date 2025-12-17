@@ -1,10 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+/**
+ * Provider Mismatch Error Tests
+ *
+ * Tests for the unified auth screen when a user tries to sign in
+ * with a different provider than they originally used.
+ */
 test.describe('Provider Mismatch Error', () => {
   test('displays provider mismatch error when redirected from callback', async ({ page }) => {
-    // Navigate to login with provider_mismatch error query param
+    // Navigate to auth with provider_mismatch error query param
     // This simulates the redirect from the callback route when a provider mismatch is detected
-    await page.goto('/login?error=provider_mismatch');
+    // We use the direct (auth) route since the root / redirects and loses query params
+    await page.goto('/(auth)?error=provider_mismatch');
     await page.waitForLoadState('networkidle');
 
     // Verify the error message is displayed
@@ -16,19 +23,14 @@ test.describe('Provider Mismatch Error', () => {
       'No account found with this provider. Please use the provider you originally signed up with.'
     );
 
-    // Verify login buttons are still visible
-    const googleButton = page.getByTestId('google-login-button');
+    // Verify auth buttons are still visible
+    const googleButton = page.getByTestId('google-auth-button');
     await expect(googleButton).toBeVisible();
-    /*
-      TODO - Apple login: Re-enable this expectation once the Apple login button is restored.
-      const appleButton = page.getByTestId('apple-login-button');
-      await expect(appleButton).toBeVisible();
-    */
   });
 
   test('error message is not displayed without error param', async ({ page }) => {
-    // Navigate to login without error param
-    await page.goto('/login');
+    // Navigate to auth without error param
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
 
     await expect(page.getByTestId('error-message')).toHaveCount(0);
@@ -36,7 +38,8 @@ test.describe('Provider Mismatch Error', () => {
 
   test('can attempt login again after provider mismatch error', async ({ page, context }) => {
     // Start with provider mismatch error
-    await page.goto('/login?error=provider_mismatch');
+    // We use the direct (auth) route since the root / redirects and loses query params
+    await page.goto('/(auth)?error=provider_mismatch');
     await page.waitForLoadState('networkidle');
 
     // Verify error is shown
@@ -46,8 +49,8 @@ test.describe('Provider Mismatch Error', () => {
     // Set up listener for OAuth popup
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
 
-    // Try to login with different provider
-    const googleButton = page.getByTestId('google-login-button');
+    // Try to login with Google
+    const googleButton = page.getByTestId('google-auth-button');
     await googleButton.click();
 
     // Wait for OAuth to initiate
@@ -61,30 +64,6 @@ test.describe('Provider Mismatch Error', () => {
     }
 
     // Error message should be cleared after clicking a button
-    // (The error is cleared in handleOAuthLogin when a new attempt is made)
-  });
-
-  test('navigates to signup from login with error', async ({ page }) => {
-    // Start with error displayed
-    await page.goto('/login?error=provider_mismatch');
-    await page.waitForLoadState('networkidle');
-
-    // Verify error is shown
-    const errorMessage = page.getByTestId('error-message');
-    await expect(errorMessage).toBeVisible();
-
-    // Navigate to signup
-    const signupLink = page.getByText('Sign Up');
-    await signupLink.click();
-    await page.waitForLoadState('networkidle');
-
-    // Verify we're on signup page (no error should be shown)
-    const signupTitle = page.getByRole('heading', { name: 'Create Account' });
-    await expect(signupTitle).toBeVisible();
-
-    // Verify no error on signup page
-    // Note: React Navigation stacks can keep previous screens mounted off-screen on web.
-    // `toBeHidden` passes if the element is detached or not visible.
-    await expect(page.getByTestId('error-message')).toBeHidden();
+    // (The error is cleared in handleOAuth when a new attempt is made)
   });
 });

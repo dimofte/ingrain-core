@@ -1,0 +1,334 @@
+openapi: 3.0.3
+info:
+  title: Unified OAuth Authentication API
+  description: |
+    API contract for unified OAuth authentication flow.
+    Note: Most authentication is handled by Supabase Auth client SDK.
+    This contract documents the relevant Supabase Auth endpoints and custom app behavior.
+  version: 1.0.0
+
+servers:
+  - url: '{supabaseUrl}/auth/v1'
+    description: Supabase Auth API
+    variables:
+      supabaseUrl:
+        default: http://127.0.0.1:54321
+        description: Supabase project URL
+
+paths:
+  /authorize:
+    get:
+      operationId: startOAuthFlow
+      summary: Start OAuth flow with provider
+      description: |
+        Initiates OAuth flow. Called internally by Supabase client.
+        Redirects user to OAuth provider's consent screen.
+      tags:
+        - OAuth
+      parameters:
+        - name: provider
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [google, apple]
+          description: OAuth provider to use
+        - name: redirect_to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uri
+          description: URL to redirect after OAuth completion
+        - name: scopes
+          in: query
+          required: false
+          schema:
+            type: string
+          description: OAuth scopes (provider-specific)
+      responses:
+        '302':
+          description: Redirect to OAuth provider
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: OAuth provider authorization URL
+
+  /callback:
+    get:
+      operationId: handleOAuthCallback
+      summary: OAuth callback handler
+      description: |
+        Handles OAuth provider callback after user consent.
+        Exchanges authorization code for session tokens.
+      tags:
+        - OAuth
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Authorization code from OAuth provider
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+          description: CSRF protection state parameter
+      responses:
+        '302':
+          description: Redirect to app with session
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: App callback URL with access token
+        '400':
+          description: Invalid callback parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthError'
+
+  /token:
+    post:
+      operationId: exchangeCodeForSession
+      summary: Exchange auth code for session
+      description: |
+        Exchange authorization code for access and refresh tokens.
+        Used by app callback handler.
+      tags:
+        - Session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - grant_type
+                - code
+              properties:
+                grant_type:
+                  type: string
+                  enum: [authorization_code]
+                code:
+                  type: string
+                  description: Authorization code from OAuth callback
+                code_verifier:
+                  type: string
+                  description: PKCE code verifier (if PKCE was used)
+      responses:
+        '200':
+          description: Session tokens returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Invalid or expired code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthError'
+
+  /user:
+    get:
+      operationId: getCurrentUser
+      summary: Get current authenticated user
+      description: Returns the currently authenticated user's profile
+      tags:
+        - User
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthError'
+
+  /logout:
+    post:
+      operationId: logout
+      summary: Log out current user
+      description: Invalidates the current session
+      tags:
+        - Session
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Successfully logged out
+        '401':
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token from Supabase Auth
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique user identifier
+        email:
+          type: string
+          format: email
+          description: User's email address
+        email_confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When email was confirmed
+        created_at:
+          type: string
+          format: date-time
+          description: Account creation timestamp
+        updated_at:
+          type: string
+          format: date-time
+          description: Last profile update
+        last_sign_in_at:
+          type: string
+          format: date-time
+          description: Most recent sign-in
+        user_metadata:
+          type: object
+          description: OAuth provider metadata (name, avatar, etc.)
+          properties:
+            full_name:
+              type: string
+            avatar_url:
+              type: string
+              format: uri
+            email:
+              type: string
+              format: email
+        app_metadata:
+          type: object
+          description: Application-specific metadata
+          properties:
+            provider:
+              type: string
+              enum: [google, apple, email]
+            providers:
+              type: array
+              items:
+                type: string
+        identities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Identity'
+      required:
+        - id
+        - email
+        - created_at
+
+    Identity:
+      type: object
+      description: Linked OAuth identity
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        provider:
+          type: string
+          enum: [google, apple, email]
+        provider_id:
+          type: string
+          description: User ID from OAuth provider
+        identity_data:
+          type: object
+          description: Provider-specific user data
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - provider
+        - provider_id
+
+    Session:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: JWT access token
+        token_type:
+          type: string
+          enum: [bearer]
+        expires_in:
+          type: integer
+          description: Token expiry in seconds (3600 = 1 hour)
+        expires_at:
+          type: integer
+          description: Unix timestamp of token expiry
+        refresh_token:
+          type: string
+          description: Token for refreshing access token
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - refresh_token
+        - user
+
+    AuthError:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error code
+          enum:
+            - invalid_request
+            - unauthorized_client
+            - access_denied
+            - invalid_grant
+            - server_error
+        error_description:
+          type: string
+          description: Human-readable error message
+        message:
+          type: string
+          description: Alternative error message field
+      required:
+        - error
+
+tags:
+  - name: OAuth
+    description: OAuth flow endpoints
+  - name: Session
+    description: Session management
+  - name: User
+    description: User profile operations

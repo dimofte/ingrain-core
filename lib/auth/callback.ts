@@ -1,11 +1,9 @@
 import { supabase } from '@/lib/supabase';
-import { exchangeCodeForSession, type OAuthFlow, type OAuthProvider } from '@/lib/auth/oauth';
+import { exchangeCodeForSession, type OAuthProvider } from '@/lib/auth/oauth';
 
 type CallbackParams = {
   code?: string;
-  flow?: OAuthFlow;
   // NOTE: Value originates from URL params; validate before treating as an OAuthProvider.
-  // TODO - Apple login: Allow provider=apple when Apple OAuth is re-enabled.
   provider?: string;
   error?: string;
   error_description?: string;
@@ -18,7 +16,7 @@ export type CallbackResult =
       destination:
         | { pathname: '/(auth)/onboarding' }
         | { pathname: '/(tabs)' }
-        | { pathname: '/(auth)/login'; params?: { error?: string } };
+        | { pathname: '/(auth)'; params?: { error?: string } };
     };
 
 const normalizeProvider = (value: string | null | undefined): string | null => {
@@ -48,7 +46,11 @@ const detectProviderMismatchByEmail = async (email: string, provider: OAuthProvi
   const uniqueProviders = Array.from(new Set(providersForEmail));
   const providerNormalized = normalizeProvider(provider);
 
-  return uniqueProviders.length > 0 && providerNormalized !== null && !uniqueProviders.includes(providerNormalized);
+  return (
+    uniqueProviders.length > 0 &&
+    providerNormalized !== null &&
+    !uniqueProviders.includes(providerNormalized)
+  );
 };
 
 const ensureProfileHasProvider = async (userId: string, provider: OAuthProvider) => {
@@ -89,20 +91,16 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
     return { type: 'error', message: 'Missing authorization code' };
   }
 
-  if (!params.flow || !params.provider) {
-    return { type: 'error', message: 'Missing flow or provider information' };
+  if (!params.provider) {
+    return { type: 'error', message: 'Missing provider information' };
   }
 
   const providerNormalized = normalizeProvider(params.provider);
   if (!providerNormalized) {
-    return { type: 'error', message: 'Missing flow or provider information' };
+    return { type: 'error', message: 'Missing provider information' };
   }
 
-  if (providerNormalized === 'apple') {
-    return { type: 'error', message: 'Apple login is temporarily disabled' };
-  }
-
-  if (providerNormalized !== 'google') {
+  if (providerNormalized !== 'google' && providerNormalized !== 'apple') {
     return { type: 'error', message: 'Unsupported OAuth provider' };
   }
 
@@ -122,25 +120,15 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
     return { type: 'error', message: userError.message || 'Failed to load user session' };
   }
 
-  if (params.flow === 'signup') {
-    if (user?.id) {
-      try {
-        await ensureProfileHasProvider(user.id, provider);
-      } catch {
-        // Best-effort; do not block signup redirect on profile update failures.
-      }
-    }
-    return { type: 'redirect', destination: { pathname: '/(auth)/onboarding' } };
-  }
-
-  // flow === 'login'
   if (user?.id) {
+    // Ensure user profile has provider set
     try {
       await ensureProfileHasProvider(user.id, provider);
     } catch {
-      // Best-effort; continue login even if profile sync fails.
+      // Best-effort; do not block authentication on profile update failures.
     }
 
+    // Check for provider mismatch (user signed up with different provider)
     const email = user.email?.trim();
     if (email) {
       try {
@@ -149,20 +137,32 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
           await supabase.auth.signOut();
           return {
             type: 'redirect',
-            destination: { pathname: '/(auth)/login', params: { error: 'provider_mismatch' } },
+            destination: { pathname: '/(auth)', params: { error: 'provider_mismatch' } },
           };
         }
       } catch {
-        // If mismatch detection fails, do not block login.
+        // If mismatch detection fails, do not block authentication.
       }
     }
 
-    // Best-effort last_login_at update; do not block login if it fails.
+    // Best-effort last_login_at update; do not block if it fails.
     try {
-      await supabase.from('users').update({ last_login_at: new Date().toISOString() }).eq('id', user.id);
+      await supabase
+        .from('users')
+        .update({ last_login_at: new Date().toISOString() })
+        .eq('id', user.id);
     } catch {
       // ignore
     }
+  }
+
+  // Check if user needs onboarding (new user without completed onboarding)
+  // For now, direct all successful auth to tabs - onboarding can be handled separately
+  // based on user profile data if needed
+  const isNewUser = user?.created_at && Date.now() - new Date(user.created_at).getTime() < 60000;
+
+  if (isNewUser) {
+    return { type: 'redirect', destination: { pathname: '/(auth)/onboarding' } };
   }
 
   return { type: 'redirect', destination: { pathname: '/(tabs)' } };

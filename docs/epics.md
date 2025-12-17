@@ -321,6 +321,42 @@ So that I can secure my progress on shared devices.
 
 ---
 
+### Story 2.7: Unify Authentication Screen with OAuth Providers
+
+As a user,
+I want a single authentication screen with OAuth provider options,
+So that I can sign up or log in seamlessly without distinguishing between the two flows.
+
+**Acceptance Criteria:**
+
+**Given** I am on the authentication screen
+**When** I view the available options
+**Then** I see "Continue with Google" button
+**And** I may see "Continue with Apple" button if enabled (currently disabled)
+**And** There is no separate "Sign Up" vs "Login" distinction
+
+**Given** I tap an OAuth provider button
+**When** I complete the OAuth flow
+**Then** I am authenticated regardless of whether it's my first time or returning
+**And** My user record is created automatically if it's my first login
+**And** I am redirected to the dashboard
+**And** My session persists for subsequent visits
+
+**Given** I have never used the app before
+**When** I complete OAuth sign-in
+**Then** My account is created automatically
+**And** I proceed to onboarding (if implemented) or dashboard
+
+**Given** I am a returning user
+**When** I complete OAuth sign-in
+**Then** I am logged in with my existing account
+**And** I proceed directly to the dashboard
+
+**Prerequisites:** Story 1.3 (Supabase connection), Story 1.5 (routing)
+
+
+---
+
 ## Epic 3: Lesson Engine & Content Delivery
 
 **Goal:** Deliver the core learning experience where users complete interactive lessons with multiple exercise types (multiple choice, ordering, matching) in a screen-by-screen flow. This epic implements the atomic lesson system with adaptive repetition for failed exercises.
