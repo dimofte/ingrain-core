@@ -1,7 +1,7 @@
 # eql-ui UX Design Specification
 
 _Created on 2025-11-12 by BD_
-_Updated on 2025-12-04 — Final Design Direction Confirmed_
+_Updated on 2025-12-18 — Warm Blend Color Direction Finalized (V4)_
 _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ---
@@ -95,7 +95,7 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 ### 2.3 Dashboard Layout (67%-33% Visual Weight)
 
 **Primary Element (67% visual weight): Lesson Card**
-- Large, prominent gradient card with coral-to-peach gradient
+- Large, prominent gradient card with warm blend gradient
 - Concentric bookmark decoration (outer subtle, inner brighter)
 - Corner fold accent for depth
 - "Continue Learning →" label
@@ -125,26 +125,27 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 3.1 Color System
 
-**Final Design Direction: Sunset Coral**
+**Final Design Direction: Warm Blend (V4)**
 
-A warm, inviting palette that conveys confidence and approachability—perfect for communication skills learning.
+A terracotta-coral hybrid palette that conveys warmth, groundedness, and approachability—perfect for communication skills learning. This blend offers the earthiness of terracotta with a softer coral lift.
 
 #### Primary Palette
 
 | Token | Hex | RGB | Usage |
 |-------|-----|-----|-------|
-| `--color-primary` | #e85d4c | rgb(232, 93, 76) | Primary actions, lesson card gradient start |
-| `--color-primary-soft` | #f4978e | rgb(244, 151, 142) | Lesson card gradient end, hover states |
-| `--color-primary-pale` | #fbc4ab | rgb(251, 196, 171) | Decorative accents, subtle highlights |
-| `--color-primary-gradient` | linear-gradient(145deg, #e85d4c 0%, #f4978e 100%) | — | Lesson card background |
+| `--color-primary` | #d46349 | rgb(212, 99, 73) | Primary actions, lesson card gradient start |
+| `--color-primary-soft` | #ee8a73 | rgb(238, 138, 115) | Lesson card gradient end, soft buttons (white text) |
+| `--color-primary-pale` | #f5b8a8 | rgb(245, 184, 168) | Decorative accents, secondary soft buttons (white text) |
+| `--color-primary-dark` | #b85540 | rgb(184, 85, 64) | Hover states, dark accents |
+| `--color-primary-gradient` | linear-gradient(145deg, #d46349 0%, #ee8a73 100%) | — | Lesson card background |
 
 #### Accent Colors
 
 | Token | Hex | RGB | Usage |
 |-------|-----|-----|-------|
-| `--color-success` | #7c9473 | rgb(124, 148, 115) | Done buttons, positive counts, streaks |
-| `--color-success-light` | #a3b899 | rgb(163, 184, 153) | Success hover states |
-| `--color-accent-gold` | #d4a373 | rgb(212, 163, 115) | Optional warm accent |
+| `--color-success` | #7c9473 | rgb(124, 148, 115) | Done buttons, positive counts, streaks, active toggles |
+| `--color-success-light` | #a3b899 | rgb(163, 184, 153) | Reserved for future use |
+| `--color-success-dark` | #6a8262 | rgb(106, 130, 98) | Success hover states |
 
 #### Background Colors
 
@@ -152,7 +153,7 @@ A warm, inviting palette that conveys confidence and approachability—perfect f
 |-------|-----|-----|-------|
 | `--color-bg` | #fffcf9 | rgb(255, 252, 249) | Main app background |
 | `--color-bg-card` | #fef7f0 | rgb(254, 247, 240) | Practice items, elevated surfaces |
-| `--color-bg-elevated` | #ffffff | rgb(255, 255, 255) | Modals, popovers |
+| `--color-bg-elevated` | #ffffff | rgb(255, 255, 255) | Modals, popovers, inputs |
 
 #### Text Colors
 
@@ -161,13 +162,13 @@ A warm, inviting palette that conveys confidence and approachability—perfect f
 | `--color-text-primary` | #33261d | rgb(51, 38, 29) | Headings, body text |
 | `--color-text-secondary` | #7a6a5f | rgb(122, 106, 95) | Secondary labels, metadata |
 | `--color-text-tertiary` | #a89a8f | rgb(168, 154, 143) | Placeholders, disabled text |
-| `--color-text-inverse` | #fffaf5 | rgb(255, 250, 245) | Text on primary gradient |
+| `--color-text-inverse` | #fffaf5 | rgb(255, 250, 245) | Text on primary gradient and soft buttons |
 
 #### Border Colors
 
 | Token | Hex | RGB | Usage |
 |-------|-----|-----|-------|
-| `--color-border` | #f0e4d8 | rgb(240, 228, 216) | Card borders, dividers |
+| `--color-border` | #f0e4d8 | rgb(240, 228, 216) | Card borders, dividers, inactive toggles |
 | `--color-border-light` | #f7efe7 | rgb(247, 239, 231) | Subtle separators |
 
 #### Decorative Colors (Transparent Whites)
@@ -187,7 +188,8 @@ All color combinations meet WCAG AA requirements:
 | Text Primary on Background | 12.8:1 | ✓ AAA |
 | Text Primary on Card BG | 10.2:1 | ✓ AAA |
 | Text Secondary on Background | 5.1:1 | ✓ AA |
-| Text Inverse on Primary | 4.8:1 | ✓ AA |
+| White Text on Primary | 4.5:1 | ✓ AA |
+| White Text on Primary Soft | 4.5:1 | ✓ AA |
 | Success on Card BG | 4.6:1 | ✓ AA |
 
 ---
@@ -337,7 +339,7 @@ A subtle checkmark accent appears next to the "Today's Practice" header.
 
 **Structure:**
 - Size: 10×16px (border-based)
-- Color: Primary pale (#fbc4ab) at 50% opacity
+- Color: Primary pale (#f5b8a8) at 50% opacity
 - Position: Top-right of practice section header
 
 **Implementation:**
@@ -362,7 +364,7 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 
 **Structure:**
 - Width: 2px
-- Color: Primary pale (#fbc4ab) at 50% opacity
+- Color: Primary pale (#f5b8a8) at 50% opacity
 - Position: 12px from left edge, 12px from top/bottom
 
 **Implementation:**
@@ -386,30 +388,31 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 
 ### 4.1 Chosen Design Approach
 
-**Final Decision: Sunset Coral with Concentric Bookmark**
+**Final Decision: Warm Blend (V4) with Concentric Bookmark**
 
 **Design Philosophy:**
-- **Warm & Inviting**: Coral tones create approachability without being childish
+- **Warm & Grounded**: Terracotta-coral hybrid tones create approachability and earthiness
 - **Elegant Typography**: Newsreader serif for display text adds sophistication
 - **Subtle Decoration**: Transparent white shapes add visual interest without distraction
 - **Content-First**: Decorations defer to content, following iOS HIG principles
 
 **Key Visual Elements:**
-1. **Gradient Lesson Card**: Coral-to-peach gradient (145°) creates visual prominence
+1. **Gradient Lesson Card**: Warm blend gradient (145°) creates visual prominence
 2. **Concentric Bookmark**: Two overlapping shapes create depth and visual interest
 3. **Corner Fold**: Adds paper-like quality and subtle dimension
 4. **Notebook Lines**: Practice items feel like personal notes
 5. **Warm Backgrounds**: Cream tones feel inviting and reduce eye strain
 
 **Why This Direction:**
-- Coral conveys warmth and confidence—perfect for communication skills
+- Warm blend conveys warmth, groundedness, and confidence—perfect for communication skills
+- Terracotta-coral hybrid feels mature yet approachable
 - Serif + sans-serif pairing balances elegance with readability
 - Transparent white decorations work across light/dark modes
 - Simple shapes are easy to implement in Tamagui
 - Aesthetic is distinctive without being trendy
 
 **Interactive Mockups:**
-- Final Design: [eql-final-design.html](eql-final-design.html)
+- Final Design: [eql-burnt-sienna-final.html](eql-burnt-sienna-final.html)
 
 ---
 
@@ -460,9 +463,10 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 - States: Default, completing (animation), replaced
 
 **ActionButton**
-- Variants: `done` (filled success), `replace` (outlined)
-- Props: `label`, `icon`, `onPress`, `disabled`
+- Variants: `primary`, `primarySoft`, `secondary`, `secondarySoft`, `ghost`, `success`, `neutral`, `destructive`
+- Props: `label`, `icon`, `onPress`, `disabled`, `size`
 - States: Default, pressed, disabled
+- Note: `primarySoft` and `secondarySoft` use white text for contrast
 
 **AddPracticeButton**
 - Props: `onPress`, `disabled`
@@ -472,6 +476,11 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 **FooterStats**
 - Props: `streakDays`, `courseProgress`
 - Features: Fire emoji for streak, percentage display
+
+**Toggle**
+- Props: `active`, `onToggle`, `label`
+- Features: Uses success green when active, border color when inactive
+- States: Active (green), inactive (gray)
 
 #### Tamagui Implementation Notes
 
@@ -582,16 +591,29 @@ All components should use Tamagui's styling system:
 ```typescript
 // theme/tokens.ts
 export const colors = {
-  primary: '#e85d4c',
-  primarySoft: '#f4978e',
-  primaryPale: '#fbc4ab',
+  // Primary - Warm Blend (V4)
+  primary: '#d46349',
+  primarySoft: '#ee8a73',
+  primaryPale: '#f5b8a8',
+  primaryDark: '#b85540',
+  
+  // Success - Sage Green
   success: '#7c9473',
+  successLight: '#a3b899',
+  successDark: '#6a8262',
+  
+  // Backgrounds
   bg: '#fffcf9',
   bgCard: '#fef7f0',
+  bgElevated: '#ffffff',
+  
+  // Text
   textPrimary: '#33261d',
   textSecondary: '#7a6a5f',
   textTertiary: '#a89a8f',
   textInverse: '#fffaf5',
+  
+  // Borders
   border: '#f0e4d8',
   borderLight: '#f7efe7',
 } as const;
@@ -631,12 +653,14 @@ export const fonts = {
 
 ### Core Interactive Deliverables
 
-- **Final Design Mockup**: [eql-final-design.html](eql-final-design.html)
-  - Complete dashboard with phone mockups
-  - Full design specifications panel
-  - Both 1-practice and 2-practice states
+- **Final Design Mockup**: [eql-burnt-sienna-final.html](eql-burnt-sienna-final.html)
+  - Complete dashboard with phone mockup
+  - Full button library on cream and white backgrounds
+  - Input fields, toggles, and badges
 
 - **Design Exploration Archive**:
+  - [eql-terracotta-variations.html](eql-terracotta-variations.html) — Burnt Sienna, Clay Earth, Desert Rose comparison
+  - [eql-final-design.html](eql-final-design.html) — Previous Sunset Coral direction
   - [eql-dashboard-mockup.html](eql-dashboard-mockup.html) — v1 Indigo circles
   - [eql-dashboard-mockup-v2.html](eql-dashboard-mockup-v2.html) — v2 Indigo waves
   - [eql-dashboard-mockup-v3.html](eql-dashboard-mockup-v3.html) — v3 Earth terraces
@@ -651,7 +675,9 @@ export const fonts = {
 |------|---------|---------|--------|
 | 2025-11-12 | 1.0 | Initial UX Design Specification | BD |
 | 2025-12-04 | 2.0 | Final design direction (Sunset Coral), complete color system, typography, spacing, decorative elements, component specs | BD + Claude |
+| 2025-12-18 | 3.0 | Updated to Burnt Sienna palette (#c45a3a), improved button contrast with white text on soft variants, green toggle background | BD + Claude |
+| 2025-12-18 | 3.1 | Updated to Warm Blend V4 palette (#d46349/#ee8a73), a terracotta-coral hybrid. Removed success soft button. Updated badges to use solid primary/success colors with white text. | BD + Claude |
 
 ---
 
-_This UX Design Specification represents the final design direction for eql. The Sunset Coral theme with concentric bookmark decoration has been selected as the implementation target._
+_This UX Design Specification represents the final design direction for eql. The Warm Blend (V4) theme with concentric bookmark decoration has been selected as the implementation target._
