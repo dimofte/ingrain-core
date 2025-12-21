@@ -8,20 +8,18 @@ This folder contains all UX and visual design documentation for the eql microlea
 - **[ux-design-specification.md](ux-design-specification.md)** - Complete UX design specification with final design direction
 
 ### Final Design
-- **[eql-final-design.html](eql-final-design.html)** - **FINAL APPROVED DESIGN** - Sunset Coral theme with complete specifications
-
-### Design Tools
-- **[design-variation-prompt.md](design-variation-prompt.md)** - Reusable prompt template for generating new design variations
+- **[design.html](design.html)** - **FINAL APPROVED DESIGN (Light)** - Warm Blend (V4) theme with complete specifications
+- **[design-dark.html](design-dark.html)** - **FINAL APPROVED DESIGN (Dark)** - Warm Blend (V4) adapted for dark mode
 
 ### Exploration Archive
 All exploratory design variations are in the `variations/` folder for reference.
 
 ## Design System Summary
 
-**Final Direction:** Sunset Coral with Concentric Bookmark
+**Final Direction:** Warm Blend (V4) with Concentric Bookmark
 
 **Key Specifications:**
-- **Color Palette:** Coral-to-peach gradient (#e85d4c → #f4978e)
+- **Color Palette:** design hybrid (#d46349 → #ee8a73), with warm cream surfaces
 - **Typography:**
   - Display: Newsreader serif (24px lesson titles, 19px headers)
   - Body: Inter sans-serif (15px body, 13px buttons)
@@ -36,9 +34,9 @@ All exploratory design variations are in the `variations/` folder for reference.
 
 ## Using the Design System
 
-1. **View the final design**: Open [eql-final-design.html](eql-final-design.html) in a browser
+1. **View the final design**: Open [design.html](design.html) or [gpt-dark-mode.html](gpt-dark-mode.html) in a browser
 2. **Reference the spec**: See [ux-design-specification.md](ux-design-specification.md) for complete token definitions
-3. **Generate variations**: Use [design-variation-prompt.md](design-variation-prompt.md) with any AI assistant
+3. **Generate variations**: Use [design-prompt.md](design-prompt.md) with any AI assistant
 
 ## Viewing Interactive Mockups
 
@@ -55,5 +53,7 @@ All future design-related documentation should be placed in this folder followin
 
 ## Version History
 
+- **v3.2** (2025-12-19): Warm Blend dark mode mock + spec sync
+- **v3.1** (2025-12-18): Warm Blend (V4) palette finalized
 - **v2.0** (2025-12-04): Final design direction selected (Sunset Coral)
 - **v1.0** (2025-11-12): Initial design exploration and UX spec created

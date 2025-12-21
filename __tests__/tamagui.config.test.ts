@@ -2,7 +2,7 @@ import tamaguiConfig from '../tamagui.config';
 
 describe('tamagui.config', () => {
   it('has correct primary color token (Sunset Coral)', () => {
-    // Primary color from eql-final-design.html: #e85d4c
+    // Primary color from design.html: #e85d4c
     const primary = tamaguiConfig.tokens.color.primary;
     expect(primary.val).toBe('#e85d4c');
   });
@@ -10,14 +10,14 @@ describe('tamagui.config', () => {
   it('has light theme configured with warm cream background', () => {
     const lightTheme = tamaguiConfig.themes.light;
     expect(lightTheme).toBeDefined();
-    // Background from eql-final-design.html: #fffcf9
+    // Background from design.html: #fffcf9
     expect(lightTheme.background.val).toBe('#fffcf9');
   });
 
   it('has dark theme configured with warm dark background', () => {
     const darkTheme = tamaguiConfig.themes.dark;
     expect(darkTheme).toBeDefined();
-    // Background from eql-final-design-dark.html: #1a1614
+    // Background from design-dark.html: #1a1614
     expect(darkTheme.background.val).toBe('#1a1614');
   });
 });

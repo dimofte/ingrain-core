@@ -1,7 +1,7 @@
 # eql-ui UX Design Specification
 
 _Created on 2025-11-12 by BD_
-_Updated on 2025-12-18 — Warm Blend Color Direction Finalized (V4)_
+_Updated on 2025-12-19 — Warm Blend V4 + Dark Mode Sync_
 _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ---
@@ -99,8 +99,10 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 - Concentric bookmark decoration (outer subtle, inner brighter)
 - Corner fold accent for depth
 - "Continue Learning →" label
-- Lesson title (Newsreader serif, 24px) and metadata (duration, exercise count)
+- Lesson title (Newsreader serif, 24px) and teaser phrase (one sentence describing the lesson's focus)
 - One-tap to resume/start next lesson
+
+**Note on Completion Times:** We intentionally do not display estimated completion times (e.g., "5 min") on lesson cards or in the lesson list. Completion times are highly subjective and vary significantly between users. Before publicly showing time estimates, we need to collect sufficient user completion data to determine if times are consistent enough to be meaningful. Until then, teasers/descriptions provide more value than potentially misleading time estimates.
 
 **Secondary Element (33% visual weight, but substantial presence): Practice Section**
 - "Today's Practice" header with checkmark decoration
@@ -127,7 +129,7 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 **Final Design Direction: Warm Blend (V4)**
 
-A terracotta-coral hybrid palette that conveys warmth, groundedness, and approachability—perfect for communication skills learning. This blend offers the earthiness of terracotta with a softer coral lift.
+A design hybrid palette that conveys warmth, groundedness, and approachability—perfect for communication skills learning. This blend offers the earthiness of terracotta with a softer coral lift.
 
 #### Primary Palette
 
@@ -193,6 +195,27 @@ All color combinations meet WCAG AA requirements:
 | Success on Card BG | 4.6:1 | ✓ AA |
 
 ---
+
+#### Dark Mode Palette (Warm Blend V4)
+
+Dark mode keeps the same Warm Blend personality, but shifts surfaces to warm near-black browns and uses a deeper/more muted gradient so the Lesson Card still “glows” without feeling neon.
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `--color-bg` | #12100e | Main app background |
+| `--color-bg-card` | #1c1816 | Card surfaces (practice items, panels) |
+| `--color-bg-elevated` | #262220 | Elevated surfaces (inputs, popovers) |
+| `--color-border` | #2e2824 | Borders on dark surfaces |
+| `--color-border-light` | #1c1816 | Subtle separators |
+| `--color-text-primary` | #f5f0ed | Primary text on dark surfaces |
+| `--color-text-secondary` | #a89a8f | Secondary labels/metadata |
+| `--color-text-tertiary` | #6d625b | Placeholders/disabled text |
+| `--color-text-inverse` | #12100e | Text on light surfaces (rare in dark mode) |
+| `--color-text-on-primary` | #fff7f2 | Text on gradients and filled buttons |
+| `--color-primary-gradient` | linear-gradient(145deg, #c35a43 0%, #8d4a44 100%) | “Continue Learning” card background |
+
+**Continue Learning Card (Dark Mode):**
+- Keep the warm gradient (dark-adapted) and use warm white-ish text (`--color-text-on-primary`) for all card copy.
 
 ### 3.2 Typography System
 
@@ -391,7 +414,7 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 **Final Decision: Warm Blend (V4) with Concentric Bookmark**
 
 **Design Philosophy:**
-- **Warm & Grounded**: Terracotta-coral hybrid tones create approachability and earthiness
+- **Warm & Grounded**: design hybrid tones create approachability and earthiness
 - **Elegant Typography**: Newsreader serif for display text adds sophistication
 - **Subtle Decoration**: Transparent white shapes add visual interest without distraction
 - **Content-First**: Decorations defer to content, following iOS HIG principles
@@ -405,14 +428,15 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 
 **Why This Direction:**
 - Warm blend conveys warmth, groundedness, and confidence—perfect for communication skills
-- Terracotta-coral hybrid feels mature yet approachable
+- design hybrid feels mature yet approachable
 - Serif + sans-serif pairing balances elegance with readability
 - Transparent white decorations work across light/dark modes
 - Simple shapes are easy to implement in Tamagui
 - Aesthetic is distinctive without being trendy
 
 **Interactive Mockups:**
-- Final Design: [eql-burnt-sienna-final.html](eql-burnt-sienna-final.html)
+- Final Design (Light): [design.html](design.html)
+- Final Design (Dark): [gpt-dark-mode.html](gpt-dark-mode.html)
 
 ---
 
@@ -618,6 +642,35 @@ export const colors = {
   borderLight: '#f7efe7',
 } as const;
 
+export const colorsDark = {
+  // Primary - Warm Blend (V4)
+  primary: '#d46349',
+  primarySoft: '#ee8a73',
+  primaryPale: '#f5b8a8',
+  primaryDark: '#b85540',
+
+  // Success - Sage Green
+  success: '#7c9473',
+  successLight: '#a3b899',
+  successDark: '#6a8262',
+
+  // Backgrounds
+  bg: '#12100e',
+  bgCard: '#1c1816',
+  bgElevated: '#262220',
+
+  // Text
+  textPrimary: '#f5f0ed',
+  textSecondary: '#a89a8f',
+  textTertiary: '#6d625b',
+  textInverse: '#12100e',
+  textOnPrimary: '#fff7f2',
+
+  // Borders
+  border: '#2e2824',
+  borderLight: '#1c1816',
+} as const;
+
 export const space = {
   1: 4,
   2: 8,
@@ -653,14 +706,19 @@ export const fonts = {
 
 ### Core Interactive Deliverables
 
-- **Final Design Mockup**: [eql-burnt-sienna-final.html](eql-burnt-sienna-final.html)
+- **Final Design Mockup (Light)**: [design.html](design.html)
   - Complete dashboard with phone mockup
   - Full button library on cream and white backgrounds
   - Input fields, toggles, and badges
 
+- **Final Design Mockup (Dark)**: [gpt-dark-mode.html](gpt-dark-mode.html)
+  - Same component library as light mode, adapted to dark surfaces
+  - “Continue Learning” card keeps the gradient with warm white-ish text
+
 - **Design Exploration Archive**:
   - [eql-terracotta-variations.html](eql-terracotta-variations.html) — Burnt Sienna, Clay Earth, Desert Rose comparison
-  - [eql-final-design.html](eql-final-design.html) — Previous Sunset Coral direction
+  - [design-dark.html](design-dark.html) — Older dark mode exploration (Sunset Coral)
+  - [flash-dark-mode.html](flash-dark-mode.html) — Dark mode working draft (superseded by `gpt-dark-mode.html`)
   - [eql-dashboard-mockup.html](eql-dashboard-mockup.html) — v1 Indigo circles
   - [eql-dashboard-mockup-v2.html](eql-dashboard-mockup-v2.html) — v2 Indigo waves
   - [eql-dashboard-mockup-v3.html](eql-dashboard-mockup-v3.html) — v3 Earth terraces
@@ -676,7 +734,8 @@ export const fonts = {
 | 2025-11-12 | 1.0 | Initial UX Design Specification | BD |
 | 2025-12-04 | 2.0 | Final design direction (Sunset Coral), complete color system, typography, spacing, decorative elements, component specs | BD + Claude |
 | 2025-12-18 | 3.0 | Updated to Burnt Sienna palette (#c45a3a), improved button contrast with white text on soft variants, green toggle background | BD + Claude |
-| 2025-12-18 | 3.1 | Updated to Warm Blend V4 palette (#d46349/#ee8a73), a terracotta-coral hybrid. Removed success soft button. Updated badges to use solid primary/success colors with white text. | BD + Claude |
+| 2025-12-18 | 3.1 | Updated to Warm Blend V4 palette (#d46349/#ee8a73), a design hybrid. Removed success soft button. Updated badges to use solid primary/success colors with white text. | BD + Claude |
+| 2025-12-19 | 3.2 | Added Warm Blend V4 dark mode palette + documented “Continue Learning” card requirements. Linked final light/dark mockups. | BD + GPT |
 
 ---
 
