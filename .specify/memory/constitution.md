@@ -8,6 +8,10 @@ For external library/framework APIs and best practices, use Context7 as the docu
 
 ## Core Principles
 
+### 0. Update existing code instead of creating new one, as much as possible
+Always try to udpate existing code and add new code only when it really makes sense.
+
+
 ### I. E2E Testing First
 
 Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/e2e/tests/` before it can be considered complete.
@@ -44,9 +48,11 @@ See [docs/project-context.md](../../docs/project-context.md) → `Critical Imple
 
 ALL loading states MUST use standard components: `<LoadingSkeleton />`, `<Spinner />`, `<EmptyState />`. Custom loading UI is forbidden.
 
+Additionally, ALL visual elements MUST look the same in web and mobile builds. Do not introduce web-only CSS or DOM-specific styling; use Expo-compatible universal UI primitives (Tamagui / React Native style props) and Expo packages for effects (e.g. `expo-linear-gradient`).
+
 **Rationale**: Consistent loading states improve perceived performance and reduce visual jank. Users learn to recognize loading patterns, improving UX.
 
-See [docs/project-context.md](../../docs/project-context.md) → `Critical Implementation Rules` → `Loading States: Use Standard Components`.
+See [docs/project-context.md](../../docs/project-context.md) → `Critical Implementation Rules` → `Loading States: Use Standard Components` and `Cross-Platform Visual Parity (Web + Mobile)`.
 
 ## How To Use This Document
 
@@ -66,4 +72,4 @@ After features that belong to stories (as described in `docs/epics.md`) are plan
 
 To change implementation rules/patterns, update `docs/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
 
-**Version**: 1.1.1 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-16
+**Version**: 1.1.2 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-22

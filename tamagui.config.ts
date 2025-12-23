@@ -1,9 +1,105 @@
-import { createTamagui } from 'tamagui';
-import { createInterFont } from '@tamagui/font-inter';
+import { createTamagui, createFont } from 'tamagui';
 import { shorthands } from '@tamagui/shorthands';
-import { themes, tokens } from '@tamagui/config/v3';
+import { animations as baseAnimations, themes, tokens } from '@tamagui/config/v3';
 
-const interFont = createInterFont();
+// Inter font for body text - uses expo-google-fonts loaded in _layout.tsx
+const interFont = createFont({
+  family: 'Inter_400Regular',
+  size: {
+    1: 11,
+    2: 12,
+    3: 13,
+    4: 14,
+    5: 15,
+    6: 16,
+    7: 18,
+    8: 20,
+    9: 24,
+    10: 32,
+  },
+  lineHeight: {
+    1: 15,
+    2: 16,
+    3: 18,
+    4: 19,
+    5: 20,
+    6: 22,
+    7: 24,
+    8: 26,
+    9: 30,
+    10: 40,
+  },
+  weight: {
+    4: '400',
+    5: '500',
+    6: '600',
+    7: '700',
+  },
+  letterSpacing: {
+    4: 0,
+    5: 0,
+    6: -0.1,
+    7: -0.2,
+  },
+  face: {
+    400: { normal: 'Inter_400Regular' },
+    500: { normal: 'Inter_500Medium' },
+    600: { normal: 'Inter_600SemiBold' },
+    700: { normal: 'Inter_700Bold' },
+  },
+});
+
+// Newsreader font for headings - uses expo-google-fonts loaded in _layout.tsx
+const headingFont = createFont({
+  family: 'Newsreader_600SemiBold',
+  size: {
+    1: 12,
+    2: 14,
+    3: 15,
+    4: 16,
+    5: 18,
+    6: 20,
+    7: 24,
+    8: 28,
+    9: 32,
+    10: 40,
+  },
+  lineHeight: {
+    1: 16,
+    2: 18,
+    3: 20,
+    4: 22,
+    5: 24,
+    6: 26,
+    7: 30,
+    8: 34,
+    9: 40,
+    10: 48,
+  },
+  weight: {
+    4: '400',
+    5: '500',
+    6: '600',
+  },
+  letterSpacing: {
+    4: 0,
+    5: -0.2,
+    6: -0.3,
+  },
+  face: {
+    400: { normal: 'Newsreader_400Regular' },
+    500: { normal: 'Newsreader_500Medium' },
+    600: { normal: 'Newsreader_600SemiBold' },
+  },
+});
+
+const smoothBezier = 'cubic-bezier(0.215, 0.610, 0.355, 1.000)';
+const animations = {
+  ...baseAnimations,
+  quick: `${smoothBezier} 250ms`,
+  quicker: `${smoothBezier} 200ms`,
+  quickest: `${smoothBezier} 150ms`,
+};
 
 // ═══════════════════════════════════════════════════════════════
 // DESIGN TOKENS — WARM BLEND THEME (V4)
@@ -52,18 +148,35 @@ const customThemes = {
     backgroundHover: warmBlendTokens.color.backgroundCard,
     backgroundPress: warmBlendTokens.color.backgroundCard,
     backgroundFocus: warmBlendTokens.color.backgroundCard,
+    backgroundCard: warmBlendTokens.color.backgroundCard,
+    surface: warmBlendTokens.color.backgroundElevated,
 
     // Text
     color: warmBlendTokens.color.textPrimary,
     colorHover: warmBlendTokens.color.textPrimary,
     colorPress: warmBlendTokens.color.textSecondary,
     colorFocus: warmBlendTokens.color.textPrimary,
+    textMuted: warmBlendTokens.color.textSecondary,
+    textTertiary: warmBlendTokens.color.textTertiary,
+    textInverse: warmBlendTokens.color.textInverse,
 
     // Borders
     borderColor: warmBlendTokens.color.border,
     borderColorHover: warmBlendTokens.color.textTertiary,
     borderColorFocus: warmBlendTokens.color.primary,
     borderColorPress: warmBlendTokens.color.border,
+    border: warmBlendTokens.color.border,
+    borderLight: warmBlendTokens.color.borderLight,
+
+    // Primary palette
+    primary: warmBlendTokens.color.primary,
+    primarySoft: warmBlendTokens.color.primarySoft,
+    primaryPale: warmBlendTokens.color.primaryPale,
+    primaryDark: warmBlendTokens.color.primaryDark,
+
+    // Accent colors
+    success: warmBlendTokens.color.success,
+    successLight: warmBlendTokens.color.successLight,
 
     // Accents
     placeholderColor: warmBlendTokens.color.textTertiary,
@@ -76,18 +189,35 @@ const customThemes = {
     backgroundHover: '#1c1816',
     backgroundPress: '#262220',
     backgroundFocus: '#1c1816',
+    backgroundCard: '#1c1816',
+    surface: '#262220',
 
     // Text
     color: '#f5f0ed',
     colorHover: '#f5f0ed',
     colorPress: '#a89a8f',
     colorFocus: '#f5f0ed',
+    textMuted: '#a89a8f',
+    textTertiary: '#6d625b',
+    textInverse: '#12100e',
 
     // Borders
     borderColor: '#2e2824',
     borderColorHover: '#6d625b',
     borderColorFocus: '#d46349',
     borderColorPress: '#2e2824',
+    border: '#2e2824',
+    borderLight: '#1c1816',
+
+    // Primary palette
+    primary: warmBlendTokens.color.primary,
+    primarySoft: warmBlendTokens.color.primarySoft,
+    primaryPale: warmBlendTokens.color.primaryPale,
+    primaryDark: warmBlendTokens.color.primaryDark,
+
+    // Accent colors
+    success: warmBlendTokens.color.success,
+    successLight: warmBlendTokens.color.successLight,
 
     // Accents
     placeholderColor: '#6d625b',
@@ -100,9 +230,10 @@ export const config = createTamagui({
   themeClassNameOnRoot: true,
   shorthands,
   fonts: {
-    heading: interFont,
+    heading: headingFont,
     body: interFont,
   },
+  animations,
   tokens: warmBlendTokens,
   themes: customThemes,
 });

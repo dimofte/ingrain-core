@@ -13,8 +13,10 @@
 Constitution → Project Context → Architecture → Feature Specs → Epics
 ```
 
-## Recent Changes
-- 002-2-auth: Added TypeScript (tsc), React 19.1, Expo SDK 54 + Expo Router, Tamagui, `@supabase/supabase-js`, TanStack Query v5, Zustand v4
+## Local testing via browser
+Added hidden email login page at `/email-login` for local development testing (email/password only).
+Local test credentials for `/email-login`: user `test@eql.com`, password `test`
+
 
 ## Active Technologies
 - TypeScript (tsc), React 19.1, Expo SDK 54 + Expo Router, Tamagui, `@supabase/supabase-js`, TanStack Query v5, Zustand v4 (002-2-auth)

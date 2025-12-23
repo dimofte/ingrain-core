@@ -8,6 +8,22 @@ export const en = {
     'auth.unified.title': 'Welcome to eql',
     'auth.unified.subtitle': 'Sign in to continue your learning journey',
 
+    // Auth - Email Login Screen
+    'auth.login.title': 'Welcome Back',
+    'auth.login.subtitle': 'Use your email and password to continue.',
+    'auth.login.email.label': 'Email',
+    'auth.login.email.placeholder': 'Email',
+    'auth.login.password.label': 'Password',
+    'auth.login.password.placeholder': 'Password',
+    'auth.login.button': 'Log In',
+    'auth.login.loading': 'Signing in...',
+    'auth.login.error.missingFields': 'Enter your email and password.',
+    'auth.login.error.invalidCredentials': 'Invalid email or password.',
+
+    // Auth - Signup (reserved)
+    'auth.signup.title': 'Create Account',
+    'auth.signup.button': 'Sign Up',
+
     // Auth - Social Auth
     'auth.continueWithGoogle': 'Continue with Google',
     'auth.continueWithApple': 'Continue with Apple',

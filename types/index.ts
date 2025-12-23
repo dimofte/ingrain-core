@@ -39,6 +39,17 @@ export type {
   ActivePracticeView,
 } from './practice';
 
+// Dashboard and lesson list types
+export type {
+  Dashboard,
+  DashboardData,
+  DashboardLesson,
+  DashboardStats,
+  PracticeItem,
+} from './dashboard';
+
+export type { LessonListData, LessonStatus, LessonWithStatus } from './lesson';
+
 export type User = Tables<'users'>;
 export type Course = Tables<'courses'>;
 export type Section = Tables<'sections'>;

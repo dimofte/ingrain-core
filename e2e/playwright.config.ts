@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }]],
   globalSetup: require.resolve('./global-setup'),
   use: {
-    baseURL: 'http://localhost:8081',
+    baseURL: 'http://127.0.0.1:8081',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -19,8 +19,8 @@ export default defineConfig({
   ],
   webServer: {
     // Serve as an SPA so deep links like '/(auth)/login' return index.html (client-side routing).
-    command: 'pnpm exec serve -s dist -l 8081',
-    url: 'http://localhost:8081',
+    command: 'pnpm exec serve -s dist -l tcp://127.0.0.1:8081',
+    url: 'http://127.0.0.1:8081',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

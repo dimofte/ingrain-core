@@ -1,9 +1,21 @@
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, ActivityIndicator, View, StyleSheet } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { TamaguiProvider, Theme } from 'tamagui';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
+import { useFonts } from 'expo-font';
+import {
+  Newsreader_400Regular,
+  Newsreader_500Medium,
+  Newsreader_600SemiBold,
+} from '@expo-google-fonts/newsreader';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
 
 import tamaguiConfig from '../tamagui.config';
 import { AppQueryProvider } from '../lib/queryClient';
@@ -12,6 +24,15 @@ import { useSettingsStore } from '../stores/useSettingsStore';
 import { Spinner } from '@/components/ui';
 import { useSupabaseAuthSync } from '@/hooks/useSupabaseAuthSync';
 import '@/lib/i18n'; // Initialize i18n at startup
+
+const styles = StyleSheet.create({
+  fontLoadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fffcf9',
+  },
+});
 
 // Complete OAuth session on web (must be called at module level)
 WebBrowser.maybeCompleteAuthSession();
@@ -63,6 +84,16 @@ export default function RootLayout() {
   const theme = useSettingsStore((s) => s.theme);
   useSupabaseAuthSync();
 
+  const [fontsLoaded] = useFonts({
+    Newsreader_400Regular,
+    Newsreader_500Medium,
+    Newsreader_600SemiBold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
   useEffect(() => {
     if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch((error) => {
@@ -70,6 +101,14 @@ export default function RootLayout() {
       });
     }
   }, []);
+
+  if (!fontsLoaded) {
+    return (
+      <View style={styles.fontLoadingContainer}>
+        <ActivityIndicator size="large" color="#d46349" />
+      </View>
+    );
+  }
 
   return (
     <AppQueryProvider>

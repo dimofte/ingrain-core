@@ -53,6 +53,12 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: 'Profile tab',
         }}
       />
+      <Tabs.Screen
+        name="lessons"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

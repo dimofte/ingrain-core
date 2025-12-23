@@ -7,14 +7,22 @@ type SupabaseAuthStorageAdapter = {
   removeItem: (key: string) => Promise<void>;
 };
 
-type SecureStoreModule = {
-  getItemAsync: (key: string) => Promise<string | null>;
-  setItemAsync: (key: string, value: string) => Promise<void>;
-  deleteItemAsync: (key: string) => Promise<void>;
-};
+type SecureStoreModule = typeof import('expo-secure-store');
 
-const SecureStore: SecureStoreModule | null =
-  Platform.OS === 'web' ? null : (require('expo-secure-store') as SecureStoreModule);
+let secureStoreModule: SecureStoreModule | null = null;
+
+const getSecureStore = async (): Promise<SecureStoreModule> => {
+  if (Platform.OS === 'web') {
+    throw new Error('SecureStore is not available on web');
+  }
+
+  if (secureStoreModule) {
+    return secureStoreModule;
+  }
+
+  secureStoreModule = await import('expo-secure-store');
+  return secureStoreModule;
+};
 
 /**
  * Cross-platform storage adapter for Supabase auth.
@@ -34,7 +42,8 @@ export const supabaseStorage: SupabaseAuthStorageAdapter = {
       return null;
     }
     // Native: use SecureStore
-    return await SecureStore!.getItemAsync(key);
+    const SecureStore = await getSecureStore();
+    return await SecureStore.getItemAsync(key);
   },
 
   setItem: async (key: string, value: string): Promise<void> => {
@@ -45,7 +54,8 @@ export const supabaseStorage: SupabaseAuthStorageAdapter = {
       return;
     }
     // Native: use SecureStore
-    await SecureStore!.setItemAsync(key, value);
+    const SecureStore = await getSecureStore();
+    await SecureStore.setItemAsync(key, value);
   },
 
   removeItem: async (key: string): Promise<void> => {
@@ -56,7 +66,8 @@ export const supabaseStorage: SupabaseAuthStorageAdapter = {
       return;
     }
     // Native: use SecureStore
-    await SecureStore!.deleteItemAsync(key);
+    const SecureStore = await getSecureStore();
+    await SecureStore.deleteItemAsync(key);
   },
 };
 

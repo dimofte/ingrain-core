@@ -149,7 +149,7 @@ So that navigation between screens is set up with proper authentication flow.
 **And** Route groups exist: `(auth)/` for login/signup, `(tabs)/` for main authenticated shell
 **And** Auth guard redirects unauthenticated users to `(auth)/login`
 **And** Tab navigation is configured in `(tabs)/_layout.tsx`
-**And** Routes include: `(tabs)/index.tsx` (dashboard), `(tabs)/course/[courseId].tsx`, `(tabs)/lesson/[lessonId].tsx`, `(tabs)/practice.tsx`, `(tabs)/profile.tsx`
+**And** Routes include: `(tabs)/index.tsx` (dashboard), `(tabs)/lessons/index.tsx`, `(tabs)/lessons/[id].tsx`, `(tabs)/course/[courseId].tsx`, `(tabs)/lesson/[lessonId].tsx`, `(tabs)/practice.tsx`, `(tabs)/profile.tsx`
 **And** Navigation works on both web and native
 
 **Prerequisites:** Story 1.2 (Tamagui), Story 1.3 (Zustand stores)
@@ -655,7 +655,7 @@ So that I understand where I am in my journey and what to do next.
 
 **Prerequisites:** Story 1.5 (routing), Story 3.8 (lesson completion tracking)
 
-**Technical Notes:** Create `(app)/dashboard.tsx` route. Query `user_progress` to calculate completion stats. Fetch `user_streaks` for current streak. Query `homework` table for active practice. Use Tamagui Card and Stack components for layout. Show progress rings or bars. Make "Continue" button prominent with next lesson link.
+**Technical Notes:** Dashboard is implemented at `app/(tabs)/index.tsx`. Query `user_lesson_progress` to calculate completion stats. Fetch `user_streaks` for current streak. Query `user_practice` joined to `practice_options` for active practice. Use Tamagui Card/Stack primitives plus domain components (DashboardHero, PracticeCard, ProgressFooter). "Continue Learning" navigates to `app/(tabs)/lessons/index.tsx`.
 
 ---
 
@@ -679,7 +679,7 @@ So that I understand the learning path and what's ahead.
 
 **Prerequisites:** Story 1.4 (database schema), Story 3.8 (completion tracking)
 
-**Technical Notes:** Create `(app)/course/[id].tsx` route. Query `courses`, `sections`, `lessons` with joins. Query `user_progress` to determine completion state. Render accordion or scrollable list. Use visual indicators (icons, colors) for states: complete, current, locked. Calculate per-section completion as completed lessons / total lessons. Enable navigation to completed lessons (Story 3.1).
+**Technical Notes:** Create `(app)/course/[id].tsx` route. Query `courses`, `sections`, `lessons` with joins. Query `user_lesson_progress` to determine completion state. Render accordion or scrollable list. Use visual indicators (icons, colors) for states: complete, current, locked. Calculate per-section completion as completed lessons / total lessons. Enable navigation to completed lessons (Story 3.1).
 
 ---
 

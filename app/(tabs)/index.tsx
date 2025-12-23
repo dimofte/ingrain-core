@@ -1,81 +1,91 @@
-import { YStack, XStack, Text, H1, H2, Card, Button, Paragraph } from 'tamagui';
-import { Link } from 'expo-router';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { ScrollView } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import { Button, YStack } from 'tamagui';
+import { DashboardHero, PracticeCard, ProgressFooter } from '@/components/domain';
+import { EmptyState, LoadingSkeleton } from '@/components/ui';
+import { useDashboard } from '@/hooks/useDashboard';
+import { ACTIVE_LISTENING_COURSE_ID } from '@/constants/courses';
+import { TAB_ROUTES } from '@/constants/routes';
 
 export default function DashboardScreen() {
-  const user = useAuthStore((s) => s.user);
+  const router = useRouter();
+  const { data, isPending, isError, refetch } = useDashboard(ACTIVE_LISTENING_COURSE_ID);
+
+  if (isPending) {
+    return (
+      <YStack
+        flex={1}
+        backgroundColor="$background"
+        padding="$4"
+        gap="$4"
+        testID="dashboard-container"
+        data-testid="dashboard-container">
+        <YStack paddingTop="$6" gap="$2">
+          <LoadingSkeleton size="sm" />
+          <LoadingSkeleton size="lg" />
+        </YStack>
+        <LoadingSkeleton size="card" />
+        <LoadingSkeleton size="card" />
+        <LoadingSkeleton size="lg" />
+      </YStack>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <YStack
+        flex={1}
+        backgroundColor="$background"
+        padding="$4"
+        gap="$4"
+        testID="dashboard-container"
+        data-testid="dashboard-container">
+        <EmptyState message="Unable to load dashboard" description="Please try again." />
+        <Button
+          onPress={refetch}
+          backgroundColor="$primary"
+          color="$textInverse"
+          accessibilityLabel="Retry loading dashboard"
+          testID="dashboard-retry-button"
+          data-testid="dashboard-retry-button">
+          Retry
+        </Button>
+      </YStack>
+    );
+  }
 
   return (
-    <YStack
-      flex={1}
-      backgroundColor="$background"
-      padding="$4"
-      gap="$4"
-      testID="dashboard-container"
-      data-testid="dashboard-container">
-      {/* Header */}
-      <YStack paddingTop="$6" gap="$2">
-        <Text color="$textMuted">Welcome back,</Text>
-        <H1 color="$color">{user?.email?.split('@')[0] ?? 'Learner'}</H1>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: '#fffcf9' }}
+      contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
+      showsHorizontalScrollIndicator={false}
+      testID="dashboard-scroll"
+      data-testid="dashboard-scroll">
+      <YStack
+        flex={1}
+        backgroundColor="$background"
+        padding="$5"
+        paddingTop="$8"
+        paddingBottom="$6"
+        gap="$6"
+        width="100%"
+        maxWidth={400}
+        testID="dashboard-container"
+        data-testid="dashboard-container">
+        <DashboardHero
+          lesson={data.currentLesson}
+          onPress={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
+          testID="dashboard-hero-card"
+        />
+
+        <PracticeCard practice={data.currentPractice} testID="practice-card" />
+
+        <ProgressFooter
+          streak={data.stats.streakDays > 0 ? data.stats.streakDays : null}
+          completionPercentage={data.stats.completionPercentage}
+          testID="progress-footer"
+        />
       </YStack>
-
-      {/* Streak Card */}
-      <Card backgroundColor="$surface" padding="$4" borderRadius="$4" data-testid="streak-card">
-        <XStack justifyContent="space-between" alignItems="center">
-          <YStack>
-            <Text color="$textMuted" fontSize="$3">
-              Current Streak
-            </Text>
-            <XStack alignItems="baseline" gap="$2">
-              <H2 color="$primary" testID="streak-display" data-testid="streak-display">
-                0
-              </H2>
-              <Text color="$color">days</Text>
-            </XStack>
-          </YStack>
-          <Text fontSize="$8">🔥</Text>
-        </XStack>
-      </Card>
-
-      {/* Continue Learning */}
-      <Card backgroundColor="$surface" padding="$4" borderRadius="$4" gap="$3">
-        <H2 color="$color">Continue Learning</H2>
-        <Paragraph color="$textMuted">Start your first lesson to begin your journey.</Paragraph>
-        <Link href="/(tabs)/lesson/1" asChild>
-          <Button
-            backgroundColor="$primary"
-            color="white"
-            data-testid="continue-learning-button"
-            accessibilityLabel="Start first lesson">
-            Start First Lesson
-          </Button>
-        </Link>
-      </Card>
-
-      {/* Progress Overview */}
-      <Card backgroundColor="$surface" padding="$4" borderRadius="$4" gap="$3">
-        <H2 color="$color">Your Progress</H2>
-        <XStack justifyContent="space-around">
-          <YStack alignItems="center">
-            <H2 color="$primary">0</H2>
-            <Text color="$textMuted" fontSize="$2">
-              Lessons
-            </Text>
-          </YStack>
-          <YStack alignItems="center">
-            <H2 color="$primary">0%</H2>
-            <Text color="$textMuted" fontSize="$2">
-              Complete
-            </Text>
-          </YStack>
-          <YStack alignItems="center">
-            <H2 color="$primary">0</H2>
-            <Text color="$textMuted" fontSize="$2">
-              Hours
-            </Text>
-          </YStack>
-        </XStack>
-      </Card>
-    </YStack>
+    </ScrollView>
   );
 }

@@ -1,7 +1,7 @@
 ---
 project_name: 'eql'
 user_name: 'BD'
-date: '2025-12-04'
+date: '2025-12-22'
 architecture_doc: './architecture.md'
 ---
 # Project Context for AI Agents
@@ -33,6 +33,10 @@ For any technical work that involves external libraries/frameworks (planning, im
 | Playwright | Latest | E2E testing (web) |
 ---
 ## Critical Implementation Rules
+
+### 0. Update existing code instead of creating new one, as much as possible
+Always try to udpate existing code and add new code only when it really makes sense.
+
 ### 1. Query Keys: ALWAYS Use Factory
 ```typescript
 // ✅ CORRECT - Use the factory
@@ -72,7 +76,39 @@ if (!data?.length) return <EmptyState message="No lessons found" />
 // ❌ WRONG - Inconsistent loading UI
 if (loading) return <Text>Loading...</Text>
 ```
-### 4. Zustand: Selective Immer Usage
+### 4. Cross-Platform Visual Parity (Web + Mobile)
+All visual elements MUST look the same in the web and mobile apps unless a spec explicitly calls out a platform difference.
+
+**Rules**
+- Do NOT introduce web-only CSS (`.css`, CSS Modules, `className`-driven styling) for UI.
+- Do NOT use DOM-only elements (`div`, `span`, etc) for app UI.
+- Use Expo-compatible universal UI: Tamagui + React Native style props/tokens.
+- For visual effects, prefer Expo-compatible packages (e.g. `expo-linear-gradient` for gradients).
+
+```tsx
+// ❌ WRONG - Web-only CSS / DOM elements
+import './hero.css'
+export function Hero() {
+  return <div className="hero">Hello</div>
+}
+
+// ✅ CORRECT - Universal primitives + Expo-compatible packages
+import { LinearGradient } from 'expo-linear-gradient'
+import { Stack, Text } from 'tamagui'
+export function Hero() {
+  return (
+    <LinearGradient colors={['#111', '#333']}>
+      <Stack padding="$4">
+        <Text>Hello</Text>
+      </Stack>
+    </LinearGradient>
+  )
+}
+```
+
+If a design requires a platform-specific implementation, call it out explicitly and get approval before shipping.
+
+### 5. Zustand: Selective Immer Usage
 ```typescript
 // ✅ useProgressStore - HAS Immer (nested state)
 import { immer } from 'zustand/middleware/immer'
@@ -88,7 +124,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   setSession: (session) => set({ session }),
 }))
 ```
-### 5. API Response Format (Edge Functions)
+### 6. API Response Format (Edge Functions)
 ```typescript
 // ✅ CORRECT - All Edge Functions return this shape
 type ApiResponse<T> = {
@@ -100,7 +136,7 @@ return new Response(JSON.stringify({ data: result, error: null }))
 // On error:
 return new Response(JSON.stringify({ data: null, error: { code: 'NOT_FOUND', message: '...' } }))
 ```
-### 6. Component Placement
+### 7. Component Placement
 | Type | Location | Can Import From |
 |------|----------|-----------------|
 | Primitive UI | `/components/ui/` | Tamagui only |
@@ -108,7 +144,7 @@ return new Response(JSON.stringify({ data: null, error: { code: 'NOT_FOUND', mes
 | Complex features | `/features/{name}/` | Everything |
 | Data fetching | `/hooks/` | `/lib/`, `/stores/` |
 | State | `/stores/` | Nothing (pure stores) |
-### 7. Database Naming
+### 8. Database Naming
 ```sql
 -- ✅ CORRECT
 CREATE TABLE user_progress (

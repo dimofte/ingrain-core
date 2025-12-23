@@ -20,12 +20,21 @@ blob-report/
 # supabase etc
 .env
 .env.local
+.env.*
+!.env.example
+*.log
+build/
 
 ios
 android
 
 # macOS
 .DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
 
 # Temporary files created by Metro to check the health of the file watcher
 .metro-health-check*

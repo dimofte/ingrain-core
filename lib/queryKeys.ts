@@ -1,13 +1,25 @@
 export const queryKeys = {
+  dashboard: {
+    overview: (userId: string | undefined) => ['dashboard', 'overview', userId] as const,
+  },
   lessons: {
     all: ['lessons'] as const,
-    list: (courseId: string) => [...queryKeys.lessons.all, 'list', { courseId }] as const,
+    list: (courseId: string) => [...queryKeys.lessons.all, 'list', courseId] as const,
+    listWithProgress: (courseId: string, userId: string | undefined) =>
+      [...queryKeys.lessons.all, 'list', courseId, 'with-progress', userId] as const,
     detail: (lessonId: string) => [...queryKeys.lessons.all, 'detail', lessonId] as const,
+    current: (courseId: string, userId: string | undefined) =>
+      [...queryKeys.lessons.all, 'current', courseId, userId] as const,
   },
   courses: {
     all: ['courses'] as const,
     list: () => [...queryKeys.courses.all, 'list'] as const,
     detail: (courseId: string) => [...queryKeys.courses.all, 'detail', courseId] as const,
+  },
+  progress: {
+    user: (userId: string | undefined) => ['progress', 'user', userId] as const,
+    stats: (courseId: string, userId: string | undefined) =>
+      ['progress', 'stats', courseId, userId] as const,
   },
   user: {
     all: ['user'] as const,
@@ -21,6 +33,8 @@ export const queryKeys = {
   },
   practice: {
     all: ['practice'] as const,
+    current: (userId: string | undefined) =>
+      [...queryKeys.practice.all, 'current', userId] as const,
     active: (userId: string) => [...queryKeys.practice.all, 'active', userId] as const,
     suggestions: (userId: string) => [...queryKeys.practice.all, 'suggestions', userId] as const,
     history: (userId: string) => [...queryKeys.practice.all, 'history', userId] as const,
