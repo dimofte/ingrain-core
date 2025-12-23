@@ -56,7 +56,7 @@ export default function AuthScreen() {
         {t('auth.unified.subtitle')}
       </Text>
 
-      <YStack gap="$3" maxWidth={400} alignSelf="center" width="100%">
+      <YStack gap="$3" maxWidth={768} alignSelf="center" width="100%">
         <SocialAuthButton
           provider="google"
           onPress={() => handleOAuth('google')}

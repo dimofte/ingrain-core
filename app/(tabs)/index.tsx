@@ -69,7 +69,7 @@ export default function DashboardScreen() {
         paddingBottom="$6"
         gap="$6"
         width="100%"
-        maxWidth={400}
+        maxWidth={768}
         testID="dashboard-container"
         data-testid="dashboard-container">
         <DashboardHero

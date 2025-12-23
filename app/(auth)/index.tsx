@@ -57,7 +57,7 @@ export default function UnifiedAuthScreen() {
         {t('auth.unified.subtitle')}
       </Text>
 
-      <YStack gap="$3" maxWidth={400} width="100%" alignSelf="center">
+      <YStack gap="$3" maxWidth={768} width="100%" alignSelf="center">
         {isLoading ? (
           <YStack alignItems="center" padding="$4">
             <Spinner size="large" />

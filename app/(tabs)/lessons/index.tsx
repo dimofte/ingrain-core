@@ -94,7 +94,7 @@ export default function LessonListScreen() {
         paddingBottom="$6"
         gap="$4"
         width="100%"
-        maxWidth={400}
+        maxWidth={768}
         testID="lesson-list-container"
         data-testid="lesson-list-container">
         <YStack paddingTop="$6" gap="$5">
