@@ -127,21 +127,30 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ### 3.1 Color System
 
-**Final Design Direction: Warm Blend (V4)**
+**Final Design Direction: Aegean Blue Primary with Terracotta Accent**
 
-A design hybrid palette that conveys warmth, groundedness, and approachability—perfect for communication skills learning. This blend offers the earthiness of terracotta with a softer coral lift.
+A fresh, calm palette that conveys trust and approachability. Aegean blue serves as the primary action color while terracotta provides warmth through the lesson card and accent elements.
 
-#### Primary Palette
+#### Primary Palette (Aegean Blue)
 
 | Token | Hex | RGB | Usage |
 |-------|-----|-----|-------|
-| `--color-primary` | #d46349 | rgb(212, 99, 73) | Primary actions, lesson card gradient start |
-| `--color-primary-soft` | #ee8a73 | rgb(238, 138, 115) | Lesson card gradient end, soft buttons (white text) |
-| `--color-primary-pale` | #f5b8a8 | rgb(245, 184, 168) | Decorative accents, secondary soft buttons (white text) |
-| `--color-primary-dark` | #b85540 | rgb(184, 85, 64) | Hover states, dark accents |
-| `--color-primary-gradient` | linear-gradient(145deg, #d46349 0%, #ee8a73 100%) | — | Lesson card background |
+| `--color-primary` | #4e8a96 | rgb(78, 138, 150) | Primary buttons, interactive elements, links |
+| `--color-primary-soft` | #6ba3ad | rgb(107, 163, 173) | Soft buttons (white text) |
+| `--color-primary-pale` | #a8ccd3 | rgb(168, 204, 211) | Focus rings, secondary soft buttons |
+| `--color-primary-dark` | #3d7582 | rgb(61, 117, 130) | Hover states, dark accents |
+| `--color-primary-gradient` | linear-gradient(145deg, #4e8a96 0%, #6ba3ad 100%) | — | Primary gradient (if needed) |
 
-#### Accent Colors
+#### Accent Palette (Terracotta)
+
+| Token | Hex | RGB | Usage |
+|-------|-----|-----|-------|
+| `--color-accent` | #d46349 | rgb(212, 99, 73) | Lesson card gradient start, accent buttons |
+| `--color-accent-soft` | #ee8a73 | rgb(238, 138, 115) | Lesson card gradient end, soft accents |
+| `--color-accent-pale` | #f5b8a8 | rgb(245, 184, 168) | Decorative accents (notebook lines, checkmarks) |
+| `--color-accent-dark` | #b85540 | rgb(184, 85, 64) | Accent hover states |
+
+#### Success Colors
 
 | Token | Hex | RGB | Usage |
 |-------|-----|-----|-------|
@@ -154,7 +163,7 @@ A design hybrid palette that conveys warmth, groundedness, and approachability�
 | Token | Hex | RGB | Usage |
 |-------|-----|-----|-------|
 | `--color-bg` | #fffcf9 | rgb(255, 252, 249) | Main app background |
-| `--color-bg-card` | #fef7f0 | rgb(254, 247, 240) | Practice items, elevated surfaces |
+| `--color-bg-card` | #ffffff | rgb(255, 255, 255) | Practice items, elevated surfaces |
 | `--color-bg-elevated` | #ffffff | rgb(255, 255, 255) | Modals, popovers, inputs |
 
 #### Text Colors
@@ -196,12 +205,16 @@ All color combinations meet WCAG AA requirements:
 
 ---
 
-#### Dark Mode Palette (Warm Blend V4)
+#### Dark Mode Palette
 
-Dark mode keeps the same Warm Blend personality, but shifts surfaces to warm near-black browns and uses a deeper/more muted gradient so the Lesson Card still “glows” without feeling neon.
+Dark mode uses Aegean blue as primary with terracotta accents, shifted surfaces to warm near-black browns, and a deeper/more muted terracotta gradient so the Lesson Card still "glows" without feeling neon.
 
 | Token | Hex | Usage |
 |-------|-----|-------|
+| `--color-primary` | #4e8a96 | Primary buttons, interactive elements |
+| `--color-primary-soft` | #6ba3ad | Soft buttons |
+| `--color-accent` | #d46349 | Accent elements |
+| `--color-accent-soft` | #ee8a73 | Soft accents |
 | `--color-bg` | #12100e | Main app background |
 | `--color-bg-card` | #1c1816 | Card surfaces (practice items, panels) |
 | `--color-bg-elevated` | #262220 | Elevated surfaces (inputs, popovers) |
@@ -212,10 +225,10 @@ Dark mode keeps the same Warm Blend personality, but shifts surfaces to warm nea
 | `--color-text-tertiary` | #6d625b | Placeholders/disabled text |
 | `--color-text-inverse` | #12100e | Text on light surfaces (rare in dark mode) |
 | `--color-text-on-primary` | #fff7f2 | Text on gradients and filled buttons |
-| `--color-primary-gradient` | linear-gradient(145deg, #c35a43 0%, #8d4a44 100%) | “Continue Learning” card background |
 
 **Continue Learning Card (Dark Mode):**
-- Keep the warm gradient (dark-adapted) and use warm white-ish text (`--color-text-on-primary`) for all card copy.
+- Uses terracotta accent gradient: `linear-gradient(145deg, #c35a43 0%, #8d4a44 100%)`
+- Use warm white-ish text (`--color-text-on-primary`) for all card copy.
 
 ### 3.2 Typography System
 
@@ -411,24 +424,27 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 
 ### 4.1 Chosen Design Approach
 
-**Final Decision: Warm Blend (V4) with Concentric Bookmark**
+**Final Decision: Aegean Blue Primary with Terracotta Accent and Concentric Bookmark**
 
 **Design Philosophy:**
-- **Warm & Grounded**: design hybrid tones create approachability and earthiness
+- **Fresh & Trustworthy**: Aegean blue creates a calm, professional feel
+- **Warm Accents**: Terracotta in the lesson card and decorations maintains approachability
 - **Elegant Typography**: Newsreader serif for display text adds sophistication
 - **Subtle Decoration**: Transparent white shapes add visual interest without distraction
 - **Content-First**: Decorations defer to content, following iOS HIG principles
 
 **Key Visual Elements:**
-1. **Gradient Lesson Card**: Warm blend gradient (145°) creates visual prominence
-2. **Concentric Bookmark**: Two overlapping shapes create depth and visual interest
-3. **Corner Fold**: Adds paper-like quality and subtle dimension
-4. **Notebook Lines**: Practice items feel like personal notes
-5. **Warm Backgrounds**: Cream tones feel inviting and reduce eye strain
+1. **Gradient Lesson Card**: Terracotta accent gradient (145°) creates visual warmth
+2. **Aegean Interactive Elements**: Primary buttons and links use the calm blue
+3. **Concentric Bookmark**: Two overlapping shapes create depth and visual interest
+4. **Corner Fold**: Adds paper-like quality and subtle dimension
+5. **Notebook Lines**: Practice items feel like personal notes (using accent pale)
+6. **Warm Backgrounds**: Cream tones feel inviting and reduce eye strain
 
 **Why This Direction:**
-- Warm blend conveys warmth, groundedness, and confidence—perfect for communication skills
-- design hybrid feels mature yet approachable
+- Aegean blue conveys trust, calm, and professionalism
+- Terracotta accent maintains warmth and groundedness—perfect for communication skills
+- Color separation allows clear hierarchy between primary actions and content
 - Serif + sans-serif pairing balances elegance with readability
 - Transparent white decorations work across light/dark modes
 - Simple shapes are easy to implement in Tamagui
@@ -615,39 +631,51 @@ All components should use Tamagui's styling system:
 ```typescript
 // theme/tokens.ts
 export const colors = {
-  // Primary - Warm Blend (V4)
-  primary: '#d46349',
-  primarySoft: '#ee8a73',
-  primaryPale: '#f5b8a8',
-  primaryDark: '#b85540',
-  
+  // Primary - Aegean Blue
+  primary: '#4e8a96',
+  primarySoft: '#6ba3ad',
+  primaryPale: '#a8ccd3',
+  primaryDark: '#3d7582',
+
+  // Accent - Terracotta
+  accent: '#d46349',
+  accentSoft: '#ee8a73',
+  accentPale: '#f5b8a8',
+  accentDark: '#b85540',
+
   // Success - Sage Green
   success: '#7c9473',
   successLight: '#a3b899',
   successDark: '#6a8262',
-  
+
   // Backgrounds
   bg: '#fffcf9',
-  bgCard: '#fef7f0',
+  bgCard: '#ffffff',
   bgElevated: '#ffffff',
-  
+
   // Text
   textPrimary: '#33261d',
   textSecondary: '#7a6a5f',
   textTertiary: '#a89a8f',
   textInverse: '#fffaf5',
-  
+
   // Borders
   border: '#f0e4d8',
   borderLight: '#f7efe7',
 } as const;
 
 export const colorsDark = {
-  // Primary - Warm Blend (V4)
-  primary: '#d46349',
-  primarySoft: '#ee8a73',
-  primaryPale: '#f5b8a8',
-  primaryDark: '#b85540',
+  // Primary - Aegean Blue
+  primary: '#4e8a96',
+  primarySoft: '#6ba3ad',
+  primaryPale: '#a8ccd3',
+  primaryDark: '#3d7582',
+
+  // Accent - Terracotta
+  accent: '#d46349',
+  accentSoft: '#ee8a73',
+  accentPale: '#f5b8a8',
+  accentDark: '#b85540',
 
   // Success - Sage Green
   success: '#7c9473',
@@ -735,8 +763,9 @@ export const fonts = {
 | 2025-12-04 | 2.0 | Final design direction (Sunset Coral), complete color system, typography, spacing, decorative elements, component specs | BD + Claude |
 | 2025-12-18 | 3.0 | Updated to Burnt Sienna palette (#c45a3a), improved button contrast with white text on soft variants, green toggle background | BD + Claude |
 | 2025-12-18 | 3.1 | Updated to Warm Blend V4 palette (#d46349/#ee8a73), a design hybrid. Removed success soft button. Updated badges to use solid primary/success colors with white text. | BD + Claude |
-| 2025-12-19 | 3.2 | Added Warm Blend V4 dark mode palette + documented “Continue Learning” card requirements. Linked final light/dark mockups. | BD + GPT |
+| 2025-12-19 | 3.2 | Added Warm Blend V4 dark mode palette + documented "Continue Learning" card requirements. Linked final light/dark mockups. | BD + GPT |
+| 2025-12-26 | 4.0 | Changed to Aegean Blue (#4e8a96) as primary color, Terracotta as accent. Lesson card keeps warm terracotta gradient. Card background changed to white. Added design-lesson.html for MCQ exercise screens. | BD + Claude |
 
 ---
 
-_This UX Design Specification represents the final design direction for eql. The Warm Blend (V4) theme with concentric bookmark decoration has been selected as the implementation target._
+_This UX Design Specification represents the final design direction for eql. The Aegean Blue primary with Terracotta accent theme and concentric bookmark decoration has been selected as the implementation target._

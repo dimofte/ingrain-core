@@ -1,4 +1,19 @@
-IMPORTANT: Follow the instructions in ./AGENTS.md (all instructions were moved there, to keep the DRY)
+## Documentation
+
+Read constitution.md and project-context.md before each code-related task (development, implementation plans, code review etc)!
+
+1. **`.specify/memory/constitution.md`** - 5 core non-negotiable principles
+2. **`docs/project-context.md`** - Critical implementation rules, patterns, anti-patterns
+3. **`docs/architecture.md`** - Tech stack, project structure, architectural decisions
+4. **`docs/epics.md`** — Broad initial requirements, organized in epics and stories (may be overidden by per-feature specs)
+5. **`/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
+
+
+### Documentation Priority
+
+```
+Constitution → Project Context → Architecture → Feature Specs → Epics
+```
 
 
 ## Local testing via browser
