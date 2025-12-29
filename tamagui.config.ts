@@ -99,27 +99,40 @@ const animations = {
   quick: `${smoothBezier} 250ms`,
   quicker: `${smoothBezier} 200ms`,
   quickest: `${smoothBezier} 150ms`,
+  slower: `${smoothBezier} 300ms`,
 };
 
 // ═══════════════════════════════════════════════════════════════
-// DESIGN TOKENS — WARM BLEND THEME (V4)
+// DESIGN TOKENS — WARM BLEND THEME (V5 - Aegean Blue Primary)
 // ═══════════════════════════════════════════════════════════════
 const warmBlendTokens = {
   ...tokens,
   color: {
     ...tokens.color,
-    // Primary Palette (Warm Blend V4)
-    primary: '#d46349',
-    primarySoft: '#ee8a73',
-    primaryPale: '#f5b8a8',
-    primaryDark: '#b85540',
+    // Primary Palette (Aegean Blue)
+    primary: '#4e8a96',
+    primarySoft: '#6ba3ad',
+    primaryPale: '#a8ccd3',
+    primaryBg: '#edf5f7',
+    primaryDark: '#3d7582',
 
-    // Accent Colors
-    accentGold: '#d4a373',
+    // Accent Colors (Terracotta for incorrect/error states)
+    accent: '#d46349',
+    accentSoft: '#ee8a73',
+    accentPale: '#f5b8a8',
+    accentBg: '#fef5f3',
+    accentDark: '#b85540',
+
+    // Success (Sage Green)
     success: '#7c9473',
     successLight: '#a3b899',
+    successDark: '#6a8262',
+    successBg: '#f0f5ee',
+
+    // Other
+    accentGold: '#d4a373',
     warning: '#d4a373',
-    error: '#c44536',
+    error: '#d46349',
 
     // Backgrounds (light mode)
     background: '#fffcf9',
@@ -135,6 +148,7 @@ const warmBlendTokens = {
     // Borders
     border: '#f0e4d8',
     borderLight: '#f7efe7',
+    borderStrong: '#e0d4c8',
   },
 };
 
@@ -167,23 +181,37 @@ const customThemes = {
     borderColorPress: warmBlendTokens.color.border,
     border: warmBlendTokens.color.border,
     borderLight: warmBlendTokens.color.borderLight,
+    borderStrong: warmBlendTokens.color.borderStrong,
 
-    // Primary palette
+    // Primary palette (Aegean Blue)
     primary: warmBlendTokens.color.primary,
     primarySoft: warmBlendTokens.color.primarySoft,
     primaryPale: warmBlendTokens.color.primaryPale,
+    primaryBg: warmBlendTokens.color.primaryBg,
     primaryDark: warmBlendTokens.color.primaryDark,
 
-    // Accent colors
+    // Accent colors (Terracotta)
+    accent: warmBlendTokens.color.accent,
+    accentSoft: warmBlendTokens.color.accentSoft,
+    accentPale: warmBlendTokens.color.accentPale,
+    accentBg: warmBlendTokens.color.accentBg,
+    accentDark: warmBlendTokens.color.accentDark,
+
+    // Success (Sage Green)
     success: warmBlendTokens.color.success,
     successLight: warmBlendTokens.color.successLight,
+    successDark: warmBlendTokens.color.successDark,
+    successBg: warmBlendTokens.color.successBg,
+
+    // Other
+    error: warmBlendTokens.color.error,
 
     // Accents
     placeholderColor: warmBlendTokens.color.textTertiary,
   },
   dark: {
     ...themes.dark,
-    // Dark theme (Warm Blend V4)
+    // Dark theme (Warm Blend V5)
     // Backgrounds
     background: '#12100e',
     backgroundHover: '#1c1816',
@@ -204,20 +232,34 @@ const customThemes = {
     // Borders
     borderColor: '#2e2824',
     borderColorHover: '#6d625b',
-    borderColorFocus: '#d46349',
+    borderColorFocus: warmBlendTokens.color.primary,
     borderColorPress: '#2e2824',
     border: '#2e2824',
     borderLight: '#1c1816',
+    borderStrong: '#3a3330',
 
-    // Primary palette
+    // Primary palette (Aegean Blue)
     primary: warmBlendTokens.color.primary,
     primarySoft: warmBlendTokens.color.primarySoft,
     primaryPale: warmBlendTokens.color.primaryPale,
+    primaryBg: warmBlendTokens.color.primaryBg,
     primaryDark: warmBlendTokens.color.primaryDark,
 
-    // Accent colors
+    // Accent colors (Terracotta)
+    accent: warmBlendTokens.color.accent,
+    accentSoft: warmBlendTokens.color.accentSoft,
+    accentPale: warmBlendTokens.color.accentPale,
+    accentBg: warmBlendTokens.color.accentBg,
+    accentDark: warmBlendTokens.color.accentDark,
+
+    // Success (Sage Green)
     success: warmBlendTokens.color.success,
     successLight: warmBlendTokens.color.successLight,
+    successDark: warmBlendTokens.color.successDark,
+    successBg: warmBlendTokens.color.successBg,
+
+    // Other
+    error: warmBlendTokens.color.error,
 
     // Accents
     placeholderColor: '#6d625b',

@@ -85,11 +85,7 @@ export function DashboardHero({ lesson, onPress, testID }: DashboardHeroProps) {
           {title}
         </Text>
         {/* Description - text-sm (13px) per design, Inter font */}
-        <Text
-          color="$textInverse"
-          fontSize={13}
-          fontFamily="$body"
-          opacity={0.85}>
+        <Text color="$textInverse" fontSize={13} fontFamily="$body" opacity={0.85}>
           {description}
         </Text>
       </YStack>

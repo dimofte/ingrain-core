@@ -123,11 +123,7 @@ export function LessonCard({ lesson, isExpanded, onExpand, onNavigate, testID }:
               accessibilityLabel={`${lesson.status === 'completed' ? 'Review' : 'Start'} lesson ${lesson.name}`}
               testID={`${lesson.status === 'completed' ? 'lesson-review-button' : 'lesson-start-button'}-${lesson.id}`}
               data-testid={`${lesson.status === 'completed' ? 'lesson-review-button' : 'lesson-start-button'}-${lesson.id}`}>
-              <Text
-                color={actionButtonColor}
-                fontSize={13}
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                fontFamily={'Inter_600SemiBold' as any}>
+              <Text color={actionButtonColor} fontSize={13} fontFamily={'Inter_600SemiBold' as any}>
                 {actionLabel}
               </Text>
             </Button>
