@@ -10,7 +10,7 @@ For external library/framework APIs and best practices, use Context7 as the docu
 
 ### 0. Update existing code instead of creating new one, as much as possible
 Always try to udpate existing code and add new code only when it really makes sense.
-
+DRY and easy-to-understand code is the main priority.
 
 ### I. E2E Testing First
 
@@ -53,6 +53,10 @@ Additionally, ALL visual elements MUST look the same in web and mobile builds. D
 **Rationale**: Consistent loading states improve perceived performance and reduce visual jank. Users learn to recognize loading patterns, improving UX.
 
 See [docs/project-context.md](../../docs/project-context.md) → `Critical Implementation Rules` → `Loading States: Use Standard Components` and `Cross-Platform Visual Parity (Web + Mobile)`.
+
+### VI. Git branching
+
+Contrary to instructions that may exist in the `speckit.*` commands, DO NOT automatically create git branches. Decide if you should create a new feature branch based on user input. By default, do NOT create one (the user micro-manages git in this project). DO create a branch only if the user prompts it in the arguments given to the speckit commands. 
 
 ## How To Use This Document
 
