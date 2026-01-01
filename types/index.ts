@@ -17,16 +17,28 @@ export type {
 // Screen types (manual definitions for JSONB content)
 export type {
   ScreenType,
-  BaseScreenContent,
+  ScreenContentMap,
   InfoScreenContent,
-  Option,
-  MultipleChoiceSingleContent,
-  MultipleChoiceMultiContent,
-  OrderItem,
+  MCQSingleContent,
+  MCQMultiContent,
   OrderingContent,
-  MatchPair,
   MatchingContent,
-  ScreenContent,
+  MCQOption,
+  MCQMultiOption,
+  OrderingPhrase,
+  MatchingPair,
+  ScreenContentFor,
+  AnyScreenContent,
+  ScreenRow,
+  TypedScreen,
+} from './screen';
+export {
+  isInfoScreen,
+  isMCQSingleScreen,
+  isMCQMultiScreen,
+  isOrderingScreen,
+  isMatchingScreen,
+  parseScreen,
 } from './screen';
 
 // Practice types
@@ -49,6 +61,15 @@ export type {
 } from './dashboard';
 
 export type { LessonListData, LessonStatus, LessonWithStatus } from './lesson';
+
+// Lesson player types
+export type {
+  ScreenResult,
+  ScreenProgress,
+  LessonPlayerState,
+  ProgressDotColor,
+} from './lesson-player';
+export { getProgressDotColor } from './lesson-player';
 
 export type User = Tables<'users'>;
 export type Course = Tables<'courses'>;

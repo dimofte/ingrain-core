@@ -8,6 +8,7 @@ interface MultiSelectOption {
   id: string;
   text: string;
   isCorrect: boolean;
+  feedback?: string;
 }
 
 interface MultiSelectScreenProps {
@@ -15,10 +16,10 @@ interface MultiSelectScreenProps {
   hint?: string;
   options: MultiSelectOption[];
   correctFeedback: string;
-  incorrectFeedback: string;
   totalScreens: number;
   currentScreen: number;
-  onContinue: () => void;
+  screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
+  onComplete: (isCorrect: boolean) => void;
   onClose?: () => void;
 }
 
@@ -27,10 +28,10 @@ export function MultiSelectScreen({
   hint = 'Select all that apply',
   options,
   correctFeedback,
-  incorrectFeedback,
   totalScreens,
   currentScreen,
-  onContinue,
+  screenResults,
+  onComplete,
   onClose,
 }: MultiSelectScreenProps) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -90,6 +91,7 @@ export function MultiSelectScreen({
         <LessonProgressHeader
           totalScreens={totalScreens}
           currentScreen={currentScreen}
+          screenResults={screenResults}
           onClose={onClose}
         />
 
@@ -159,6 +161,7 @@ export function MultiSelectScreen({
                     }
                   : {}
               }
+              accessibilityLabel="Check your answers"
               data-testid="multiselect-check-button">
               Check
             </Button>
@@ -170,15 +173,42 @@ export function MultiSelectScreen({
       {showFeedback && (
         <FeedbackSheet
           type={isAllCorrect ? 'success' : 'error'}
-          onContinue={onContinue}
+          onContinue={() => onComplete(isAllCorrect)}
           testID="multiselect-feedback">
-          <Text
-            fontSize={14}
-            lineHeight={21}
-            color={isAllCorrect ? '$successDark' : '$accentDark'}
-            fontFamily="$body">
-            {isAllCorrect ? correctFeedback : incorrectFeedback}
-          </Text>
+          {isAllCorrect ? (
+            <Text fontSize={14} lineHeight={21} color="$successDark" fontFamily="$body">
+              {correctFeedback}
+            </Text>
+          ) : (
+            <YStack gap="$2">
+              {/* Show feedback for missed correct options */}
+              {options
+                .filter((opt) => opt.isCorrect && !selectedIds.has(opt.id))
+                .map((opt) => (
+                  <Text
+                    key={opt.id}
+                    fontSize={13}
+                    lineHeight={20}
+                    color="$accentDark"
+                    fontFamily="$body">
+                    • {opt.feedback || `"${opt.text}" should be selected`}
+                  </Text>
+                ))}
+              {/* Show feedback for incorrectly selected options */}
+              {options
+                .filter((opt) => !opt.isCorrect && selectedIds.has(opt.id))
+                .map((opt) => (
+                  <Text
+                    key={opt.id}
+                    fontSize={13}
+                    lineHeight={20}
+                    color="$accentDark"
+                    fontFamily="$body">
+                    • {opt.feedback || `"${opt.text}" is not correct`}
+                  </Text>
+                ))}
+            </YStack>
+          )}
         </FeedbackSheet>
       )}
     </Stack>

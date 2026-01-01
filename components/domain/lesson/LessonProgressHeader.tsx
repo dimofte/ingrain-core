@@ -1,15 +1,46 @@
 import { X } from '@tamagui/lucide-icons';
 import { Stack, XStack } from 'tamagui';
+import type { ScreenResult } from '@/types/lesson-player';
 
 interface LessonProgressHeaderProps {
   totalScreens: number;
   currentScreen: number;
+  /** Results for each screen (null = not yet completed) */
+  screenResults?: (ScreenResult | null)[];
   onClose?: () => void;
+}
+
+/**
+ * Get the dot color based on screen state and result.
+ * - Current screen: primary color (pill shape)
+ * - Completed correct/info: green ($successLight)
+ * - Completed incorrect: red ($accentSoft)
+ * - Upcoming: neutral ($border)
+ */
+function getDotColor(
+  index: number,
+  currentScreen: number,
+  result: ScreenResult | null | undefined
+): string {
+  if (index === currentScreen) {
+    return '$primary';
+  }
+
+  if (result === 'incorrect') {
+    return '$accentSoft';
+  }
+
+  if (result === 'correct' || result === 'info') {
+    return '$successLight';
+  }
+
+  return '$border';
 }
 
 export function LessonProgressHeader({
   totalScreens,
   currentScreen,
+  screenResults,
   onClose,
 }: LessonProgressHeaderProps) {
   return (
@@ -25,6 +56,8 @@ export function LessonProgressHeader({
         borderRadius="$2"
         hoverStyle={{ backgroundColor: '$surface' }}
         pressStyle={{ backgroundColor: '$surface' }}
+        accessibilityLabel="Close lesson"
+        accessibilityRole="button"
         data-testid="lesson-close-button">
         <X size={20} color="$textTertiary" />
       </Stack>
@@ -32,8 +65,9 @@ export function LessonProgressHeader({
       {/* Progress dots */}
       <XStack gap={6} flex={1} justifyContent="center" marginHorizontal="$4">
         {Array.from({ length: totalScreens }).map((_, index) => {
-          const isCompleted = index < currentScreen;
           const isCurrent = index === currentScreen;
+          const result = screenResults?.[index];
+          const dotColor = getDotColor(index, currentScreen, result);
 
           return (
             <Stack
@@ -41,7 +75,7 @@ export function LessonProgressHeader({
               width={isCurrent ? 24 : 8}
               height={8}
               borderRadius={isCurrent ? 4 : 50}
-              backgroundColor={isCompleted ? '$successLight' : isCurrent ? '$primary' : '$border'}
+              backgroundColor={dotColor}
               animation="quick"
               data-testid={`progress-dot-${index}`}
             />

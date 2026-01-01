@@ -1,9 +1,20 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Pressable } from 'react-native';
 import { Button, Stack, Text, XStack, YStack } from 'tamagui';
 import { LessonProgressHeader } from './LessonProgressHeader';
 import { FeedbackSheet } from './FeedbackSheet';
-import { LinearGradient } from 'expo-linear-gradient';
+
+/**
+ * Fisher-Yates shuffle algorithm for randomizing array order.
+ */
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
 
 interface OrderingPhrase {
   id: string;
@@ -16,7 +27,8 @@ interface OrderingScreenProps {
   phrases: OrderingPhrase[];
   totalScreens: number;
   currentScreen: number;
-  onContinue: () => void;
+  screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
+  onComplete: (isCorrect: boolean) => void;
   onClose?: () => void;
 }
 
@@ -25,12 +37,16 @@ export function OrderingScreen({
   phrases,
   totalScreens,
   currentScreen,
-  onContinue,
+  screenResults,
+  onComplete,
   onClose,
 }: OrderingScreenProps) {
   const [selectedOrder, setSelectedOrder] = useState<string[]>([]);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+
+  // Randomize phrase order on mount (stable across re-renders)
+  const shuffledPhrases = useMemo(() => shuffleArray(phrases), [phrases]);
 
   const handlePhraseClick = (id: string) => {
     if (showFeedback) return;
@@ -75,6 +91,7 @@ export function OrderingScreen({
         <LessonProgressHeader
           totalScreens={totalScreens}
           currentScreen={currentScreen}
+          screenResults={screenResults}
           onClose={onClose}
         />
 
@@ -104,26 +121,25 @@ export function OrderingScreen({
               fontFamily="$body">
               Your answer
             </Text>
-            <LinearGradient
-              colors={['transparent', 'transparent']}
-              style={{
-                minHeight: 100,
-                padding: 16,
-                paddingLeft: 20,
-                borderRadius: 0,
-              }}>
-              <Stack
-                position="absolute"
-                top={0}
-                left={0}
-                right={0}
-                bottom={0}
-                style={{
-                  backgroundImage:
-                    'repeating-linear-gradient(transparent, transparent 26px, #d4e4ed 26px, #d4e4ed 27px)',
-                  backgroundPosition: '0 14px',
-                }}
-              />
+            {/* Notebook lined area - cross-platform using Stack borders */}
+            <Stack
+              minHeight={100}
+              padding="$4"
+              paddingLeft="$5"
+              position="relative"
+              backgroundColor="$background">
+              {/* Ruled lines - rendered as absolute-positioned horizontal lines */}
+              {[0, 1, 2, 3].map((lineIndex) => (
+                <Stack
+                  key={lineIndex}
+                  position="absolute"
+                  left={0}
+                  right={0}
+                  height={1}
+                  backgroundColor="$borderLight"
+                  top={14 + lineIndex * 27}
+                />
+              ))}
               <Text
                 fontFamily="$heading"
                 fontStyle="italic"
@@ -151,12 +167,12 @@ export function OrderingScreen({
                   );
                 })}
               </Text>
-            </LinearGradient>
+            </Stack>
           </Stack>
 
-          {/* Word Bank */}
+          {/* Word Bank - shuffled to randomize initial order */}
           <XStack flexWrap="wrap" gap="$2" justifyContent="center">
-            {phrases.map((phrase) => {
+            {shuffledPhrases.map((phrase) => {
               const orderNum = getOrderNumber(phrase.id);
               const used = isUsed(phrase.id);
 
@@ -164,7 +180,9 @@ export function OrderingScreen({
                 <Pressable
                   key={phrase.id}
                   onPress={() => handlePhraseClick(phrase.id)}
-                  disabled={showFeedback}>
+                  disabled={showFeedback}
+                  accessibilityLabel={`Phrase: ${phrase.text}. ${isUsed(phrase.id) ? `Selected as number ${getOrderNumber(phrase.id)}` : 'Not selected'}`}
+                  accessibilityRole="button">
                   <Stack
                     paddingVertical="$2"
                     paddingHorizontal="$3"
@@ -245,6 +263,7 @@ export function OrderingScreen({
                     }
                   : {}
               }
+              accessibilityLabel="Check the order"
               data-testid="ordering-check-button">
               Check
             </Button>
@@ -256,7 +275,7 @@ export function OrderingScreen({
       {showFeedback && (
         <FeedbackSheet
           type={isCorrect ? 'success' : 'error'}
-          onContinue={onContinue}
+          onContinue={() => onComplete(isCorrect)}
           testID="ordering-feedback">
           {isCorrect ? (
             <Text fontSize={16} fontWeight="600" color="$successDark" fontFamily="$body">

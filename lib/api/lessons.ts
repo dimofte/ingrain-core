@@ -1,5 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { Lesson } from '@/types/lesson';
+import type { TypedScreen, ScreenRow } from '@/types/screen';
+import { parseScreen } from '@/types/screen';
 
 type SectionRow = {
   id: string;
@@ -94,4 +96,35 @@ export const fetchCompletedLessonIds = async (
     .map((record) => record.lesson_id);
 
   return new Set(completedIds);
+};
+
+/**
+ * Fetch all screens for a lesson, ordered by screen_order.
+ * Returns typed screens with parsed JSONB content.
+ */
+export const fetchScreensForLesson = async (lessonId: string): Promise<TypedScreen[]> => {
+  const { data, error } = await supabase
+    .from('screens')
+    .select('*')
+    .eq('lesson_id', lessonId)
+    .order('screen_order', { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+
+  const rows = (data as ScreenRow[] | null) ?? [];
+
+  // Parse each row, filtering out any with invalid screen_type
+  const screens: TypedScreen[] = [];
+  for (const row of rows) {
+    try {
+      screens.push(parseScreen(row));
+    } catch (e) {
+      // Log malformed screen and skip (per FR edge case handling)
+      console.error(`Skipping screen ${row.id} with invalid type: ${row.screen_type}`, e);
+    }
+  }
+
+  return screens;
 };

@@ -59,7 +59,11 @@ export function ExerciseOption({
       : 3;
 
   return (
-    <Pressable onPress={isInteractive ? onPress : undefined} disabled={!isInteractive}>
+    <Pressable
+      onPress={isInteractive ? onPress : undefined}
+      disabled={!isInteractive}
+      accessibilityLabel={`${multiSelect ? 'Checkbox' : 'Option'}: ${text}. ${state === 'selected' ? 'Selected' : state === 'correct' ? 'Correct' : state === 'incorrect' ? 'Incorrect' : 'Not selected'}`}
+      accessibilityRole={multiSelect ? 'checkbox' : 'radio'}>
       <XStack
         backgroundColor={backgroundColor}
         borderWidth={1}

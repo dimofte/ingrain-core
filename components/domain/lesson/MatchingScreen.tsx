@@ -15,7 +15,8 @@ interface MatchingScreenProps {
   pairs: MatchingPair[];
   totalScreens: number;
   currentScreen: number;
-  onContinue: () => void;
+  screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
+  onComplete: () => void;
   onClose?: () => void;
 }
 
@@ -26,7 +27,8 @@ export function MatchingScreen({
   pairs,
   totalScreens,
   currentScreen,
-  onContinue,
+  screenResults,
+  onComplete,
   onClose,
 }: MatchingScreenProps) {
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
@@ -55,12 +57,13 @@ export function MatchingScreen({
         // Incorrect match - show error flash
         setErrorItems(new Set([selectedLeft, selectedRight]));
 
-        // Reset after 900ms (60% of original 1500ms)
+        // Reset after error flash (FR-028a: ~900ms = 60% of original 1500ms)
+        const ERROR_FLASH_DURATION_MS = 900;
         setTimeout(() => {
           setErrorItems(new Set());
           setSelectedLeft(null);
           setSelectedRight(null);
-        }, 900);
+        }, ERROR_FLASH_DURATION_MS);
       }
     }
   }, [selectedLeft, selectedRight, pairs]);
@@ -90,6 +93,7 @@ export function MatchingScreen({
       <LessonProgressHeader
         totalScreens={totalScreens}
         currentScreen={currentScreen}
+        screenResults={screenResults}
         onClose={onClose}
       />
 
@@ -145,7 +149,7 @@ export function MatchingScreen({
           fontFamily="$body"
           paddingVertical="$4"
           borderRadius="$3"
-          onPress={onContinue}
+          onPress={onComplete}
           disabled={!allMatched}
           cursor={allMatched ? 'pointer' : 'default'}
           hoverStyle={
@@ -162,6 +166,7 @@ export function MatchingScreen({
                 }
               : {}
           }
+          accessibilityLabel="Continue to next screen"
           data-testid="matching-continue-button">
           Continue
         </Button>
@@ -213,8 +218,21 @@ function MatchItem({ text, state, onPress, testID }: MatchItemProps) {
   // Using 'slower' (300ms) for return, 'quickest' (150ms) for error flash
   const animationSpeed = (state === 'error-flash' ? 'quickest' : 'slower') as any;
 
+  const stateLabel =
+    state === 'matched'
+      ? 'Matched'
+      : state === 'selected'
+        ? 'Selected'
+        : state === 'error-flash'
+          ? 'Incorrect match'
+          : 'Not selected';
+
   return (
-    <Pressable onPress={onPress} disabled={!isInteractive}>
+    <Pressable
+      onPress={onPress}
+      disabled={!isInteractive}
+      accessibilityLabel={`Match item: ${text}. ${stateLabel}`}
+      accessibilityRole="button">
       <Stack
         paddingVertical="$3"
         paddingHorizontal="$4"

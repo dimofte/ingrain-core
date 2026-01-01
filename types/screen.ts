@@ -1,63 +1,121 @@
-export type ScreenType =
-  | 'info'
-  | 'multiple_choice_single'
-  | 'multiple_choice_multi'
-  | 'ordering'
-  | 'matching';
+/**
+ * Screen Entity Types
+ *
+ * Re-exports content types from screen-content.ts and defines
+ * the Screen entity with typed content based on screen_type.
+ */
 
-export interface BaseScreenContent {
-  explanation?: string;
-}
+import type { Tables } from './database';
+import type { ScreenType, AnyScreenContent } from './screen-content';
 
-export interface InfoScreenContent extends BaseScreenContent {
-  title?: string;
-  body: string;
-}
+// Re-export all content types for convenience
+export type {
+  ScreenType,
+  ScreenContentMap,
+  InfoScreenContent,
+  MCQSingleContent,
+  MCQMultiContent,
+  OrderingContent,
+  MatchingContent,
+  MCQOption,
+  MCQMultiOption,
+  OrderingPhrase,
+  MatchingPair,
+  ScreenContentFor,
+  AnyScreenContent,
+} from './screen-content';
 
-export interface Option {
+/**
+ * Base screen type from database (content is Json).
+ */
+export type ScreenRow = Tables<'screens'>;
+
+/**
+ * Screen with typed content based on screen_type.
+ * This is the primary type used in the lesson player.
+ */
+export interface TypedScreen {
   id: string;
-  text: string;
-  explanation?: string;
+  lesson_id: string;
+  screen_type: ScreenType;
+  screen_order: number;
+  content: AnyScreenContent;
+  created_at: string;
 }
 
-export interface MultipleChoiceSingleContent extends BaseScreenContent {
-  question: string;
-  options: Option[];
-  correct: string; // Option ID
+/**
+ * Type guard to check if screen is info type.
+ */
+export function isInfoScreen(screen: TypedScreen): screen is TypedScreen & { screen_type: 'info' } {
+  return screen.screen_type === 'info';
 }
 
-export interface MultipleChoiceMultiContent extends BaseScreenContent {
-  question: string;
-  options: Omit<Option, 'explanation'>[];
-  correct: string[]; // Option IDs
+/**
+ * Type guard to check if screen is MCQ single type.
+ */
+export function isMCQSingleScreen(
+  screen: TypedScreen
+): screen is TypedScreen & { screen_type: 'multiple_choice_single' } {
+  return screen.screen_type === 'multiple_choice_single';
 }
 
-export interface OrderItem {
-  id: string;
-  content: string; // text
+/**
+ * Type guard to check if screen is MCQ multi type.
+ */
+export function isMCQMultiScreen(
+  screen: TypedScreen
+): screen is TypedScreen & { screen_type: 'multiple_choice_multi' } {
+  return screen.screen_type === 'multiple_choice_multi';
 }
 
-export interface OrderingContent extends BaseScreenContent {
-  instructions: string;
-  items: OrderItem[];
-  correct_order: string[]; // Order of IDs
+/**
+ * Type guard to check if screen is ordering type.
+ */
+export function isOrderingScreen(
+  screen: TypedScreen
+): screen is TypedScreen & { screen_type: 'ordering' } {
+  return screen.screen_type === 'ordering';
 }
 
-export interface MatchPair {
-  left_id: string;
-  right_id: string;
+/**
+ * Type guard to check if screen is matching type.
+ */
+export function isMatchingScreen(
+  screen: TypedScreen
+): screen is TypedScreen & { screen_type: 'matching' } {
+  return screen.screen_type === 'matching';
 }
 
-export interface MatchingContent extends BaseScreenContent {
-  instructions: string;
-  left: OrderItem[];
-  right: OrderItem[];
-  pairs: MatchPair[];
-}
+const VALID_SCREEN_TYPES: ScreenType[] = [
+  'info',
+  'multiple_choice_single',
+  'multiple_choice_multi',
+  'ordering',
+  'matching',
+];
 
-export type ScreenContent =
-  | ({ type: 'info' } & InfoScreenContent)
-  | ({ type: 'multiple_choice_single' } & MultipleChoiceSingleContent)
-  | ({ type: 'multiple_choice_multi' } & MultipleChoiceMultiContent)
-  | ({ type: 'ordering' } & OrderingContent)
-  | ({ type: 'matching' } & MatchingContent);
+/**
+ * Parse a raw screen row from the database into a typed screen.
+ * Throws if required fields are missing or screen_type is invalid.
+ */
+export function parseScreen(row: ScreenRow): TypedScreen {
+  // Validate required fields that may be null in DB schema
+  if (!row.lesson_id) {
+    throw new Error(`Screen ${row.id} has no lesson_id`);
+  }
+  if (!row.screen_type) {
+    throw new Error(`Screen ${row.id} has no screen_type`);
+  }
+  if (!VALID_SCREEN_TYPES.includes(row.screen_type as ScreenType)) {
+    throw new Error(`Invalid screen_type: ${row.screen_type}`);
+  }
+
+  return {
+    id: row.id,
+    lesson_id: row.lesson_id,
+    screen_type: row.screen_type as ScreenType,
+    screen_order: row.screen_order,
+    content: row.content as unknown as AnyScreenContent,
+    created_at: row.created_at ?? new Date().toISOString(),
+  };
+}

@@ -8,16 +8,18 @@ interface MCQOption {
   id: string;
   text: string;
   isCorrect: boolean;
+  /** Feedback shown when this option is selected incorrectly (FR-025) */
+  feedback?: string;
 }
 
 interface MCQScreenProps {
   question: string;
   options: MCQOption[];
   correctFeedback: string;
-  incorrectFeedback: string;
   totalScreens: number;
   currentScreen: number;
-  onContinue: () => void;
+  screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
+  onComplete: (isCorrect: boolean) => void;
   onClose?: () => void;
 }
 
@@ -25,10 +27,10 @@ export function MCQScreen({
   question,
   options,
   correctFeedback,
-  incorrectFeedback,
   totalScreens,
   currentScreen,
-  onContinue,
+  screenResults,
+  onComplete,
   onClose,
 }: MCQScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -68,6 +70,7 @@ export function MCQScreen({
         <LessonProgressHeader
           totalScreens={totalScreens}
           currentScreen={currentScreen}
+          screenResults={screenResults}
           onClose={onClose}
         />
 
@@ -128,6 +131,7 @@ export function MCQScreen({
                     }
                   : {}
               }
+              accessibilityLabel="Check your answer"
               data-testid="mcq-check-button">
               Check
             </Button>
@@ -139,14 +143,16 @@ export function MCQScreen({
       {showFeedback && (
         <FeedbackSheet
           type={isCorrect ? 'success' : 'error'}
-          onContinue={onContinue}
+          onContinue={() => onComplete(isCorrect)}
           testID="mcq-feedback">
           <Text
             fontSize={14}
             lineHeight={21}
             color={isCorrect ? '$successDark' : '$accentDark'}
             fontFamily="$body">
-            {isCorrect ? correctFeedback : incorrectFeedback}
+            {isCorrect
+              ? correctFeedback
+              : (options.find((opt) => opt.id === selectedId)?.feedback ?? 'Try again!')}
           </Text>
         </FeedbackSheet>
       )}

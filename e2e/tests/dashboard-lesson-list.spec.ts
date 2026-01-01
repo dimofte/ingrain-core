@@ -278,12 +278,12 @@ test.describe('Lesson List Navigation', () => {
     await expect(completedCard).toHaveCSS('border-left-color', 'rgb(124, 148, 115)');
   });
 
-  test('displays up next lesson with terracotta border', async ({ page }) => {
+  test('displays up next lesson with primary border', async ({ page }) => {
     await page.goto('/lessons');
 
     const upNextCard = page.locator('[data-status="up-next"]').first();
     await expect(upNextCard).toBeVisible();
-    await expect(upNextCard).toHaveCSS('border-left-color', 'rgb(212, 99, 73)');
+    await expect(upNextCard).toHaveCSS('border-left-color', 'rgb(78, 138, 150)'); // $primary (Aegean)
   });
 
   test('displays locked lessons with neutral border', async ({ page }) => {
@@ -398,9 +398,35 @@ test.describe('Lesson Card Interactions', () => {
   });
 
   test('START button navigates to lesson content', async ({ page }) => {
+    const upNextId = '00000000-0000-0000-0000-000000000303';
+
+    // Mock screens API to return a simple info screen for this lesson
+    await page.route('**/rest/v1/screens**', async (route: Route) => {
+      const url = route.request().url();
+      if (url.includes(upNextId)) {
+        await route.fulfill({
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify([
+            {
+              id: '00000000-0000-0000-0000-000000030001',
+              lesson_id: upNextId,
+              screen_order: 1,
+              screen_type: 'info',
+              content: {
+                title: 'Clarifying Questions',
+                paragraphs: ['This is a test screen.'],
+              },
+            },
+          ]),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
     await page.goto('/lessons');
 
-    const upNextId = '00000000-0000-0000-0000-000000000303';
     await page.getByTestId(`lesson-card-${upNextId}`).click();
     await page.getByTestId(`lesson-start-button-${upNextId}`).click();
 
@@ -426,7 +452,14 @@ test.describe('Lesson Card Interactions', () => {
     await page.getByTestId(`lesson-card-${completedId}`).click();
     await page.getByTestId(`lesson-review-button-${completedId}`).click();
 
-    await page.getByTestId('lesson-content-back-button').click();
+    // Wait for lesson content to load
+    await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
+
+    // Click close button and confirm exit
+    await page.getByTestId('lesson-close-button').click();
+    await expect(page.getByTestId('exit-confirmation-sheet')).toBeVisible();
+    await page.getByTestId('exit-leave-button').click();
+
     await expect(page.getByTestId('lesson-list-container')).toBeVisible({ timeout: 10000 });
   });
 
