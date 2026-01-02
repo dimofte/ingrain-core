@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button, ScrollView, Stack, Text, YStack } from 'tamagui';
-import { LessonProgressHeader } from './LessonProgressHeader';
+import { LessonProgressHeader } from '../LessonProgressHeader';
 import { ExerciseOption, OptionState } from './ExerciseOption';
-import { FeedbackSheet } from './FeedbackSheet';
+import { FeedbackSheet } from '../sheets';
 
 interface MCQOption {
   id: string;
@@ -19,8 +19,11 @@ interface MCQScreenProps {
   totalScreens: number;
   currentScreen: number;
   screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
-  onComplete: (isCorrect: boolean) => void;
+  /** Called when user continues from feedback. Passes correctness and selected option ID. */
+  onComplete: (isCorrect: boolean, selectedAnswer?: unknown) => void;
   onClose?: () => void;
+  /** Optional retry indicator shown below progress header */
+  retryIndicator?: React.ReactNode;
 }
 
 export function MCQScreen({
@@ -32,6 +35,7 @@ export function MCQScreen({
   screenResults,
   onComplete,
   onClose,
+  retryIndicator,
 }: MCQScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -73,6 +77,9 @@ export function MCQScreen({
           screenResults={screenResults}
           onClose={onClose}
         />
+
+        {/* Retry Indicator (shown during same-lesson retry) */}
+        {retryIndicator}
 
         {/* Question */}
         <Stack marginBottom="$6" paddingHorizontal="$2">
@@ -143,7 +150,7 @@ export function MCQScreen({
       {showFeedback && (
         <FeedbackSheet
           type={isCorrect ? 'success' : 'error'}
-          onContinue={() => onComplete(isCorrect)}
+          onContinue={() => onComplete(isCorrect, selectedId)}
           testID="mcq-feedback">
           <Text
             fontSize={14}

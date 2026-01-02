@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
 import { Pressable } from 'react-native';
 import { Button, Stack, Text, XStack, YStack } from 'tamagui';
-import { LessonProgressHeader } from './LessonProgressHeader';
-import { FeedbackSheet } from './FeedbackSheet';
+import { LessonProgressHeader } from '../LessonProgressHeader';
+import { FeedbackSheet } from '../sheets';
 
 /**
  * Fisher-Yates shuffle algorithm for randomizing array order.
@@ -30,6 +30,8 @@ interface OrderingScreenProps {
   screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
   onComplete: (isCorrect: boolean) => void;
   onClose?: () => void;
+  /** Optional retry indicator shown below progress header */
+  retryIndicator?: React.ReactNode;
 }
 
 export function OrderingScreen({
@@ -40,6 +42,7 @@ export function OrderingScreen({
   screenResults,
   onComplete,
   onClose,
+  retryIndicator,
 }: OrderingScreenProps) {
   const [selectedOrder, setSelectedOrder] = useState<string[]>([]);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -94,6 +97,9 @@ export function OrderingScreen({
           screenResults={screenResults}
           onClose={onClose}
         />
+
+        {/* Retry Indicator (shown during same-lesson retry) */}
+        {retryIndicator}
 
         {/* Question */}
         <Stack marginBottom="$6" paddingHorizontal="$2">

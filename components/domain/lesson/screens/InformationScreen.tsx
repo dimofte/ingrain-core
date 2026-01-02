@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, ScrollView, Stack, Text, YStack } from 'tamagui';
-import { LessonProgressHeader } from './LessonProgressHeader';
+import { LessonProgressHeader } from '../LessonProgressHeader';
 
 interface InformationScreenProps {
   /** Optional title - some screens have no title (FR-002) */

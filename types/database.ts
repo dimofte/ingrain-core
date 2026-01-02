@@ -328,30 +328,52 @@ export type Database = {
       };
       user_exercise_mistakes: {
         Row: {
+          attempted_at: string;
+          content: Json | null;
+          created_at: string;
           id: string;
           is_last_correct: boolean | null;
+          lesson_id: string;
           rep_count: number;
           screen_id: string | null;
+          screen_type: string;
           selected_answer: Json | null;
           user_id: string | null;
         };
         Insert: {
+          attempted_at?: string;
+          content?: Json | null;
+          created_at?: string;
           id?: string;
           is_last_correct?: boolean | null;
+          lesson_id: string;
           rep_count?: number;
           screen_id?: string | null;
+          screen_type?: string;
           selected_answer?: Json | null;
           user_id?: string | null;
         };
         Update: {
+          attempted_at?: string;
+          content?: Json | null;
+          created_at?: string;
           id?: string;
           is_last_correct?: boolean | null;
+          lesson_id?: string;
           rep_count?: number;
           screen_id?: string | null;
+          screen_type?: string;
           selected_answer?: Json | null;
           user_id?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'user_exercise_mistakes_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'user_exercise_mistakes_screen_id_fkey';
             columns: ['screen_id'];
@@ -501,6 +523,7 @@ export type Database = {
       };
       users: {
         Row: {
+          auth_provider: string | null;
           created_at: string | null;
           display_name: string | null;
           email: string | null;
@@ -514,6 +537,7 @@ export type Database = {
           timezone: string | null;
         };
         Insert: {
+          auth_provider?: string | null;
           created_at?: string | null;
           display_name?: string | null;
           email?: string | null;
@@ -527,6 +551,7 @@ export type Database = {
           timezone?: string | null;
         };
         Update: {
+          auth_provider?: string | null;
           created_at?: string | null;
           display_name?: string | null;
           email?: string | null;

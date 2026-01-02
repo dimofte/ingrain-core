@@ -1,112 +1,66 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { Stack } from 'tamagui';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { X } from '@tamagui/lucide-icons';
-
-import { EmptyState } from '@/components/ui/EmptyState';
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
-import { useLessonScreens } from '@/hooks/useLessonScreens';
-import type { TypedScreen } from '@/types/screen';
-import type { ScreenResult } from '@/types/lesson-player';
-import type {
-  InfoScreenContent,
-  MCQSingleContent,
-  MCQMultiContent,
-  OrderingContent,
-  MatchingContent,
-} from '@/types/screen-content';
-
-import { InformationScreen } from './InformationScreen';
-import { MCQScreen } from './MCQScreen';
-import { MultiSelectScreen } from './MultiSelectScreen';
-import { OrderingScreen } from './OrderingScreen';
-import { MatchingScreen } from './MatchingScreen';
-import { ExitConfirmationSheet } from './ExitConfirmationSheet';
-
-interface LessonPlayerProps {
-  lessonId: string;
-}
-
 /**
  * LessonPlayer - Orchestrates lesson screen navigation and progress tracking.
  *
  * Features:
- * - Fetches screens for the lesson
+ * - Fetches screens for the lesson with cross-lesson review injection
  * - Tracks current screen index and results
  * - Renders appropriate screen component based on screen_type
+ * - Handles same-lesson retry (failed exercises repeat at end until correct)
+ * - Handles cross-lesson review (past mistakes injected at ~1/3 and ~2/3)
  * - Handles exit confirmation
  * - Navigates back to lesson list on completion
  */
-export function LessonPlayer({ lessonId }: LessonPlayerProps) {
-  const router = useRouter();
-  const { data: screens, isLoading, error } = useLessonScreens(lessonId);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [screenResults, setScreenResults] = useState<(ScreenResult | null)[]>([]);
-  const [showExitSheet, setShowExitSheet] = useState(false);
+import { Stack } from 'tamagui';
+import { X } from '@tamagui/lucide-icons';
 
-  // Track if this is the initial mount vs returning to the screen
-  const hasInitialized = useRef(false);
+import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 
-  // Reset state when returning to lesson after navigating away (e.g., quit + come back)
-  // Skip on initial mount to avoid resetting before the lesson loads
-  useFocusEffect(
-    useCallback(() => {
-      if (hasInitialized.current) {
-        // Returning to screen - reset all state
-        setCurrentIndex(0);
-        setScreenResults([]);
-        setShowExitSheet(false);
-      } else {
-        // Initial mount - mark as initialized
-        hasInitialized.current = true;
-      }
-    }, [])
-  );
+import { useLessonPlayer } from './useLessonPlayer';
+import { ExitConfirmationSheet } from './sheets';
+import { renderScreenWithReviewInfo, renderRetryScreen } from './retry';
 
-  // Initialize results array when screens load
-  useEffect(() => {
-    if (screens && screens.length > 0 && screenResults.length !== screens.length) {
-      setScreenResults(new Array(screens.length).fill(null));
-    }
-  }, [screens, screenResults.length]);
+interface LessonPlayerProps {
+  lessonId: string;
+  /**
+   * When true, lesson is in review/practice mode (consequence-free).
+   * Mistakes are NOT recorded and retry queue is NOT updated.
+   * @see FR-005a in specs/adaptive-repetition-queue/spec.md
+   */
+  isReviewMode?: boolean;
+}
 
-  // Navigate to lesson list (not back, which could go to dashboard)
-  const navigateToLessonList = useCallback(() => {
-    router.replace('/lessons');
-  }, [router]);
+export function LessonPlayer({ lessonId, isReviewMode = false }: LessonPlayerProps) {
+  const {
+    // Data fetching state
+    isLoading,
+    isError,
+    error,
+    screensWithReviews,
 
-  const handleScreenComplete = useCallback(
-    (result: ScreenResult) => {
-      // Record result for current screen
-      setScreenResults((prev) => {
-        const newResults = [...prev];
-        newResults[currentIndex] = result;
-        return newResults;
-      });
+    // Navigation state
+    displayIndex,
+    totalScreens,
+    screenResults,
 
-      // Move to next screen or complete lesson
-      if (screens && currentIndex < screens.length - 1) {
-        setCurrentIndex((prev) => prev + 1);
-      } else {
-        // Lesson complete - navigate to lesson list
-        navigateToLessonList();
-      }
-    },
-    [currentIndex, screens, navigateToLessonList]
-  );
+    // Retry state
+    isRetryPhase,
+    currentRetryItem,
+    retryAttempt,
 
-  const handleClose = useCallback(() => {
-    setShowExitSheet(true);
-  }, []);
+    // Current screen
+    currentScreenInfo,
 
-  const handleContinueLearning = useCallback(() => {
-    setShowExitSheet(false);
-  }, []);
+    // UI state
+    showExitSheet,
 
-  const handleLeave = useCallback(() => {
-    navigateToLessonList();
-  }, [navigateToLessonList]);
+    // Handlers
+    handleScreenComplete,
+    handleClose,
+    handleContinueLearning,
+    handleLeave,
+  } = useLessonPlayer({ lessonId, isReviewMode });
 
   // Loading state
   if (isLoading) {
@@ -118,7 +72,7 @@ export function LessonPlayer({ lessonId }: LessonPlayerProps) {
   }
 
   // Error state
-  if (error) {
+  if (isError || error) {
     return (
       <Stack flex={1} backgroundColor="$background">
         <EmptyState
@@ -131,7 +85,7 @@ export function LessonPlayer({ lessonId }: LessonPlayerProps) {
   }
 
   // Empty screens edge case (T011a)
-  if (!screens || screens.length === 0) {
+  if (!screensWithReviews || screensWithReviews.length === 0) {
     return (
       <Stack flex={1} backgroundColor="$background" padding="$5" paddingTop="$8">
         {/* Minimal header with just close button */}
@@ -154,24 +108,35 @@ export function LessonPlayer({ lessonId }: LessonPlayerProps) {
     );
   }
 
-  const currentScreen = screens[currentIndex];
-  const totalScreens = screens.length;
-
   return (
     <Stack
       flex={1}
       backgroundColor="$background"
       position="relative"
       data-testid="lesson-content-container">
-      {renderScreen(
-        currentScreen,
-        totalScreens,
-        currentIndex,
-        screenResults,
-        handleScreenComplete,
-        handleClose,
-        currentScreen.id // Pass screen ID for key prop
-      )}
+      {isRetryPhase && currentRetryItem
+        ? // Render same-lesson retry exercise
+          renderRetryScreen(
+            currentRetryItem,
+            totalScreens,
+            displayIndex,
+            screenResults,
+            handleScreenComplete,
+            handleClose,
+            'same-lesson',
+            retryAttempt
+          )
+        : currentScreenInfo
+          ? // Render regular screen or cross-lesson review
+            renderScreenWithReviewInfo(
+              currentScreenInfo,
+              totalScreens,
+              displayIndex,
+              screenResults,
+              handleScreenComplete,
+              handleClose
+            )
+          : null}
 
       {/* Exit confirmation overlay */}
       {showExitSheet && (
@@ -179,105 +144,4 @@ export function LessonPlayer({ lessonId }: LessonPlayerProps) {
       )}
     </Stack>
   );
-}
-
-/**
- * Render the appropriate screen component based on screen_type.
- * Handles malformed content by logging and treating as info screen.
- * Uses screenId as key to ensure React creates fresh component instances.
- */
-function renderScreen(
-  screen: TypedScreen,
-  totalScreens: number,
-  currentIndex: number,
-  screenResults: (ScreenResult | null)[],
-  onComplete: (result: ScreenResult) => void,
-  onClose: () => void,
-  screenId: string
-) {
-  const commonProps = {
-    key: screenId, // Force React to create new instance when screen changes
-    totalScreens,
-    currentScreen: currentIndex,
-    screenResults,
-    onClose,
-  };
-
-  try {
-    switch (screen.screen_type) {
-      case 'info': {
-        const content = screen.content as InfoScreenContent;
-        return (
-          <InformationScreen
-            {...commonProps}
-            title={content.title}
-            paragraphs={content.paragraphs}
-            onContinue={() => onComplete('info')}
-          />
-        );
-      }
-
-      case 'multiple_choice_single': {
-        const content = screen.content as MCQSingleContent;
-        return (
-          <MCQScreen
-            {...commonProps}
-            question={content.question}
-            options={content.options}
-            correctFeedback={content.correctFeedback}
-            onComplete={(isCorrect: boolean) => onComplete(isCorrect ? 'correct' : 'incorrect')}
-          />
-        );
-      }
-
-      case 'multiple_choice_multi': {
-        const content = screen.content as MCQMultiContent;
-        return (
-          <MultiSelectScreen
-            {...commonProps}
-            question={content.question}
-            options={content.options}
-            correctFeedback={content.correctFeedback}
-            onComplete={(isCorrect: boolean) => onComplete(isCorrect ? 'correct' : 'incorrect')}
-          />
-        );
-      }
-
-      case 'ordering': {
-        const content = screen.content as OrderingContent;
-        return (
-          <OrderingScreen
-            {...commonProps}
-            question={content.question}
-            phrases={content.phrases}
-            onComplete={(isCorrect: boolean) => onComplete(isCorrect ? 'correct' : 'incorrect')}
-          />
-        );
-      }
-
-      case 'matching': {
-        const content = screen.content as MatchingContent;
-        return (
-          <MatchingScreen
-            {...commonProps}
-            question={content.question}
-            pairs={content.pairs}
-            onComplete={() => onComplete('correct')} // Matching always green on completion
-          />
-        );
-      }
-
-      default: {
-        // Unknown screen type - log and skip (per edge case handling)
-        console.error(`Unknown screen_type: ${screen.screen_type}, skipping`);
-        onComplete('info');
-        return null;
-      }
-    }
-  } catch (e) {
-    // Malformed content - log and skip (per T011a edge case handling)
-    console.error(`Malformed content in screen ${screen.id}:`, e);
-    onComplete('info');
-    return null;
-  }
 }

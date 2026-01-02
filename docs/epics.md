@@ -566,29 +566,7 @@ So that I can complete lessons I previously exited.
 
 ---
 
-### Story 3.10: Create Lesson Content Management Interface
-
-As a developer,
-I want a way to load lesson content into the database,
-So that beta users have lessons to complete.
-
-**Acceptance Criteria:**
-
-**Given** lesson content exists in JSON format
-**When** I run the content seeding script
-**Then** All courses, sections, lessons, and screens are inserted into database
-**And** Screen content is validated against schema before insertion
-**And** Lessons are properly ordered within sections
-**And** Exercise correct answers are stored securely
-**And** Seed script is idempotent (can run multiple times safely)
-
-**Prerequisites:** Story 1.4 (database schema)
-
-**Technical Notes:** Create `scripts/seed-content.ts` that reads JSON files from `content/` directory. Validate content schemas for all screen types. Use Supabase client to insert with proper foreign key relationships. Structure: `content/courses/course-1/section-1/lesson-1.json`. Include at least 3 lessons for MVP testing.
-
----
-
-### Story 3.11: Implement Adaptive Exercise Repetition Queue
+### Story 3.10: Implement Adaptive Exercise Repetition Queue
 
 As a user,
 I want failed exercises to reappear in future lessons,
@@ -606,29 +584,16 @@ So that I can master concepts I struggled with.
 
 **Prerequisites:** Story 3.7 (failed exercise tracking), Story 3.8 (completion tracking)
 
-**Technical Notes:** Query `user_progress.failed_exercises` to get retry queue. Select 1-2 exercises randomly from queue for current lesson. Insert them into screen flow at positions 1/3 and 2/3 through lesson. Track retry attempts. Remove from `failed_exercises` array on successful completion. Add visual indicator for review exercises. Limit to max 2 reviews per lesson to avoid overwhelming user.
-
----
-
-### Story 3.12: Optimize Lesson Loading Performance
-
-As a user,
-I want lessons to load quickly without delay,
-So that I can start learning immediately.
-
-**Acceptance Criteria:**
-
-**Given** I tap to start a lesson
-**When** the lesson screen loads
-**Then** Initial screen appears in under 1 second
-**And** All lesson screens are preloaded in background
-**And** Images are lazy-loaded as screens approach
-**And** Offline-completed lessons sync when connection restored
-**And** Loading states are shown for slow connections
-
-**Prerequisites:** Story 3.1 (navigation), Story 3.2 (info screens)
-
-**Technical Notes:** Fetch all screens for lesson in single query. Use React Query or SWR for caching. Implement optimistic UI updates. Preload next 2-3 screens while user is on current screen. Use `react-native-fast-image` for image caching. Add service worker caching for web PWA. Show skeleton loaders during initial load.
+**Technical Notes:** Query DB (table user_exercise_mistakes) to get retry queue. Select 1-2 exercises randomly from queue for current lesson. Insert them into screen flow at positions 1/3 and 2/3 through lesson. Track retry attempts and mark `is_last_correct` true on successful completion. Make sure we use a table index to speed up fetching mistakes only (most likely user_id+is_last_correct, but topic should be revisited/analyzed).
+Limit to max 2 reviews per lesson to avoid overwhelming user.
+Add visual indicator for review exercises: show text "Recap past mistake" on top, below the progress line, using these styles:
+```
+    /* TODO use theme tokens instead of nubmers; the color is terracotta */ 
+    font-size: 0.8125rem;
+    color: var(--color-accent);
+    margin-bottom: var(8px); 
+    margin-top: -12px;
+```
 
 ---
 
@@ -1058,7 +1023,7 @@ So that users receive relevant real-world practices.
 **And** Variety is maintained (avoid suggesting same homework repeatedly)
 **And** Each option is distinct and not redundant
 
-**Prerequisites:** Story 5.1 (homework selection), Story 3.10 (content management)
+**Prerequisites:** Story 5.1 (homework selection), Story 6.7 (content management)
 
 **Technical Notes:** Add `skill_tags` to lessons table (e.g., ["active_listening", "empathy", "feelings"]). Add matching tags to homework templates. Query homework templates matching lesson tags. Implement randomization within matched set to avoid repetition. Fallback to general homework if no matches. Store suggestion algorithm in reusable function.
 
@@ -1229,16 +1194,60 @@ So that I can access eql without creating a separate password.
 
 ---
 
+### Story 6.7: Create Lesson Content Management Interface
+
+As a developer,
+I want a way to load lesson content into the database,
+So that beta users have lessons to complete.
+
+**Acceptance Criteria:**
+
+**Given** lesson content exists in JSON format
+**When** I run the content seeding script
+**Then** All courses, sections, lessons, and screens are inserted into database
+**And** Screen content is validated against schema before insertion
+**And** Lessons are properly ordered within sections
+**And** Exercise correct answers are stored securely
+**And** Seed script is idempotent (can run multiple times safely)
+
+**Prerequisites:** Story 1.4 (database schema)
+
+**Technical Notes:** Create `scripts/seed-content.ts` that reads JSON files from `content/` directory. Validate content schemas for all screen types. Use Supabase client to insert with proper foreign key relationships. Structure: `content/courses/course-1/section-1/lesson-1.json`. Include at least 3 lessons for MVP testing.
+
+---
+
+### Story 6.8: Optimize Lesson Loading Performance
+
+As a user,
+I want lessons to load quickly without delay,
+So that I can start learning immediately.
+
+**Acceptance Criteria:**
+
+**Given** I tap to start a lesson
+**When** the lesson screen loads
+**Then** Initial screen appears in under 1 second
+**And** All lesson screens are preloaded in background
+**And** Images are lazy-loaded as screens approach
+**And** Offline-completed lessons sync when connection restored
+**And** Loading states are shown for slow connections
+
+**Prerequisites:** Story 3.1 (navigation), Story 3.2 (info screens)
+
+**Technical Notes:** Fetch all screens for lesson in single query. Use React Query or SWR for caching. Implement optimistic UI updates. Preload next 2-3 screens while user is on current screen. Use `react-native-fast-image` for image caching. Add service worker caching for web PWA. Show skeleton loaders during initial load.
+
+---
+
 ## Epic Breakdown Summary
 
 This epic breakdown decomposes the eql-ui PRD into 6 epics containing 50 implementation-ready user stories:
 
 - **Epic 1: Project Foundation & Infrastructure** - 8 stories
 - **Epic 2: User Authentication & Onboarding** - 4 stories
-- **Epic 3: Lesson Engine & Content Delivery** - 12 stories
+- **Epic 3: Lesson Engine & Content Delivery** - 10 stories
 - **Epic 4: Progress, Navigation & Engagement** - 10 stories
 - **Epic 5: Real-World Practice & Homework** - 10 stories
-- **Epic 6: MVP Release Readiness & Final Touches** - 6 stories
+- **Epic 6: MVP Release Readiness & Final Touches** - 8 stories
 
 All stories follow BDD-style acceptance criteria (Given/When/Then format), include prerequisite dependencies, and provide technical implementation guidance. Stories are vertically sliced, sequentially ordered, and sized for single-session completion by development agents.
 

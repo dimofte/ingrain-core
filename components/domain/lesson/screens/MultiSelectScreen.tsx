@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button, ScrollView, Stack, Text, YStack } from 'tamagui';
-import { LessonProgressHeader } from './LessonProgressHeader';
+import { LessonProgressHeader } from '../LessonProgressHeader';
 import { ExerciseOption, OptionState } from './ExerciseOption';
-import { FeedbackSheet } from './FeedbackSheet';
+import { FeedbackSheet } from '../sheets';
 
 interface MultiSelectOption {
   id: string;
@@ -21,6 +21,8 @@ interface MultiSelectScreenProps {
   screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
   onComplete: (isCorrect: boolean) => void;
   onClose?: () => void;
+  /** Optional retry indicator shown below progress header */
+  retryIndicator?: React.ReactNode;
 }
 
 export function MultiSelectScreen({
@@ -33,6 +35,7 @@ export function MultiSelectScreen({
   screenResults,
   onComplete,
   onClose,
+  retryIndicator,
 }: MultiSelectScreenProps) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showFeedback, setShowFeedback] = useState(false);
@@ -94,6 +97,9 @@ export function MultiSelectScreen({
           screenResults={screenResults}
           onClose={onClose}
         />
+
+        {/* Retry Indicator (shown during same-lesson retry) */}
+        {retryIndicator}
 
         {/* Question */}
         <Stack marginBottom="$6" paddingHorizontal="$2">

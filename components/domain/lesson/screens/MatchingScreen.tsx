@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Pressable } from 'react-native';
 import { Button, Stack, Text, XStack, YStack } from 'tamagui';
-import { LessonProgressHeader } from './LessonProgressHeader';
+import { LessonProgressHeader } from '../LessonProgressHeader';
 
 interface MatchingPair {
   leftId: string;
@@ -18,6 +18,8 @@ interface MatchingScreenProps {
   screenResults?: (import('@/types/lesson-player').ScreenResult | null)[];
   onComplete: () => void;
   onClose?: () => void;
+  /** Optional retry indicator shown below progress header */
+  retryIndicator?: React.ReactNode;
 }
 
 type ItemState = 'default' | 'selected' | 'error-flash' | 'matched';
@@ -30,6 +32,7 @@ export function MatchingScreen({
   screenResults,
   onComplete,
   onClose,
+  retryIndicator,
 }: MatchingScreenProps) {
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [selectedRight, setSelectedRight] = useState<string | null>(null);
@@ -96,6 +99,9 @@ export function MatchingScreen({
         screenResults={screenResults}
         onClose={onClose}
       />
+
+      {/* Retry Indicator (shown during same-lesson retry) */}
+      {retryIndicator}
 
       {/* Question */}
       <Stack marginBottom="$6" paddingHorizontal="$2">

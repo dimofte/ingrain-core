@@ -39,4 +39,10 @@ export const queryKeys = {
     suggestions: (userId: string) => [...queryKeys.practice.all, 'suggestions', userId] as const,
     history: (userId: string) => [...queryKeys.practice.all, 'history', userId] as const,
   },
+  mistakes: {
+    all: ['mistakes'] as const,
+    eligible: (userId: string, lessonId: string) =>
+      [...queryKeys.mistakes.all, 'eligible', userId, lessonId] as const,
+    byUser: (userId: string) => [...queryKeys.mistakes.all, 'user', userId] as const,
+  },
 };
