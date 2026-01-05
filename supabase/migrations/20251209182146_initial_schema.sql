@@ -106,7 +106,7 @@ CREATE TABLE public.user_exercise_mistakes (
 );
 
 ALTER TABLE public.user_exercise_mistakes ENABLE ROW LEVEL SECURITY;
-CREATE INDEX idx_attempts_user_incorrect ON public.user_exercise_mistakes(user_id, is_last_correct) WHERE is_last_correct = FALSE;
+-- Index defined in 20260101000000_add_mistake_repetition_fields.sql as idx_mistakes_cross_lesson_review
 
 -- USER STREAKS Table
 CREATE TABLE public.user_streaks (

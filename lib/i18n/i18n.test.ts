@@ -20,11 +20,6 @@ describe('i18n initialization', () => {
     expect(i18n.t('auth.signup.button')).toBe('Sign Up');
   });
 
-  it('should resolve onboarding screen translations', () => {
-    expect(i18n.t('auth.onboarding.title')).toBe('Welcome to eql');
-    expect(i18n.t('auth.onboarding.button')).toBe('Start First Lesson');
-  });
-
   it('should resolve UI component translations', () => {
     expect(i18n.t('ui.loading')).toBe('Loading...');
     expect(i18n.t('ui.empty.default')).toBe('No items found');

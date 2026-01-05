@@ -20,6 +20,8 @@ export const queryKeys = {
     user: (userId: string | undefined) => ['progress', 'user', userId] as const,
     stats: (courseId: string, userId: string | undefined) =>
       ['progress', 'stats', courseId, userId] as const,
+    isFirstTime: (userId: string | undefined) => ['progress', 'isFirstTime', userId] as const,
+    activeDays: (userId: string | undefined) => ['progress', 'activeDays', userId] as const,
   },
   user: {
     all: ['user'] as const,

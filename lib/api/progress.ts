@@ -1,0 +1,124 @@
+import { supabase } from '@/lib/supabase';
+import { fetchLessonsForCourse } from '@/lib/api/lessons';
+import type { DashboardStats } from '@/types/dashboard';
+import type { Lesson } from '@/types/lesson';
+
+type UserCourseProgressRow = {
+  current_lesson_id: string | null;
+  completed_at: string | null;
+};
+
+export async function fetchUserCourseProgress(
+  userId: string,
+  courseId: string
+): Promise<UserCourseProgressRow | null> {
+  const { data, error } = await supabase
+    .from('user_course_progress')
+    .select('current_lesson_id, completed_at')
+    .eq('user_id', userId)
+    .eq('course_id', courseId)
+    .limit(1);
+
+  if (error) {
+    throw error;
+  }
+
+  return (data as UserCourseProgressRow[] | null)?.[0] ?? null;
+}
+
+export async function fetchCurrentLesson(userId: string, courseId: string): Promise<Lesson | null> {
+  const courseProgress = await fetchUserCourseProgress(userId, courseId);
+
+  const currentLessonId = courseProgress?.current_lesson_id;
+  if (currentLessonId) {
+    const { data, error } = await supabase
+      .from('lessons')
+      .select('*')
+      .eq('id', currentLessonId)
+      .limit(1);
+
+    if (error) {
+      throw error;
+    }
+
+    const lesson = (data as Lesson[] | null)?.[0] ?? null;
+    if (lesson) {
+      return lesson;
+    }
+  }
+
+  const lessons = await fetchLessonsForCourse(courseId);
+  if (!lessons.length) {
+    return null;
+  }
+
+  const isCourseCompleted = !!courseProgress?.completed_at;
+  return (isCourseCompleted ? lessons[lessons.length - 1] : lessons[0]) ?? null;
+}
+
+export async function fetchDashboardStats(
+  userId: string,
+  courseId: string
+): Promise<DashboardStats> {
+  const [lessons, streak, courseProgress] = await Promise.all([
+    fetchLessonsForCourse(courseId),
+    supabase.from('user_streaks').select('current_streak').eq('user_id', userId).limit(1),
+    fetchUserCourseProgress(userId, courseId),
+  ]);
+
+  if (streak.error) {
+    throw streak.error;
+  }
+
+  const completionPercentage = (() => {
+    if (!lessons.length) {
+      return 0;
+    }
+
+    if (courseProgress?.completed_at) {
+      return 100;
+    }
+
+    const currentLessonId = courseProgress?.current_lesson_id;
+    if (!currentLessonId) {
+      return 0;
+    }
+
+    const currentIndex = lessons.findIndex((lesson) => lesson.id === currentLessonId);
+    const completedCount = currentIndex > 0 ? currentIndex : 0;
+    return Math.round((completedCount / lessons.length) * 100);
+  })();
+
+  return {
+    streakDays: streak.data?.[0]?.current_streak ?? 0,
+    completionPercentage,
+  };
+}
+
+export async function fetchIsFirstTimeUser(userId: string): Promise<boolean> {
+  const { count, error } = await supabase
+    .from('user_lesson_progress')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('is_completed', true);
+
+  if (error) {
+    throw error;
+  }
+
+  return (count ?? 0) === 0;
+}
+
+export async function fetchActiveDaysCount(userId: string): Promise<number> {
+  const { data, error } = await supabase
+    .from('user_streaks')
+    .select('active_days')
+    .eq('user_id', userId)
+    .limit(1);
+
+  if (error) {
+    throw error;
+  }
+
+  return data?.[0]?.active_days ?? 0;
+}

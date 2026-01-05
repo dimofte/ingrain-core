@@ -18,6 +18,8 @@ export type DashboardData = {
   currentLesson: DashboardLesson | null;
   currentPractice: PracticeItem | null;
   stats: DashboardStats;
+  isFirstTimeUser: boolean;
+  activeDays: number;
 };
 
 export type Dashboard = DashboardData;

@@ -329,40 +329,34 @@ export type Database = {
       user_exercise_mistakes: {
         Row: {
           attempted_at: string;
-          content: Json | null;
           created_at: string;
           id: string;
           is_last_correct: boolean | null;
           lesson_id: string;
           rep_count: number;
           screen_id: string | null;
-          screen_type: string;
           selected_answer: Json | null;
           user_id: string | null;
         };
         Insert: {
           attempted_at?: string;
-          content?: Json | null;
           created_at?: string;
           id?: string;
           is_last_correct?: boolean | null;
           lesson_id: string;
           rep_count?: number;
           screen_id?: string | null;
-          screen_type?: string;
           selected_answer?: Json | null;
           user_id?: string | null;
         };
         Update: {
           attempted_at?: string;
-          content?: Json | null;
           created_at?: string;
           id?: string;
           is_last_correct?: boolean | null;
           lesson_id?: string;
           rep_count?: number;
           screen_id?: string | null;
-          screen_type?: string;
           selected_answer?: Json | null;
           user_id?: string | null;
         };
@@ -491,6 +485,7 @@ export type Database = {
       };
       user_streaks: {
         Row: {
+          active_days: number;
           current_streak: number | null;
           last_activity_date: string | null;
           longest_streak: number | null;
@@ -498,6 +493,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          active_days?: number;
           current_streak?: number | null;
           last_activity_date?: string | null;
           longest_streak?: number | null;
@@ -505,6 +501,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          active_days?: number;
           current_streak?: number | null;
           last_activity_date?: string | null;
           longest_streak?: number | null;

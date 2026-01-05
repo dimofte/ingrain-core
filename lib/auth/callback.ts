@@ -13,10 +13,7 @@ export type CallbackResult =
   | { type: 'error'; message: string }
   | {
       type: 'redirect';
-      destination:
-        | { pathname: '/(auth)/onboarding' }
-        | { pathname: '/(tabs)' }
-        | { pathname: '/(auth)'; params?: { error?: string } };
+      destination: { pathname: '/(tabs)' } | { pathname: '/(auth)'; params?: { error?: string } };
     };
 
 const normalizeProvider = (value: string | null | undefined): string | null => {
@@ -146,24 +143,14 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
     }
 
     // Best-effort last_login_at update; do not block if it fails.
+    // Uses RPC to ensure server-side NOW() timestamp (not client time).
     try {
-      await supabase
-        .from('users')
-        .update({ last_login_at: new Date().toISOString() })
-        .eq('id', user.id);
+      await supabase.rpc('update_last_login', { p_user_id: user.id });
     } catch {
       // ignore
     }
   }
 
-  // Check if user needs onboarding (new user without completed onboarding)
-  // For now, direct all successful auth to tabs - onboarding can be handled separately
-  // based on user profile data if needed
-  const isNewUser = user?.created_at && Date.now() - new Date(user.created_at).getTime() < 60000;
-
-  if (isNewUser) {
-    return { type: 'redirect', destination: { pathname: '/(auth)/onboarding' } };
-  }
-
+  // All successful auth redirects directly to dashboard
   return { type: 'redirect', destination: { pathname: '/(tabs)' } };
 };

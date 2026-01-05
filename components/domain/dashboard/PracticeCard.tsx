@@ -4,6 +4,7 @@ import type { PracticeItem } from '@/types/dashboard';
 
 interface PracticeCardProps {
   practice: PracticeItem | null;
+  isFirstTime?: boolean;
   onDone?: () => void;
   onReplace?: () => void;
   onAdd?: () => void;
@@ -27,18 +28,118 @@ function CheckmarkDecoration() {
   );
 }
 
-export function PracticeCard({ practice, onDone, onReplace, onAdd, testID }: PracticeCardProps) {
+// Seedling decoration for first-time users
+function SeedlingDecoration() {
+  return (
+    <Text fontSize={16} opacity={0.9}>
+      🌱
+    </Text>
+  );
+}
+
+// Empty state explanation for first-time users
+function PracticeEmptyState() {
+  return (
+    <Card
+      backgroundColor="$backgroundCard"
+      borderRadius={12}
+      padding="$4"
+      paddingLeft="$5"
+      position="relative"
+      borderWidth={1}
+      borderColor="$border"
+      testID="practice-empty-state"
+      data-testid="practice-empty-state">
+      {/* Left border accent (success-light style for empty state) */}
+      <YStack
+        position="absolute"
+        top="$3"
+        bottom="$3"
+        left="$3"
+        width={2}
+        backgroundColor="$successLight"
+        borderRadius={1}
+      />
+      <Text color="$textMuted" fontSize={13} lineHeight={20}>
+        Complete lessons to unlock{' '}
+        <Text fontWeight="600" color="$color">
+          practice exercises
+        </Text>{' '}
+        you can apply in your daily conversations.
+      </Text>
+    </Card>
+  );
+}
+
+// Locked teaser showing upcoming practice
+function PracticeTeaser() {
+  return (
+    <Card
+      backgroundColor="$backgroundCard"
+      borderRadius={12}
+      padding="$4"
+      paddingLeft="$5"
+      position="relative"
+      borderWidth={1}
+      borderColor="$border"
+      opacity={0.6}
+      marginTop="$3"
+      testID="practice-teaser"
+      data-testid="practice-teaser">
+      {/* Left border accent (muted for locked state) */}
+      <YStack
+        position="absolute"
+        top="$3"
+        bottom="$3"
+        left="$3"
+        width={2}
+        backgroundColor="$border"
+        borderRadius={1}
+      />
+      <YStack gap="$2">
+        <Text
+          color="$textTertiary"
+          fontSize={11}
+          fontWeight="600"
+          letterSpacing={0.7}
+          textTransform="uppercase">
+          Coming Soon
+        </Text>
+        <Text color="$textTertiary" fontSize={13} fontStyle="italic">
+          Pause before responding in conversations
+        </Text>
+      </YStack>
+    </Card>
+  );
+}
+
+export function PracticeCard({
+  practice,
+  isFirstTime = false,
+  onDone,
+  onReplace,
+  onAdd,
+  testID,
+}: PracticeCardProps) {
+  // First-time users see empty state + teaser, no add button
+  const showFirstTimeVariant = isFirstTime && !practice;
+
   return (
     <YStack gap="$4" testID={testID} data-testid={testID}>
-      {/* Section Header with Checkmark - text-xl (19px) per design */}
+      {/* Section Header - text-xl (19px) per design */}
       <XStack justifyContent="space-between" alignItems="center">
         <Text color="$color" fontSize={19} fontWeight="600" fontFamily="$heading">
-          {"Today's Practice"}
+          {isFirstTime ? 'Daily Practice' : "Today's Practice"}
         </Text>
-        <CheckmarkDecoration />
+        {isFirstTime ? <SeedlingDecoration /> : <CheckmarkDecoration />}
       </XStack>
 
-      {practice ? (
+      {showFirstTimeVariant ? (
+        <>
+          <PracticeEmptyState />
+          <PracticeTeaser />
+        </>
+      ) : practice ? (
         <YStack gap="$3">
           {/* Practice Item Card with Left Border Accent */}
           <Card
@@ -116,26 +217,31 @@ export function PracticeCard({ practice, onDone, onReplace, onAdd, testID }: Pra
             </XStack>
           </Card>
         </YStack>
-      ) : null}
+      ) : (
+        // Returning users without practice items see empty state (no teaser)
+        <PracticeEmptyState />
+      )}
 
-      {/* Add Practice Button - text-sm (13px), padding 12px per design */}
-      <Button
-        size="$3"
-        paddingVertical="$3"
-        backgroundColor="transparent"
-        borderWidth={2}
-        borderStyle="dashed"
-        borderColor="$border"
-        borderRadius={12}
-        color="$textMuted"
-        fontSize={13}
-        fontWeight="600"
-        onPress={onAdd}
-        testID="practice-add-button"
-        data-testid="practice-add-button"
-        accessibilityLabel="Add practice item">
-        + Add Practice
-      </Button>
+      {/* Add Practice Button - only show for returning users or when they have practice */}
+      {!showFirstTimeVariant && (
+        <Button
+          size="$3"
+          paddingVertical="$3"
+          backgroundColor="transparent"
+          borderWidth={2}
+          borderStyle="dashed"
+          borderColor="$border"
+          borderRadius={12}
+          color="$textMuted"
+          fontSize={13}
+          fontWeight="600"
+          onPress={onAdd}
+          testID="practice-add-button"
+          data-testid="practice-add-button"
+          accessibilityLabel="Add practice item">
+          + Add Practice
+        </Button>
+      )}
     </YStack>
   );
 }

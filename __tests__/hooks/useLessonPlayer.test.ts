@@ -108,7 +108,9 @@ describe('useLessonPlayer', () => {
         createMockResult({ screens: [] as never, isLoading: true })
       );
 
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       expect(result.current.isLoading).toBe(true);
     });
@@ -119,7 +121,9 @@ describe('useLessonPlayer', () => {
         createMockResult({ screens: [] as never, isError: true, error: testError })
       );
 
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       expect(result.current.isError).toBe(true);
       expect(result.current.error).toBe(testError);
@@ -130,7 +134,9 @@ describe('useLessonPlayer', () => {
         createMockResult({ screens: mockScreens as never })
       );
 
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -152,7 +158,9 @@ describe('useLessonPlayer', () => {
     });
 
     it('advances to next screen on correct answer', async () => {
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -167,7 +175,9 @@ describe('useLessonPlayer', () => {
     });
 
     it('records result for each screen', async () => {
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -190,7 +200,9 @@ describe('useLessonPlayer', () => {
     });
 
     it('adds incorrect answer to retry queue', async () => {
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -207,7 +219,9 @@ describe('useLessonPlayer', () => {
     });
 
     it('enters retry phase after all screens when there are failures', async () => {
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -231,7 +245,9 @@ describe('useLessonPlayer', () => {
     });
 
     it('increments retryAttempt on incorrect answer during retry phase', async () => {
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -271,7 +287,9 @@ describe('useLessonPlayer', () => {
     });
 
     it('shows exit sheet when handleClose is called', async () => {
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -285,7 +303,9 @@ describe('useLessonPlayer', () => {
     });
 
     it('hides exit sheet when handleContinueLearning is called', async () => {
-      const { result } = renderHook(() => useLessonPlayer({ lessonId: 'lesson-1' }));
+      const { result } = renderHook(() =>
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1' })
+      );
 
       await waitFor(() => {
         expect(result.current.screenResults.length).toBe(3);
@@ -312,7 +332,7 @@ describe('useLessonPlayer', () => {
 
     it('does not add to retry queue when in review mode', async () => {
       const { result } = renderHook(() =>
-        useLessonPlayer({ lessonId: 'lesson-1', isReviewMode: true })
+        useLessonPlayer({ lessonId: 'lesson-1', courseId: 'course-1', isReviewMode: true })
       );
 
       await waitFor(() => {

@@ -7,11 +7,8 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#1A1A2E',
-          borderTopColor: '#0F3460',
+          display: 'none',
         },
-        tabBarActiveTintColor: '#FF6B6B',
-        tabBarInactiveTintColor: '#A0A0A0',
       }}>
       <Tabs.Screen
         name="index"

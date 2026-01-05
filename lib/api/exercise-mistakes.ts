@@ -15,14 +15,24 @@ import type {
 import { parseMistakeWithScreen } from '@/types/exercise-mistakes';
 
 /**
- * Get the start of today (UTC midnight) in ISO format.
- * Used for same-day exclusion filter.
- * Uses UTC to match database timestamps.
+ * Get the start of yesterday (UTC midnight) in ISO format.
+ * Used for 2-day exclusion filter to ensure mistakes aren't reviewed too soon.
+ *
+ * TIMEZONE NOTE: We use a 2-day buffer (mistakes must be older than yesterday UTC)
+ * instead of a 1-day buffer because:
+ * - created_at timestamps use server UTC time
+ * - Active day tracking uses client's local date for accuracy
+ * - This inconsistency means a 1-day buffer could show mistakes "same day" for
+ *   users in extreme timezones (e.g., UTC+12 user makes mistake at 11pm their time,
+ *   starts lesson at 1am next day - both are same UTC day)
+ * - The 2-day buffer ensures mistakes won't appear until the day after tomorrow
+ *   from the user's perspective, which is acceptable UX.
  */
-function getTodayStartUTC(): string {
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  return today.toISOString();
+function getYesterdayStartUTC(): string {
+  const yesterday = new Date();
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  yesterday.setUTCHours(0, 0, 0, 0);
+  return yesterday.toISOString();
 }
 
 /**
@@ -60,7 +70,7 @@ export async function recordMistake(params: RecordMistakeParams): Promise<void> 
  * Filters:
  * - is_last_correct = false (not yet mastered)
  * - lesson_id != currentLessonId (not from current lesson)
- * - created_at < today start (not from today - same-day exclusion)
+ * - created_at < yesterday start UTC (2-day buffer - see getYesterdayStartUTC)
  *
  * Orders by created_at ASC (FIFO - oldest first)
  *
@@ -79,7 +89,7 @@ export async function fetchEligibleMistakes(
     .eq('user_id', params.userId)
     .eq('is_last_correct', false)
     .neq('lesson_id', params.currentLessonId) // Not from current lesson
-    .lt('created_at', getTodayStartUTC()) // Not from today (same-day exclusion)
+    .lt('created_at', getYesterdayStartUTC()) // 2-day buffer (see TIMEZONE NOTE above)
     .order('created_at', { ascending: true }) // FIFO
     .limit(limit);
 

@@ -128,3 +128,27 @@ export const fetchScreensForLesson = async (lessonId: string): Promise<TypedScre
 
   return screens;
 };
+
+/**
+ * Complete a lesson and record the active day.
+ * Uses RPC to ensure client's local date is used for active day tracking (FR-012).
+ *
+ * @param userId - User completing the lesson
+ * @param lessonId - Lesson being completed
+ * @param localDate - Client's local date (YYYY-MM-DD format)
+ */
+export const completeLesson = async (
+  userId: string,
+  lessonId: string,
+  localDate: string
+): Promise<void> => {
+  const { error } = await supabase.rpc('complete_lesson', {
+    p_user_id: userId,
+    p_lesson_id: lessonId,
+    p_local_date: localDate,
+  });
+
+  if (error) {
+    throw error;
+  }
+};

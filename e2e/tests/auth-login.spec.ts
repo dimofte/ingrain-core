@@ -82,12 +82,12 @@ test.describe('Auth Guard', () => {
 
     test('authenticated user can access protected routes', async ({ page }) => {
       // This test uses the storageState from global-setup, so user is already authenticated
-      await page.goto('/profile');
+      await page.goto('/settings');
       await page.waitForLoadState('networkidle');
 
       // Should not redirect to auth (would redirect if not authenticated)
       const url = page.url();
-      expect(url).toContain('/profile');
+      expect(url).toContain('/settings');
     });
   });
 

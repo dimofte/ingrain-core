@@ -19,12 +19,12 @@ test.describe('Session Persistence', () => {
 
     test('authenticated user remains logged in after page reload', async ({ page }) => {
       // Navigate to protected route
-      await page.goto('/profile');
+      await page.goto('/settings');
       await page.waitForLoadState('networkidle');
 
       // Verify we're on the protected route (not redirected to auth)
       const url = page.url();
-      expect(url).toContain('/profile');
+      expect(url).toContain('/settings');
 
       // Reload the page
       await page.reload();
@@ -32,7 +32,7 @@ test.describe('Session Persistence', () => {
 
       // After reload, should still be on the protected route (session persisted)
       const urlAfterReload = page.url();
-      expect(urlAfterReload).toContain('/profile');
+      expect(urlAfterReload).toContain('/settings');
     });
 
     test('session persists across multiple page navigations', async ({ page }) => {
@@ -44,12 +44,12 @@ test.describe('Session Persistence', () => {
       await expect(page.getByRole('heading', { name: 'Welcome to eql' })).not.toBeVisible();
 
       // Navigate to profile
-      await page.goto('/profile');
+      await page.goto('/settings');
       await page.waitForLoadState('networkidle');
 
       // Should still be authenticated
       const url = page.url();
-      expect(url).toContain('/profile');
+      expect(url).toContain('/settings');
 
       // Go back to main tab
       await page.goto('/');
@@ -68,12 +68,12 @@ test.describe('Session Persistence', () => {
 
       try {
         // Navigate to protected route
-        await page.goto('/profile');
+        await page.goto('/settings');
         await page.waitForLoadState('networkidle');
 
         // Should be authenticated (not redirected to auth)
         const url = page.url();
-        expect(url).toContain('/profile');
+        expect(url).toContain('/settings');
       } finally {
         await context.close();
       }
@@ -87,7 +87,7 @@ test.describe('Session Persistence', () => {
 
     try {
       // Try to access protected route
-      await page.goto('/profile');
+      await page.goto('/settings');
       await page.waitForLoadState('networkidle');
 
       // Should redirect to unified auth screen (no valid session)
@@ -105,7 +105,7 @@ test.describe('Session Persistence', () => {
 
     try {
       // Try multiple protected routes
-      const protectedRoutes = ['/', '/profile'];
+      const protectedRoutes = ['/', '/settings'];
 
       for (const route of protectedRoutes) {
         await page.goto(route);

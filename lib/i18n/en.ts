@@ -36,20 +36,6 @@ export const en = {
     'auth.callback.errorTitle': 'Authentication Error',
     'auth.callback.returnToLogin': 'Return to Sign In',
 
-    // Auth - Onboarding Screen
-    'auth.onboarding.title': 'Welcome to eql',
-    'auth.onboarding.subtitle': 'Your journey to lasting behavior change starts here.',
-    'auth.onboarding.dailyPractice.title': '🌱 Daily Practice',
-    'auth.onboarding.dailyPractice.description':
-      'Small, consistent steps lead to big changes. Just 5 minutes a day.',
-    'auth.onboarding.longTerm.title': '📅 Long-term Journey',
-    'auth.onboarding.longTerm.description':
-      "This isn't a quick fix. Expect weeks and months of practice for real transformation.",
-    'auth.onboarding.realWorld.title': '🌍 Real-World Application',
-    'auth.onboarding.realWorld.description':
-      'Apply what you learn in your daily life through homework assignments.',
-    'auth.onboarding.button': 'Start First Lesson',
-
     // UI Components
     'ui.loading': 'Loading...',
     'ui.error': 'Something went wrong',

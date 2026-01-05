@@ -2,8 +2,7 @@
 -- Feedback: BD's feedback (2025-12-10)
 -- Changes:
 -- 1. lesson_practice: rename ideal_executions to ideal_rep_count
--- 2. user_course_progress: add started_at column
--- 3. user_exercise_mistakes: remove attempted_at, add rep_count
+-- 2. user_exercise_mistakes: remove attempted_at, add rep_count
 
 -- ============================================
 -- 1. RENAME COLUMN: ideal_executions → ideal_rep_count
@@ -37,13 +36,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- ============================================
--- 2. ADD COLUMN: started_at to user_course_progress
--- ============================================
-ALTER TABLE public.user_course_progress
-ADD COLUMN started_at TIMESTAMPTZ;
-
--- ============================================
--- 3. MODIFY TABLE: user_exercise_mistakes
+-- 2. MODIFY TABLE: user_exercise_mistakes
 -- ============================================
 -- Remove attempted_at column (note: column name is attempted_at, not attempted_ad)
 ALTER TABLE public.user_exercise_mistakes
@@ -57,9 +50,8 @@ ADD COLUMN rep_count SMALLINT NOT NULL DEFAULT 1;
 -- No need to recreate index.
 
 -- ============================================
--- 4. UPDATE DATABASE DOCUMENTATION (db.md) - manually
+-- 3. UPDATE DATABASE DOCUMENTATION (db.md) - manually
 -- ============================================
 -- Documentation should be updated to reflect these changes:
 -- - lesson_practice column renamed
--- - user_course_progress.started_at added
 -- - user_exercise_mistakes: attempted_at removed, rep_count added

@@ -17,6 +17,7 @@ import {
   useMarkMastered,
   useUpdateMistakeAttempt,
 } from '@/hooks/useExerciseMistakes';
+import { useCompleteLesson } from '@/hooks/useLessonProgress';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { ScreenResult } from '@/types/lesson-player';
 import type { AnyScreenContent, ScreenType } from '@/types/screen-content';
@@ -25,6 +26,10 @@ import type { ScreenWithReviewInfo } from '@/lib/lesson-utils';
 
 interface UseLessonPlayerOptions {
   lessonId: string;
+  /**
+   * Course ID for cache invalidation on lesson completion.
+   */
+  courseId: string;
   /**
    * When true, lesson is in review/practice mode (consequence-free).
    * Mistakes are NOT recorded and retry queue is NOT updated.
@@ -85,6 +90,7 @@ export interface UseLessonPlayerResult {
 
 export function useLessonPlayer({
   lessonId,
+  courseId,
   isReviewMode = false,
 }: UseLessonPlayerOptions): UseLessonPlayerResult {
   const router = useRouter();
@@ -97,6 +103,9 @@ export function useLessonPlayer({
     isError,
     error,
   } = useLessonScreensWithReviews(lessonId, userId);
+
+  // Mutation for persisting lesson completion
+  const completeLessonMutation = useCompleteLesson();
 
   // Mutations for mistake tracking
   const recordMistake = useRecordMistake();
@@ -152,6 +161,25 @@ export function useLessonPlayer({
     router.replace('/lessons');
   }, [router]);
 
+  // Complete lesson and navigate away
+  // Persists completion to database (unless review mode)
+  const finishLesson = useCallback(() => {
+    // Don't persist completion in review mode
+    if (!isReviewMode && userId) {
+      completeLessonMutation.mutate(
+        { userId, lessonId, courseId },
+        {
+          onSettled: () => {
+            // Navigate regardless of success/failure (offline-first: mutation queued)
+            navigateToLessonList();
+          },
+        }
+      );
+    } else {
+      navigateToLessonList();
+    }
+  }, [isReviewMode, userId, lessonId, courseId, completeLessonMutation, navigateToLessonList]);
+
   // Helper to move to next screen or enter retry phase or complete
   const moveToNextOrComplete = useCallback(() => {
     if (screensWithReviews && currentIndex < screensWithReviews.length - 1) {
@@ -165,12 +193,12 @@ export function useLessonPlayer({
           setCurrentRetryIndex(0);
         } else {
           // No retries needed - complete lesson
-          navigateToLessonList();
+          finishLesson();
         }
         return currentQueue;
       });
     }
-  }, [screensWithReviews, currentIndex, navigateToLessonList]);
+  }, [screensWithReviews, currentIndex, finishLesson]);
 
   const handleScreenComplete = useCallback(
     (result: ScreenResult, selectedAnswer?: unknown) => {
@@ -183,7 +211,7 @@ export function useLessonPlayer({
             setRetryAttempt(0); // Reset attempt counter for next retry item
           } else {
             // All retries complete - lesson done
-            navigateToLessonList();
+            finishLesson();
           }
         } else {
           // Incorrect in retry phase - increment attempt to force component re-render
@@ -256,7 +284,7 @@ export function useLessonPlayer({
     [
       currentIndex,
       screensWithReviews,
-      navigateToLessonList,
+      finishLesson,
       userId,
       lessonId,
       recordMistake,

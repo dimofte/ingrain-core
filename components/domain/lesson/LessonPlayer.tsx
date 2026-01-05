@@ -24,6 +24,10 @@ import { renderScreenWithReviewInfo, renderRetryScreen } from './retry';
 interface LessonPlayerProps {
   lessonId: string;
   /**
+   * Course ID for cache invalidation on lesson completion.
+   */
+  courseId: string;
+  /**
    * When true, lesson is in review/practice mode (consequence-free).
    * Mistakes are NOT recorded and retry queue is NOT updated.
    * @see FR-005a in specs/adaptive-repetition-queue/spec.md
@@ -31,7 +35,7 @@ interface LessonPlayerProps {
   isReviewMode?: boolean;
 }
 
-export function LessonPlayer({ lessonId, isReviewMode = false }: LessonPlayerProps) {
+export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: LessonPlayerProps) {
   const {
     // Data fetching state
     isLoading,
@@ -60,7 +64,7 @@ export function LessonPlayer({ lessonId, isReviewMode = false }: LessonPlayerPro
     handleClose,
     handleContinueLearning,
     handleLeave,
-  } = useLessonPlayer({ lessonId, isReviewMode });
+  } = useLessonPlayer({ lessonId, courseId, isReviewMode });
 
   // Loading state
   if (isLoading) {

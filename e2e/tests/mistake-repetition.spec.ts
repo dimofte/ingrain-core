@@ -88,7 +88,8 @@ function createMockMistake(
   lessonId: string,
   screenType: string = 'multiple_choice_single'
 ) {
-  // Past date (not today) for same-day exclusion
+  // Past date (2+ days ago) for 2-day exclusion buffer
+  // Mistakes must be older than yesterday UTC to be eligible for review
   const pastDate = new Date();
   pastDate.setDate(pastDate.getDate() - 2);
 
@@ -311,8 +312,8 @@ test.describe('Mistake Repetition - Same-Day Exclusion (US2)', () => {
   });
 
   test('no reviews injected when all mistakes are from today', async ({ page }) => {
-    // The API filters by created_at < today, so we mock empty response
-    // simulating that all mistakes were created today
+    // The API filters by created_at < yesterday (2-day buffer), so we mock empty response
+    // simulating that all mistakes were created recently (today or yesterday)
     await mockMistakesApi(page, []);
 
     await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);

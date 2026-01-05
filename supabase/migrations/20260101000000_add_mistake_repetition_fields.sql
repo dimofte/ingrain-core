@@ -51,15 +51,9 @@ UNIQUE (user_id, screen_id);
 -- 4. ADD INDEXES
 -- ============================================
 
--- Index for lesson-based filtering (same-lesson retry exclusion)
-CREATE INDEX IF NOT EXISTS idx_mistakes_lesson
-ON public.user_exercise_mistakes(lesson_id);
-
--- Index for same-day exclusion queries (uses range comparison: created_at < today_start)
-CREATE INDEX IF NOT EXISTS idx_mistakes_created_at
-ON public.user_exercise_mistakes(created_at);
-
--- Index for cross-lesson review queries (user, not correct, ordered by created_at)
+-- Composite partial index for cross-lesson review queries
+-- Covers: user_id (eq), is_last_correct (partial), created_at (range + order)
+-- Other indexes removed as redundant (lesson_id NEQ doesn't benefit from index)
 CREATE INDEX IF NOT EXISTS idx_mistakes_cross_lesson_review
 ON public.user_exercise_mistakes(user_id, is_last_correct, created_at)
 WHERE is_last_correct = FALSE;

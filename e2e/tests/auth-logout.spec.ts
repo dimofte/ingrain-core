@@ -15,14 +15,14 @@ test.describe('Logout', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasE2EAuth, 'E2E auth env vars not set');
 
-  test('logout button is visible on profile screen', async ({ page }) => {
+  test('logout button is visible on settings screen', async ({ page }) => {
     // This test uses storageState (user is authenticated)
-    await page.goto('/profile');
+    await page.goto('/settings');
     await page.waitForLoadState('networkidle');
 
-    // Verify we're on the profile screen
-    const profileHeading = page.getByRole('heading', { name: 'Profile' });
-    await expect(profileHeading).toBeVisible();
+    // Verify we're on the settings screen
+    const settingsHeading = page.getByRole('heading', { name: 'Settings' });
+    await expect(settingsHeading).toBeVisible();
 
     // Verify logout button is visible
     const logoutButton = page.getByTestId('logout-button');
@@ -32,7 +32,7 @@ test.describe('Logout', () => {
 
   test('logout clears session and redirects to auth', async ({ page }) => {
     // Start authenticated
-    await page.goto('/profile');
+    await page.goto('/settings');
     await page.waitForLoadState('networkidle');
 
     // Click logout button
@@ -46,7 +46,7 @@ test.describe('Logout', () => {
 
   test('after logout, cannot access protected routes', async ({ page }) => {
     // Start authenticated on profile
-    await page.goto('/profile');
+    await page.goto('/settings');
     await page.waitForLoadState('networkidle');
 
     // Logout
@@ -68,7 +68,7 @@ test.describe('Logout', () => {
     });
 
     // Try another protected route
-    await page.goto('/profile');
+    await page.goto('/settings');
     await page.waitForLoadState('networkidle');
 
     // Should still show auth screen
@@ -79,7 +79,7 @@ test.describe('Logout', () => {
 
   test('logout clears local storage', async ({ page }) => {
     // Start authenticated
-    await page.goto('/profile');
+    await page.goto('/settings');
     await page.waitForLoadState('networkidle');
 
     // Check that auth storage exists before logout
@@ -106,7 +106,7 @@ test.describe('Logout', () => {
 
   test('can login again after logout', async ({ page, context }) => {
     // Start authenticated
-    await page.goto('/profile');
+    await page.goto('/settings');
     await page.waitForLoadState('networkidle');
 
     // Logout

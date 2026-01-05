@@ -1,7 +1,7 @@
 import { ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
-import { DashboardHero, PracticeCard, ProgressFooter } from '@/components/domain';
+import { DashboardHero, PracticeCard, DashboardFooter } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { useDashboard } from '@/hooks/useDashboard';
 import { ACTIVE_LISTENING_COURSE_ID } from '@/constants/courses';
@@ -75,15 +75,20 @@ export default function DashboardScreen() {
         <DashboardHero
           lesson={data.currentLesson}
           onPress={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
+          isFirstTime={data.isFirstTimeUser}
           testID="dashboard-hero-card"
         />
 
-        <PracticeCard practice={data.currentPractice} testID="practice-card" />
+        <PracticeCard
+          practice={data.currentPractice}
+          isFirstTime={data.isFirstTimeUser}
+          testID="practice-card"
+        />
 
-        <ProgressFooter
-          streak={data.stats.streakDays > 0 ? data.stats.streakDays : null}
-          completionPercentage={data.stats.completionPercentage}
-          testID="progress-footer"
+        <DashboardFooter
+          activeDays={data.activeDays}
+          onSettingsPress={() => router.push('/settings' as Href)}
+          testID="dashboard-footer"
         />
       </YStack>
     </ScrollView>

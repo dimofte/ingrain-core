@@ -6,12 +6,19 @@ import type { DashboardLesson } from '@/types/dashboard';
 interface DashboardHeroProps {
   lesson: DashboardLesson | null;
   onPress: () => void;
+  isFirstTime?: boolean;
   testID?: string;
 }
 
-export function DashboardHero({ lesson, onPress, testID }: DashboardHeroProps) {
+export function DashboardHero({
+  lesson,
+  onPress,
+  isFirstTime = false,
+  testID,
+}: DashboardHeroProps) {
   const title = lesson?.name ?? 'No lesson available';
   const description = lesson?.description ?? 'Check back soon for new lessons.';
+  const label = isFirstTime ? 'First Lesson' : 'Continue Learning';
 
   return (
     <Card
@@ -72,7 +79,7 @@ export function DashboardHero({ lesson, onPress, testID }: DashboardHeroProps) {
           letterSpacing={1.3}
           textTransform="uppercase"
           opacity={0.85}>
-          Continue Learning
+          {label}
         </Text>
         {/* Title - text-2xl (24px) per design, Newsreader font */}
         <Text

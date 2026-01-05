@@ -41,14 +41,12 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const segments = useSegments();
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuthStore();
-  const hasCompletedOnboarding = useSettingsStore((s) => s.hasCompletedOnboarding);
   const hasHydratedSettings = useSettingsStore((s) => s.hasHydrated);
 
   useEffect(() => {
     if (isLoading || !hasHydratedSettings) return;
 
     const inAuthGroup = segments[0] === '(auth)';
-    const inOnboarding = inAuthGroup && segments[1] === 'onboarding';
 
     if (!isAuthenticated && !inAuthGroup) {
       // Redirect to unified auth screen if not authenticated
@@ -56,22 +54,11 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (!isAuthenticated && inOnboarding) {
-      router.replace('/(auth)');
-      return;
-    }
-
-    // Authenticated users should complete onboarding before accessing tabs
-    if (isAuthenticated && !hasCompletedOnboarding && !inOnboarding) {
-      router.replace('/(auth)/onboarding');
-      return;
-    }
-
-    // Authenticated users should not visit auth screens (except onboarding if incomplete)
-    if (isAuthenticated && inAuthGroup && (hasCompletedOnboarding || !inOnboarding)) {
+    // Authenticated users should not visit auth screens
+    if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [hasCompletedOnboarding, hasHydratedSettings, isAuthenticated, isLoading, segments, router]);
+  }, [hasHydratedSettings, isAuthenticated, isLoading, segments, router]);
 
   if (isLoading || !hasHydratedSettings) {
     return <Spinner size="large" />;
