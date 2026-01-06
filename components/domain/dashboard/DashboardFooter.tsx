@@ -31,7 +31,7 @@ export function DashboardFooter({
         {isLoading ? (
           <Spinner size="small" />
         ) : (
-          <Text fontSize={13} fontWeight="600" color="$color">
+          <Text fontSize={13} fontWeight="600" color="$color" fontFamily="$body">
             Day {activeDays > 0 ? activeDays : 1}
           </Text>
         )}
@@ -53,7 +53,7 @@ export function DashboardFooter({
         accessibilityRole="button"
         accessibilityLabel="Open settings">
         <Settings size={20} color="$textMuted" />
-        <Text fontSize={13} color="$textMuted">
+        <Text fontSize={13} color="$textMuted" fontFamily="$body">
           Settings
         </Text>
       </XStack>

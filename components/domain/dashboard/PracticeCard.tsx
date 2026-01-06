@@ -1,4 +1,5 @@
 import Svg, { Polyline } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { Button, Card, Text, XStack, YStack } from 'tamagui';
 import type { PracticeItem } from '@/types/dashboard';
 
@@ -31,7 +32,7 @@ function CheckmarkDecoration() {
 // Seedling decoration for first-time users
 function SeedlingDecoration() {
   return (
-    <Text fontSize={16} opacity={0.9}>
+    <Text fontSize={16} opacity={0.9} marginTop={-4} marginLeft="$2">
       🌱
     </Text>
   );
@@ -39,9 +40,11 @@ function SeedlingDecoration() {
 
 // Empty state explanation for first-time users
 function PracticeEmptyState() {
+  const { t } = useTranslation();
+
   return (
     <Card
-      backgroundColor="$backgroundCard"
+      backgroundColor="$backgroundElevated"
       borderRadius={12}
       padding="$4"
       paddingLeft="$5"
@@ -60,12 +63,11 @@ function PracticeEmptyState() {
         backgroundColor="$successLight"
         borderRadius={1}
       />
-      <Text color="$textMuted" fontSize={13} lineHeight={20}>
-        Complete lessons to unlock{' '}
-        <Text fontWeight="600" color="$color">
-          practice exercises
-        </Text>{' '}
-        you can apply in your daily conversations.
+      <Text color="$textMuted" fontSize={13} lineHeight={20} fontFamily="$body">
+        {t(
+          'dashboard.practice.emptyState',
+          'Complete lessons to unlock practice exercises you can apply in your daily conversations.'
+        )}
       </Text>
     </Card>
   );
@@ -73,9 +75,11 @@ function PracticeEmptyState() {
 
 // Locked teaser showing upcoming practice
 function PracticeTeaser() {
+  const { t } = useTranslation();
+
   return (
     <Card
-      backgroundColor="$backgroundCard"
+      backgroundColor="transparent"
       borderRadius={12}
       padding="$4"
       paddingLeft="$5"
@@ -102,11 +106,12 @@ function PracticeTeaser() {
           fontSize={11}
           fontWeight="600"
           letterSpacing={0.7}
-          textTransform="uppercase">
-          Coming Soon
+          textTransform="uppercase"
+          fontFamily="$body">
+          {t('dashboard.practice.comingSoon', 'Coming Soon')}
         </Text>
-        <Text color="$textTertiary" fontSize={13} fontStyle="italic">
-          Pause before responding in conversations
+        <Text color="$textTertiary" fontSize={13} fontStyle="italic" fontFamily="$body">
+          {t('dashboard.practice.teaserText', 'Pause before responding in conversations')}
         </Text>
       </YStack>
     </Card>
@@ -121,15 +126,20 @@ export function PracticeCard({
   onAdd,
   testID,
 }: PracticeCardProps) {
+  const { t } = useTranslation();
   // First-time users see empty state + teaser, no add button
   const showFirstTimeVariant = isFirstTime && !practice;
+
+  const headerTitle = isFirstTime
+    ? t('dashboard.practice.titleFirstTime', 'Daily Practice')
+    : t('dashboard.practice.titleReturning', "Today's Practice");
 
   return (
     <YStack gap="$4" testID={testID} data-testid={testID}>
       {/* Section Header - text-xl (19px) per design */}
-      <XStack justifyContent="space-between" alignItems="center">
+      <XStack alignItems="flex-start">
         <Text color="$color" fontSize={19} fontWeight="600" fontFamily="$heading">
-          {isFirstTime ? 'Daily Practice' : "Today's Practice"}
+          {headerTitle}
         </Text>
         {isFirstTime ? <SeedlingDecoration /> : <CheckmarkDecoration />}
       </XStack>
@@ -180,7 +190,10 @@ export function PracticeCard({
                 letterSpacing={0.7}
                 textTransform="uppercase"
                 marginTop="$1">
-                PRACTICED {practice.practiceCount}× THIS WEEK
+                {t('dashboard.practice.practiceCount', {
+                  count: practice.practiceCount,
+                  defaultValue: 'Practiced {{count}}× this week',
+                })}
               </Text>
             </YStack>
 
@@ -196,8 +209,8 @@ export function PracticeCard({
                 onPress={onDone}
                 testID="practice-done-button"
                 data-testid="practice-done-button"
-                accessibilityLabel="Mark practice as done">
-                ✓ Done
+                accessibilityLabel={t('dashboard.practice.doneAccessibility', 'Mark practice as done')}>
+                {t('dashboard.practice.doneButton', '✓ Done')}
               </Button>
               <Button
                 size="$3"
@@ -211,8 +224,8 @@ export function PracticeCard({
                 onPress={onReplace}
                 testID="practice-replace-button"
                 data-testid="practice-replace-button"
-                accessibilityLabel="Replace practice">
-                ↻ Replace
+                accessibilityLabel={t('dashboard.practice.replaceAccessibility', 'Replace practice')}>
+                {t('dashboard.practice.replaceButton', '↻ Replace')}
               </Button>
             </XStack>
           </Card>
@@ -238,8 +251,8 @@ export function PracticeCard({
           onPress={onAdd}
           testID="practice-add-button"
           data-testid="practice-add-button"
-          accessibilityLabel="Add practice item">
-          + Add Practice
+          accessibilityLabel={t('dashboard.practice.addAccessibility', 'Add practice item')}>
+          {t('dashboard.practice.addButton', '+ Add Practice')}
         </Button>
       )}
     </YStack>
