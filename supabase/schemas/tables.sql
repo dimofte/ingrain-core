@@ -1,0 +1,232 @@
+-- Schema-First Database: Tables
+-- Load order: 2 of 6 (controlled by schema_paths in config.toml)
+-- This file is AUTHORITATIVE. Migrations are generated artifacts.
+-- Tables are ordered by dependency (parent tables first).
+
+-- ============================================
+-- 1. USERS (Profile data - references auth.users)
+-- ============================================
+
+CREATE TABLE public.users (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    email TEXT,
+    display_name TEXT,
+    timezone TEXT,
+    onboarding_completed BOOLEAN DEFAULT FALSE,
+    notifications_enabled BOOLEAN DEFAULT TRUE,
+    notification_time TIME,
+    notification_types TEXT[],
+    last_notification_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    last_login_at TIMESTAMPTZ,
+    auth_provider TEXT
+);
+
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 2. COURSES
+-- ============================================
+
+CREATE TABLE public.courses (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL,
+    description TEXT,
+    image_url TEXT,
+    is_published BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 3. SECTIONS (references courses)
+-- ============================================
+
+CREATE TABLE public.sections (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    course_id UUID REFERENCES public.courses(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    description TEXT,
+    section_order SMALLINT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.sections ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 4. LESSONS (references sections)
+-- ============================================
+
+CREATE TABLE public.lessons (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    section_id UUID REFERENCES public.sections(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    description TEXT,
+    duration_minutes SMALLINT,
+    lesson_type TEXT CHECK (lesson_type IN ('theory', 'practice')),
+    lesson_order SMALLINT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.lessons ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 5. SCREENS (references lessons)
+-- ============================================
+
+CREATE TABLE public.screens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    lesson_id UUID REFERENCES public.lessons(id) ON DELETE CASCADE,
+    screen_order SMALLINT NOT NULL,
+    screen_type TEXT CHECK (screen_type IN ('info', 'multiple_choice_single', 'multiple_choice_multi', 'ordering', 'matching')),
+    content JSONB NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(lesson_id, screen_order)
+);
+
+ALTER TABLE public.screens ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 6. PRACTICE_OPTIONS
+-- ============================================
+
+CREATE TABLE public.practice_options (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title TEXT NOT NULL,
+    description TEXT,
+    guidance TEXT,
+    examples TEXT[],
+    tips TEXT[],
+    is_published BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.practice_options ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 7. LESSON_PRACTICE (junction: lessons + practice_options)
+-- ============================================
+
+CREATE TABLE public.lesson_practice (
+    lesson_id UUID REFERENCES public.lessons(id) ON DELETE CASCADE,
+    practice_id UUID REFERENCES public.practice_options(id) ON DELETE CASCADE,
+    ideal_rep_count SMALLINT DEFAULT 3,
+    PRIMARY KEY (lesson_id, practice_id)
+);
+
+ALTER TABLE public.lesson_practice ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 8. USER_STREAKS (references users)
+-- ============================================
+
+CREATE TABLE public.user_streaks (
+    user_id UUID PRIMARY KEY REFERENCES public.users(id) ON DELETE CASCADE,
+    current_streak INT DEFAULT 0,
+    longest_streak INT DEFAULT 0,
+    last_activity_date DATE,
+    milestone_celebrated INT,
+    active_days INT NOT NULL DEFAULT 0
+);
+
+ALTER TABLE public.user_streaks ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 9. USER_LESSON_PROGRESS (references users, lessons)
+-- ============================================
+
+CREATE TABLE public.user_lesson_progress (
+    user_id UUID REFERENCES public.users(id) ON DELETE CASCADE,
+    lesson_id UUID REFERENCES public.lessons(id) ON DELETE CASCADE,
+    is_completed BOOLEAN DEFAULT FALSE,
+    completed_at TIMESTAMPTZ,
+    time_spent_seconds INT DEFAULT 0,
+    PRIMARY KEY (user_id, lesson_id)
+);
+
+ALTER TABLE public.user_lesson_progress ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 10. USER_COURSE_PROGRESS (references users, courses, sections, lessons)
+-- ============================================
+
+CREATE TABLE public.user_course_progress (
+    user_id UUID REFERENCES public.users(id) ON DELETE CASCADE,
+    course_id UUID REFERENCES public.courses(id) ON DELETE CASCADE,
+    completed_at TIMESTAMPTZ,
+    current_section_id UUID REFERENCES public.sections(id),
+    current_lesson_id UUID REFERENCES public.lessons(id),
+    PRIMARY KEY (user_id, course_id)
+);
+
+ALTER TABLE public.user_course_progress ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 11. USER_EXERCISE_MISTAKES (references users, screens, lessons)
+-- ============================================
+
+CREATE TABLE public.user_exercise_mistakes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES public.users(id) ON DELETE CASCADE,
+    screen_id UUID REFERENCES public.screens(id) ON DELETE CASCADE,
+    lesson_id UUID NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+    is_last_correct BOOLEAN DEFAULT TRUE,
+    selected_answer JSONB,
+    rep_count SMALLINT NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    attempted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT user_exercise_mistakes_user_screen_unique UNIQUE (user_id, screen_id)
+);
+
+ALTER TABLE public.user_exercise_mistakes ENABLE ROW LEVEL SECURITY;
+
+COMMENT ON TABLE public.user_exercise_mistakes IS
+'Tracks exercise failures for adaptive repetition. Exercises are reviewed in future lessons until is_last_correct = true. Screen content is fetched fresh from screens table during review (not snapshotted).';
+
+COMMENT ON COLUMN public.user_exercise_mistakes.lesson_id IS
+'Source lesson where mistake occurred. Used for current-lesson and same-lesson exclusion.';
+
+COMMENT ON COLUMN public.user_exercise_mistakes.created_at IS
+'First failure timestamp. Used for FIFO selection (older mistakes reviewed first) and same-day exclusion.';
+
+COMMENT ON COLUMN public.user_exercise_mistakes.attempted_at IS
+'Last attempt timestamp. Updated on each retry attempt.';
+
+-- ============================================
+-- 12. USER_PRACTICE (references users, practice_options)
+-- ============================================
+
+CREATE TABLE public.user_practice (
+    user_id UUID REFERENCES public.users(id) ON DELETE CASCADE,
+    practice_id UUID REFERENCES public.practice_options(id) ON DELETE CASCADE,
+    pending_ideal INT DEFAULT 0,
+    total_practice INT DEFAULT 0,
+    times_selected SMALLINT DEFAULT 0,
+    times_completed SMALLINT DEFAULT 0,
+    first_selected_at TIMESTAMPTZ,
+    is_active BOOLEAN DEFAULT FALSE,
+    current_selected_at TIMESTAMPTZ,
+    session_practice INT DEFAULT 0,
+    today_practice SMALLINT DEFAULT 0,
+    today_date DATE,
+    PRIMARY KEY (user_id, practice_id)
+);
+
+ALTER TABLE public.user_practice ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 13. USER_ACTIVITIES (references users)
+-- ============================================
+
+CREATE TABLE public.user_activities (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES public.users(id) ON DELETE CASCADE,
+    activity_type TEXT NOT NULL,
+    reference_id UUID,
+    metadata JSONB,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.user_activities ENABLE ROW LEVEL SECURITY;
