@@ -312,7 +312,8 @@ The CLI's `db diff` command has known limitations. These entities are NOT captur
 7. **Column Privileges**: Not captured
 8. **Comments**: `COMMENT ON` statements not captured
 9. **Partitions**: Not captured
-10. **Max Call Stack**: Complex schemas may error (use `--use-pg-schema` flag)
+10. **Security Labels**: `SECURITY LABEL` statements not captured
+11. **Max Call Stack**: Complex schemas may error (use `--use-pg-schema` flag)
 
 **Workarounds:**
 - For auth triggers: Include in schema files with `-- MANUAL` comment; write migrations manually
@@ -327,6 +328,7 @@ These MUST be managed via hand-written migrations (cannot use schema files):
 - `ALTER POLICY` statements (policy renames/modifications)
 - Custom domains
 - Schema privileges
+- Security labels
 - Comments on objects
 
 ### DO NOT

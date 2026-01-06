@@ -337,7 +337,6 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Trigger: trg_lesson_completed
-DROP TRIGGER IF EXISTS trg_lesson_completed ON public.user_lesson_progress;
 CREATE TRIGGER trg_lesson_completed
   AFTER INSERT OR UPDATE ON public.user_lesson_progress
   FOR EACH ROW EXECUTE FUNCTION public.on_lesson_completed();
@@ -435,14 +434,12 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Trigger for INSERT and UPDATE OF selected_answer only
-DROP TRIGGER IF EXISTS update_mistake_timestamps_trigger ON public.user_exercise_mistakes;
 CREATE TRIGGER update_mistake_timestamps_trigger
 BEFORE INSERT OR UPDATE OF selected_answer ON public.user_exercise_mistakes
 FOR EACH ROW
 EXECUTE FUNCTION public.update_mistake_timestamps();
 
 -- Trigger for screens updated_at
-DROP TRIGGER IF EXISTS trg_screens_updated_at ON public.screens;
 CREATE TRIGGER trg_screens_updated_at
   BEFORE UPDATE ON public.screens
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
@@ -497,7 +494,6 @@ CREATE POLICY "Users insert own activities" ON public.user_activities FOR INSERT
 -- ============================================
 -- MANUAL: CLI cannot diff auth triggers. Any changes here require manual migration.
 
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
