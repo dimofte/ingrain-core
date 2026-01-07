@@ -40,5 +40,21 @@ export const en = {
     'ui.loading': 'Loading...',
     'ui.error': 'Something went wrong',
     'ui.empty.default': 'No items found',
+
+    // Dashboard - Practice Card
+    'dashboard.practice.titleFirstTime': 'Daily Practice',
+    'dashboard.practice.titleReturning': "Today's Practice",
+    'dashboard.practice.emptyState':
+      'Complete lessons to unlock practice exercises you can apply in your daily conversations.',
+    'dashboard.practice.comingSoon': 'Coming Soon',
+    'dashboard.practice.teaserText': 'Pause before responding in conversations',
+    'dashboard.practice.practiceCount_one': 'Practiced {{count}}× this week',
+    'dashboard.practice.practiceCount_other': 'Practiced {{count}}× this week',
+    'dashboard.practice.doneButton': '✓ Done',
+    'dashboard.practice.replaceButton': '↻ Replace',
+    'dashboard.practice.addButton': '+ Add Practice',
+    'dashboard.practice.doneAccessibility': 'Mark practice as done',
+    'dashboard.practice.replaceAccessibility': 'Replace practice',
+    'dashboard.practice.addAccessibility': 'Add practice item',
   },
 } as const;

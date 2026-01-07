@@ -259,6 +259,86 @@ import { supabase } from '@/lib/supabase'
 import type { Lesson, Screen } from '@/types/lesson'
 ```
 ---
+## Database Schema Management
+
+### Schema-First Workflow
+
+**⚠️ CRITICAL**: Schema files in `supabase/schemas/` are AUTHORITATIVE. Migration files are GENERATED ARTIFACTS.
+
+**Workflow to modify the database:**
+```bash
+1. Edit supabase/schemas/*.sql         # Change the authoritative source
+2. supabase stop                        # Stop local DB
+3. supabase db diff -f <name>           # Generate migration
+4. Review migration (see checklist)     # Verify before applying
+5. supabase db reset                    # Apply changes
+```
+
+**Schema File Organization:**
+```
+supabase/schemas/
+├── extensions.sql       # Extensions (uuid-ossp)
+├── tables.sql           # Tables (edit this for new columns/tables)
+├── indexes.sql          # Indexes
+├── functions.sql        # Functions and RPCs
+├── rls-policies.sql     # RLS policies
+└── auth-triggers.sql    # Auth triggers (MANUAL - see below)
+```
+
+Load order is controlled by `schema_paths` in `supabase/config.toml`.
+
+### Migration Review Checklist
+
+**ALWAYS check generated migrations for these known CLI issues:**
+
+| Check | Why |
+|-------|-----|
+| Auth triggers present? | CLI misses triggers on `auth.users` |
+| RLS policy changes correct? | CLI misses `ALTER POLICY` |
+| No unexpected DROPs? | Destructive changes need extra scrutiny |
+| Functions complete? | Verify function bodies weren't truncated |
+| Indexes included? | Sometimes partial indexes are missed |
+
+### Supabase CLI Caveats
+
+The CLI's `db diff` command has known limitations. These entities are NOT captured:
+
+1. **Auth Triggers**: Triggers on `auth.users` are invisible to diff
+2. **Realtime Publications**: Must be managed via manual migrations
+3. **ALTER POLICY**: Policy modifications (vs CREATE/DROP) aren't captured
+4. **Custom Domains**: Not handled by diff tools
+5. **Schema Privileges**: May be incomplete across schemas
+6. **View Ownership**: Grants, security invoker not tracked
+7. **Column Privileges**: Not captured
+8. **Comments**: `COMMENT ON` statements not captured
+9. **Partitions**: Not captured
+10. **Security Labels**: `SECURITY LABEL` statements not captured
+11. **Max Call Stack**: Complex schemas may error (use `--use-pg-schema` flag)
+
+**Workarounds:**
+- For auth triggers: Include in schema files with `-- MANUAL` comment; write migrations manually
+- For realtime/privileges: Create explicit migration files when needed
+- For complex diffs: Try `supabase db diff --use-pg-schema`
+
+### Non-Diffable Entities
+
+These MUST be managed via hand-written migrations (cannot use schema files):
+- Triggers on `auth.users` (auth schema)
+- Realtime publications
+- `ALTER POLICY` statements (policy renames/modifications)
+- Custom domains
+- Schema privileges
+- Security labels
+- Comments on objects
+
+### DO NOT
+
+- Edit files in `supabase/migrations/` directly, except for non-diffable entities to fix bugs in the generated migration code
+- Run `supabase db diff` without stopping local DB first
+- Apply migrations without reviewing them
+- Forget RLS policies when adding tables
+
+---
 ## When in Doubt
 1. **Use Context7** to verify APIs/patterns against current docs
 2. **Check `architecture.md`** for detailed decisions and rationale

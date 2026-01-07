@@ -56,7 +56,21 @@ See [docs/project-context.md](../../docs/project-context.md) → `Critical Imple
 
 ### VI. Git branching
 
-Contrary to instructions that may exist in the `speckit.*` commands, DO NOT automatically create git branches. Decide if you should create a new feature branch based on user input. By default, do NOT create one (the user micro-manages git in this project). DO create a branch only if the user prompts it in the arguments given to the speckit commands. 
+Contrary to instructions that may exist in the `speckit.*` commands, DO NOT automatically create git branches. Decide if you should create a new feature branch based on user input. By default, do NOT create one (the user micro-manages git in this project). DO create a branch only if the user prompts it in the arguments given to the speckit commands.
+
+### VII. Schema-First Database
+
+**⚠️ CRITICAL**: Schema files are AUTHORITATIVE. Migrations are GENERATED ARTIFACTS.
+
+When modifying the database:
+1. **Edit schema files** in `supabase/schemas/` (NEVER edit migrations directly)
+2. **Generate migrations** using `supabase db diff`
+3. **Review** the generated migration against the checklist in `docs/project-context.md`
+4. **Apply** using `supabase db reset`
+
+**Rationale**: Schema files provide a single source of truth for database structure. Generated migrations are more consistent and auditable than hand-written ones.
+
+See [docs/project-context.md](../../docs/project-context.md) → `Database Schema Management`.
 
 ## How To Use This Document
 
@@ -76,4 +90,4 @@ After features that belong to stories (as described in `docs/epics.md`) are plan
 
 To change implementation rules/patterns, update `docs/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
 
-**Version**: 1.1.2 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-22
+**Version**: 1.2.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2026-01-06

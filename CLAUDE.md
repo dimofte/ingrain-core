@@ -27,3 +27,8 @@ Local test credentials for `/email-login`: user `test@eql.com`, password `test`
   
 - TypeScript (strict mode) with React Native Web via Expo SDK + Expo SDK, React Native Web, Tamagui (UI), TanStack Query v5 (data fetching), Zustand v4 (state), Expo Router (navigation), Supabase (backend) (001-dashboard-lesson-list)
 - Supabase PostgreSQL for courses/lessons/progress data, AsyncStorage for TanStack Query persistence (001-dashboard-lesson-list)
+- SQL (PostgreSQL 15+) + Supabase CLI (004-schema-first-db)
+- PostgreSQL via Supabase (004-schema-first-db)
+
+## Recent Changes
+- 004-schema-first-db: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
