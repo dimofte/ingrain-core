@@ -27,7 +27,7 @@ schemas/
 
 ## NEVER
 
-- Edit `migrations/` directly
+- Edit `migrations/` directly, unless really necessary (fix bugs or compensate supabase CLI caveats)    
 - Run `db diff` without stopping DB first
 - Forget RLS when adding tables
 
