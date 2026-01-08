@@ -135,6 +135,7 @@ ALTER TABLE public.user_streaks ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
 -- 9. USER_LESSON_PROGRESS (references users, lessons)
+-- This table should be mostly used for analytics. Avoid using it for real-time progress tracking, prefer user_course_progress instead!
 -- ============================================
 
 CREATE TABLE public.user_lesson_progress (

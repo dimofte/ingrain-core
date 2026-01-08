@@ -263,15 +263,16 @@ import type { Lesson, Screen } from '@/types/lesson'
 
 ### Schema-First Workflow
 
-**⚠️ CRITICAL**: Schema files in `supabase/schemas/` are AUTHORITATIVE. Migration files are GENERATED ARTIFACTS.
+**⚠️ CRITICAL**: Schema files in `supabase/schemas/` are AUTHORITATIVE. Migration files are GENERATED ARTIFACTS. 
 
 **Workflow to modify the database:**
 ```bash
-1. Edit supabase/schemas/*.sql         # Change the authoritative source
-2. supabase stop                        # Stop local DB
-3. supabase db diff -f <name>           # Generate migration
-4. Review migration (see checklist)     # Verify before applying
-5. supabase db reset                    # Apply changes
+1. Edit supabase/schemas/*.sql            # Change the authoritative source
+2. If types changed, update types/database.ts (`pnpm db:types`)  # Keep the types up to date
+3. supabase stop                          # Stop local DB
+4. supabase db diff -f <name>             # Generate migration
+5. Review migration (see checklist)       # Verify before applying
+6. supabase db reset                      # Apply changes
 ```
 
 **Schema File Organization:**
@@ -337,6 +338,7 @@ These MUST be managed via hand-written migrations (cannot use schema files):
 - Run `supabase db diff` without stopping local DB first
 - Apply migrations without reviewing them
 - Forget RLS policies when adding tables
+- Forget to update the DB types in TS when necessary (types/database.ts)
 
 ---
 ## When in Doubt
