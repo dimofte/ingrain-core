@@ -26,17 +26,17 @@ export function RetryIndicator({ type }: RetryIndicatorProps) {
 
   return (
     <Stack
-      alignItems="center"
-      marginBottom="$3"
-      paddingVertical="$2"
+      alignItems="flex-start"
+      padding="$2"
       accessibilityLabel={label}
       accessibilityRole="text"
       data-testid="retry-indicator">
       <Text
         fontSize={13}
         fontWeight="500"
-        color="$primary"
-        textAlign="center"
+        color="$accent"
+        textAlign="left"
+        fontFamily="$body"
         data-testid="retry-indicator-label">
         {label}
       </Text>

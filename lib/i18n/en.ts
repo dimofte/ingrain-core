@@ -41,9 +41,12 @@ export const en = {
     'ui.error': 'Something went wrong',
     'ui.empty.default': 'No items found',
 
+    // Dashboard - Welcome Section (First-time users)
+    'dashboard.welcome.title': 'Your journey begins',
+    'dashboard.welcome.subtitle': 'Start learning. Start practicing. Start connecting.',
+
     // Dashboard - Practice Card
     'dashboard.practice.titleFirstTime': 'Daily Practice',
-    'dashboard.practice.titleReturning': "Today's Practice",
     'dashboard.practice.emptyState':
       'Complete lessons to unlock practice exercises you can apply in your daily conversations.',
     'dashboard.practice.comingSoon': 'Coming Soon',

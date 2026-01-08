@@ -1,7 +1,12 @@
 import { ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
-import { DashboardHero, PracticeCard, DashboardFooter } from '@/components/domain';
+import {
+  DashboardHero,
+  PracticeCard,
+  DashboardFooter,
+  WelcomeSection,
+} from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { useDashboard } from '@/hooks/useDashboard';
 import { ACTIVE_LISTENING_COURSE_ID } from '@/constants/courses';
@@ -72,6 +77,8 @@ export default function DashboardScreen() {
         maxWidth={768}
         testID="dashboard-container"
         data-testid="dashboard-container">
+        {data.isFirstTimeUser && <WelcomeSection testID="welcome-section" />}
+
         <DashboardHero
           lesson={data.currentLesson}
           onPress={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}

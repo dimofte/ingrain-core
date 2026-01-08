@@ -5,6 +5,7 @@ export { DashboardHero } from './dashboard/DashboardHero';
 export { PracticeCard } from './dashboard/PracticeCard';
 export { ProgressFooter } from './dashboard/ProgressFooter';
 export { DashboardFooter } from './dashboard/DashboardFooter';
+export { WelcomeSection } from './dashboard/WelcomeSection';
 export { LessonListHeader } from './lesson-list/LessonListHeader';
 export { LessonCard } from './lesson-list/LessonCard';
 

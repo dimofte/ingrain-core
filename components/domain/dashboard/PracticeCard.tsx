@@ -130,9 +130,7 @@ export function PracticeCard({
   // First-time users see empty state + teaser, no add button
   const showFirstTimeVariant = isFirstTime && !practice;
 
-  const headerTitle = isFirstTime
-    ? t('dashboard.practice.titleFirstTime', 'Daily Practice')
-    : t('dashboard.practice.titleReturning', "Today's Practice");
+  const headerTitle = t('dashboard.practice.titleFirstTime', 'Daily Practice');
 
   return (
     <YStack gap="$4" testID={testID} data-testid={testID}>
