@@ -31,6 +31,19 @@ Users bridge in-app learning to real-life behavior change through homework selec
 **Epic 6: MVP Release Readiness & Final Touches**
 Prepare the MVP for release with a lightweight QA checklist and final UX polish. Includes deferred/optional items moved out of the core MVP path.
 
+
+---
+
+## Progress
+
+### Epics and Stories Implemented Already
+
+- Epic 1: all
+- Epic 2: all
+- Epic 3: all
+- Epic 4: 4.8, 4.10
+- Epic 5: 5.2
+
 ---
 
 ## Epic 1: Project Foundation & Infrastructure
@@ -777,28 +790,6 @@ So that I can start practicing immediately without navigation.
 **Prerequisites:** Story 4.1 (dashboard), Story 3.1 (lesson navigation)
 
 **Technical Notes:** Query `lessons` ordered by sequence. Find first lesson without matching `user_progress` record. Navigate to `(app)/lesson/[id]` route. If no incomplete lessons, show completion modal with celebration. Style button prominently with Tamagui Button component. Add loading spinner during query.
-
----
-
-### Story 4.9: Show Recent Activity Feed
-
-As a user,
-I want to see my recent learning activity,
-So that I can review what I've recently accomplished.
-
-**Acceptance Criteria:**
-
-**Given** I am on the dashboard or profile screen
-**When** I view my activity feed
-**Then** I see a list of recently completed lessons with timestamps
-**And** Each entry shows lesson title and completion date
-**And** Feed shows last 7 days of activity
-**And** Days with no activity are indicated
-**And** Feed updates immediately after lesson completion
-
-**Prerequisites:** Story 3.8 (completion tracking), Story 4.1 (dashboard)
-
-**Technical Notes:** Query `user_progress` ordered by `completed_at DESC` with limit 20. Join with `lessons` to get titles. Group by date for daily summary. Use Tamagui YStack for vertical list. Show relative timestamps ("Today", "Yesterday", "3 days ago"). Add empty state for new users.
 
 ---
 

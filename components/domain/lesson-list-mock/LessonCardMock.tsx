@@ -115,7 +115,7 @@ export function LessonCardMock({ lesson, isExpanded, onToggle, testID }: LessonC
             alignItems="center"
             justifyContent="space-between"
             marginBottom={showTopRow ? 8 : 0}
-            animation="bouncy"
+            animation="quickest"
             opacity={showTopRow ? 1 : 0}
             maxHeight={showTopRow ? 20 : 0}
             overflow="hidden">
@@ -150,8 +150,8 @@ export function LessonCardMock({ lesson, isExpanded, onToggle, testID }: LessonC
         {/* Expanded content - animates in when expanded */}
         {canExpand && (
           <YStack
-            animation="bouncy"
-            opacity={showExpandedContent ? 1 : 0}
+            animation="quicker"
+            // opacity={showExpandedContent ? 1 : 0}
             maxHeight={showExpandedContent ? 500 : 0}
             marginTop={showExpandedContent ? 12 : 0}
             paddingTop={showExpandedContent ? 12 : 0}
