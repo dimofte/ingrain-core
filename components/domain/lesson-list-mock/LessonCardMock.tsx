@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Pressable } from 'react-native';
 import { Button, Card, Text, XStack, YStack } from 'tamagui';
 import { Play } from '@tamagui/lucide-icons';
 import { StatusDots } from './StatusDots';
@@ -6,8 +8,6 @@ import type { Lesson, LessonStatus } from './mockData';
 
 interface LessonCardMockProps {
   lesson: Lesson;
-  isExpanded: boolean;
-  onToggle: () => void;
   testID?: string;
 }
 
@@ -38,11 +38,14 @@ const titleColors: Record<LessonStatus, string> = {
 /**
  * LessonCardMock - Expandable lesson card with dots and sub-lessons
  * - Active cards are always expanded and don't show the top row
- * - Other cards expand/collapse when clicked (only one at a time)
+ * - Other cards expand/collapse when the top section (title/description) is clicked
+ * - Clicking on sub-lessons does not collapse the card
  */
-export function LessonCardMock({ lesson, isExpanded, onToggle, testID }: LessonCardMockProps) {
+export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
   const canExpand = lesson.status !== 'locked';
   const isActive = lesson.status === 'active';
+  const [isExpanded, setIsExpanded] = useState(false);
+
   // Active cards are always expanded and never show top row
   const showTopRow = !isActive && !isExpanded;
   const showExpandedContent = isActive || isExpanded;
@@ -51,7 +54,7 @@ export function LessonCardMock({ lesson, isExpanded, onToggle, testID }: LessonC
   const handlePress = () => {
     // Active cards stay expanded, locked cards can't expand
     if (!isActive && canExpand) {
-      onToggle();
+      setIsExpanded((prev) => !prev);
     }
   };
 
@@ -71,61 +74,62 @@ export function LessonCardMock({ lesson, isExpanded, onToggle, testID }: LessonC
       borderRightColor="$borderLight"
       borderBottomColor="$borderLight"
       opacity={lesson.status === 'completed' ? 0.8 : 1}
-      pressStyle={
-        canExpand && !isActive
-          ? { opacity: lesson.status === 'completed' ? 0.75 : 0.95 }
-          : undefined
-      }
-      onPress={handlePress}
-      cursor={canExpand && !isActive ? 'pointer' : 'default'}
-      accessibilityRole={canExpand && !isActive ? 'button' : undefined}
-      accessibilityLabel={
-        canExpand && !isActive
-          ? `${isExpanded ? 'Collapse' : 'Expand'} lesson ${lesson.title}`
-          : undefined
-      }
       testID={testID}
       data-testid={testID}
       data-status={lesson.status}
       data-expanded={showExpandedContent ? 'true' : 'false'}>
       <YStack>
-        {/* Top row: tag + dots - hidden for active cards, animates out when expanded (II: more spacing) */}
-        {!isActive && (
-          <XStack
-            alignItems="center"
-            justifyContent="space-between"
-            marginBottom={showTopRow ? 8 : 0}
-            animation="quickest"
-            opacity={showTopRow ? 1 : 0}
-            maxHeight={showTopRow ? 20 : 0}
-            overflow="hidden">
-            <Text
-              fontFamily="$body"
-              fontSize={10}
-              fontWeight="700"
-              letterSpacing={0.5}
-              textTransform="uppercase"
-              color={tagColors[lesson.status]}>
-              {statusLabels[lesson.status]}
-            </Text>
-            <StatusDots statuses={subLessonStatuses} />
-          </XStack>
-        )}
+        {/* Pressable top section for expand/collapse */}
+        <Pressable
+          onPress={handlePress}
+          disabled={!canExpand || isActive}
+          accessibilityRole={canExpand && !isActive ? 'button' : undefined}
+          accessibilityLabel={
+            canExpand && !isActive
+              ? `${isExpanded ? 'Collapse' : 'Expand'} lesson ${lesson.title}`
+              : undefined
+          }
+          style={({ pressed }) => ({
+            opacity: pressed && canExpand && !isActive ? (lesson.status === 'completed' ? 0.75 : 0.95) : 1,
+          })}>
+          {/* Top row: tag + dots - hidden for active cards, animates out when expanded (II: more spacing) */}
+          {!isActive && (
+            <XStack
+              alignItems="center"
+              justifyContent="space-between"
+              marginBottom={showTopRow ? 8 : 0}
+              animation="quickest"
+              opacity={showTopRow ? 1 : 0}
+              maxHeight={showTopRow ? 20 : 0}
+              overflow="hidden">
+              <Text
+                fontFamily="$body"
+                fontSize={10}
+                fontWeight="700"
+                letterSpacing={0.5}
+                textTransform="uppercase"
+                color={tagColors[lesson.status]}>
+                {statusLabels[lesson.status]}
+              </Text>
+              <StatusDots statuses={subLessonStatuses} />
+            </XStack>
+          )}
 
-        {/* Title */}
-        <Text
-          fontFamily="$heading"
-          fontSize={15}
-          fontWeight="600"
-          color={titleColors[lesson.status]}
-          marginBottom={4}>
-          {lesson.title}
-        </Text>
+          {/* Title */}
+          <Text
+            fontFamily="$heading"
+            fontSize={15}
+            fontWeight="600"
+            color={titleColors[lesson.status]}
+            marginBottom={4}>
+            {lesson.title}
+          </Text>
 
-        {/* Description (I: font family) */}
-        <Text fontFamily="$body" fontSize={13} color="$textMuted" lineHeight={18}>
-          {lesson.description}
-        </Text>
+          {/* Description (I: font family) */}
+          <Text fontFamily="$body" fontSize={13} color="$textMuted" lineHeight={18}>
+            {lesson.description}
+          </Text>
+        </Pressable>
 
         {/* Expanded content - animates in when expanded */}
         {canExpand && (

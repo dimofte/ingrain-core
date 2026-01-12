@@ -5,7 +5,7 @@ import {
   DashboardHero,
   PracticeCard,
   DashboardFooter,
-  WelcomeSection,
+  // WelcomeSection,
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -77,7 +77,8 @@ export default function DashboardScreen() {
         maxWidth={768}
         testID="dashboard-container"
         data-testid="dashboard-container">
-        {data.isFirstTimeUser && <WelcomeSection testID="welcome-section" />}
+        {/* For now, hidding away the welcome section */}
+        {/* {data.isFirstTimeUser && <WelcomeSection testID="welcome-section" />} */}
 
         <DashboardHero
           lesson={data.currentLesson}

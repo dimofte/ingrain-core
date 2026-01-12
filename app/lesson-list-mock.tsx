@@ -15,8 +15,9 @@ import {
  * Temporary URL: /lesson-list-mock
  *
  * Expand/collapse logic:
- * - Only one non-active card can be expanded at a time
- * - Clicking a collapsed card expands it and collapses any other expanded card
+ * - Each card manages its own expansion state
+ * - Clicking the top section (title/description) toggles expansion
+ * - Clicking on sub-lessons does not collapse the card
  * - The active (up-next) card is always expanded and cannot be collapsed
  */
 export default function LessonListMockScreen() {
@@ -24,8 +25,6 @@ export default function LessonListMockScreen() {
   const scrollViewRef = useRef<RNScrollView>(null);
   const cardRefs = useRef<Record<string, View | null>>({});
 
-  // Track which non-active lesson is currently expanded (null = none)
-  const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
   // Track scroll position for header border/shadow
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -90,19 +89,6 @@ export default function LessonListMockScreen() {
     setIsScrolled(scrollY > 10);
   };
 
-  const handleToggle = (lessonId: string) => {
-    const lesson = allLessons.find((l) => l.id === lessonId);
-    // Don't toggle active or locked lessons
-    if (lesson?.status === 'active' || lesson?.status === 'locked') return;
-
-    // Completed cards don't collapse when clicked - only when another card expands
-    // So if clicking the already-expanded card, do nothing
-    if (expandedLessonId === lessonId) return;
-
-    // Expand clicked card (this collapses any other expanded card)
-    setExpandedLessonId(lessonId);
-  };
-
   return (
     <YStack flex={1} backgroundColor="$background">
       {/* Sticky header with gradient progress bar */}
@@ -137,26 +123,15 @@ export default function LessonListMockScreen() {
 
             {/* Lesson cards for this section */}
             <YStack paddingHorizontal={20} gap={12}>
-              {section.lessons.map((lesson) => {
-                // Active lessons are always expanded
-                // Other lessons are expanded only if they match expandedLessonId
-                const isExpanded = lesson.status === 'active' || expandedLessonId === lesson.id;
-
-                return (
-                  <View
-                    key={lesson.id}
-                    ref={(ref) => {
-                      cardRefs.current[lesson.id] = ref;
-                    }}>
-                    <LessonCardMock
-                      lesson={lesson}
-                      isExpanded={isExpanded}
-                      onToggle={() => handleToggle(lesson.id)}
-                      testID={`lesson-card-${lesson.id}`}
-                    />
-                  </View>
-                );
-              })}
+              {section.lessons.map((lesson) => (
+                <View
+                  key={lesson.id}
+                  ref={(ref) => {
+                    cardRefs.current[lesson.id] = ref;
+                  }}>
+                  <LessonCardMock lesson={lesson} testID={`lesson-card-${lesson.id}`} />
+                </View>
+              ))}
             </YStack>
           </YStack>
         ))}
