@@ -8,6 +8,7 @@ interface LessonListMockHeaderProps {
   progressPercent: number;
   progressBlocks: ('complete' | 'current' | 'locked')[];
   currentSectionProgress?: number; // 0-1, how much of current section is complete
+  isScrolled?: boolean; // Show border and shadow when page is scrolled
   onBack: () => void;
   testID?: string;
 }
@@ -21,14 +22,29 @@ export function LessonListMockHeader({
   progressPercent,
   progressBlocks,
   currentSectionProgress = 0.5, // Default to 50% visual fill
+  isScrolled = false,
   onBack,
   testID,
 }: LessonListMockHeaderProps) {
+  // Cross-platform shadow when scrolled (matches design.html: box-shadow: 0 2px 8px rgba(51, 38, 29, 0.06))
+  const scrolledShadow = isScrolled
+    ? {
+        shadowColor: 'rgba(51, 38, 29, 0.06)',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 1,
+        shadowRadius: 8,
+        elevation: 2, // Android
+      }
+    : {};
+
   return (
     <YStack
       backgroundColor="$background"
       paddingHorizontal={20}
       paddingVertical={16}
+      borderBottomWidth={1}
+      borderBottomColor={isScrolled ? '$border' : 'transparent'}
+      {...scrolledShadow}
       testID={testID}
       data-testid={testID}>
       <XStack alignItems="center" gap={16}>

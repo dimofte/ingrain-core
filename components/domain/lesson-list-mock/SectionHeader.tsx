@@ -31,7 +31,7 @@ export function SectionHeader({ number, title, description, status, testID }: Se
       alignItems="center"
       gap="$3"
       paddingHorizontal={20}
-      paddingTop={16}
+      paddingTop={30}
       paddingBottom={20}
       testID={testID}
       data-testid={testID}>

@@ -26,6 +26,8 @@ export default function LessonListMockScreen() {
 
   // Track which non-active lesson is currently expanded (null = none)
   const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
+  // Track scroll position for header border/shadow
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -83,6 +85,11 @@ export default function LessonListMockScreen() {
     return () => clearTimeout(timer);
   }, [previousLessonId]);
 
+  const handleScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    setIsScrolled(scrollY > 10);
+  };
+
   const handleToggle = (lessonId: string) => {
     const lesson = allLessons.find((l) => l.id === lessonId);
     // Don't toggle active or locked lessons
@@ -104,6 +111,7 @@ export default function LessonListMockScreen() {
         progressPercent={mockCourseData.progressPercent}
         progressBlocks={mockCourseData.progressBlocks}
         currentSectionProgress={currentSectionProgress}
+        isScrolled={isScrolled}
         onBack={handleBack}
         testID="lesson-list-mock-header"
       />
@@ -113,7 +121,9 @@ export default function LessonListMockScreen() {
         ref={scrollViewRef}
         flex={1}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}>
+        contentContainerStyle={{ paddingBottom: 40 }}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}>
         {mockCourseData.sections.map((section) => (
           <YStack key={section.id}>
             {/* Section header */}
