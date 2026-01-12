@@ -18,7 +18,7 @@ const statusLabels: Record<LessonStatus, string> = {
 };
 
 const tagColors: Record<LessonStatus, string> = {
-  completed: '$success',
+  completed: '$successDark',
   active: '$primary', // Changed from accent to primary (V)
   locked: '$textTertiary',
 };
@@ -91,6 +91,7 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
           }
           style={({ pressed }) => ({
             opacity: pressed && canExpand && !isActive ? (lesson.status === 'completed' ? 0.75 : 0.95) : 1,
+            textAlign: 'left',
           })}>
           {/* Top row: tag + dots - hidden for active cards, animates out when expanded (II: more spacing) */}
           {!isActive && (

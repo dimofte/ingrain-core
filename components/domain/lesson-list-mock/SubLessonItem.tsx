@@ -9,7 +9,7 @@ interface SubLessonItemProps {
 }
 
 const labelColors: Record<SubLessonStatus, string> = {
-  complete: '$success',
+  complete: '$successDark',
   current: '$primaryDark',
   locked: '$textTertiary',
 };
