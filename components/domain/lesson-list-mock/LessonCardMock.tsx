@@ -57,25 +57,6 @@ export function LessonCardMock({ lesson, isExpanded, onToggle, testID }: LessonC
 
   const subLessonStatuses = lesson.subLessons.map((sl) => sl.status);
 
-  // Shadow values from design.html
-  const shadowStyle = isActive
-    ? {
-        // Active cards have stronger shadow
-        shadowColor: 'rgba(0, 0, 0, 0.05)',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 1,
-        shadowRadius: 12,
-        elevation: 4,
-      }
-    : {
-        // Default cards have subtle shadow
-        shadowColor: 'rgba(0, 0, 0, 0.02)',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 1,
-        shadowRadius: 8,
-        elevation: 2,
-      };
-
   return (
     <Card
       backgroundColor="$surface"
@@ -90,7 +71,6 @@ export function LessonCardMock({ lesson, isExpanded, onToggle, testID }: LessonC
       borderRightColor="$borderLight"
       borderBottomColor="$borderLight"
       opacity={lesson.status === 'completed' ? 0.8 : 1}
-      {...shadowStyle}
       pressStyle={
         canExpand && !isActive
           ? { opacity: lesson.status === 'completed' ? 0.75 : 0.95 }

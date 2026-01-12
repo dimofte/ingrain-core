@@ -26,14 +26,14 @@ export function LessonListMockHeader({
   onBack,
   testID,
 }: LessonListMockHeaderProps) {
-  // Cross-platform shadow when scrolled (matches design.html: box-shadow: 0 2px 8px rgba(51, 38, 29, 0.06))
+  // Cross-platform shadow when scrolled (subtle, based on design.html)
   const scrolledShadow = isScrolled
     ? {
-        shadowColor: 'rgba(51, 38, 29, 0.06)',
+        shadowColor: '#33261D',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 1,
-        shadowRadius: 8,
-        elevation: 2, // Android
+        shadowOpacity: 0.04,
+        shadowRadius: 4,
+        elevation: 1, // Android
       }
     : {};
 
@@ -44,6 +44,7 @@ export function LessonListMockHeader({
       paddingVertical={16}
       borderBottomWidth={1}
       borderBottomColor={isScrolled ? '$border' : 'transparent'}
+      zIndex={10}
       {...scrolledShadow}
       testID={testID}
       data-testid={testID}>
