@@ -8,12 +8,6 @@ type SectionRow = {
   section_order: number | null;
 };
 
-export type LessonProgressRow = {
-  lesson_id: string;
-  is_completed: boolean | null;
-  completed_at: string | null;
-};
-
 const getSectionOrder = (sectionOrderById: Map<string, number>, sectionId: string | null) =>
   sectionId ? (sectionOrderById.get(sectionId) ?? 0) : 0;
 
@@ -61,41 +55,6 @@ export const fetchLessonsForCourse = async (courseId: string): Promise<Lesson[]>
       return a.lesson_order - b.lesson_order;
     }) ?? []
   );
-};
-
-export const fetchLessonProgress = async (
-  userId: string,
-  lessonIds: string[]
-): Promise<LessonProgressRow[]> => {
-  if (!lessonIds.length) {
-    return [];
-  }
-
-  const { data, error } = await supabase
-    .from('user_lesson_progress')
-    .select('lesson_id, is_completed, completed_at')
-    .eq('user_id', userId)
-    .eq('is_completed', true)
-    .in('lesson_id', lessonIds);
-
-  if (error) {
-    throw error;
-  }
-
-  return (data as LessonProgressRow[] | null) ?? [];
-};
-
-export const fetchCompletedLessonIds = async (
-  userId: string,
-  lessonIds: string[]
-): Promise<Set<string>> => {
-  const progress = await fetchLessonProgress(userId, lessonIds);
-
-  const completedIds = progress
-    .filter((record) => record.is_completed)
-    .map((record) => record.lesson_id);
-
-  return new Set(completedIds);
 };
 
 /**

@@ -89,20 +89,110 @@ GRANT EXECUTE ON FUNCTION public.update_last_login(UUID) TO authenticated;
 -- LESSON COMPLETION FUNCTIONS
 -- ============================================
 
+-- Helper: Get the next lesson ID in course order after the given lesson
+-- Returns NULL if the given lesson is the last one in the course
+CREATE OR REPLACE FUNCTION public.get_next_lesson_id(p_lesson_id UUID)
+RETURNS UUID AS $$
+DECLARE
+  v_section_id UUID;
+  v_course_id UUID;
+  v_lesson_order SMALLINT;
+  v_section_order SMALLINT;
+  v_next_lesson_id UUID;
+BEGIN
+  -- Get current lesson's section and order
+  SELECT l.section_id, l.lesson_order, s.course_id, s.section_order
+  INTO v_section_id, v_lesson_order, v_course_id, v_section_order
+  FROM public.lessons l
+  JOIN public.sections s ON s.id = l.section_id
+  WHERE l.id = p_lesson_id;
+
+  IF v_section_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  -- Try to find next lesson in same section
+  SELECT l.id INTO v_next_lesson_id
+  FROM public.lessons l
+  WHERE l.section_id = v_section_id
+    AND l.lesson_order > v_lesson_order
+  ORDER BY l.lesson_order ASC
+  LIMIT 1;
+
+  IF v_next_lesson_id IS NOT NULL THEN
+    RETURN v_next_lesson_id;
+  END IF;
+
+  -- No more lessons in current section, find first lesson of next section
+  SELECT l.id INTO v_next_lesson_id
+  FROM public.sections s
+  JOIN public.lessons l ON l.section_id = s.id
+  WHERE s.course_id = v_course_id
+    AND s.section_order > v_section_order
+  ORDER BY s.section_order ASC, l.lesson_order ASC
+  LIMIT 1;
+
+  RETURN v_next_lesson_id;
+END;
+$$ LANGUAGE plpgsql;
+
 -- RPC: Complete a lesson with client's local date for accurate active day tracking
+-- Updates both user_lesson_progress (for analytics) and user_course_progress (for UI)
 CREATE OR REPLACE FUNCTION public.complete_lesson(
   p_user_id UUID,
   p_lesson_id UUID,
   p_local_date DATE
 )
 RETURNS VOID AS $$
+DECLARE
+  v_course_id UUID;
+  v_section_id UUID;
+  v_next_lesson_id UUID;
+  v_is_course_complete BOOLEAN;
 BEGIN
-  -- Insert or update lesson progress
+  -- Insert or update lesson progress (analytics)
   INSERT INTO public.user_lesson_progress (user_id, lesson_id, is_completed, completed_at)
   VALUES (p_user_id, p_lesson_id, TRUE, NOW())
   ON CONFLICT (user_id, lesson_id) DO UPDATE
   SET is_completed = TRUE, completed_at = NOW()
   WHERE user_lesson_progress.is_completed = FALSE;
+
+  -- Get course_id and section_id from the completed lesson
+  SELECT s.course_id, l.section_id
+  INTO v_course_id, v_section_id
+  FROM public.lessons l
+  JOIN public.sections s ON s.id = l.section_id
+  WHERE l.id = p_lesson_id;
+
+  -- Get the next lesson in course order
+  v_next_lesson_id := public.get_next_lesson_id(p_lesson_id);
+  v_is_course_complete := v_next_lesson_id IS NULL;
+
+  -- Upsert user_course_progress
+  INSERT INTO public.user_course_progress (
+    user_id,
+    course_id,
+    current_lesson_id,
+    current_section_id,
+    completed_at
+  )
+  VALUES (
+    p_user_id,
+    v_course_id,
+    v_next_lesson_id,
+    CASE WHEN v_is_course_complete THEN v_section_id
+         ELSE (SELECT section_id FROM public.lessons WHERE id = v_next_lesson_id)
+    END,
+    CASE WHEN v_is_course_complete THEN NOW() ELSE NULL END
+  )
+  ON CONFLICT (user_id, course_id) DO UPDATE
+  SET
+    current_lesson_id = EXCLUDED.current_lesson_id,
+    current_section_id = EXCLUDED.current_section_id,
+    completed_at = CASE
+      WHEN EXCLUDED.completed_at IS NOT NULL THEN EXCLUDED.completed_at
+      ELSE user_course_progress.completed_at
+    END;
 
   -- Record active day using client's local date (only increments if not already counted today)
   PERFORM public.record_user_active_day(p_user_id, p_local_date);

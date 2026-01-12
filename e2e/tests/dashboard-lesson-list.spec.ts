@@ -107,7 +107,11 @@ type MockDashboardOptions = {
   courseProgress?: UserCourseProgressMock[];
 };
 
-const mockLessons = async (page: Page, progress: UserLessonProgressMock[] = DEFAULT_PROGRESS) => {
+const mockLessons = async (
+  page: Page,
+  progress: UserLessonProgressMock[] = DEFAULT_PROGRESS,
+  courseProgress: UserCourseProgressMock[] = DEFAULT_COURSE_PROGRESS
+) => {
   await page.route('**/rest/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
@@ -131,7 +135,17 @@ const mockLessons = async (page: Page, progress: UserLessonProgressMock[] = DEFA
     });
   });
 
-  // Always include content-range header - Supabase parses count from it
+  // user_course_progress - used by useLessonList to derive lesson statuses
+  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(courseProgress),
+    });
+  });
+
+  // user_lesson_progress - still used by dashboard for isFirstTimeUser check (legacy)
+  // and for analytics. Always include content-range header - Supabase parses count from it
   await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
     const completedCount = progress.filter((p) => p.is_completed).length;
     await route.fulfill({
@@ -152,15 +166,7 @@ const mockDashboard = async ({
   progress = DEFAULT_PROGRESS,
   courseProgress = DEFAULT_COURSE_PROGRESS,
 }: MockDashboardOptions) => {
-  await mockLessons(page, progress);
-
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
-    await route.fulfill({
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(courseProgress),
-    });
-  });
+  await mockLessons(page, progress, courseProgress);
 
   await page.route('**/rest/v1/user_practice**', async (route: Route) => {
     await route.fulfill({
@@ -315,18 +321,17 @@ test.describe('Lesson List Navigation', () => {
   });
 
   test('handles all lessons completed edge case', async ({ page }) => {
-    await page.unroute('**/rest/v1/user_lesson_progress**');
-    await page.route('**/rest/v1/user_lesson_progress**', async (route) => {
+    // Override course progress to show course as completed
+    await page.unroute('**/rest/v1/user_course_progress**');
+    await page.route('**/rest/v1/user_course_progress**', async (route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([
-          { lesson_id: '00000000-0000-0000-0000-000000000301', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000302', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000303', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000304', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000305', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000306', is_completed: true },
+          {
+            current_lesson_id: '00000000-0000-0000-0000-000000000306', // Last lesson
+            completed_at: '2025-12-10T10:00:00.000Z', // Course completed
+          },
         ]),
       });
     });
@@ -477,17 +482,17 @@ test.describe('Lesson Card Interactions', () => {
   });
 
   test('all lessons completed show REVIEW buttons', async ({ page }) => {
-    await page.route('**/rest/v1/user_lesson_progress**', async (route) => {
+    // Override course progress to show course as completed
+    await page.unroute('**/rest/v1/user_course_progress**');
+    await page.route('**/rest/v1/user_course_progress**', async (route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([
-          { lesson_id: '00000000-0000-0000-0000-000000000301', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000302', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000303', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000304', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000305', is_completed: true },
-          { lesson_id: '00000000-0000-0000-0000-000000000306', is_completed: true },
+          {
+            current_lesson_id: '00000000-0000-0000-0000-000000000306', // Last lesson
+            completed_at: '2025-12-10T10:00:00.000Z', // Course completed
+          },
         ]),
       });
     });

@@ -1,29 +1,47 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
-import { fetchLessonProgress, fetchLessonsForCourse } from '@/lib/api/lessons';
+import { fetchLessonsForCourse } from '@/lib/api/lessons';
+import { fetchUserCourseProgress } from '@/lib/api/progress';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { Lesson, LessonListData, LessonWithStatus, LessonStatus } from '@/types/lesson';
 
+/**
+ * Compute lesson statuses based on current_lesson_id from user_course_progress.
+ * - Lessons before current_lesson_id (by course order) are 'completed'
+ * - The lesson at current_lesson_id is 'up-next'
+ * - Lessons after are 'locked'
+ * - If currentLessonId is null and isCourseCompleted is true, all are 'completed'
+ * - If currentLessonId is null and isCourseCompleted is false, first lesson is 'up-next'
+ */
 export function computeLessonStatus(
   lessons: Lesson[],
-  completedLessonIds: Set<string>
+  currentLessonId: string | null,
+  isCourseCompleted: boolean
 ): LessonWithStatus[] {
-  let foundUpNext = false;
+  // If course is completed, all lessons are completed
+  if (isCourseCompleted) {
+    return lessons.map((lesson) => ({ ...lesson, status: 'completed' as LessonStatus }));
+  }
 
-  return lessons.map((lesson) => {
-    const isCompleted = completedLessonIds.has(lesson.id);
-    const isUpNext = !isCompleted && !foundUpNext;
+  // Find the index of the current lesson (up-next)
+  // If currentLessonId is not found (data inconsistency), default to first lesson
+  const foundIndex = currentLessonId
+    ? lessons.findIndex((lesson) => lesson.id === currentLessonId)
+    : -1;
+  const currentIndex = foundIndex >= 0 ? foundIndex : 0;
 
-    if (isUpNext) {
-      foundUpNext = true;
+  return lessons.map((lesson, index) => {
+    let status: LessonStatus;
+
+    if (index < currentIndex) {
+      status = 'completed';
+    } else if (index === currentIndex) {
+      status = 'up-next';
+    } else {
+      status = 'locked';
     }
 
-    const status: LessonStatus = isCompleted ? 'completed' : isUpNext ? 'up-next' : 'locked';
-
-    return {
-      ...lesson,
-      status,
-    };
+    return { ...lesson, status };
   });
 }
 
@@ -37,17 +55,15 @@ export function useLessonList(courseId: string) {
         throw new Error('No authenticated user');
       }
 
-      const lessons = await fetchLessonsForCourse(courseId);
-      const progress = await fetchLessonProgress(
-        userId,
-        lessons.map((lesson) => lesson.id)
-      );
+      const [lessons, courseProgress] = await Promise.all([
+        fetchLessonsForCourse(courseId),
+        fetchUserCourseProgress(userId, courseId),
+      ]);
 
-      const completedIds = new Set(
-        progress.filter((record) => record.is_completed).map((record) => record.lesson_id)
-      );
+      const currentLessonId = courseProgress?.current_lesson_id ?? null;
+      const isCourseCompleted = !!courseProgress?.completed_at;
 
-      return computeLessonStatus(lessons, completedIds);
+      return computeLessonStatus(lessons, currentLessonId, isCourseCompleted);
     },
     enabled: !!courseId && !!userId,
     staleTime: Infinity,

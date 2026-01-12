@@ -96,17 +96,19 @@ export async function fetchDashboardStats(
 }
 
 export async function fetchIsFirstTimeUser(userId: string): Promise<boolean> {
-  const { count, error } = await supabase
-    .from('user_lesson_progress')
-    .select('*', { count: 'exact', head: true })
+  // Check if user has any course progress entry (created on first lesson completion)
+  // This is more efficient than counting user_lesson_progress rows
+  const { data, error } = await supabase
+    .from('user_course_progress')
+    .select('course_id')
     .eq('user_id', userId)
-    .eq('is_completed', true);
+    .limit(1);
 
   if (error) {
     throw error;
   }
 
-  return (count ?? 0) === 0;
+  return !data || data.length === 0;
 }
 
 export async function fetchActiveDaysCount(userId: string): Promise<number> {
