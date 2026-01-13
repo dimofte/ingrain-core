@@ -3,7 +3,12 @@ import { queryKeys } from '@/lib/queryKeys';
 import { fetchLessonsForCourse } from '@/lib/api/lessons';
 import { fetchUserCourseProgress } from '@/lib/api/progress';
 import { useAuthStore } from '@/stores/useAuthStore';
-import type { Lesson, LessonListData, LessonWithStatus, LessonStatus } from '@/types/lesson';
+import type {
+  Lesson,
+  LegacyLessonListData,
+  LegacyLessonWithStatus,
+  LegacyLessonStatus,
+} from '@/types/lesson';
 
 /**
  * Compute lesson statuses based on current_lesson_id from user_course_progress.
@@ -17,10 +22,10 @@ export function computeLessonStatus(
   lessons: Lesson[],
   currentLessonId: string | null,
   isCourseCompleted: boolean
-): LessonWithStatus[] {
+): LegacyLessonWithStatus[] {
   // If course is completed, all lessons are completed
   if (isCourseCompleted) {
-    return lessons.map((lesson) => ({ ...lesson, status: 'completed' as LessonStatus }));
+    return lessons.map((lesson) => ({ ...lesson, status: 'completed' as LegacyLessonStatus }));
   }
 
   // Find the index of the current lesson (up-next)
@@ -31,7 +36,7 @@ export function computeLessonStatus(
   const currentIndex = foundIndex >= 0 ? foundIndex : 0;
 
   return lessons.map((lesson, index) => {
-    let status: LessonStatus;
+    let status: LegacyLessonStatus;
 
     if (index < currentIndex) {
       status = 'completed';
@@ -48,7 +53,7 @@ export function computeLessonStatus(
 export function useLessonList(courseId: string) {
   const userId = useAuthStore((s) => s.user?.id);
 
-  return useQuery<LessonListData>({
+  return useQuery<LegacyLessonListData>({
     queryKey: queryKeys.lessons.listWithProgress(courseId, userId),
     queryFn: async () => {
       if (!userId) {

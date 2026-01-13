@@ -17,7 +17,8 @@ export function DashboardHero({
   testID,
 }: DashboardHeroProps) {
   const title = lesson?.name ?? 'No lesson available';
-  const description = lesson?.description ?? 'Check back soon for new lessons.';
+  // Note: lessons no longer have descriptions (now on topics). Show generic text.
+  const description = lesson ? 'Tap to continue your learning journey.' : 'Check back soon for new lessons.';
   const label = isFirstTime ? 'First Lesson' : 'Continue Learning';
 
   return (

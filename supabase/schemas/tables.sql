@@ -55,17 +55,30 @@ CREATE TABLE public.sections (
 ALTER TABLE public.sections ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
--- 4. LESSONS (references sections)
+-- 3.5. TOPICS (references sections) - NEW for topic hierarchy
 -- ============================================
 
-CREATE TABLE public.lessons (
+CREATE TABLE public.topics (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     section_id UUID REFERENCES public.sections(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     description TEXT,
-    duration_minutes SMALLINT,
+    "order" SMALLINT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.topics ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
+-- 4. LESSONS (references topics)
+-- ============================================
+
+CREATE TABLE public.lessons (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    topic_id UUID REFERENCES public.topics(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
     lesson_type TEXT CHECK (lesson_type IN ('theory', 'practice')),
-    lesson_order SMALLINT NOT NULL,
+    "order" SMALLINT NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -150,7 +163,7 @@ CREATE TABLE public.user_lesson_progress (
 ALTER TABLE public.user_lesson_progress ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
--- 10. USER_COURSE_PROGRESS (references users, courses, sections, lessons)
+-- 10. USER_COURSE_PROGRESS (references users, courses, sections, topics, lessons)
 -- ============================================
 
 CREATE TABLE public.user_course_progress (
@@ -158,6 +171,7 @@ CREATE TABLE public.user_course_progress (
     course_id UUID REFERENCES public.courses(id) ON DELETE CASCADE,
     completed_at TIMESTAMPTZ,
     current_section_id UUID REFERENCES public.sections(id),
+    current_topic_id UUID REFERENCES public.topics(id),
     current_lesson_id UUID REFERENCES public.lessons(id),
     PRIMARY KEY (user_id, course_id)
 );

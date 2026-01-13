@@ -3,47 +3,52 @@ import { Pressable } from 'react-native';
 import { Button, Card, Text, XStack, YStack } from 'tamagui';
 import { Play } from '@tamagui/lucide-icons';
 import { StatusDots } from './StatusDots';
-import { SubLessonItem } from './SubLessonItem';
-import type { Lesson, LessonStatus } from './mockData';
+import { LessonItem } from './LessonItem';
+import type { Topic, TopicStatus } from './mockData';
 
+/**
+ * @deprecated Use TopicCard instead. This component is kept for backward compatibility.
+ */
 interface LessonCardMockProps {
-  lesson: Lesson;
+  lesson: Topic;
   testID?: string;
 }
 
-const statusLabels: Record<LessonStatus, string> = {
+const statusLabels: Record<TopicStatus, string> = {
   completed: 'Completed',
   active: 'Up Next',
   locked: 'Locked',
 };
 
-const tagColors: Record<LessonStatus, string> = {
+const tagColors: Record<TopicStatus, string> = {
   completed: '$successDark',
-  active: '$primary', // Changed from accent to primary (V)
+  active: '$primary',
   locked: '$textTertiary',
 };
 
-const borderColors: Record<LessonStatus, string> = {
+const borderColors: Record<TopicStatus, string> = {
   completed: '$success',
-  active: '$primary', // Changed from accent to primary (V)
+  active: '$primary',
   locked: '$border',
 };
 
-const titleColors: Record<LessonStatus, string> = {
+const titleColors: Record<TopicStatus, string> = {
   completed: '$color',
-  active: '$primary', // Changed from accent to primary (V)
+  active: '$primary',
   locked: '$color',
 };
 
 /**
- * LessonCardMock - Expandable lesson card with dots and sub-lessons
+ * @deprecated Use TopicCard instead. This component is kept for backward compatibility.
+ * LessonCardMock - Expandable topic card with dots and lessons
  * - Active cards are always expanded and don't show the top row
  * - Other cards expand/collapse when the top section (title/description) is clicked
- * - Clicking on sub-lessons does not collapse the card
+ * - Clicking on lessons does not collapse the card
  */
 export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
-  const canExpand = lesson.status !== 'locked';
-  const isActive = lesson.status === 'active';
+  const topic = lesson; // Alias for clarity - lesson prop is actually a Topic
+  const canExpand = topic.status !== 'locked';
+  const isActive = topic.status === 'active';
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Active cards are always expanded and never show top row
@@ -58,7 +63,7 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
     }
   };
 
-  const subLessonStatuses = lesson.subLessons.map((sl) => sl.status);
+  const lessonStatuses = topic.lessons.map((l) => l.status);
 
   return (
     <Card
@@ -66,17 +71,17 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
       borderRadius={12}
       padding="$4"
       borderLeftWidth={3}
-      borderLeftColor={borderColors[lesson.status]}
+      borderLeftColor={borderColors[topic.status]}
       borderTopWidth={1}
       borderRightWidth={1}
       borderBottomWidth={1}
       borderTopColor="$borderLight"
       borderRightColor="$borderLight"
       borderBottomColor="$borderLight"
-      opacity={lesson.status === 'completed' ? 0.8 : 1}
+      opacity={topic.status === 'completed' ? 0.8 : 1}
       testID={testID}
       data-testid={testID}
-      data-status={lesson.status}
+      data-status={topic.status}
       data-expanded={showExpandedContent ? 'true' : 'false'}>
       <YStack>
         {/* Pressable top section for expand/collapse */}
@@ -86,14 +91,14 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
           accessibilityRole={canExpand && !isActive ? 'button' : undefined}
           accessibilityLabel={
             canExpand && !isActive
-              ? `${isExpanded ? 'Collapse' : 'Expand'} lesson ${lesson.title}`
+              ? `${isExpanded ? 'Collapse' : 'Expand'} topic ${topic.title}`
               : undefined
           }
           style={({ pressed }) => ({
-            opacity: pressed && canExpand && !isActive ? (lesson.status === 'completed' ? 0.75 : 0.95) : 1,
+            opacity: pressed && canExpand && !isActive ? (topic.status === 'completed' ? 0.75 : 0.95) : 1,
             textAlign: 'left',
           })}>
-          {/* Top row: tag + dots - hidden for active cards, animates out when expanded (II: more spacing) */}
+          {/* Top row: tag + dots - hidden for active cards, animates out when expanded */}
           {!isActive && (
             <XStack
               alignItems="center"
@@ -109,10 +114,10 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
                 fontWeight="700"
                 letterSpacing={0.5}
                 textTransform="uppercase"
-                color={tagColors[lesson.status]}>
-                {statusLabels[lesson.status]}
+                color={tagColors[topic.status]}>
+                {statusLabels[topic.status]}
               </Text>
-              <StatusDots statuses={subLessonStatuses} />
+              <StatusDots statuses={lessonStatuses} />
             </XStack>
           )}
 
@@ -121,14 +126,14 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
             fontFamily="$heading"
             fontSize={15}
             fontWeight="600"
-            color={titleColors[lesson.status]}
+            color={titleColors[topic.status]}
             marginBottom={4}>
-            {lesson.title}
+            {topic.title}
           </Text>
 
-          {/* Description (I: font family) */}
+          {/* Description */}
           <Text fontFamily="$body" fontSize={13} color="$textMuted" lineHeight={18}>
-            {lesson.description}
+            {topic.description}
           </Text>
         </Pressable>
 
@@ -136,7 +141,6 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
         {canExpand && (
           <YStack
             animation="quicker"
-            // opacity={showExpandedContent ? 1 : 0}
             maxHeight={showExpandedContent ? 500 : 0}
             marginTop={showExpandedContent ? 12 : 0}
             paddingTop={showExpandedContent ? 12 : 0}
@@ -144,19 +148,19 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
             borderTopColor="$borderLight"
             overflow="hidden"
             pointerEvents={showExpandedContent ? 'auto' : 'none'}>
-            {/* Sub-lesson list */}
+            {/* Lesson list */}
             <YStack gap={4}>
-              {lesson.subLessons.map((subLesson) => (
-                <SubLessonItem
-                  key={subLesson.id}
-                  label={subLesson.label}
-                  status={subLesson.status}
-                  testID={`sublesson-${subLesson.id}`}
+              {topic.lessons.map((lessonItem) => (
+                <LessonItem
+                  key={lessonItem.id}
+                  label={lessonItem.label}
+                  status={lessonItem.status}
+                  testID={`lesson-${lessonItem.id}`}
                 />
               ))}
             </YStack>
 
-            {/* Continue button - only for active lessons */}
+            {/* Continue button - only for active topics */}
             {showContinueButton && (
               <YStack
                 marginTop={12}

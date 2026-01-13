@@ -3,6 +3,18 @@
 -- This file is AUTHORITATIVE. Migrations are generated artifacts.
 
 -- ============================================
+-- TOPICS INDEXES
+-- ============================================
+
+CREATE INDEX idx_topics_section_id ON public.topics(section_id);
+
+-- ============================================
+-- LESSONS INDEXES
+-- ============================================
+
+CREATE INDEX idx_lessons_topic_id ON public.lessons(topic_id);
+
+-- ============================================
 -- SCREENS INDEXES
 -- ============================================
 

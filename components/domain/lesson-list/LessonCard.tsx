@@ -1,27 +1,27 @@
-import { Button, Card, Paragraph, Text, YStack } from 'tamagui';
-import type { LessonWithStatus, LessonStatus } from '@/types/lesson';
+import { Button, Card, Text, YStack } from 'tamagui';
+import type { LegacyLessonWithStatus, LegacyLessonStatus } from '@/types/lesson';
 
 interface LessonCardProps {
-  lesson: LessonWithStatus;
+  lesson: LegacyLessonWithStatus;
   isExpanded: boolean;
   onExpand: () => void;
   onNavigate: () => void;
   testID?: string;
 }
 
-const statusCopy: Record<LessonStatus, string> = {
+const statusCopy: Record<LegacyLessonStatus, string> = {
   completed: 'Completed',
   'up-next': 'Up Next',
   locked: 'Locked',
 };
 
-const statusBorderColor: Record<LessonStatus, string> = {
+const statusBorderColor: Record<LegacyLessonStatus, string> = {
   completed: '$success',
   'up-next': '$primary',
   locked: '$border',
 };
 
-const statusTextColor: Record<LessonStatus, string> = {
+const statusTextColor: Record<LegacyLessonStatus, string> = {
   completed: '$success',
   'up-next': '$primary',
   locked: '$textTertiary',
@@ -95,12 +95,7 @@ export function LessonCard({ lesson, isExpanded, onExpand, onNavigate, testID }:
           {lesson.name}
         </Text>
 
-        {/* Description - text-sm (13px) per design, 0.85 opacity for lighter appearance */}
-        {lesson.description ? (
-          <Paragraph color="$textMuted" fontSize={13} lineHeight={18} opacity={0.85}>
-            {lesson.description}
-          </Paragraph>
-        ) : null}
+        {/* Note: Description removed from lessons in topic hierarchy migration */}
 
         {/* Action Button (revealed on expand) - Ghost style per design, uses maxHeight for smooth animation */}
         {canExpand ? (

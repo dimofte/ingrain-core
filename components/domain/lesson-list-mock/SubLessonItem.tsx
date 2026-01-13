@@ -1,20 +1,23 @@
 import { Text, View, XStack } from 'tamagui';
 import { RotateCcw, Play, Lock } from '@tamagui/lucide-icons';
-import type { SubLessonStatus } from './mockData';
+import type { LessonStatus } from './mockData';
 
+/**
+ * @deprecated Use LessonItem instead. This component is kept for backward compatibility.
+ */
 interface SubLessonItemProps {
   label: string;
-  status: SubLessonStatus;
+  status: LessonStatus;
   testID?: string;
 }
 
-const labelColors: Record<SubLessonStatus, string> = {
+const labelColors: Record<LessonStatus, string> = {
   complete: '$successDark',
   current: '$primaryDark',
   locked: '$textTertiary',
 };
 
-const iconColors: Record<SubLessonStatus, string> = {
+const iconColors: Record<LessonStatus, string> = {
   complete: '$success',
   current: '$primary',
   locked: '$textTertiary',

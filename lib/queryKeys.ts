@@ -15,6 +15,14 @@ export const queryKeys = {
     all: ['courses'] as const,
     list: () => [...queryKeys.courses.all, 'list'] as const,
     detail: (courseId: string) => [...queryKeys.courses.all, 'detail', courseId] as const,
+    structure: (courseId: string, userId: string | undefined) =>
+      [...queryKeys.courses.all, 'structure', courseId, userId] as const,
+  },
+  topics: {
+    all: ['topics'] as const,
+    bySection: (sectionId: string) => [...queryKeys.topics.all, 'bySection', sectionId] as const,
+    current: (courseId: string, userId: string | undefined) =>
+      [...queryKeys.topics.all, 'current', courseId, userId] as const,
   },
   progress: {
     user: (userId: string | undefined) => ['progress', 'user', userId] as const,

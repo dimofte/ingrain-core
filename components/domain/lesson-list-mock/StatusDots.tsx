@@ -1,12 +1,12 @@
 import { View, XStack } from 'tamagui';
-import type { SubLessonStatus } from './mockData';
+import type { LessonStatus } from './mockData';
 
 interface StatusDotsProps {
-  statuses: SubLessonStatus[];
+  statuses: LessonStatus[];
   testID?: string;
 }
 
-const dotColors: Record<SubLessonStatus, string> = {
+const dotColors: Record<LessonStatus, string> = {
   complete: '$success',
   current: '$primary',
   locked: '$border',

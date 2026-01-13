@@ -60,7 +60,20 @@ export type {
   PracticeItem,
 } from './dashboard';
 
-export type { LessonListData, LessonStatus, LessonWithStatus } from './lesson';
+export type {
+  LessonListData,
+  LessonStatus,
+  LessonWithStatus,
+  LegacyLessonStatus,
+  LegacyLessonWithStatus,
+  LegacyLessonListData,
+} from './lesson';
+
+// Topic types (for topic hierarchy)
+export type { Topic, TopicStatus, TopicWithLessons } from './topic';
+
+// Section types (for topic hierarchy)
+export type { SectionStatus, SectionWithTopics } from './section';
 
 // Lesson player types
 export type {
@@ -74,6 +87,8 @@ export { getProgressDotColor } from './lesson-player';
 export type User = Tables<'users'>;
 export type Course = Tables<'courses'>;
 export type Section = Tables<'sections'>;
+// Note: Topic type is exported from ./topic, not as a direct Tables alias
+// to avoid conflict with TopicWithLessons in the same module
 export type Lesson = Tables<'lessons'>;
 export type Screen = Tables<'screens'>;
 export type UserLessonProgress = Tables<'user_lesson_progress'>;

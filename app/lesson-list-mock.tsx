@@ -41,20 +41,20 @@ export default function LessonListMockScreen() {
   // But the gradient should extend a bit further to show current lesson progress
   const currentSectionProgress = 0.25; // 1/4 lessons complete in current section
 
-  // Get all lessons flattened for easier lookup
-  const allLessons = mockCourseData.sections.flatMap((s) => s.lessons);
+  // Get all topics flattened for easier lookup
+  const allTopics = mockCourseData.sections.flatMap((s) => s.topics);
 
-  // Find the active lesson and the one before it
-  const activeLessonIndex = allLessons.findIndex((l) => l.status === 'active');
-  const previousLessonId = activeLessonIndex > 0 ? allLessons[activeLessonIndex - 1].id : null;
+  // Find the active topic and the one before it
+  const activeTopicIndex = allTopics.findIndex((t) => t.status === 'active');
+  const previousTopicId = activeTopicIndex > 0 ? allTopics[activeTopicIndex - 1].id : null;
 
   // Scroll to the card before the active one after layout is complete
   useEffect(() => {
-    if (!previousLessonId) return;
+    if (!previousTopicId) return;
 
     // Wait for layout to settle, then measure and scroll
     const timer = setTimeout(() => {
-      const targetRef = cardRefs.current[previousLessonId];
+      const targetRef = cardRefs.current[previousTopicId];
 
       if (targetRef) {
         if (Platform.OS === 'web') {
@@ -82,7 +82,7 @@ export default function LessonListMockScreen() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [previousLessonId]);
+  }, [previousTopicId]);
 
   const handleScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
     const scrollY = event.nativeEvent.contentOffset.y;
@@ -121,15 +121,15 @@ export default function LessonListMockScreen() {
               testID={`section-header-${section.id}`}
             />
 
-            {/* Lesson cards for this section */}
+            {/* Topic cards for this section */}
             <YStack paddingHorizontal={20} gap={12}>
-              {section.lessons.map((lesson) => (
+              {section.topics.map((topic) => (
                 <View
-                  key={lesson.id}
+                  key={topic.id}
                   ref={(ref) => {
-                    cardRefs.current[lesson.id] = ref;
+                    cardRefs.current[topic.id] = ref;
                   }}>
-                  <LessonCardMock lesson={lesson} testID={`lesson-card-${lesson.id}`} />
+                  <LessonCardMock lesson={topic} testID={`topic-card-${topic.id}`} />
                 </View>
               ))}
             </YStack>
