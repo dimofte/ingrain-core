@@ -3,7 +3,6 @@
 
 export { DashboardHero } from './dashboard/DashboardHero';
 export { PracticeCard } from './dashboard/PracticeCard';
-export { ProgressFooter } from './dashboard/ProgressFooter';
 export { DashboardFooter } from './dashboard/DashboardFooter';
 export { WelcomeSection } from './dashboard/WelcomeSection';
 export { CourseProgressBar } from './dashboard/CourseProgressBar';

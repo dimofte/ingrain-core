@@ -146,7 +146,7 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
             overflow="hidden"
             pointerEvents={showExpandedContent ? 'auto' : 'none'}>
             {/* Lesson list */}
-            <YStack gap={4}>
+            <YStack>
               {topic.lessons.map((lesson) => (
                 <LessonItem
                   key={lesson.id}
@@ -170,7 +170,8 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
                   borderRadius={8}
                   paddingVertical={12}
                   paddingHorizontal={16}
-                  pressStyle={{ opacity: 0.9 }}
+                  hoverStyle={{ backgroundColor: '$primary', opacity: 0.9 }}
+                  pressStyle={{ backgroundColor: '$primary', opacity: 0.85 }}
                   onPress={onContinue}
                   accessibilityLabel="Continue lesson"
                   testID="continue-button"

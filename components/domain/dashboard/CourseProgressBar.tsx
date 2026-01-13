@@ -3,6 +3,8 @@ import { SectionProgressBar } from '@/components/domain/progress/SectionProgress
 import type { SectionStatus } from '@/types';
 
 interface CourseProgressBarProps {
+  /** Course name to display */
+  courseName: string;
   /** Overall course completion percentage (0-100) */
   progressPercent: number;
   /** Sections with their status for the progress bar */
@@ -22,6 +24,7 @@ interface CourseProgressBarProps {
  * Designed to sit below the DashboardHero card.
  */
 export function CourseProgressBar({
+  courseName,
   progressPercent,
   sections,
   currentSectionProgress,
@@ -31,7 +34,7 @@ export function CourseProgressBar({
     <YStack gap="$2" testID={testID} data-testid={testID}>
       <XStack alignItems="center" justifyContent="space-between">
         <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$textMuted">
-          Course Progress
+          {courseName}
         </Text>
         <Text fontFamily="$body" fontSize={12} fontWeight="700" color="$primary">
           {progressPercent}%

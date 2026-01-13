@@ -25,6 +25,7 @@ const iconColors: Record<LessonStatus, string> = {
 /**
  * LessonItem - Individual lesson row with status icon
  * Icons: replay for complete, play for current, lock for locked
+ * Only the icon is clickable, not the title
  */
 export function LessonItem({ label, status, onPress, testID }: LessonItemProps) {
   const canPress = status !== 'locked' && onPress;
@@ -44,14 +45,17 @@ export function LessonItem({ label, status, onPress, testID }: LessonItemProps) 
     }
   };
 
-  const content = (
+  const iconContent = (
+    <View width={28} height={28} alignItems="center" justifyContent="center" flexShrink={0}>
+      {renderIcon()}
+    </View>
+  );
+
+  return (
     <XStack
       alignItems="center"
-      gap="$3"
-      paddingVertical="$2"
-      paddingHorizontal="$2"
-      marginHorizontal={-8}
-      borderRadius={6}
+      gap="$2"
+      paddingVertical="$1"
       testID={testID}
       data-testid={testID}>
       <Text
@@ -59,26 +63,22 @@ export function LessonItem({ label, status, onPress, testID }: LessonItemProps) 
         flex={1}
         fontSize={13}
         color={labelColors[status]}
-        fontWeight={status === 'current' ? '600' : '400'}>
+        fontWeight={status === 'current' ? '600' : '400'}
+        textAlign="left">
         {label}
       </Text>
-      <View width={20} height={20} alignItems="center" justifyContent="center" flexShrink={0}>
-        {renderIcon()}
-      </View>
+      {canPress ? (
+        <Pressable
+          onPress={onPress}
+          style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+          accessibilityRole="button"
+          accessibilityLabel={`Go to lesson ${label}`}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          {iconContent}
+        </Pressable>
+      ) : (
+        iconContent
+      )}
     </XStack>
   );
-
-  if (canPress) {
-    return (
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-        accessibilityRole="button"
-        accessibilityLabel={`Go to lesson ${label}`}>
-        {content}
-      </Pressable>
-    );
-  }
-
-  return content;
 }

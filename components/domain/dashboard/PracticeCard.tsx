@@ -1,4 +1,3 @@
-import Svg, { Polyline } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Text, XStack, YStack } from 'tamagui';
 import type { PracticeItem } from '@/types/dashboard';
@@ -12,24 +11,7 @@ interface PracticeCardProps {
   testID?: string;
 }
 
-// Checkmark decoration component
-function CheckmarkDecoration() {
-  return (
-    <Svg width={12} height={18} viewBox="0 0 12 18">
-      <Polyline
-        points="2,9 5,14 10,4"
-        fill="none"
-        stroke="#f5b8a8"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={0.5}
-      />
-    </Svg>
-  );
-}
-
-// Seedling decoration for first-time users
+// Seedling decoration for daily practice header
 function SeedlingDecoration() {
   return (
     <Text fontSize={16} opacity={0.9} marginTop={-4} marginLeft="$2">
@@ -139,7 +121,7 @@ export function PracticeCard({
         <Text color="$color" fontSize={19} fontWeight="600" fontFamily="$heading">
           {headerTitle}
         </Text>
-        {isFirstTime ? <SeedlingDecoration /> : <CheckmarkDecoration />}
+        <SeedlingDecoration />
       </XStack>
 
       {showFirstTimeVariant ? (

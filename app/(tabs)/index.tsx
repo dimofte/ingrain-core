@@ -10,7 +10,7 @@ import {
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { useDashboard } from '@/hooks/useDashboard';
-import { ACTIVE_LISTENING_COURSE_ID } from '@/constants/courses';
+import { ACTIVE_LISTENING_COURSE_ID, ACTIVE_LISTENING_COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 
 export default function DashboardScreen() {
@@ -81,22 +81,26 @@ export default function DashboardScreen() {
         {/* For now, hidding away the welcome section */}
         {/* {data.isFirstTimeUser && <WelcomeSection testID="welcome-section" />} */}
 
-        <DashboardHero
-          lesson={data.currentLesson}
-          topic={data.currentTopic}
-          onPress={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
-          isFirstTime={data.isFirstTimeUser}
-          testID="dashboard-hero-card"
-        />
-
-        {data.sectionProgress.length > 0 && (
-          <CourseProgressBar
-            progressPercent={data.stats.completionPercentage}
-            sections={data.sectionProgress}
-            currentSectionProgress={data.currentSectionProgress}
-            testID="course-progress-bar"
+        {/* Hero and progress grouped with tighter spacing */}
+        <YStack gap="$3">
+          <DashboardHero
+            lesson={data.currentLesson}
+            topic={data.currentTopic}
+            onPress={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
+            isFirstTime={data.isFirstTimeUser}
+            testID="dashboard-hero-card"
           />
-        )}
+
+          {data.sectionProgress.length > 0 && (
+            <CourseProgressBar
+              courseName={ACTIVE_LISTENING_COURSE_TITLE}
+              progressPercent={data.stats.completionPercentage}
+              sections={data.sectionProgress}
+              currentSectionProgress={data.currentSectionProgress}
+              testID="course-progress-bar"
+            />
+          )}
+        </YStack>
 
         <PracticeCard
           practice={data.currentPractice}

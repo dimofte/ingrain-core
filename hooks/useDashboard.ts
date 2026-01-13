@@ -9,7 +9,10 @@ import {
 import { fetchCurrentPractice } from '@/lib/api/practice';
 import { fetchCourseStructure } from '@/lib/api/topics';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { calculateCurrentSectionProgress } from '@/lib/utils/progressCalculations';
+import {
+  calculateCurrentSectionProgress,
+  calculateCourseProgressPercent,
+} from '@/lib/utils/progressCalculations';
 import type { DashboardData, SectionProgressData } from '@/types/dashboard';
 import type { Topic, SectionWithTopics } from '@/types';
 
@@ -97,6 +100,11 @@ export function useDashboard(courseId: string) {
   // Find the active topic for the hero card
   const currentTopic = structureResult.data ? findActiveTopic(structureResult.data) : null;
 
+  // Calculate completion percentage from structure (more accurate than lesson index)
+  const completionPercentage = structureResult.data
+    ? calculateCourseProgressPercent(structureResult.data)
+    : 0;
+
   const data: DashboardData | undefined =
     lessonResult.data !== undefined &&
     practiceResult.data !== undefined &&
@@ -107,7 +115,10 @@ export function useDashboard(courseId: string) {
       ? {
           currentLesson: lessonResult.data ?? null,
           currentPractice: practiceResult.data ?? null,
-          stats: statsResult.data,
+          stats: {
+            ...statsResult.data,
+            completionPercentage, // Override with accurate calculation from structure
+          },
           isFirstTimeUser: firstTimeResult.data,
           activeDays: activeDaysResult.data,
           sectionProgress,
