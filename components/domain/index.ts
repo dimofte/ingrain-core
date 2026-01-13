@@ -6,8 +6,15 @@ export { PracticeCard } from './dashboard/PracticeCard';
 export { ProgressFooter } from './dashboard/ProgressFooter';
 export { DashboardFooter } from './dashboard/DashboardFooter';
 export { WelcomeSection } from './dashboard/WelcomeSection';
+export { CourseProgressBar } from './dashboard/CourseProgressBar';
+
+// Progress components
+export { SectionProgressBar } from './progress/SectionProgressBar';
 export { LessonListHeader } from './lesson-list/LessonListHeader';
-export { LessonCard } from './lesson-list/LessonCard';
+export { TopicCard } from './lesson-list/TopicCard';
+export { SectionHeader } from './lesson-list/SectionHeader';
+export { LessonItem } from './lesson-list/LessonItem';
+export { StatusDots } from './lesson-list/StatusDots';
 
 // Lesson player components - re-exported from lesson/
 export {

@@ -4,13 +4,12 @@ import { Button, Card, Text, XStack, YStack } from 'tamagui';
 import { Play } from '@tamagui/lucide-icons';
 import { StatusDots } from './StatusDots';
 import { LessonItem } from './LessonItem';
-import type { Topic, TopicStatus } from './mockData';
+import type { TopicWithLessons, TopicStatus } from '@/types';
 
-/**
- * @deprecated Use TopicCard instead. This component is kept for backward compatibility.
- */
-interface LessonCardMockProps {
-  lesson: Topic;
+interface TopicCardProps {
+  topic: TopicWithLessons;
+  onContinue?: () => void;
+  onLessonPress?: (lessonId: string) => void;
   testID?: string;
 }
 
@@ -39,14 +38,12 @@ const titleColors: Record<TopicStatus, string> = {
 };
 
 /**
- * @deprecated Use TopicCard instead. This component is kept for backward compatibility.
- * LessonCardMock - Expandable topic card with dots and lessons
+ * TopicCard - Expandable topic card with dots and lessons
  * - Active cards are always expanded and don't show the top row
  * - Other cards expand/collapse when the top section (title/description) is clicked
  * - Clicking on lessons does not collapse the card
  */
-export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
-  const topic = lesson; // Alias for clarity - lesson prop is actually a Topic
+export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCardProps) {
   const canExpand = topic.status !== 'locked';
   const isActive = topic.status === 'active';
   const [isExpanded, setIsExpanded] = useState(false);
@@ -91,7 +88,7 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
           accessibilityRole={canExpand && !isActive ? 'button' : undefined}
           accessibilityLabel={
             canExpand && !isActive
-              ? `${isExpanded ? 'Collapse' : 'Expand'} topic ${topic.title}`
+              ? `${isExpanded ? 'Collapse' : 'Expand'} topic ${topic.name}`
               : undefined
           }
           style={({ pressed }) => ({
@@ -128,7 +125,7 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
             fontWeight="600"
             color={titleColors[topic.status]}
             marginBottom={4}>
-            {topic.title}
+            {topic.name}
           </Text>
 
           {/* Description */}
@@ -150,12 +147,13 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
             pointerEvents={showExpandedContent ? 'auto' : 'none'}>
             {/* Lesson list */}
             <YStack gap={4}>
-              {topic.lessons.map((lessonItem) => (
+              {topic.lessons.map((lesson) => (
                 <LessonItem
-                  key={lessonItem.id}
-                  label={lessonItem.label}
-                  status={lessonItem.status}
-                  testID={`lesson-${lessonItem.id}`}
+                  key={lesson.id}
+                  label={lesson.name}
+                  status={lesson.status}
+                  onPress={onLessonPress ? () => onLessonPress(lesson.id) : undefined}
+                  testID={`lesson-${lesson.id}`}
                 />
               ))}
             </YStack>
@@ -173,6 +171,7 @@ export function LessonCardMock({ lesson, testID }: LessonCardMockProps) {
                   paddingVertical={12}
                   paddingHorizontal={16}
                   pressStyle={{ opacity: 0.9 }}
+                  onPress={onContinue}
                   accessibilityLabel="Continue lesson"
                   testID="continue-button"
                   data-testid="continue-button">

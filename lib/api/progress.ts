@@ -5,6 +5,8 @@ import type { Lesson } from '@/types/lesson';
 
 type UserCourseProgressRow = {
   current_lesson_id: string | null;
+  current_topic_id: string | null;
+  current_section_id: string | null;
   completed_at: string | null;
 };
 
@@ -14,7 +16,7 @@ export async function fetchUserCourseProgress(
 ): Promise<UserCourseProgressRow | null> {
   const { data, error } = await supabase
     .from('user_course_progress')
-    .select('current_lesson_id, completed_at')
+    .select('current_lesson_id, current_topic_id, current_section_id, completed_at')
     .eq('user_id', userId)
     .eq('course_id', courseId)
     .limit(1);
@@ -24,6 +26,35 @@ export async function fetchUserCourseProgress(
   }
 
   return (data as UserCourseProgressRow[] | null)?.[0] ?? null;
+}
+
+/**
+ * Update the user's current topic position.
+ * Called when a topic is completed to advance to the next topic.
+ */
+export async function updateCurrentTopic(
+  userId: string,
+  courseId: string,
+  topicId: string,
+  sectionId: string
+): Promise<void> {
+  const { error } = await supabase
+    .from('user_course_progress')
+    .upsert(
+      {
+        user_id: userId,
+        course_id: courseId,
+        current_topic_id: topicId,
+        current_section_id: sectionId,
+      },
+      {
+        onConflict: 'user_id,course_id',
+      }
+    );
+
+  if (error) {
+    throw error;
+  }
 }
 
 export async function fetchCurrentLesson(userId: string, courseId: string): Promise<Lesson | null> {

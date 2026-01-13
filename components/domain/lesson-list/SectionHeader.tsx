@@ -1,5 +1,5 @@
 import { Text, View, XStack, YStack } from 'tamagui';
-import type { SectionStatus } from './mockData';
+import type { SectionStatus } from '@/types';
 
 interface SectionHeaderProps {
   number: string;

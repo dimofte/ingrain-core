@@ -51,6 +51,14 @@ export function useCompleteLesson() {
       queryClient.invalidateQueries({
         queryKey: queryKeys.lessons.current(variables.courseId, variables.userId),
       });
+      // Invalidate course structure for topic hierarchy updates
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.courses.structure(variables.courseId, variables.userId),
+      });
+      // Invalidate current topic
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.topics.current(variables.courseId, variables.userId),
+      });
     },
   });
 }

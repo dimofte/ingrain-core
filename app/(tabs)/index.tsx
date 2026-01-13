@@ -5,6 +5,7 @@ import {
   DashboardHero,
   PracticeCard,
   DashboardFooter,
+  CourseProgressBar,
   // WelcomeSection,
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
@@ -82,10 +83,20 @@ export default function DashboardScreen() {
 
         <DashboardHero
           lesson={data.currentLesson}
+          topic={data.currentTopic}
           onPress={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
           isFirstTime={data.isFirstTimeUser}
           testID="dashboard-hero-card"
         />
+
+        {data.sectionProgress.length > 0 && (
+          <CourseProgressBar
+            progressPercent={data.stats.completionPercentage}
+            sections={data.sectionProgress}
+            currentSectionProgress={data.currentSectionProgress}
+            testID="course-progress-bar"
+          />
+        )}
 
         <PracticeCard
           practice={data.currentPractice}

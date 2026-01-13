@@ -7,8 +7,34 @@ import {
   fetchActiveDaysCount,
 } from '@/lib/api/progress';
 import { fetchCurrentPractice } from '@/lib/api/practice';
+import { fetchCourseStructure } from '@/lib/api/topics';
 import { useAuthStore } from '@/stores/useAuthStore';
-import type { DashboardData } from '@/types/dashboard';
+import { calculateCurrentSectionProgress } from '@/lib/utils/progressCalculations';
+import type { DashboardData, SectionProgressData } from '@/types/dashboard';
+import type { Topic, SectionWithTopics } from '@/types';
+
+/**
+ * Find the active topic from the course structure.
+ * Returns the topic with status 'active'.
+ */
+function findActiveTopic(sections: SectionWithTopics[]): Topic | null {
+  for (const section of sections) {
+    for (const topic of section.topics) {
+      if (topic.status === 'active') {
+        // Return just the base Topic fields (without lessons array)
+        return {
+          id: topic.id,
+          section_id: topic.section_id,
+          name: topic.name,
+          description: topic.description,
+          order: topic.order,
+          created_at: topic.created_at,
+        };
+      }
+    }
+  }
+  return null;
+}
 
 export function useDashboard(courseId: string) {
   const userId = useAuthStore((s) => s.user?.id);
@@ -45,26 +71,48 @@ export function useDashboard(courseId: string) {
         enabled: !!userId,
         staleTime: Infinity,
       },
+      {
+        queryKey: queryKeys.courses.structure(courseId, userId),
+        queryFn: () => fetchCourseStructure(courseId, userId as string),
+        enabled: !!userId && !!courseId,
+        staleTime: Infinity,
+      },
     ],
   });
 
-  const [lessonResult, practiceResult, statsResult, firstTimeResult, activeDaysResult] = results;
+  const [lessonResult, practiceResult, statsResult, firstTimeResult, activeDaysResult, structureResult] =
+    results;
   const isPending = results.some((result) => result.isPending);
   const isError = results.some((result) => result.isError);
   const errorResult = results.find((result) => result.error);
+
+  // Compute section progress data from course structure
+  const sectionProgress: SectionProgressData[] = structureResult.data
+    ? structureResult.data.map((s) => ({ id: s.id, status: s.status }))
+    : [];
+  const currentSectionProgress = structureResult.data
+    ? calculateCurrentSectionProgress(structureResult.data)
+    : 0;
+
+  // Find the active topic for the hero card
+  const currentTopic = structureResult.data ? findActiveTopic(structureResult.data) : null;
 
   const data: DashboardData | undefined =
     lessonResult.data !== undefined &&
     practiceResult.data !== undefined &&
     statsResult.data !== undefined &&
     firstTimeResult.data !== undefined &&
-    activeDaysResult.data !== undefined
+    activeDaysResult.data !== undefined &&
+    structureResult.data !== undefined
       ? {
           currentLesson: lessonResult.data ?? null,
           currentPractice: practiceResult.data ?? null,
           stats: statsResult.data,
           isFirstTimeUser: firstTimeResult.data,
           activeDays: activeDaysResult.data,
+          sectionProgress,
+          currentSectionProgress,
+          currentTopic,
         }
       : undefined;
 

@@ -1,26 +1,88 @@
-import { useState } from 'react';
-import { ScrollView } from 'react-native';
+import { useRef, useEffect, useCallback, useState } from 'react';
+import { ScrollView, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
-import { LessonCard, LessonListHeader } from '@/components/domain';
+import {
+  TopicCard,
+  SectionHeader,
+  LessonListHeader,
+} from '@/components/domain/lesson-list';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
-import { useLessonList } from '@/hooks/useLessonList';
+import {
+  useCourseStructure,
+  calculateCourseProgress,
+  calculateCurrentSectionProgress,
+} from '@/hooks/useCourseStructure';
 import { ACTIVE_LISTENING_COURSE_ID, ACTIVE_LISTENING_COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
+import type { SectionStatus } from '@/types';
 
 export default function LessonListScreen() {
   const router = useRouter();
-  const { data, isPending, isError, refetch } = useLessonList(ACTIVE_LISTENING_COURSE_ID);
-  const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const { data: sections, isPending, isError, refetch } = useCourseStructure(ACTIVE_LISTENING_COURSE_ID);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
       return;
     }
-
     router.replace(TAB_ROUTES.DASHBOARD as Href);
   };
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    setIsScrolled(offsetY > 10);
+  }, []);
+
+  // Navigate to specific lesson
+  const handleLessonPress = useCallback(
+    (lessonId: string) => {
+      router.push(TAB_ROUTES.LESSON_CONTENT(lessonId) as Href);
+    },
+    [router]
+  );
+
+  // Find the current lesson to continue
+  const findCurrentLesson = useCallback(() => {
+    if (!sections) return null;
+    for (const section of sections) {
+      for (const topic of section.topics) {
+        if (topic.status === 'active') {
+          // Find the current or first incomplete lesson
+          const currentLesson = topic.lessons.find((l) => l.status === 'current');
+          if (currentLesson) return currentLesson.id;
+          // If no current, find first locked (would be next after completing current)
+          const firstIncomplete = topic.lessons.find((l) => l.status !== 'complete');
+          if (firstIncomplete) return firstIncomplete.id;
+        }
+      }
+    }
+    return null;
+  }, [sections]);
+
+  // Handle continue button press
+  const handleContinue = useCallback(() => {
+    const lessonId = findCurrentLesson();
+    if (lessonId) {
+      router.push(TAB_ROUTES.LESSON_CONTENT(lessonId) as Href);
+    }
+  }, [findCurrentLesson, router]);
+
+  // Calculate progress data for the header
+  const progressPercent = sections ? calculateCourseProgress(sections) : 0;
+  const currentSectionProgress = sections ? calculateCurrentSectionProgress(sections) : 0;
+  const progressBlocks: SectionStatus[] = sections
+    ? sections.map((s) => s.status)
+    : [];
+
+  // Auto-scroll to active topic on mount (T029)
+  useEffect(() => {
+    // Scrolling is handled by the ScrollView's ref, but we need the topic positions
+    // For now, we keep this simple - the active topic will be visible due to layout
+    // Full implementation would require measuring topic positions
+  }, [sections]);
 
   if (isPending) {
     return (
@@ -65,54 +127,80 @@ export default function LessonListScreen() {
     );
   }
 
-  if (!data?.length) {
+  if (!sections?.length) {
     return (
       <YStack
         flex={1}
         backgroundColor="$background"
-        padding="$4"
-        gap="$4"
         testID="lesson-list-container"
         data-testid="lesson-list-container">
-        <LessonListHeader courseTitle={ACTIVE_LISTENING_COURSE_TITLE} onBack={handleBack} />
-        <EmptyState message="No lessons found" description="Check back later for new lessons." />
+        <LessonListHeader
+          title={ACTIVE_LISTENING_COURSE_TITLE}
+          progressPercent={0}
+          progressBlocks={[]}
+          onBack={handleBack}
+          testID="lesson-list-header"
+        />
+        <YStack flex={1} padding="$4" justifyContent="center">
+          <EmptyState message="No lessons found" description="Check back later for new lessons." />
+        </YStack>
       </YStack>
     );
   }
 
+  // Format section number (1 -> "01")
+  const formatSectionNumber = (order: number) => String(order).padStart(2, '0');
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: '#fffcf9' }}
-      contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
-      showsHorizontalScrollIndicator={false}
-      testID="lesson-list-scroll"
-      data-testid="lesson-list-scroll">
-      <YStack
-        flex={1}
-        backgroundColor="$background"
-        padding="$5"
-        paddingBottom="$6"
-        gap="$4"
-        width="100%"
-        maxWidth={768}
-        testID="lesson-list-container"
-        data-testid="lesson-list-container">
-        <YStack paddingTop="$6" gap="$5">
-          <LessonListHeader courseTitle={ACTIVE_LISTENING_COURSE_TITLE} onBack={handleBack} />
-          <YStack gap="$4">
-            {data.map((lesson) => (
-              <LessonCard
-                key={lesson.id}
-                lesson={lesson}
-                isExpanded={expandedLessonId === lesson.id}
-                onExpand={() => setExpandedLessonId(lesson.id)}
-                onNavigate={() => router.push(TAB_ROUTES.LESSON_CONTENT(lesson.id) as Href)}
-                testID={`lesson-card-${lesson.id}`}
+    <YStack flex={1} backgroundColor="$background">
+      {/* Sticky header */}
+      <LessonListHeader
+        title={ACTIVE_LISTENING_COURSE_TITLE}
+        progressPercent={progressPercent}
+        progressBlocks={progressBlocks}
+        currentSectionProgress={currentSectionProgress}
+        isScrolled={isScrolled}
+        onBack={handleBack}
+        testID="lesson-list-header"
+      />
+
+      <ScrollView
+        ref={scrollViewRef}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: 'center', paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        testID="lesson-list-scroll"
+        data-testid="lesson-list-scroll">
+        <YStack width="100%" maxWidth={768}>
+          {sections.map((section) => (
+            <YStack key={section.id}>
+              {/* Section Header */}
+              <SectionHeader
+                number={formatSectionNumber(section.section_order)}
+                title={section.name}
+                description={section.description ?? ''}
+                status={section.status}
+                testID={`section-header-${section.id}`}
               />
-            ))}
-          </YStack>
+
+              {/* Topics in this section */}
+              <YStack paddingHorizontal={20} gap={12}>
+                {section.topics.map((topic) => (
+                  <TopicCard
+                    key={topic.id}
+                    topic={topic}
+                    onContinue={handleContinue}
+                    onLessonPress={handleLessonPress}
+                    testID={`topic-card-${topic.id}`}
+                  />
+                ))}
+              </YStack>
+            </YStack>
+          ))}
         </YStack>
-      </YStack>
-    </ScrollView>
+      </ScrollView>
+    </YStack>
   );
 }

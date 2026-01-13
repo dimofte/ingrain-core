@@ -1,10 +1,12 @@
+import { Pressable } from 'react-native';
 import { Text, View, XStack } from 'tamagui';
 import { RotateCcw, Play, Lock } from '@tamagui/lucide-icons';
-import type { LessonStatus } from './mockData';
+import type { LessonStatus } from '@/types';
 
 interface LessonItemProps {
   label: string;
   status: LessonStatus;
+  onPress?: () => void;
   testID?: string;
 }
 
@@ -24,7 +26,9 @@ const iconColors: Record<LessonStatus, string> = {
  * LessonItem - Individual lesson row with status icon
  * Icons: replay for complete, play for current, lock for locked
  */
-export function LessonItem({ label, status, testID }: LessonItemProps) {
+export function LessonItem({ label, status, onPress, testID }: LessonItemProps) {
+  const canPress = status !== 'locked' && onPress;
+
   const renderIcon = () => {
     const color = iconColors[status];
     const size = 16;
@@ -40,7 +44,7 @@ export function LessonItem({ label, status, testID }: LessonItemProps) {
     }
   };
 
-  return (
+  const content = (
     <XStack
       alignItems="center"
       gap="$3"
@@ -63,4 +67,18 @@ export function LessonItem({ label, status, testID }: LessonItemProps) {
       </View>
     </XStack>
   );
+
+  if (canPress) {
+    return (
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+        accessibilityRole="button"
+        accessibilityLabel={`Go to lesson ${label}`}>
+        {content}
+      </Pressable>
+    );
+  }
+
+  return content;
 }

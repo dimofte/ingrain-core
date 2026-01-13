@@ -1,5 +1,5 @@
 import { View, XStack } from 'tamagui';
-import type { LessonStatus } from './mockData';
+import type { LessonStatus } from '@/types';
 
 interface StatusDotsProps {
   statuses: LessonStatus[];
