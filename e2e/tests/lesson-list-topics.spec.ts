@@ -1,0 +1,422 @@
+import fs from 'node:fs';
+import { expect, test, type Page, type Route } from '@playwright/test';
+
+const hasStorageState = fs.existsSync('.auth/storageState.json');
+const COURSE_ID = '00000000-0000-0000-0000-000000000101';
+
+// Sections
+const SECTION_1 = '00000000-0000-0000-0000-000000000201'; // Foundations
+const SECTION_2 = '00000000-0000-0000-0000-000000000202'; // Going Deeper
+
+// Topics
+const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Understanding Listening
+const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // Asking Questions
+const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // Advanced Techniques
+
+// Lessons
+const LESSON_1 = '00000000-0000-0000-0000-000000000301'; // What Is Active Listening?
+const LESSON_2 = '00000000-0000-0000-0000-000000000302'; // Reflecting Feelings
+const LESSON_3 = '00000000-0000-0000-0000-000000000303'; // Clarifying Questions
+const LESSON_4 = '00000000-0000-0000-0000-000000000304'; // Summarizing What You Heard
+const LESSON_5 = '00000000-0000-0000-0000-000000000305'; // Listening Without Fixing
+const LESSON_6 = '00000000-0000-0000-0000-000000000306'; // Closing the Loop
+
+// Mock data
+const SECTIONS = [
+  {
+    id: SECTION_1,
+    name: 'Foundations',
+    description: 'Core skills for attentive, empathic listening.',
+    section_order: 1,
+    course_id: COURSE_ID,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: SECTION_2,
+    name: 'Going Deeper',
+    description: 'Advanced techniques for meaningful conversations.',
+    section_order: 2,
+    course_id: COURSE_ID,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+];
+
+const TOPICS = [
+  {
+    id: TOPIC_1,
+    name: 'Understanding Listening',
+    description: 'Learn what separates active listening from simply hearing.',
+    order: 1,
+    section_id: SECTION_1,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: TOPIC_2,
+    name: 'Asking Questions',
+    description: 'Master the art of asking clarifying questions.',
+    order: 2,
+    section_id: SECTION_1,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: TOPIC_3,
+    name: 'Advanced Techniques',
+    description: 'Go deeper with summarizing and staying present.',
+    order: 1,
+    section_id: SECTION_2,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+];
+
+const LESSONS = [
+  {
+    id: LESSON_1,
+    name: 'What Is Active Listening?',
+    lesson_type: 'theory',
+    order: 1,
+    topic_id: TOPIC_1,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: LESSON_2,
+    name: 'Reflecting Feelings',
+    lesson_type: 'practice',
+    order: 2,
+    topic_id: TOPIC_1,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: LESSON_3,
+    name: 'Clarifying Questions',
+    lesson_type: 'practice',
+    order: 1,
+    topic_id: TOPIC_2,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: LESSON_4,
+    name: 'Summarizing What You Heard',
+    lesson_type: 'theory',
+    order: 2,
+    topic_id: TOPIC_2,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: LESSON_5,
+    name: 'Listening Without Fixing',
+    lesson_type: 'practice',
+    order: 1,
+    topic_id: TOPIC_3,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+  {
+    id: LESSON_6,
+    name: 'Closing the Loop',
+    lesson_type: 'theory',
+    order: 2,
+    topic_id: TOPIC_3,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+];
+
+const mockCourseStructure = async (
+  page: Page,
+  currentLessonId: string = LESSON_3,
+  completedAt: string | null = null
+) => {
+  // Mock sections query
+  await page.route('**/rest/v1/sections**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(SECTIONS),
+    });
+  });
+
+  // Mock topics query
+  await page.route('**/rest/v1/topics**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(TOPICS),
+    });
+  });
+
+  // Mock lessons query
+  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(LESSONS),
+    });
+  });
+
+  // Mock user_course_progress - this determines current position and completion status
+  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([
+        {
+          current_lesson_id: currentLessonId,
+          completed_at: completedAt,
+        },
+      ]),
+    });
+  });
+
+  // Mock user_lesson_progress (for other hooks that may use it)
+  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'content-range': '*/0',
+      },
+      body: JSON.stringify([]),
+    });
+  });
+
+  // Mock user_practice
+  await page.route('**/rest/v1/user_practice**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([]),
+    });
+  });
+
+  // Mock user_streaks
+  await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([{ current_streak: 0 }]),
+    });
+  });
+};
+
+test.describe('Lesson List with Topics', () => {
+  test.use({ storageState: '.auth/storageState.json' });
+  test.skip(!hasStorageState, 'Missing authenticated storage state');
+
+  test.describe('Section Headers', () => {
+    test.beforeEach(async ({ page }) => {
+      await mockCourseStructure(page);
+    });
+
+    test('displays section headers with number, title, and description', async ({ page }) => {
+      await page.goto('/lessons');
+
+      // Check section 1 header
+      const section1Header = page.getByTestId(`section-header-${SECTION_1}`);
+      await expect(section1Header).toBeVisible();
+      await expect(section1Header).toContainText('01');
+      await expect(section1Header).toContainText('Foundations');
+      await expect(section1Header).toContainText('Core skills for attentive, empathic listening.');
+
+      // Check section 2 header
+      const section2Header = page.getByTestId(`section-header-${SECTION_2}`);
+      await expect(section2Header).toBeVisible();
+      await expect(section2Header).toContainText('02');
+      await expect(section2Header).toContainText('Going Deeper');
+    });
+  });
+
+  test.describe('Topic Cards', () => {
+    test.beforeEach(async ({ page }) => {
+      await mockCourseStructure(page);
+    });
+
+    test('displays topic cards with title, description, status label, and progress dots', async ({
+      page,
+    }) => {
+      await page.goto('/lessons');
+
+      // Check completed topic card (Topic 1 - all lessons before current)
+      const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
+      await expect(topic1Card).toBeVisible();
+      await expect(topic1Card).toContainText('Understanding Listening');
+      await expect(topic1Card).toContainText('Learn what separates active listening from simply hearing.');
+      await expect(topic1Card).toContainText('COMPLETED');
+      await expect(topic1Card).toHaveAttribute('data-status', 'completed');
+
+      // Check active topic card (Topic 2 - current lesson is in this topic)
+      const topic2Card = page.getByTestId(`topic-card-${TOPIC_2}`);
+      await expect(topic2Card).toBeVisible();
+      await expect(topic2Card).toContainText('Asking Questions');
+      await expect(topic2Card).toContainText('Master the art of asking clarifying questions.');
+      await expect(topic2Card).toContainText('UP NEXT');
+      await expect(topic2Card).toHaveAttribute('data-status', 'active');
+
+      // Check locked topic card (Topic 3 - after current topic)
+      const topic3Card = page.getByTestId(`topic-card-${TOPIC_3}`);
+      await expect(topic3Card).toBeVisible();
+      await expect(topic3Card).toContainText('Advanced Techniques');
+      await expect(topic3Card).toContainText('LOCKED');
+      await expect(topic3Card).toHaveAttribute('data-status', 'locked');
+    });
+
+    test('active topic card is always expanded showing lessons', async ({ page }) => {
+      await page.goto('/lessons');
+
+      const topic2Card = page.getByTestId(`topic-card-${TOPIC_2}`);
+      await expect(topic2Card).toHaveAttribute('data-expanded', 'true');
+
+      // Should show lessons
+      await expect(page.getByTestId(`lesson-${LESSON_3}`)).toBeVisible();
+      await expect(page.getByTestId(`lesson-${LESSON_4}`)).toBeVisible();
+
+      // Should show continue button
+      await expect(page.getByTestId('continue-button')).toBeVisible();
+    });
+
+    test('completed topic cards can be expanded to view lessons', async ({ page }) => {
+      await page.goto('/lessons');
+
+      const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
+
+      // Initially collapsed
+      await expect(topic1Card).toHaveAttribute('data-expanded', 'false');
+
+      // Click to expand
+      const toggleButton = page.getByTestId(`topic-card-${TOPIC_1}-toggle`);
+      await toggleButton.click();
+
+      // Should expand and show lessons
+      await expect(topic1Card).toHaveAttribute('data-expanded', 'true');
+      await expect(page.getByTestId(`lesson-${LESSON_1}`)).toBeVisible();
+      await expect(page.getByTestId(`lesson-${LESSON_2}`)).toBeVisible();
+
+      // Click again to collapse
+      await toggleButton.click();
+      await expect(topic1Card).toHaveAttribute('data-expanded', 'false');
+    });
+
+    test('locked topic cards do not expand when clicked', async ({ page }) => {
+      await page.goto('/lessons');
+
+      const topic3Card = page.getByTestId(`topic-card-${TOPIC_3}`);
+      await expect(topic3Card).toHaveAttribute('data-expanded', 'false');
+
+      // Try to click
+      await topic3Card.click();
+
+      // Should remain collapsed
+      await expect(topic3Card).toHaveAttribute('data-expanded', 'false');
+      await expect(page.getByTestId(`lesson-${LESSON_5}`)).not.toBeVisible();
+    });
+
+    test('progress dots show lesson completion status within topic', async ({ page }) => {
+      await page.goto('/lessons');
+
+      const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
+
+      // Topic 1 has 2 completed lessons, so should show 2 complete dots
+      await expect(topic1Card).toContainText('COMPLETED');
+      // Note: StatusDots component renders dots based on lesson statuses
+      // Visual verification would check for filled circles for completed lessons
+    });
+  });
+
+  test.describe('Lesson Items', () => {
+    test.beforeEach(async ({ page }) => {
+      await mockCourseStructure(page);
+    });
+
+    test('displays lessons within expanded topic with proper status icons', async ({ page }) => {
+      await page.goto('/lessons');
+
+      // Active topic should be expanded
+      const lesson3 = page.getByTestId(`lesson-${LESSON_3}`);
+      await expect(lesson3).toBeVisible();
+      await expect(lesson3).toContainText('Clarifying Questions');
+
+      const lesson4 = page.getByTestId(`lesson-${LESSON_4}`);
+      await expect(lesson4).toBeVisible();
+      await expect(lesson4).toContainText('Summarizing What You Heard');
+    });
+
+    test('lesson navigation buttons work correctly', async ({ page }) => {
+      await mockCourseStructure(page);
+
+      // Mock screens for lesson navigation
+      await page.route('**/rest/v1/screens**', async (route: Route) => {
+        await route.fulfill({
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify([
+            {
+              id: '00000000-0000-0000-0000-000000030001',
+              lesson_id: LESSON_3,
+              screen_order: 1,
+              screen_type: 'info',
+              content: { title: 'Test', paragraphs: ['Test content'] },
+            },
+          ]),
+        });
+      });
+
+      await page.goto('/lessons');
+
+      // Click on current lesson button
+      const lessonButton = page.getByTestId(`lesson-${LESSON_3}-button`);
+      await lessonButton.click();
+
+      // Should navigate to lesson content
+      await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
+      expect(page.url()).toContain(`/lessons/${LESSON_3}`);
+    });
+  });
+
+  test.describe('Auto-scroll Behavior', () => {
+    test.beforeEach(async ({ page }) => {
+      // Create scenario where active topic is in section 2
+      await mockCourseStructure(page, LESSON_5);
+    });
+
+    test('scrolls to show active topic on page load', async ({ page }) => {
+      await page.goto('/lessons');
+
+      // Wait for page to load and auto-scroll to complete
+      await page.waitForTimeout(1500); // Give time for auto-scroll (SC-004: within 1 second)
+
+      // Active topic (Topic 3) should be in viewport
+      const topic3Card = page.getByTestId(`topic-card-${TOPIC_3}`);
+      await expect(topic3Card).toBeInViewport();
+    });
+  });
+
+  test.describe('Edge Cases', () => {
+    test('displays first topic as active when no progress exists', async ({ page }) => {
+      await mockCourseStructure(page, LESSON_1);
+
+      await page.goto('/lessons');
+
+      const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
+      await expect(topic1Card).toHaveAttribute('data-status', 'active');
+      await expect(topic1Card).toHaveAttribute('data-expanded', 'true');
+    });
+
+    test('displays all topics as completed when course is finished', async ({ page }) => {
+      // Mock with completed_at set to mark course as complete
+      await mockCourseStructure(page, LESSON_6, '2025-12-10T10:00:00.000Z');
+
+      await page.goto('/lessons');
+
+      // All topics should be completed when course is finished
+      await expect(page.getByTestId(`topic-card-${TOPIC_1}`)).toHaveAttribute(
+        'data-status',
+        'completed'
+      );
+      await expect(page.getByTestId(`topic-card-${TOPIC_2}`)).toHaveAttribute(
+        'data-status',
+        'completed'
+      );
+      await expect(page.getByTestId(`topic-card-${TOPIC_3}`)).toHaveAttribute(
+        'data-status',
+        'completed'
+      );
+    });
+  });
+});

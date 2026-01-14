@@ -14,9 +14,9 @@ interface TopicCardProps {
 }
 
 const statusLabels: Record<TopicStatus, string> = {
-  completed: 'Completed',
-  active: 'Up Next',
-  locked: 'Locked',
+  completed: 'COMPLETED',
+  active: 'UP NEXT',
+  locked: 'LOCKED',
 };
 
 const tagColors: Record<TopicStatus, string> = {
@@ -91,32 +91,30 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
               ? `${isExpanded ? 'Collapse' : 'Expand'} topic ${topic.name}`
               : undefined
           }
+          testID={testID ? `${testID}-toggle` : undefined}
           style={({ pressed }) => ({
             opacity: pressed && canExpand && !isActive ? (topic.status === 'completed' ? 0.75 : 0.95) : 1,
             textAlign: 'left',
           })}>
-          {/* Top row: tag + dots - hidden for active cards, animates out when expanded */}
-          {!isActive && (
-            <XStack
-              alignItems="center"
-              justifyContent="space-between"
-              marginBottom={showTopRow ? 8 : 0}
-              animation="quickest"
-              opacity={showTopRow ? 1 : 0}
-              maxHeight={showTopRow ? 20 : 0}
-              overflow="hidden">
-              <Text
-                fontFamily="$body"
-                fontSize={10}
-                fontWeight="700"
-                letterSpacing={0.5}
-                textTransform="uppercase"
-                color={tagColors[topic.status]}>
-                {statusLabels[topic.status]}
-              </Text>
-              <StatusDots statuses={lessonStatuses} />
-            </XStack>
-          )}
+          {/* Top row: tag + dots - always shown for active cards, animates out when other cards expand */}
+          <XStack
+            alignItems="center"
+            justifyContent="space-between"
+            marginBottom={isActive || showTopRow ? 8 : 0}
+            animation="quickest"
+            opacity={isActive || showTopRow ? 1 : 0}
+            maxHeight={isActive || showTopRow ? 20 : 0}
+            overflow="hidden">
+            <Text
+              fontFamily="$body"
+              fontSize={10}
+              fontWeight="700"
+              letterSpacing={0.5}
+              color={tagColors[topic.status]}>
+              {statusLabels[topic.status]}
+            </Text>
+            <StatusDots statuses={lessonStatuses} />
+          </XStack>
 
           {/* Title */}
           <Text

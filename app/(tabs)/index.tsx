@@ -97,7 +97,7 @@ export default function DashboardScreen() {
               progressPercent={data.stats.completionPercentage}
               sections={data.sectionProgress}
               currentSectionProgress={data.currentSectionProgress}
-              testID="course-progress-bar"
+              testID="dashboard-progress-bar"
             />
           )}
         </YStack>

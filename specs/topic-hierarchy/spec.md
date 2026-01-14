@@ -55,7 +55,7 @@ A learner views the dashboard and sees a visual progress indicator under the her
 2. **Given** a user has completed some sections, **When** they view the progress indicator, **Then** completed sections show as green bars.
 3. **Given** a user has locked sections, **When** they view the progress indicator, **Then** locked sections show as grey bars.
 4. **Given** a user is in the middle of a section (some topics complete), **When** they view the progress indicator, **Then** the current section shows as a partially-filled bar with a gradient from the completed portion.
-5. **Given** a user has completed 1 of 4 topics in the current section, **When** they view the progress indicator, **Then** the section bar shows approximately 25% filled plus a gradient indicating progress into the current topic.
+5. **Given** a user has completed 1 of 4 topics in the current section and 2 of 6 lessons in the active topic, **When** they view the progress indicator, **Then** the section bar shows approximately 33% filled (reflecting granular lesson progress) plus a gradient for visual smoothness.
 
 ---
 
@@ -108,8 +108,8 @@ A learner views the dashboard hero card and sees the name of their current topic
 - **FR-006**: System MUST prevent locked topic cards from expanding.
 - **FR-007**: System MUST display a progress indicator on the dashboard (under hero card) showing section completion with completed (green), current (gradient), and locked (grey) states.
 - **FR-008**: System MUST display a progress indicator in the lesson list header (under title) with percentage and section bar segments.
-- **FR-009**: System MUST calculate section progress based on completed topics within that section.
-- **FR-019**: Progress indicator bars MUST follow this logic: each section gets one bar segment; completed sections = green/success bars; locked sections = grey bars; the current (WIP) section shows as a partially blue/primary bar where the fill percentage equals (completed topics / total topics in section) plus an additional ~30% gradient representing the WIP topic. Example: if a section has 4 topics and 1 is completed, the bar shows 25% solid blue plus gradient extending to ~55%.
+- **FR-009**: System MUST calculate section progress based on completed topics and partial lesson progress within the active topic for granular user feedback.
+- **FR-019**: Progress indicator bars MUST follow this logic: each section gets one bar segment; completed sections = green/success bars; locked sections = grey bars; the current (WIP) section shows as a partially blue/primary bar where the fill percentage equals (completed topics + lesson progress within active topic) / total topics in section, with an additional ~30% gradient for visual smoothness. Example: if a section has 4 topics, 1 is completed, and the active topic has 2 of 6 lessons complete, the calculation is (1 + 0.33) / 4 = 33.25%, displayed with a gradient extending to ~63%.
 - **FR-010**: System MUST calculate topic progress based on completed lessons within that topic.
 - **FR-011**: System MUST update progress tracking when a lesson is completed, including marking topics complete when all lessons are done.
 - **FR-012**: System MUST unlock the next topic when the current topic is completed.
@@ -140,7 +140,7 @@ A learner views the dashboard hero card and sees the name of their current topic
 - **SC-003**: When a user completes a lesson, progress updates are reflected immediately upon returning to the lesson list (no manual refresh needed).
 - **SC-004**: The active topic card is visible within the viewport within 1 second of lesson list page load (auto-scroll functionality).
 - **SC-005**: 100% of existing lesson completion flows continue to work correctly with the new topic hierarchy.
-- **SC-006**: The gradient progress bar correctly shows partial section completion (e.g., 25% for 1/4 topics completed).
+- **SC-006**: The gradient progress bar correctly shows granular section completion based on lesson progress (e.g., 33% for 1/4 topics completed + 2/6 lessons in active topic).
 - **SC-007**: All topic card interactions (expand/collapse/navigate) respond within 200ms of user input.
 - **SC-008**: Progress state persists correctly across app sessions and page refreshes.
 

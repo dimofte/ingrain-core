@@ -144,40 +144,87 @@ test.describe('Mistake Repetition - Same-Lesson Retry (US1)', () => {
     await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Initially should have 8 screens
+    // Initially should have 3 screens (per current seed: 2 MCQ + 1 multi-select)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(8);
+    await expect(progressDots).toHaveCount(3);
 
     // Answer first MCQ incorrectly
     await page.getByTestId('option-b').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
-    // Progress dots should now show 9 screens (8 + 1 retry added)
-    await expect(progressDots).toHaveCount(9);
+    // Progress dots should now show 4 screens (3 + 1 retry added)
+    await expect(progressDots).toHaveCount(4);
   });
 });
+
+/**
+ * Helper to mock a longer lesson with 6 screens (minimum required for cross-lesson review)
+ */
+async function mockLongLessonApis(page: Page, lessonId: string) {
+  const longScreens = [
+    { id: 'long-screen-1', lesson_id: lessonId, screen_order: 1, screen_type: 'multiple_choice_single', content: { question: 'Question 1?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
+    { id: 'long-screen-2', lesson_id: lessonId, screen_order: 2, screen_type: 'multiple_choice_single', content: { question: 'Question 2?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
+    { id: 'long-screen-3', lesson_id: lessonId, screen_order: 3, screen_type: 'multiple_choice_single', content: { question: 'Question 3?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
+    { id: 'long-screen-4', lesson_id: lessonId, screen_order: 4, screen_type: 'multiple_choice_single', content: { question: 'Question 4?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
+    { id: 'long-screen-5', lesson_id: lessonId, screen_order: 5, screen_type: 'multiple_choice_single', content: { question: 'Question 5?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
+    { id: 'long-screen-6', lesson_id: lessonId, screen_order: 6, screen_type: 'multiple_choice_single', content: { question: 'Question 6?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
+  ];
+
+  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([{ id: lessonId, section_id: SECTION_ID, name: 'Long Lesson', description: 'A lesson with 6 screens', lesson_order: 1 }]),
+    });
+  });
+
+  await page.route('**/rest/v1/screens**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(longScreens),
+    });
+  });
+
+  await page.route('**/rest/v1/sections**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: '00000000-0000-0000-0000-000000000101' }]),
+    });
+  });
+
+  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: '[]',
+    });
+  });
+}
+
+const LONG_LESSON_ID = 'long-lesson-for-review';
 
 test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasStorageState, 'Missing authenticated storage state');
 
-  test.beforeEach(async ({ page }) => {
-    await mockLessonApis(page);
-  });
-
   test('cross-lesson review injects at ~1/3 position with recap indicator', async ({ page }) => {
+    // Use a mocked long lesson (6 screens) since review requires >= 6 screens
+    await mockLongLessonApis(page, LONG_LESSON_ID);
+
     // Mock eligible mistake from a different lesson
     const mockMistake = createMockMistake('past-screen-id', OTHER_LESSON_ID);
     await mockMistakesApi(page, [mockMistake]);
 
-    await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
+    await page.goto(`/lessons/${LONG_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // With 8 screens + 1 review = 9 screens
-    // Review should be injected at position ~2 (1/3 of 8)
+    // With 6 screens + 1 review = 7 screens
+    // Review should be injected at position ~2 (1/3 of 6)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(9);
+    await expect(progressDots).toHaveCount(7);
 
     // Answer first 2 screens correctly to reach review position
     // Screen 0: MCQ
@@ -186,7 +233,7 @@ test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
     await page.getByTestId('feedback-continue-button').click();
 
     // Screen 1: MCQ
-    await page.getByTestId('option-b').click();
+    await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
@@ -195,17 +242,19 @@ test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
   });
 
   test('review screen shows recap indicator and allows answering', async ({ page }) => {
+    await mockLongLessonApis(page, LONG_LESSON_ID);
+
     const mockMistake = createMockMistake('past-screen-id', OTHER_LESSON_ID);
     await mockMistakesApi(page, [mockMistake]);
 
-    await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
+    await page.goto(`/lessons/${LONG_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
     // Navigate to review screen (after 2 original screens at 1/3 position)
     await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
-    await page.getByTestId('option-b').click();
+    await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
@@ -222,17 +271,19 @@ test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
   });
 
   test('two reviews inject at ~1/3 and ~2/3 positions', async ({ page }) => {
+    await mockLongLessonApis(page, LONG_LESSON_ID);
+
     // Mock two eligible mistakes
     const mistake1 = createMockMistake('past-screen-1', OTHER_LESSON_ID);
     const mistake2 = createMockMistake('past-screen-2', OTHER_LESSON_ID);
     await mockMistakesApi(page, [mistake1, mistake2]);
 
-    await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
+    await page.goto(`/lessons/${LONG_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // With 8 screens + 2 reviews = 10 screens
+    // With 6 screens + 2 reviews = 8 screens
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(10);
+    await expect(progressDots).toHaveCount(8);
   });
 
   test('correct review answer triggers mastery update API call (T038)', async ({ page }) => {
@@ -263,16 +314,16 @@ test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
       }
     });
 
-    await mockLessonApis(page);
+    await mockLongLessonApis(page, LONG_LESSON_ID);
 
-    await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
+    await page.goto(`/lessons/${LONG_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
     // Navigate to review screen (after 2 original screens at 1/3 position)
     await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
-    await page.getByTestId('option-b').click();
+    await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
@@ -307,21 +358,20 @@ test.describe('Mistake Repetition - Same-Day Exclusion (US2)', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasStorageState, 'Missing authenticated storage state');
 
-  test.beforeEach(async ({ page }) => {
-    await mockLessonApis(page);
-  });
-
   test('no reviews injected when all mistakes are from today', async ({ page }) => {
+    // Use a long lesson (6 screens) that qualifies for review injection
+    await mockLongLessonApis(page, LONG_LESSON_ID);
+
     // The API filters by created_at < yesterday (2-day buffer), so we mock empty response
     // simulating that all mistakes were created recently (today or yesterday)
     await mockMistakesApi(page, []);
 
-    await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
+    await page.goto(`/lessons/${LONG_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Original 8 screens, no injected reviews
+    // Original 6 screens, no injected reviews
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(8);
+    await expect(progressDots).toHaveCount(6);
   });
 });
 
@@ -451,22 +501,21 @@ test.describe('Mistake Repetition - Limit to 2 Reviews (US6)', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasStorageState, 'Missing authenticated storage state');
 
-  test.beforeEach(async ({ page }) => {
-    await mockLessonApis(page);
-  });
-
   test('maximum 2 reviews injected even with more eligible mistakes', async ({ page }) => {
+    // Use a long lesson (6 screens) that qualifies for review injection
+    await mockLongLessonApis(page, LONG_LESSON_ID);
+
     // API already enforces LIMIT 2, but verify UI handles it correctly
     const mistake1 = createMockMistake('past-screen-1', OTHER_LESSON_ID);
     const mistake2 = createMockMistake('past-screen-2', OTHER_LESSON_ID);
     // Even if we return more, the API enforces LIMIT 2
     await mockMistakesApi(page, [mistake1, mistake2]);
 
-    await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
+    await page.goto(`/lessons/${LONG_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // 8 original + 2 reviews = 10 screens (not more)
+    // 6 original + 2 reviews = 8 screens (not more)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(10);
+    await expect(progressDots).toHaveCount(8);
   });
 });

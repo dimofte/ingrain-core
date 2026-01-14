@@ -168,11 +168,10 @@ export function PracticeCard({
                 fontSize={11}
                 fontWeight="600"
                 letterSpacing={0.7}
-                textTransform="uppercase"
                 marginTop="$1">
                 {t('dashboard.practice.practiceCount', {
                   count: practice.practiceCount,
-                  defaultValue: 'Practiced {{count}}× this week',
+                  defaultValue: 'PRACTICED {{count}}× THIS WEEK',
                 })}
               </Text>
             </YStack>

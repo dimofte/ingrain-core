@@ -73,6 +73,7 @@ export function LessonItem({ label, status, onPress, testID }: LessonItemProps) 
           style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
           accessibilityRole="button"
           accessibilityLabel={`Go to lesson ${label}`}
+          testID={testID ? `${testID}-button` : undefined}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           {iconContent}
         </Pressable>

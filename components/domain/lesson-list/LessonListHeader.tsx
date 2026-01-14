@@ -85,7 +85,7 @@ export function LessonListHeader({
           <SectionProgressBar
             sections={progressBlocks.map((status, index) => ({ id: `section-${index}`, status }))}
             currentSectionProgress={currentSectionProgress}
-            testID={`${testID}-progress-bar`}
+            testID="lesson-list-progress-bar"
           />
         </YStack>
       </XStack>

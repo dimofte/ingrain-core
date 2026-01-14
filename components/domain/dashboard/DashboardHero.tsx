@@ -20,10 +20,9 @@ export function DashboardHero({
   isFirstTime = false,
   testID,
 }: DashboardHeroProps) {
-  // Use topic info when available, fall back to lesson
-  const title = topic?.name ?? lesson?.name ?? 'No lesson available';
-  const description =
-    topic?.description ?? (lesson ? 'Tap to continue your learning journey.' : 'Check back soon for new lessons.');
+  // Use topic info when available, show placeholder if topic is missing (per FR-020: never show lesson names)
+  const title = topic?.name ?? 'Continue Learning';
+  const description = topic?.description ?? 'Tap to continue your learning journey.';
   const label = isFirstTime ? 'First Lesson' : 'Continue Learning';
 
   return (

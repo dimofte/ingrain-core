@@ -4,20 +4,35 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 const SECTION_ID = '00000000-0000-0000-0000-000000000201';
+const TOPIC_ID = '00000000-0000-0000-0000-000000000401';
+
+const TOPICS = [
+  {
+    id: TOPIC_ID,
+    name: 'Understanding Listening',
+    description: 'Learn what separates active listening from simply hearing.',
+    order: 1,
+    section_id: SECTION_ID,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+];
+
 const LESSONS = [
   {
     id: '00000000-0000-0000-0000-000000000301',
-    section_id: SECTION_ID,
+    topic_id: TOPIC_ID,
     name: 'What Is Active Listening?',
-    description: 'Understand the difference between hearing and active listening.',
-    lesson_order: 1,
+    lesson_type: 'theory',
+    order: 1,
+    created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: '00000000-0000-0000-0000-000000000302',
-    section_id: SECTION_ID,
+    topic_id: TOPIC_ID,
     name: 'Reflecting Feelings',
-    description: 'Practice naming emotions to show understanding.',
-    lesson_order: 2,
+    lesson_type: 'practice',
+    order: 2,
+    created_at: '2025-01-01T00:00:00.000Z',
   },
 ];
 
@@ -38,6 +53,15 @@ test.describe('First-Time Dashboard', () => {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
+      });
+    });
+
+    // Mock topics (required for topic hierarchy)
+    await page.route('**/rest/v1/topics**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(TOPICS),
       });
     });
 
@@ -148,6 +172,15 @@ test.describe('Returning User Without Practice', () => {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
+      });
+    });
+
+    // Mock topics (required for topic hierarchy)
+    await page.route('**/rest/v1/topics**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(TOPICS),
       });
     });
 

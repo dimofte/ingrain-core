@@ -22,6 +22,8 @@ export default function LessonListScreen() {
   const scrollViewRef = useRef<ScrollView>(null);
   const { data: sections, isPending, isError, refetch } = useCourseStructure(ACTIVE_LISTENING_COURSE_ID);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeTopicY, setActiveTopicY] = useState<number | null>(null);
+  const hasScrolledToActive = useRef(false);
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -77,12 +79,15 @@ export default function LessonListScreen() {
     ? sections.map((s) => s.status)
     : [];
 
-  // Auto-scroll to active topic on mount (T029)
+  // Auto-scroll to active topic on mount (FR-016, SC-004)
   useEffect(() => {
-    // Scrolling is handled by the ScrollView's ref, but we need the topic positions
-    // For now, we keep this simple - the active topic will be visible due to layout
-    // Full implementation would require measuring topic positions
-  }, [sections]);
+    if (activeTopicY !== null && !hasScrolledToActive.current && scrollViewRef.current) {
+      // Scroll to show the active topic, accounting for header (roughly 120px)
+      const offset = Math.max(0, activeTopicY - 120);
+      scrollViewRef.current.scrollTo({ y: offset, animated: true });
+      hasScrolledToActive.current = true;
+    }
+  }, [activeTopicY]);
 
   if (isPending) {
     return (
@@ -152,7 +157,7 @@ export default function LessonListScreen() {
   const formatSectionNumber = (order: number) => String(order).padStart(2, '0');
 
   return (
-    <YStack flex={1} backgroundColor="$background">
+    <YStack flex={1} backgroundColor="$background" testID="lesson-list-container" data-testid="lesson-list-container">
       {/* Sticky header */}
       <LessonListHeader
         title={ACTIVE_LISTENING_COURSE_TITLE}
@@ -188,13 +193,25 @@ export default function LessonListScreen() {
               {/* Topics in this section */}
               <YStack paddingHorizontal={20} gap={12}>
                 {section.topics.map((topic) => (
-                  <TopicCard
+                  <YStack
                     key={topic.id}
-                    topic={topic}
-                    onContinue={handleContinue}
-                    onLessonPress={handleLessonPress}
-                    testID={`topic-card-${topic.id}`}
-                  />
+                    onLayout={
+                      topic.status === 'active'
+                        ? (event) => {
+                            const { y } = event.nativeEvent.layout;
+                            if (activeTopicY === null) {
+                              setActiveTopicY(y);
+                            }
+                          }
+                        : undefined
+                    }>
+                    <TopicCard
+                      topic={topic}
+                      onContinue={handleContinue}
+                      onLessonPress={handleLessonPress}
+                      testID={`topic-card-${topic.id}`}
+                    />
+                  </YStack>
                 ))}
               </YStack>
             </YStack>
