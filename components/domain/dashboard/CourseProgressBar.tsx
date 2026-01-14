@@ -33,10 +33,10 @@ export function CourseProgressBar({
   return (
     <YStack gap="$2" testID={testID} data-testid={testID}>
       <XStack alignItems="center" justifyContent="space-between">
-        <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$textMuted">
+        <Text fontFamily="$body" fontSize={12} fontWeight={600} color="$textMuted">
           {courseName}
         </Text>
-        <Text fontFamily="$body" fontSize={12} fontWeight="700" color="$primary">
+        <Text fontFamily="$body" fontSize={12} fontWeight={700} color="$primary">
           {progressPercent}%
         </Text>
       </XStack>
