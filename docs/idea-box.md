@@ -17,6 +17,7 @@ This document contains ideas from the product discovery phase.
     - [Tech Tree](#tech-tree)
     - [Audio/Video Meetings](#audiovideo-meetings)
     - [Conversation Checkin](#conversation-checkin)
+    - [Corporate/Job-related Courses Should Cost Money](#corporatejob-related-courses-should-cost-money)
 
 ---
 
@@ -31,6 +32,8 @@ Data from google’s “learn with me”: https://arxiv.org/pdf/2509.13348
 *Theme: Grow user base*
 
 Users will be able to share the app with friends to receive feedback and insights from multiple perspectives. This feature enhances the comprehensiveness of user assessments by aggregating peer evaluations, while primarily serving as a viral growth mechanism for the user base.
+
+An extra-carrot: getting the assessment will unlock personalized lessons.
 
 **Psychological Insights:**
 *   **Self-Awareness & Blind Spots:** 360-degree feedback helps individuals identify "blind spots"—behaviors recognized by others but not by the self—which is a critical first step in behavioral change (Johari Window model).
@@ -59,15 +62,15 @@ Create longer stories, break them down into shorter lessons. Nice to have: well 
 The plot can go sideways of the user makes mistakes. But not too far. Then they must go back and fix them.
 
 ### Multiple Tones
-*Theme: Increase revenue, Engagement*
+*Theme: Revenue, Engagement*
 
 Same lessons, but the tone varies: more formal, gen z reddit, low key and informal etc. Maybe premium users can craft their own prompts or have access to more flavors.
 
 ### Currency System (Energy, Diamonds etc)
-*Theme: Increase revenue*
+*Theme: Revenue*
 
 A common monetization practice in games, using some currency that can also be bought with fiat.
-e.g.: Duolingo is switching to an “energy” system, a better fit to engagement than hearts: [Why Duolingo Switched From Hearts to a Battery ](https://blog.duolingo.com/duolingo-energy/)
+e.g.: Duolingo is switching to an “energy” system, a better fit to engagement than hearts: [Why Duolingo Switched From Hearts to Energy](https://blog.duolingo.com/duolingo-energy/)
 
 **TLDR:** Energy gets consumed with lessons, mistakes, but replenishes with time, sharing & other actions, perfect lessons etc. Can also buy batteries.
 
@@ -84,7 +87,7 @@ e.g.: Duolingo is switching to an “energy” system, a better fit to engagemen
 Organize course or sections as a tech tree in a game: some courses have pre-reqs to do before. The user can make meaningful choices.
 
 ### Audio/Video Meetings
-*Theme: Increase revenue, Real life impact, Engagement*
+*Theme: Revenue, Real life impact, Engagement*
 
 We can help people practice more IRL via calls. E.g. negotiate a predetermined issue.
 Turns out it’s not expensive. See [Voice Calling Pricing | Agora](https://docs.agora.io/en/voice-calling/overview/pricing).
@@ -95,3 +98,9 @@ It can also be a *leverage to push premium*.
 *Theme: Real life impact*
 
 A quick way to review a conversation I had today: who talked more (slider), anything new that I learned (checkmark, optional note), mood and interlocutor (optional).
+
+### Corporate/Job-related Courses Should Cost Money
+*Theme: revenue*
+
+Add courses targeted to professional life, only available for Pro accounts.
+E.g: leadership.
