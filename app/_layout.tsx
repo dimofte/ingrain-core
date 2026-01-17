@@ -25,6 +25,16 @@ import { Spinner } from '@/components/ui';
 import { useSupabaseAuthSync } from '@/hooks/useSupabaseAuthSync';
 import '@/lib/i18n'; // Initialize i18n at startup
 
+// Load Google Fonts on web for proper font-weight support
+// (expo-google-fonts creates separate font-families per weight, breaking CSS font-weight)
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  const link = document.createElement('link');
+  link.href =
+    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&display=swap';
+  link.rel = 'stylesheet';
+  document.head.appendChild(link);
+}
+
 const styles = StyleSheet.create({
   fontLoadingContainer: {
     flex: 1,

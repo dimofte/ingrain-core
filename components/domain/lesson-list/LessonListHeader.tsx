@@ -1,38 +1,94 @@
-import { Text, XStack, YStack } from 'tamagui';
+import { Text, View, XStack, YStack } from 'tamagui';
 import { Pressable } from 'react-native';
 import { ChevronLeft } from '@tamagui/lucide-icons';
+import { SectionProgressBar } from '@/components/domain/progress/SectionProgressBar';
+import type { SectionStatus } from '@/types';
 
 interface LessonListHeaderProps {
-  courseTitle: string;
+  title: string;
+  progressPercent: number;
+  progressBlocks: SectionStatus[];
+  currentSectionProgress?: number; // 0-1, how much of current section is complete
+  isScrolled?: boolean; // Show border and shadow when page is scrolled
   onBack: () => void;
   testID?: string;
 }
 
-export function LessonListHeader({ courseTitle, onBack, testID }: LessonListHeaderProps) {
+/**
+ * LessonListHeader - Sticky header with back button, title, percent, and progress bar
+ * The 'current' block uses a gradient to show partial completion within the section
+ */
+export function LessonListHeader({
+  title,
+  progressPercent,
+  progressBlocks,
+  currentSectionProgress = 0.5, // Default to 50% visual fill
+  isScrolled = false,
+  onBack,
+  testID,
+}: LessonListHeaderProps) {
+  // Cross-platform shadow when scrolled (subtle, based on design.html)
+  const scrolledShadow = isScrolled
+    ? {
+        shadowColor: '#33261D',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.04,
+        shadowRadius: 4,
+        elevation: 1, // Android
+      }
+    : {};
+
   return (
-    <XStack alignItems="center" gap="$3" marginTop={10} marginBottom="$5">
-      <Pressable
-        onPress={onBack}
-        hitSlop={12}
-        accessibilityRole="button"
-        accessibilityLabel="Back to dashboard"
-        testID="lesson-list-back-button"
-        data-testid="lesson-list-back-button"
-        style={{ opacity: 0.8 }}>
-        <YStack alignItems="center" justifyContent="center">
-          <ChevronLeft size={24} color="$color" strokeWidth={1.5} />
+    <YStack
+      backgroundColor="$background"
+      paddingHorizontal={20}
+      paddingVertical={16}
+      borderBottomWidth={1}
+      borderBottomColor={isScrolled ? '$border' : 'transparent'}
+      zIndex={10}
+      {...scrolledShadow}
+      testID={testID}
+      data-testid={testID}>
+      <XStack alignItems="center" gap={16}>
+        {/* Back arrow */}
+        <Pressable
+          onPress={onBack}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Back to dashboard"
+          testID="lesson-list-back-button"
+          data-testid="lesson-list-back-button"
+          style={{ opacity: 0.8 }}>
+          <View alignItems="center" justifyContent="center">
+            <ChevronLeft size={24} color="$color" strokeWidth={2.5} />
+          </View>
+        </Pressable>
+
+        {/* Header content */}
+        <YStack flex={1} gap={6}>
+          {/* Title row with percentage */}
+          <XStack alignItems="baseline" justifyContent="space-between">
+            <Text
+              fontFamily="$heading"
+              fontSize={22}
+              fontWeight="600"
+              color="$color"
+              lineHeight={22}>
+              {title}
+            </Text>
+            <Text fontFamily="$body" fontSize={11} fontWeight="700" color="$primary">
+              {progressPercent}%
+            </Text>
+          </XStack>
+
+          {/* Progress blocks - uses SectionProgressBar for consistency */}
+          <SectionProgressBar
+            sections={progressBlocks.map((status, index) => ({ id: `section-${index}`, status }))}
+            currentSectionProgress={currentSectionProgress}
+            testID="lesson-list-progress-bar"
+          />
         </YStack>
-      </Pressable>
-      <Text
-        fontSize={19}
-        fontWeight="600"
-        fontFamily="$heading"
-        color="$color"
-        accessibilityRole="header"
-        testID={testID}
-        data-testid={testID}>
-        {courseTitle}
-      </Text>
-    </XStack>
+      </XStack>
+    </YStack>
   );
 }

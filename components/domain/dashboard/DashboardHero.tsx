@@ -2,9 +2,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Polygon } from 'react-native-svg';
 import { Card, Text, YStack } from 'tamagui';
 import type { DashboardLesson } from '@/types/dashboard';
+import type { Topic } from '@/types';
 
 interface DashboardHeroProps {
   lesson: DashboardLesson | null;
+  /** Optional topic for displaying topic name and description */
+  topic?: Topic | null;
   onPress: () => void;
   isFirstTime?: boolean;
   testID?: string;
@@ -12,12 +15,14 @@ interface DashboardHeroProps {
 
 export function DashboardHero({
   lesson,
+  topic,
   onPress,
   isFirstTime = false,
   testID,
 }: DashboardHeroProps) {
-  const title = lesson?.name ?? 'No lesson available';
-  const description = lesson?.description ?? 'Check back soon for new lessons.';
+  // Use topic info when available, show placeholder if topic is missing (per FR-020: never show lesson names)
+  const title = topic?.name ?? 'Continue Learning';
+  const description = topic?.description ?? 'Tap to continue your learning journey.';
   const label = isFirstTime ? 'First Lesson' : 'Continue Learning';
 
   return (

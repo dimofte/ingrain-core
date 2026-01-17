@@ -26,6 +26,10 @@ CREATE POLICY "Public content is viewable"
 ON public.sections FOR SELECT
 USING (true);
 
+CREATE POLICY "Topics are viewable by everyone"
+ON public.topics FOR SELECT
+USING (true);
+
 CREATE POLICY "Public content is viewable"
 ON public.lessons FOR SELECT
 USING (true);

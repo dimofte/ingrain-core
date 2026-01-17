@@ -5,6 +5,8 @@ import type { Lesson } from '@/types/lesson';
 
 type UserCourseProgressRow = {
   current_lesson_id: string | null;
+  current_topic_id: string | null;
+  current_section_id: string | null;
   completed_at: string | null;
 };
 
@@ -14,7 +16,7 @@ export async function fetchUserCourseProgress(
 ): Promise<UserCourseProgressRow | null> {
   const { data, error } = await supabase
     .from('user_course_progress')
-    .select('current_lesson_id, completed_at')
+    .select('current_lesson_id, current_topic_id, current_section_id, completed_at')
     .eq('user_id', userId)
     .eq('course_id', courseId)
     .limit(1);
@@ -24,6 +26,35 @@ export async function fetchUserCourseProgress(
   }
 
   return (data as UserCourseProgressRow[] | null)?.[0] ?? null;
+}
+
+/**
+ * Update the user's current topic position.
+ * Called when a topic is completed to advance to the next topic.
+ */
+export async function updateCurrentTopic(
+  userId: string,
+  courseId: string,
+  topicId: string,
+  sectionId: string
+): Promise<void> {
+  const { error } = await supabase
+    .from('user_course_progress')
+    .upsert(
+      {
+        user_id: userId,
+        course_id: courseId,
+        current_topic_id: topicId,
+        current_section_id: sectionId,
+      },
+      {
+        onConflict: 'user_id,course_id',
+      }
+    );
+
+  if (error) {
+    throw error;
+  }
 }
 
 export async function fetchCurrentLesson(userId: string, courseId: string): Promise<Lesson | null> {
@@ -96,17 +127,19 @@ export async function fetchDashboardStats(
 }
 
 export async function fetchIsFirstTimeUser(userId: string): Promise<boolean> {
-  const { count, error } = await supabase
-    .from('user_lesson_progress')
-    .select('*', { count: 'exact', head: true })
+  // Check if user has any course progress entry (created on first lesson completion)
+  // This is more efficient than counting user_lesson_progress rows
+  const { data, error } = await supabase
+    .from('user_course_progress')
+    .select('course_id')
     .eq('user_id', userId)
-    .eq('is_completed', true);
+    .limit(1);
 
   if (error) {
     throw error;
   }
 
-  return (count ?? 0) === 0;
+  return !data || data.length === 0;
 }
 
 export async function fetchActiveDaysCount(userId: string): Promise<number> {

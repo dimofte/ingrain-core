@@ -126,6 +126,8 @@ export default function SettingsScreen() {
         marginTop="auto"
         marginBottom="$4"
         borderRadius={8}
+        hoverStyle={{ backgroundColor: '$error', opacity: 0.9 }}
+        pressStyle={{ backgroundColor: '$error', opacity: 0.85 }}
         data-testid="logout-button"
         accessibilityLabel="Log out">
         Log Out

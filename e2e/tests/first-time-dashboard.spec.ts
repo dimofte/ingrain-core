@@ -4,20 +4,35 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 const SECTION_ID = '00000000-0000-0000-0000-000000000201';
+const TOPIC_ID = '00000000-0000-0000-0000-000000000401';
+
+const TOPICS = [
+  {
+    id: TOPIC_ID,
+    name: 'Understanding Listening',
+    description: 'Learn what separates active listening from simply hearing.',
+    order: 1,
+    section_id: SECTION_ID,
+    created_at: '2025-01-01T00:00:00.000Z',
+  },
+];
+
 const LESSONS = [
   {
     id: '00000000-0000-0000-0000-000000000301',
-    section_id: SECTION_ID,
+    topic_id: TOPIC_ID,
     name: 'What Is Active Listening?',
-    description: 'Understand the difference between hearing and active listening.',
-    lesson_order: 1,
+    lesson_type: 'theory',
+    order: 1,
+    created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: '00000000-0000-0000-0000-000000000302',
-    section_id: SECTION_ID,
+    topic_id: TOPIC_ID,
     name: 'Reflecting Feelings',
-    description: 'Practice naming emotions to show understanding.',
-    lesson_order: 2,
+    lesson_type: 'practice',
+    order: 2,
+    created_at: '2025-01-01T00:00:00.000Z',
   },
 ];
 
@@ -41,6 +56,15 @@ test.describe('First-Time Dashboard', () => {
       });
     });
 
+    // Mock topics (required for topic hierarchy)
+    await page.route('**/rest/v1/topics**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(TOPICS),
+      });
+    });
+
     // Mock lessons
     await page.route('**/rest/v1/lessons**', async (route: Route) => {
       await route.fulfill({
@@ -50,25 +74,22 @@ test.describe('First-Time Dashboard', () => {
       });
     });
 
-    // Mock empty lesson progress (first-time user)
-    // Always include content-range header - Supabase parses count from it
+    // Mock empty lesson progress (for analytics, not used for first-time detection)
     await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'content-range': '*/0', // 0 completed lessons = first-time user
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify([]),
       });
     });
 
-    // Mock empty course progress
+    // Mock empty course progress - NO entry means first-time user
+    // (entry is created on first lesson completion)
     await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify([{ current_lesson_id: LESSONS[0].id, completed_at: null }]),
+        body: JSON.stringify([]), // Empty = first-time user
       });
     });
 
@@ -139,11 +160,8 @@ test.describe('First-Time Dashboard', () => {
   });
 });
 
-// TODO: These tests are skipped because mocking the count query for isFirstTimeUser
-// detection is challenging. The Supabase client uses a GET request with Prefer header
-// to get count, and our mocks aren't properly intercepting the count parsing.
-// The functionality works correctly when tested manually.
-test.describe.skip('Returning User Without Practice', () => {
+// Returning user tests - user has completed at least one lesson (has user_course_progress entry)
+test.describe('Returning User Without Practice', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasStorageState, 'Missing authenticated storage state');
 
@@ -157,6 +175,15 @@ test.describe.skip('Returning User Without Practice', () => {
       });
     });
 
+    // Mock topics (required for topic hierarchy)
+    await page.route('**/rest/v1/topics**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(TOPICS),
+      });
+    });
+
     // Mock lessons
     await page.route('**/rest/v1/lessons**', async (route: Route) => {
       await route.fulfill({
@@ -166,27 +193,23 @@ test.describe.skip('Returning User Without Practice', () => {
       });
     });
 
-    // Mock completed lesson (returning user)
-    // Always include content-range header - Supabase parses count from it
-    const progressData = [
-      {
-        lesson_id: LESSONS[0].id,
-        is_completed: true,
-        completed_at: '2025-12-01T10:00:00.000Z',
-      },
-    ];
+    // Mock lesson progress (for analytics, not used for first-time detection)
     await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'content-range': '*/1', // 1 completed lesson = returning user
-        },
-        body: JSON.stringify(progressData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([
+          {
+            lesson_id: LESSONS[0].id,
+            is_completed: true,
+            completed_at: '2025-12-01T10:00:00.000Z',
+          },
+        ]),
       });
     });
 
-    // Mock course progress
+    // Mock course progress - having an entry means returning user
+    // current_lesson_id points to the next lesson to complete
     await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
