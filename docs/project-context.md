@@ -139,11 +139,11 @@ return new Response(JSON.stringify({ data: null, error: { code: 'NOT_FOUND', mes
 ### 7. Component Placement
 | Type | Location | Can Import From |
 |------|----------|-----------------|
-| Primitive UI | `/components/ui/` | Tamagui only |
-| Feature-specific | `/components/domain/` | `/components/ui/`, hooks |
-| Complex features | `/features/{name}/` | Everything |
-| Data fetching | `/hooks/` | `/lib/`, `/stores/` |
-| State | `/stores/` | Nothing (pure stores) |
+| Primitive UI | `src/ui/components/ui/` | Tamagui only |
+| Feature-specific | `src/ui/components/domain/` | `src/ui/components/ui/`, hooks |
+| Complex features | `src/ui/features/{name}/` | Everything |
+| Data fetching | `src/ui/hooks/` | `src/lib/`, `src/ui/stores/` |
+| State | `src/ui/stores/` | Nothing (pure stores) |
 ### 8. Database Naming
 ```sql
 -- ✅ CORRECT
@@ -268,7 +268,7 @@ import type { Lesson, Screen } from '@/types/lesson'
 **Workflow to modify the database:**
 ```bash
 1. Edit supabase/schemas/*.sql            # Change the authoritative source
-2. If types changed, update types/database.ts (`pnpm db:types`)  # Keep the types up to date
+2. If types changed, update src/types/database.ts (`pnpm db:types`)  # Keep the types up to date
 3. supabase stop                          # Stop local DB
 4. supabase db diff -f <name>             # Generate migration
 5. Review migration (see checklist)       # Verify before applying
@@ -338,7 +338,7 @@ These MUST be managed via hand-written migrations (cannot use schema files):
 - Run `supabase db diff` without stopping local DB first
 - Apply migrations without reviewing them
 - Forget RLS policies when adding tables
-- Forget to update the DB types in TS when necessary (types/database.ts)
+- Forget to update the DB types in TS when necessary (src/types/database.ts)
 
 ---
 ## When in Doubt
