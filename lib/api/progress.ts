@@ -38,19 +38,17 @@ export async function updateCurrentTopic(
   topicId: string,
   sectionId: string
 ): Promise<void> {
-  const { error } = await supabase
-    .from('user_course_progress')
-    .upsert(
-      {
-        user_id: userId,
-        course_id: courseId,
-        current_topic_id: topicId,
-        current_section_id: sectionId,
-      },
-      {
-        onConflict: 'user_id,course_id',
-      }
-    );
+  const { error } = await supabase.from('user_course_progress').upsert(
+    {
+      user_id: userId,
+      course_id: courseId,
+      current_topic_id: topicId,
+      current_section_id: sectionId,
+    },
+    {
+      onConflict: 'user_id,course_id',
+    }
+  );
 
   if (error) {
     throw error;

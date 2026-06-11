@@ -93,7 +93,8 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
           }
           testID={testID ? `${testID}-toggle` : undefined}
           style={({ pressed }) => ({
-            opacity: pressed && canExpand && !isActive ? (topic.status === 'completed' ? 0.75 : 0.95) : 1,
+            opacity:
+              pressed && canExpand && !isActive ? (topic.status === 'completed' ? 0.75 : 0.95) : 1,
             textAlign: 'left',
           })}>
           {/* Top row: tag + dots - always shown for active cards, animates out when other cards expand */}

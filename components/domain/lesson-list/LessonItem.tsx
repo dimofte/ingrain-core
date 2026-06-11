@@ -52,12 +52,7 @@ export function LessonItem({ label, status, onPress, testID }: LessonItemProps) 
   );
 
   return (
-    <XStack
-      alignItems="center"
-      gap="$2"
-      paddingVertical="$1"
-      testID={testID}
-      data-testid={testID}>
+    <XStack alignItems="center" gap="$2" paddingVertical="$1" testID={testID} data-testid={testID}>
       <Text
         fontFamily="$body"
         flex={1}

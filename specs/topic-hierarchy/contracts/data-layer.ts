@@ -18,7 +18,7 @@ export interface Topic {
   section_id: string;
   name: string;
   description: string | null;
-  order: number;  // Display order within section
+  order: number; // Display order within section
   created_at: string;
 }
 
@@ -32,7 +32,7 @@ export interface LessonWithStatus {
   topic_id: string;
   name: string;
   lesson_type: 'theory' | 'practice';
-  order: number;  // Display order within topic
+  order: number; // Display order within topic
   status: LessonStatus;
   // Note: description and duration_minutes removed (now at topic level)
 }

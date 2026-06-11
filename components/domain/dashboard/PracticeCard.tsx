@@ -188,7 +188,10 @@ export function PracticeCard({
                 onPress={onDone}
                 testID="practice-done-button"
                 data-testid="practice-done-button"
-                accessibilityLabel={t('dashboard.practice.doneAccessibility', 'Mark practice as done')}>
+                accessibilityLabel={t(
+                  'dashboard.practice.doneAccessibility',
+                  'Mark practice as done'
+                )}>
                 {t('dashboard.practice.doneButton', '✓ Done')}
               </Button>
               <Button
@@ -203,7 +206,10 @@ export function PracticeCard({
                 onPress={onReplace}
                 testID="practice-replace-button"
                 data-testid="practice-replace-button"
-                accessibilityLabel={t('dashboard.practice.replaceAccessibility', 'Replace practice')}>
+                accessibilityLabel={t(
+                  'dashboard.practice.replaceAccessibility',
+                  'Replace practice'
+                )}>
                 {t('dashboard.practice.replaceButton', '↻ Replace')}
               </Button>
             </XStack>

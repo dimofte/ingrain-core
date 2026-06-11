@@ -83,8 +83,14 @@ export function useDashboard(courseId: string) {
     ],
   });
 
-  const [lessonResult, practiceResult, statsResult, firstTimeResult, activeDaysResult, structureResult] =
-    results;
+  const [
+    lessonResult,
+    practiceResult,
+    statsResult,
+    firstTimeResult,
+    activeDaysResult,
+    structureResult,
+  ] = results;
   const isPending = results.some((result) => result.isPending);
   const isError = results.some((result) => result.isError);
   const errorResult = results.find((result) => result.error);

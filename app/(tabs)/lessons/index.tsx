@@ -2,11 +2,7 @@ import { useRef, useEffect, useCallback, useState } from 'react';
 import { ScrollView, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
-import {
-  TopicCard,
-  SectionHeader,
-  LessonListHeader,
-} from '@/components/domain/lesson-list';
+import { TopicCard, SectionHeader, LessonListHeader } from '@/components/domain/lesson-list';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import {
   useCourseStructure,
@@ -20,7 +16,12 @@ import type { SectionStatus } from '@/types';
 export default function LessonListScreen() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
-  const { data: sections, isPending, isError, refetch } = useCourseStructure(ACTIVE_LISTENING_COURSE_ID);
+  const {
+    data: sections,
+    isPending,
+    isError,
+    refetch,
+  } = useCourseStructure(ACTIVE_LISTENING_COURSE_ID);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeTopicY, setActiveTopicY] = useState<number | null>(null);
   const hasScrolledToActive = useRef(false);
@@ -75,9 +76,7 @@ export default function LessonListScreen() {
   // Calculate progress data for the header
   const progressPercent = sections ? calculateCourseProgress(sections) : 0;
   const currentSectionProgress = sections ? calculateCurrentSectionProgress(sections) : 0;
-  const progressBlocks: SectionStatus[] = sections
-    ? sections.map((s) => s.status)
-    : [];
+  const progressBlocks: SectionStatus[] = sections ? sections.map((s) => s.status) : [];
 
   // Auto-scroll to active topic on mount (FR-016, SC-004)
   useEffect(() => {
@@ -157,7 +156,11 @@ export default function LessonListScreen() {
   const formatSectionNumber = (order: number) => String(order).padStart(2, '0');
 
   return (
-    <YStack flex={1} backgroundColor="$background" testID="lesson-list-container" data-testid="lesson-list-container">
+    <YStack
+      flex={1}
+      backgroundColor="$background"
+      testID="lesson-list-container"
+      data-testid="lesson-list-container">
       {/* Sticky header */}
       <LessonListHeader
         title={ACTIVE_LISTENING_COURSE_TITLE}

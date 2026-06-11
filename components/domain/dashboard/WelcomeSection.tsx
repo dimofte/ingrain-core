@@ -16,11 +16,7 @@ export function WelcomeSection({ testID }: WelcomeSectionProps) {
   const { t } = useTranslation();
 
   return (
-    <YStack
-      alignItems="center"
-      paddingVertical="$2"
-      testID={testID}
-      data-testid={testID}>
+    <YStack alignItems="center" paddingVertical="$2" testID={testID} data-testid={testID}>
       <Text fontSize={24} marginBottom="$2">
         👋
       </Text>
@@ -33,12 +29,7 @@ export function WelcomeSection({ testID }: WelcomeSectionProps) {
         textAlign="center">
         {t('dashboard.welcome.title', 'Your journey begins')}
       </Text>
-      <Text
-        color="$textMuted"
-        fontSize={13}
-        lineHeight={20}
-        fontFamily="$body"
-        textAlign="center">
+      <Text color="$textMuted" fontSize={13} lineHeight={20} fontFamily="$body" textAlign="center">
         {t('dashboard.welcome.subtitle', 'Start learning. Start practicing. Start connecting.')}
       </Text>
     </YStack>
