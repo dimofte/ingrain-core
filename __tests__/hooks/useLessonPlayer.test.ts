@@ -40,6 +40,10 @@ jest.mock('@/hooks/useExerciseMistakes', () => ({
   useUpdateMistakeAttempt: () => ({ mutate: jest.fn() }),
 }));
 
+jest.mock('@/hooks/useLessonProgress', () => ({
+  useCompleteLesson: () => ({ mutate: jest.fn() }),
+}));
+
 // Import after mocks (required for Jest mock hoisting)
 // eslint-disable-next-line import/first
 import {

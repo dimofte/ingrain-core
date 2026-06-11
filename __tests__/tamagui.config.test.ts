@@ -1,10 +1,10 @@
 import tamaguiConfig from '../tamagui.config';
 
 describe('tamagui.config', () => {
-  it('has correct primary color token (Sunset Coral)', () => {
-    // Primary color from design.html: #e85d4c
+  it('has correct primary color token (warm blend teal)', () => {
+    // Primary color from the warm-blend design tokens (introduced in #80)
     const primary = tamaguiConfig.tokens.color.primary;
-    expect(primary.val).toBe('#e85d4c');
+    expect(primary.val).toBe('#4e8a96');
   });
 
   it('has light theme configured with warm cream background', () => {
@@ -17,7 +17,7 @@ describe('tamagui.config', () => {
   it('has dark theme configured with warm dark background', () => {
     const darkTheme = tamaguiConfig.themes.dark;
     expect(darkTheme).toBeDefined();
-    // Background from design-dark.html: #1a1614
-    expect(darkTheme.background.val).toBe('#1a1614');
+    // Dark background from the warm-blend design tokens (introduced in #80)
+    expect(darkTheme.background.val).toBe('#12100e');
   });
 });
