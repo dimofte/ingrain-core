@@ -4,7 +4,7 @@ import path from 'path';
 describe('PWA service worker and offline support', () => {
   const swPath = path.join(process.cwd(), 'public', 'sw.js');
   const offlinePath = path.join(process.cwd(), 'public', 'offline.html');
-  const layoutPath = path.join(process.cwd(), 'app', '_layout.tsx');
+  const layoutPath = path.join(process.cwd(), 'src', 'app', '_layout.tsx');
 
   it('creates a service worker with offline fallback caching', () => {
     expect(fs.existsSync(swPath)).toBe(true);

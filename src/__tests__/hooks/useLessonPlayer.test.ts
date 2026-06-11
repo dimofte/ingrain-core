@@ -9,7 +9,7 @@
  */
 
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-import { useLessonPlayer } from '../../components/domain/lesson/useLessonPlayer';
+import { useLessonPlayer } from '@/components/domain/lesson/useLessonPlayer';
 
 // Mock dependencies
 jest.mock('expo-router', () => ({

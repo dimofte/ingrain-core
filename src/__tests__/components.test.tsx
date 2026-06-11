@@ -1,8 +1,8 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { TamaguiProvider } from 'tamagui';
-import tamaguiConfig from '../tamagui.config';
-import { Button, Card, Input, LoadingSkeleton, Spinner, EmptyState } from '../components/ui';
+import tamaguiConfig from '../../tamagui.config';
+import { Button, Card, Input, LoadingSkeleton, Spinner, EmptyState } from '@/components/ui';
 
 // Mock TamaguiProvider to avoid complex context issues in tests if needed,
 // but using real one is better for integration.

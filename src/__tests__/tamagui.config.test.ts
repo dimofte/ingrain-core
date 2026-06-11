@@ -1,4 +1,4 @@
-import tamaguiConfig from '../tamagui.config';
+import tamaguiConfig from '../../tamagui.config';
 
 describe('tamagui.config', () => {
   it('has correct primary color token (warm blend teal)', () => {

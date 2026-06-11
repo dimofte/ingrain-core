@@ -3,7 +3,7 @@ import path from 'path';
 
 describe('PWA build configuration', () => {
   const packageJsonPath = path.join(process.cwd(), 'package.json');
-  const injectScriptPath = path.join(process.cwd(), 'scripts', 'inject-pwa-tags.js');
+  const injectScriptPath = path.join(process.cwd(), 'src', 'scripts', 'inject-pwa-tags.js');
 
   it('includes build:web script in package.json', () => {
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));

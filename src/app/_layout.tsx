@@ -17,10 +17,10 @@ import {
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
 
-import tamaguiConfig from '../tamagui.config';
-import { AppQueryProvider } from '../lib/queryClient';
-import { useAuthStore } from '../stores/useAuthStore';
-import { useSettingsStore } from '../stores/useSettingsStore';
+import tamaguiConfig from '../../tamagui.config';
+import { AppQueryProvider } from '@/lib/queryClient';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
 import { Spinner } from '@/components/ui';
 import { useSupabaseAuthSync } from '@/hooks/useSupabaseAuthSync';
 import '@/lib/i18n'; // Initialize i18n at startup

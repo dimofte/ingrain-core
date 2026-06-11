@@ -1,4 +1,4 @@
-import { queryKeys } from '../../lib/queryKeys';
+import { queryKeys } from '@/lib/queryKeys';
 
 describe('queryKeys factory', () => {
   it('generates consistent keys for lessons', () => {
