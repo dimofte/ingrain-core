@@ -44,4 +44,4 @@ For these, create manual migration files.
 
 ## Documentation
 
-Full details: `docs/project-context.md` → Database Schema Management
+Full details: `docs/core/project-context.md` → Database Schema Management

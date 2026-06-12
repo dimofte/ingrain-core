@@ -38,4 +38,4 @@ Any changes there require MANUAL migration creation.
 
 ## Full Documentation
 
-See `docs/project-context.md` → Database Schema Management
+See `docs/core/project-context.md` → Database Schema Management

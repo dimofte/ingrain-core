@@ -5,7 +5,7 @@
 
 project_name: eql-ui
 user_skill_level: expert
-sprint_artifacts: '{project-root}/docs/sprint-artifacts'
+sprint_artifacts: '{project-root}/docs/archive/sprint-artifacts'
 tea_use_mcp_enhancements: true
 tea_use_playwright_utils: false
 

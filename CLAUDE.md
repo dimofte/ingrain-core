@@ -3,10 +3,17 @@
 Read constitution.md and project-context.md before each code-related task (development, implementation plans, code review etc)!
 
 1. **`.specify/memory/constitution.md`** - 5 core non-negotiable principles
-2. **`docs/project-context.md`** - Critical implementation rules, patterns, anti-patterns
-3. **`docs/architecture.md`** - Tech stack, project structure, architectural decisions
-4. **`docs/epics.md`** — Broad initial requirements, organized in epics and stories (may be overidden by per-feature specs)
+2. **`docs/core/project-context.md`** - Critical implementation rules, patterns, anti-patterns
+3. **`docs/core/architecture.md`** - Tech stack, project structure, architectural decisions
+4. **`docs/core/epics.md`** — Broad initial requirements, organized in epics and stories (may be overidden by per-feature specs)
 5. **`docs/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
+
+
+### Docs index (keep it current)
+
+**`docs/INDEX.md`** maps the whole `docs/` folder; **`docs/specs/INDEX.md`** indexes the feature specs & plans. Start there to find a document.
+
+**MANDATORY:** whenever you change the structure of `docs/` (add, move, rename, or remove a file or subfolder), update the affected `INDEX.md` in the **same** change. Structural edits under `docs/specs/` must be reflected in `docs/specs/INDEX.md`; anything else in `docs/INDEX.md`.
 
 
 ### Documentation Priority

@@ -89,8 +89,8 @@ If the review requires knowing an external library API/behavior:
 Before reviewing implementation, load and follow:
 
 1. `./.specify/memory/constitution.md`
-2. `docs/project-context.md`
-3. `docs/architecture.md`
+2. `docs/core/project-context.md`
+3. `docs/core/architecture.md`
 4. Feature specs (the ones you’re reviewing): `spec.md`, `tasks.md`, and other relevant files in the same spec directory.
 
 ## Execution steps (do these in order)

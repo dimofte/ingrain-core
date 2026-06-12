@@ -2,7 +2,7 @@
 
 This document captures architectural decisions and rationale.
 
-Implementation rules, patterns, conventions, and anti-patterns live in `docs/project-context.md` and are intentionally not duplicated here.
+Implementation rules, patterns, conventions, and anti-patterns live in `project-context.md` (same folder) and are intentionally not duplicated here.
 
 ## Core Architectural Decisions
 ### Decision Priority Analysis
@@ -85,7 +85,7 @@ Implementation rules, patterns, conventions, and anti-patterns live in `docs/pro
 
 ## Implementation Rules (Source of Truth)
 
-For day-to-day implementation rules (naming, query keys, loading states, testing conventions, file placement, anti-patterns), follow `docs/project-context.md`. This architecture document intentionally avoids repeating that content.
+For day-to-day implementation rules (naming, query keys, loading states, testing conventions, file placement, anti-patterns), follow `project-context.md` (same folder). This architecture document intentionally avoids repeating that content.
 
 Concrete configs live in the repo:
 - `e2e/playwright.config.ts`
@@ -96,7 +96,7 @@ Concrete configs live in the repo:
 
 ## Project Structure & Boundaries
 
-The repository is the canonical directory structure. For file placement and naming conventions, follow `docs/project-context.md`.
+The repository is the canonical directory structure. For file placement and naming conventions, follow `project-context.md` (same folder).
 
 ### Architectural Boundaries
 **API Boundaries:**

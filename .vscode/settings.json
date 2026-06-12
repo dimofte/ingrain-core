@@ -1,5 +1,8 @@
 {
     "github-actions.workflows.pinned.workflows": [
         ".github/workflows/e2e-chromium.yml"
-    ]
+    ],
+    "files.exclude": {
+        ".[!cv]*": true // hack to hide all dotfiles except .vscode and .claude
+    }
 }
