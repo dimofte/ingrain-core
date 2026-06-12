@@ -1,37 +1,58 @@
 # Content Structure
 
-The content is composed of courses, like NVC, active listening etc. Each course contains sections and each section contains lessons. 
-The lessons are atomic in the sense that they must be done in one sitting. 
-Each lesson is composed of multiple screens, in sequence, like in Duolingo. 
-A screen contains either an exercise or some information (1-3 paragraphs).
+Content is organized as **courses → sections → topics → lessons**. The only active course is
+**couple communication**, delivered as 3 sub-courses (Couple Foundations, Conflict Toolkit, Going
+Deeper) totaling 120 topics across 21 sections, ~17 weeks at one topic/day.
+
+A lesson is atomic — done in one sitting — and is a sequence of **screens**, like Duolingo. A screen
+holds either an exercise or a short piece of information (1–3 paragraphs).
+
+The content source of truth is published Markdown in the content repo. The app reads that Markdown
+and converts it to screens; there is no per-lesson JSON.
 
 ## Lesson types
 
-Lessons are split into 2 main cathegories: theory (new info) and practice (only exercises). 
+Each topic has one **theory** lesson followed by one or more **practice** lessons.
 
 ### Theory
-These lessons contain new information, but they also contain multiple choice quizzes, for two reasons:
-1. to help info retaining (2-3 questions per lesson)
-2. or bring focus to the next point (leading questions, like "can you guess why X happens", followed by explanations)
+New information, interleaved with a few MCQs (2–3 per lesson) that either reinforce retention or act
+as leading questions ("can you guess why X happens?") that set up the next point.
 
-### Practice
-Contain various types of exercises (see next section). 
-A few are theory-focused to improve memorization. 
-Most exercises help with creating patterns of thinking (e.g. "identify possible feelings behind the next statement...")
-Some exercises are in series, building up to a micro-scenario.
+### Practice (exercise-only)
+No new info — reinforcement and spaced-repetition retrieval. Three kinds, scheduled per-section by
+learning-science principles (spaced repetition, interleaving, retrieval, desirable difficulty):
 
-## Exercise types (UI perspective)
+- **anchor** — first practice after a topic's theory; cements the just-taught concept.
+- **review** — spaced repetition over the last ~3–5 topics (recency-weighted).
+- **recap** — deeper pass over ~10–12 older topics (excluding the last 3) to fight forgetting.
 
-### Base classes
+A review/recap is filed at the topic position where it's scheduled. Lessons are numbered per topic
+from `02` (`01` is theory): e.g. `02-anchor`, `03-review`, `04-recap`.
 
-- Multiple choice, multiple answers (“multi-select”).   
-  - Should support both long and short answers. They should maybe look like buttons, separate lines for long answers, same line for short ones.  
-- Multiple choice, single answer (“select”). Should support both long and short answers  
-- Ordering (phrases, fragments, words)  
-- 2-column matching
+## Exercise types
 
-### Variations (not scope of the MVP)
+The screen types currently authored:
 
-- Timed exercises (same as above, but add a time bar)  
-- 2 choices, single answer (2 bigger cards). Can be useful for a quick series, like micro-scenarios  
-- Multi-select bingo style: a matrix where the user can pick answers (e.g. red-flag list, possible needs, feelings expressed)
+- **`mcq-single`** — multiple choice, single answer. Flavors: `scenario`, `recall`,
+  `discrimination`, `inference`.
+- **`mcq-multi`** — multiple choice, multiple answers (multi-select).
+- **`matching`** — 2-column pairing (left = concept/label, right = behavioral example).
+- **`ordering`** — arrange steps or sentence fragments in order (app shuffles for display).
+- **`recognition-reflection`** — a couple-specific, **non-scored** self-observation prompt; no right
+  answer.
+
+Each scored screen carries a difficulty **level 1–5**. Practice lessons hold a floor of **L3** (no
+L1/L2): they open with an easy L3 warmup and close with an L4–L5 capstone.
+
+### UI notes / future variations (not MVP)
+- Options should support both short answers (compact, same-line) and long answers (button-like, own
+  line).
+- Timed variants (add a time bar), 2-card single-answer for quick series/micro-scenarios, and
+  bingo-style multi-select matrices are possible later but out of current scope.
+- Some practice exercises run in series, building toward a micro-scenario.
+
+## Emotional-safety constraints (relevant to UI/UX)
+Destructive patterns (contempt, shame, stonewalling) use third-person scenarios with fictional
+characters — the learner is never asked to score their own behavior. Wrong answers reveal a
+misconception, never a moral failing. `recognition-reflection` items are explicitly unscored and
+should not present pass/fail feedback.
