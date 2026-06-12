@@ -9,6 +9,15 @@ Read constitution.md and project-context.md before each code-related task (devel
 5. **`docs/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
 
 
+### Agent skills
+
+Project-owned agent skills live in `skills/` (symlinked into `.claude/skills/` for discovery).
+- `skills/content-seeding/` — regenerates `supabase/seeds/content/` from the sibling
+  content repo's published lessons + screens JSON (repo path configurable via
+  `CONTENT_REPO_PATH` in `.env.local`). Fully deterministic; the md→JSON conversion
+  lives in the content repo (`instructions/publish/`).
+
+
 ### Docs index (keep it current)
 
 **`docs/INDEX.md`** maps the whole `docs/` folder; **`docs/specs/INDEX.md`** indexes the feature specs & plans. Start there to find a document.
