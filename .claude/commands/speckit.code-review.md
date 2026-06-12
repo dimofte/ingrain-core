@@ -84,7 +84,7 @@ Avoid line ranges; cite multiple single-line anchors instead.
    - For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
 
 2. **Respect explicit overrides (only if user asked)**:
-   - If `$ARGUMENTS` explicitly provides a different feature directory (e.g. `specs/foo/`) or explicit spec/story file path:
+   - If `$ARGUMENTS` explicitly provides a different feature directory (e.g. `docs/specs/foo/`) or explicit spec/story file path:
      - Use that as the requirements source.
      - Derive FEATURE_DIR as the directory containing that spec/story (for output defaulting).
    - Otherwise, use the autodetected FEATURE_DIR from step 1.
