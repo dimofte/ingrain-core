@@ -50,3 +50,92 @@ export function sqlQuote(value) {
 export function sha256(text) {
   return createHash('sha256').update(text, 'utf8').digest('hex')
 }
+
+// --- content tree -----------------------------------------------------------
+
+const LESSON_FILE_RE = /^(\d{2})-(theory|anchor|review|recap)\.publish\.md$/
+const NUMBERED_DIR_RE = /^(\d{2})-/
+
+function numberedSubdirsWithInfo(parent) {
+  return readdirSync(parent)
+    .filter((d) => NUMBERED_DIR_RE.test(d))
+    .sort()
+    .map((d) => path.join(parent, d))
+    .filter((p) => statSync(p).isDirectory() && existsSync(path.join(p, 'info.yaml')))
+}
+
+// Returns [{id, name, format_version, sections:[{id, order, name, topics:[{id, order,
+// name, teaser, lessons:[{id, order, kind, path, screensPath}]}]}]}].
+// `path`/`screensPath` are relative to the content repo root (POSIX separators).
+// screensPath is the conversion artifact at <topic>/json/<NN>-<kind>.screens.json,
+// or null when it does not exist yet.
+export function scanTree(contentRepo) {
+  const rel = (abs) => path.relative(contentRepo, abs).split(path.sep).join('/')
+  const draft = path.join(contentRepo, 'draft')
+  const courses = []
+  for (const cdir of readdirSync(draft).filter((d) => /^\d{2}$/.test(d)).sort()) {
+    const cpath = path.join(draft, cdir)
+    if (!statSync(cpath).isDirectory()) continue
+    const cinfo = parseInfoYaml(readFileSync(path.join(cpath, 'info.yaml'), 'utf8'))
+    const course = { id: cdir, name: cinfo.name, format_version: cinfo.format_version, sections: [] }
+    for (const spath of numberedSubdirsWithInfo(cpath)) {
+      const sNum = path.basename(spath).slice(0, 2)
+      const sinfo = parseInfoYaml(readFileSync(path.join(spath, 'info.yaml'), 'utf8'))
+      const section = { id: `${cdir}-${sNum}`, order: Number(sNum), name: sinfo.name, topics: [] }
+      for (const tpath of numberedSubdirsWithInfo(spath)) {
+        const tNum = path.basename(tpath).slice(0, 2)
+        const tinfo = parseInfoYaml(readFileSync(path.join(tpath, 'info.yaml'), 'utf8'))
+        const topic = {
+          id: `${section.id}-${tNum}`,
+          order: Number(tNum),
+          name: tinfo.name,
+          teaser: tinfo.teaser ?? '',
+          lessons: [],
+        }
+        for (const f of readdirSync(tpath).sort()) {
+          const m = f.match(LESSON_FILE_RE)
+          if (!m) continue
+          // Conversion artifacts live in a `json/` subdir of the topic, not beside the source.
+          const screensAbs = path.join(tpath, 'json', f.replace(/\.publish\.md$/, '.screens.json'))
+          topic.lessons.push({
+            id: `${topic.id}-${m[1]}`,
+            order: Number(m[1]),
+            kind: m[2],
+            path: rel(path.join(tpath, f)),
+            screensPath: existsSync(screensAbs) ? rel(screensAbs) : null,
+          })
+        }
+        section.topics.push(topic)
+      }
+      course.sections.push(section)
+    }
+    courses.push(course)
+  }
+  return courses
+}
+
+// --- content repo location ---------------------------------------------------
+// Precedence: explicit arg > $CONTENT_REPO_PATH > CONTENT_REPO_PATH in .env.local > ../content
+export function resolveContentRepo(explicit) {
+  const fromEnvLocal = () => {
+    const envFile = path.join(REPO_ROOT, '.env.local')
+    if (!existsSync(envFile)) return undefined
+    const raw = readFileSync(envFile, 'utf8').match(/^CONTENT_REPO_PATH=(.+)$/m)?.[1]?.trim()
+    // .env.local is shell-sourced elsewhere, so values may be quoted
+    return raw?.replace(/^["']|["']$/g, '')
+  }
+  const p = explicit ?? process.env.CONTENT_REPO_PATH ?? fromEnvLocal() ?? '../content'
+  const abs = path.resolve(REPO_ROOT, p)
+  if (!existsSync(path.join(abs, 'draft'))) {
+    throw new Error(
+      `Content repo not found at ${abs} (no draft/ directory). ` +
+        `Set CONTENT_REPO_PATH in .env.local or pass --content-repo=<path>.`
+    )
+  }
+  return abs
+}
+
+export function cliFlag(name) {
+  const pref = `--${name}=`
+  return process.argv.find((a) => a.startsWith(pref))?.slice(pref.length)
+}

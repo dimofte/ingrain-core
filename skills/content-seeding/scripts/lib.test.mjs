@@ -39,3 +39,39 @@ test('sha256 hashes text', () => {
 test('CONTENT_NAMESPACE is a frozen valid uuid', () => {
   assert.match(CONTENT_NAMESPACE, /^[0-9a-f-]{36}$/)
 })
+
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { scanTree, resolveContentRepo } from './lib.mjs'
+
+const FIXTURE_REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/content')
+
+test('scanTree walks the draft tree, publish-only, noise-free, with screensPath', () => {
+  const courses = scanTree(FIXTURE_REPO)
+  assert.equal(courses.length, 1)
+  const c = courses[0]
+  assert.deepEqual(
+    { id: c.id, name: c.name, format_version: c.format_version },
+    { id: '01', name: 'Test Course', format_version: 1 }
+  )
+  const s = c.sections[0]
+  assert.deepEqual({ id: s.id, name: s.name, order: s.order }, { id: '01-02', name: 'Staying Calm', order: 2 })
+  const t = s.topics[0]
+  assert.deepEqual(
+    { id: t.id, name: t.name, teaser: t.teaser, order: t.order },
+    { id: '01-02-01', name: 'Noticing Early', teaser: 'Spot it before it spikes', order: 1 }
+  )
+  // 03-review.md (draft), meta/, bak/ are excluded; only the two .publish.md files count
+  assert.deepEqual(t.lessons.map((l) => [l.id, l.kind, l.order]), [
+    ['01-02-01-01', 'theory', 1],
+    ['01-02-01-02', 'anchor', 2],
+  ])
+  // theory has a json/ conversion artifact; anchor does not
+  assert.equal(t.lessons[0].screensPath, 'draft/01/02-staying-calm/01-noticing/json/01-theory.screens.json')
+  assert.equal(t.lessons[1].screensPath, null)
+})
+
+test('resolveContentRepo prefers explicit arg and validates draft/ exists', () => {
+  assert.equal(resolveContentRepo(FIXTURE_REPO), FIXTURE_REPO)
+  assert.throws(() => resolveContentRepo('/nonexistent/path'), /draft/)
+})
