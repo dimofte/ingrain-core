@@ -106,9 +106,9 @@ So that I have a robust data layer with caching and offline support.
 
 **Given** the project structure exists
 **When** I set up the data layer
-**Then** Supabase client is initialized in `lib/supabase.ts`
-**And** TanStack Query is configured with AsyncStorage persist in `lib/queryClient.ts`
-**And** Query key factory is created in `lib/queryKeys.ts` (REQUIRED pattern)
+**Then** Supabase client is initialized in `src/lib/supabase.ts`
+**And** TanStack Query is configured with AsyncStorage persist in `src/lib/queryClient.ts`
+**And** Query key factory is created in `src/lib/queryKeys.ts` (REQUIRED pattern)
 **And** Environment variables are configured for Supabase credentials
 **And** Database connection is verified with a test query
 **And** Zustand stores are created: `useAuthStore`, `useProgressStore`, `useSettingsStore`

@@ -237,7 +237,9 @@ test.describe('Lesson List with Topics', () => {
       const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
       await expect(topic1Card).toBeVisible();
       await expect(topic1Card).toContainText('Understanding Listening');
-      await expect(topic1Card).toContainText('Learn what separates active listening from simply hearing.');
+      await expect(topic1Card).toContainText(
+        'Learn what separates active listening from simply hearing.'
+      );
       await expect(topic1Card).toContainText('COMPLETED');
       await expect(topic1Card).toHaveAttribute('data-status', 'completed');
 

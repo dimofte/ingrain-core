@@ -34,7 +34,7 @@ You must parse it to infer the following fields. If a field is missing and you c
 ### Required (must be known)
 
 - **Target requirements source**
-  - Prefer a feature spec directory like `specs/<feature>/` containing `spec.md` and `tasks.md`.
+  - Prefer a feature spec directory like `docs/specs/<feature>/` containing `spec.md` and `tasks.md`.
   - OR a story doc file (e.g. a sprint artifact/story markdown) that lists Acceptance Criteria / tasks.
 
 ### Optional (defaults allowed)
@@ -50,8 +50,8 @@ You must parse it to infer the following fields. If a field is missing and you c
 
 ### Defaulting rules
 
-If `$ARGUMENTS` identifies a feature spec dir `specs/<feature>/` but does not provide an output path:
-- Default output to: `specs/<feature>/code-review-gp.md`
+If `$ARGUMENTS` identifies a feature spec dir `docs/specs/<feature>/` but does not provide an output path:
+- Default output to: `docs/specs/<feature>/code-review-gp.md`
 
 ## Non‑negotiable review rules
 
@@ -167,7 +167,7 @@ Before finishing:
 
 ## Examples of acceptable `$ARGUMENTS`
 
-- `Review Story 3.10 Adaptive Exercise Repetition Queue as described in specs/adaptive-repetition-queue/spec.md and tasks.md; review last commit; output to specs/adaptive-repetition-queue/code-review-gp.md`
-- `Review commit 446c1b8 for adaptive repetition queue (specs/adaptive-repetition-queue/); write report to specs/adaptive-repetition-queue/code-review-gp.md`
-- `Review range main..HEAD for feature specs/my-feature; output docs/reviews/my-feature.md`
+- `Review Story 3.10 Adaptive Exercise Repetition Queue as described in docs/specs/adaptive-repetition-queue/spec.md and tasks.md; review last commit; output to docs/specs/adaptive-repetition-queue/code-review-gp.md`
+- `Review commit 446c1b8 for adaptive repetition queue (docs/specs/adaptive-repetition-queue/); write report to docs/specs/adaptive-repetition-queue/code-review-gp.md`
+- `Review range main..HEAD for feature docs/specs/my-feature; output docs/reviews/my-feature.md`
 

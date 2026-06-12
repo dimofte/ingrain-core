@@ -163,19 +163,105 @@ test.describe('Mistake Repetition - Same-Lesson Retry (US1)', () => {
  */
 async function mockLongLessonApis(page: Page, lessonId: string) {
   const longScreens = [
-    { id: 'long-screen-1', lesson_id: lessonId, screen_order: 1, screen_type: 'multiple_choice_single', content: { question: 'Question 1?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
-    { id: 'long-screen-2', lesson_id: lessonId, screen_order: 2, screen_type: 'multiple_choice_single', content: { question: 'Question 2?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
-    { id: 'long-screen-3', lesson_id: lessonId, screen_order: 3, screen_type: 'multiple_choice_single', content: { question: 'Question 3?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
-    { id: 'long-screen-4', lesson_id: lessonId, screen_order: 4, screen_type: 'multiple_choice_single', content: { question: 'Question 4?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
-    { id: 'long-screen-5', lesson_id: lessonId, screen_order: 5, screen_type: 'multiple_choice_single', content: { question: 'Question 5?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
-    { id: 'long-screen-6', lesson_id: lessonId, screen_order: 6, screen_type: 'multiple_choice_single', content: { question: 'Question 6?', options: [{ id: 'a', text: 'Correct', isCorrect: true }, { id: 'b', text: 'Wrong', isCorrect: false }], correctFeedback: 'Good!' } },
+    {
+      id: 'long-screen-1',
+      lesson_id: lessonId,
+      screen_order: 1,
+      screen_type: 'multiple_choice_single',
+      content: {
+        question: 'Question 1?',
+        options: [
+          { id: 'a', text: 'Correct', isCorrect: true },
+          { id: 'b', text: 'Wrong', isCorrect: false },
+        ],
+        correctFeedback: 'Good!',
+      },
+    },
+    {
+      id: 'long-screen-2',
+      lesson_id: lessonId,
+      screen_order: 2,
+      screen_type: 'multiple_choice_single',
+      content: {
+        question: 'Question 2?',
+        options: [
+          { id: 'a', text: 'Correct', isCorrect: true },
+          { id: 'b', text: 'Wrong', isCorrect: false },
+        ],
+        correctFeedback: 'Good!',
+      },
+    },
+    {
+      id: 'long-screen-3',
+      lesson_id: lessonId,
+      screen_order: 3,
+      screen_type: 'multiple_choice_single',
+      content: {
+        question: 'Question 3?',
+        options: [
+          { id: 'a', text: 'Correct', isCorrect: true },
+          { id: 'b', text: 'Wrong', isCorrect: false },
+        ],
+        correctFeedback: 'Good!',
+      },
+    },
+    {
+      id: 'long-screen-4',
+      lesson_id: lessonId,
+      screen_order: 4,
+      screen_type: 'multiple_choice_single',
+      content: {
+        question: 'Question 4?',
+        options: [
+          { id: 'a', text: 'Correct', isCorrect: true },
+          { id: 'b', text: 'Wrong', isCorrect: false },
+        ],
+        correctFeedback: 'Good!',
+      },
+    },
+    {
+      id: 'long-screen-5',
+      lesson_id: lessonId,
+      screen_order: 5,
+      screen_type: 'multiple_choice_single',
+      content: {
+        question: 'Question 5?',
+        options: [
+          { id: 'a', text: 'Correct', isCorrect: true },
+          { id: 'b', text: 'Wrong', isCorrect: false },
+        ],
+        correctFeedback: 'Good!',
+      },
+    },
+    {
+      id: 'long-screen-6',
+      lesson_id: lessonId,
+      screen_order: 6,
+      screen_type: 'multiple_choice_single',
+      content: {
+        question: 'Question 6?',
+        options: [
+          { id: 'a', text: 'Correct', isCorrect: true },
+          { id: 'b', text: 'Wrong', isCorrect: false },
+        ],
+        correctFeedback: 'Good!',
+      },
+    },
   ];
 
   await page.route('**/rest/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ id: lessonId, section_id: SECTION_ID, name: 'Long Lesson', description: 'A lesson with 6 screens', lesson_order: 1 }]),
+      body: JSON.stringify([
+        {
+          id: lessonId,
+          section_id: SECTION_ID,
+          name: 'Long Lesson',
+          description: 'A lesson with 6 screens',
+          lesson_order: 1,
+        },
+      ]),
     });
   });
 
@@ -191,7 +277,9 @@ async function mockLongLessonApis(page: Page, lessonId: string) {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: '00000000-0000-0000-0000-000000000101' }]),
+      body: JSON.stringify([
+        { id: SECTION_ID, section_order: 1, course_id: '00000000-0000-0000-0000-000000000101' },
+      ]),
     });
   });
 

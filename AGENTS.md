@@ -4,7 +4,7 @@
 2. **`docs/project-context.md`** - Critical implementation rules, patterns, anti-patterns
 3. **`docs/architecture.md`** - Tech stack, project structure, architectural decisions
 4. **`docs/epics.md`** — Broad initial requirements, organized in epics and stories (may be overidden by per-feature specs)
-5. **`/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
+5. **`docs/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
 
 
 ## Documentation Priority

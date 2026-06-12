@@ -58,9 +58,9 @@ Implementation rules, patterns, conventions, and anti-patterns live in `docs/pro
 *   **Decision**: Atomic Design (Loose)
 *   **Library**: Tamagui
 *   **Pattern**:
-    *   `components/ui`: Primitive Tamagui components (Button, Card).
-    *   `components/domain`: Feature-specific (LessonCard, StreakBadge).
-    *   `features/`: Grouping complex logic (e.g., `features/lesson-engine`).
+    *   `src/components/ui`: Primitive Tamagui components (Button, Card).
+    *   `src/components/domain`: Feature-specific (LessonCard, StreakBadge).
+    *   `src/features/`: Grouping complex logic (e.g., `src/features/lesson-engine`).
 ### Infrastructure & Deployment
 **Hosting**
 *   **Web**: Vercel (Zero-config for Expo Web).
@@ -107,9 +107,9 @@ The repository is the canonical directory structure. For file placement and nami
 | Progress Updates | Supabase Client (PostgREST) | RLS on `user_id` |
 | Streak Calculation | Edge Function `calculate-streak` | JWT verified |
 **Component Boundaries:**
-*   `/components/ui/` → Knows **nothing** about business logic. Pure UI.
-*   `/components/domain/` → Receives data via props. No direct API calls.
-*   `/features/*/` → Orchestrates hooks + domain components. May call React Query.
+*   `src/components/ui/` → Knows **nothing** about business logic. Pure UI.
+*   `src/components/domain/` → Receives data via props. No direct API calls.
+*   `src/features/*/` → Orchestrates hooks + domain components. May call React Query.
 **Data Boundaries:**
 *   **Supabase DB**: Source of truth for users, courses, lessons, progress.
 *   **React Query Cache**: Client-side cache for lesson content (stale for 24h).
@@ -118,11 +118,11 @@ The repository is the canonical directory structure. For file placement and nami
 ### Requirements to Structure Mapping
 | Epic | Primary Directories |
 |------|---------------------|
-| **Epic 1: Foundation** | `/lib/*`, `/stores/*`, `supabase/migrations/`, `.github/workflows/` |
-| **Epic 2: Auth & Onboarding** | `/app/(auth)/*`, `/stores/useAuthStore.ts`, `/hooks/useAuth.ts` |
-| **Epic 3: Lesson Engine** | `/features/lesson-engine/*`, `/app/(tabs)/lesson/*`, `/components/domain/ExerciseFeedback.tsx` |
-| **Epic 4: Progress & Engagement** | `/stores/useProgressStore.ts`, `/components/domain/StreakBadge.tsx`, `/supabase/functions/calculate-streak/` |
-| **Epic 5: Practice & Homework** | `/features/practice-tracker/*`, `/app/(tabs)/practice.tsx` |
+| **Epic 1: Foundation** | `src/lib/*`, `src/stores/*`, `supabase/migrations/`, `.github/workflows/` |
+| **Epic 2: Auth & Onboarding** | `src/app/(auth)/*`, `src/stores/useAuthStore.ts`, `src/hooks/useAuth.ts` |
+| **Epic 3: Lesson Engine** | `src/features/lesson-engine/*`, `src/app/(tabs)/lesson/*`, `src/components/domain/ExerciseFeedback.tsx` |
+| **Epic 4: Progress & Engagement** | `src/stores/useProgressStore.ts`, `src/components/domain/StreakBadge.tsx`, `/supabase/functions/calculate-streak/` |
+| **Epic 5: Practice & Homework** | `src/features/practice-tracker/*`, `src/app/(tabs)/practice.tsx` |
 ### Integration Points
 **Internal Communication:**
 *   **Lesson Engine → Progress Store**: When user completes a screen, `useProgressStore.markScreenComplete(screenId)` is called.

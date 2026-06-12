@@ -2,7 +2,7 @@ import { FullConfig } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 import * as path from 'path';
-import { SETTINGS_STORAGE_KEY, SUPABASE_AUTH_STORAGE_KEY } from '../lib/storageKeys';
+import { SETTINGS_STORAGE_KEY, SUPABASE_AUTH_STORAGE_KEY } from '../src/lib/storageKeys';
 import * as dotenv from 'dotenv';
 
 /**

@@ -6,7 +6,7 @@ Read constitution.md and project-context.md before each code-related task (devel
 2. **`docs/project-context.md`** - Critical implementation rules, patterns, anti-patterns
 3. **`docs/architecture.md`** - Tech stack, project structure, architectural decisions
 4. **`docs/epics.md`** — Broad initial requirements, organized in epics and stories (may be overidden by per-feature specs)
-5. **`/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
+5. **`docs/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
 
 
 ### Documentation Priority
@@ -14,6 +14,12 @@ Read constitution.md and project-context.md before each code-related task (devel
 ```
 Constitution → Project Context → Architecture → Feature Specs → Epics
 ```
+
+### Specs & plans location
+
+All specs and plans live under `docs/specs/`:
+- Speckit feature specs: `docs/specs/{###-feature}/` (spec.md, plan.md, tasks.md, …)
+- Superpowers plans: **save to `docs/specs/plans/YYYY-MM-DD-<feature-name>.md`** (overrides the superpowers skill default of `docs/superpowers/plans/`).
 
 
 ## Local testing via browser

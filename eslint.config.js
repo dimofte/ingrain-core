@@ -1,7 +1,6 @@
 /* eslint-env node */
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
-const importPlugin = require('eslint-plugin-import');
 
 module.exports = defineConfig([
   expoConfig,
@@ -9,9 +8,8 @@ module.exports = defineConfig([
     ignores: ['build/*', 'coverage/*', 'dist/*', 'node_modules/*', '*.min.js'],
   },
   {
-    plugins: {
-      import: importPlugin,
-    },
+    // The `import` plugin is already registered by eslint-config-expo/flat;
+    // re-registering it errors on ESLint 9.39+ ("Cannot redefine plugin").
     rules: {
       'react/display-name': 'off',
       'import/no-unresolved': 'off', // TypeScript handles this
