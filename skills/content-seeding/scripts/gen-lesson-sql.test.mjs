@@ -94,3 +94,28 @@ test('matching: pairs need unique ids and both texts', () => {
   }
   assert.ok(validateLessonFile({ _meta: meta, screens: [match] }).some((e) => /unique/.test(e)))
 })
+
+import { lessonSql } from './gen-lesson-sql.mjs'
+import { uuidv5 } from './lib.mjs'
+
+test('lessonSql emits shift + upsert + prune inside one transaction', () => {
+  const sql = lessonSql(valid)
+  const lessonUuid = uuidv5('01-02-01-01')
+  const screen1 = uuidv5('01-02-01-01/screen-01')
+  assert.ok(sql.includes('BEGIN;') && sql.trimEnd().endsWith('COMMIT;'))
+  assert.ok(sql.includes(`SET screen_order = screen_order + 1000 WHERE lesson_id = '${lessonUuid}'`))
+  assert.ok(sql.includes(`'${screen1}'`))
+  assert.ok(sql.includes('ON CONFLICT (id) DO UPDATE'))
+  assert.ok(sql.includes(`DELETE FROM public.screens WHERE lesson_id = '${lessonUuid}' AND id NOT IN`))
+  assert.ok(sql.includes('::jsonb'))
+})
+
+test('lessonSql escapes apostrophes inside content', () => {
+  const doc = structuredClone(valid)
+  doc.screens[0].content.paragraphs = ["you'll see"]
+  assert.ok(lessonSql(doc).includes("you''ll see"))
+})
+
+test('lessonSql throws on invalid input', () => {
+  assert.throws(() => lessonSql({ _meta: meta, screens: [] }), /invalid/i)
+})
