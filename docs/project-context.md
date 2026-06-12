@@ -139,11 +139,11 @@ return new Response(JSON.stringify({ data: null, error: { code: 'NOT_FOUND', mes
 ### 7. Component Placement
 | Type | Location | Can Import From |
 |------|----------|-----------------|
-| Primitive UI | `src/ui/components/ui/` | Tamagui only |
-| Feature-specific | `src/ui/components/domain/` | `src/ui/components/ui/`, hooks |
-| Complex features | `src/ui/features/{name}/` | Everything |
-| Data fetching | `src/ui/hooks/` | `src/lib/`, `src/ui/stores/` |
-| State | `src/ui/stores/` | Nothing (pure stores) |
+| Primitive UI | `src/components/ui/` | Tamagui only |
+| Feature-specific | `src/components/domain/` | `src/components/ui/`, hooks |
+| Complex features | `src/features/{name}/` | Everything |
+| Data fetching | `src/hooks/` | `src/lib/`, `src/stores/` |
+| State | `src/stores/` | Nothing (pure stores) |
 ### 8. Database Naming
 ```sql
 -- ✅ CORRECT

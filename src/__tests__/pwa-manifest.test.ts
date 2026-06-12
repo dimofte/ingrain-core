@@ -47,6 +47,6 @@ describe('PWA manifest', () => {
     expect(webConfig.backgroundColor).toBe('#151515');
     expect(webConfig.name).toBe('eql: Behavioral Learning');
     expect(webConfig.shortName).toBe('eql');
-    expect(webConfig.favicon).toBe('./src/ui/assets/favicon.png');
+    expect(webConfig.favicon).toBe('./src/assets/favicon.png');
   });
 });
