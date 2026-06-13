@@ -24,6 +24,8 @@ Project-owned agent skills live in `skills/` (symlinked into `.claude/skills/` f
 
 **MANDATORY:** whenever you change the structure of `docs/` (add, move, rename, or remove a file or subfolder), update the affected `INDEX.md` in the **same** change. Structural edits under `docs/specs/` must be reflected in `docs/specs/INDEX.md`; anything else in `docs/INDEX.md`.
 
+**Exception for implementation plans:** a plan under `docs/specs/plans/` is added to `docs/specs/INDEX.md` when it is **implemented**, not when the plan file is first written. See [`docs/specs/CLAUDE.md`](docs/specs/CLAUDE.md) for the full spec & plan conventions.
+
 
 ### Documentation Priority
 

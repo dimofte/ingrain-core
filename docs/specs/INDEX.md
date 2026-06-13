@@ -4,24 +4,19 @@ Feature specifications (organized by epic/feature) and implementation plans for 
 
 Specs are usually (not always) based on user stories from [`../core/epics.md`](../core/epics.md), which are tracked as GitHub issues. Even if implementation details in `epics.md` drift out of sync, the story structure remains authoritative for issue tracking.
 
-> **Maintenance:** Keep this index current. When you add, move, rename, or remove a spec or plan under `docs/specs/`, update this file in the same change.
+> **Maintenance:** Keep this index current. When you add, move, rename, or remove a spec under `docs/specs/`, update this file in the same change. Plans are listed **once implemented** (not at creation). See [`CLAUDE.md`](CLAUDE.md) for the full spec & plan conventions.
 
 ---
 
-## Active specs
-
-| Spec | Status | Summary |
-|------|--------|---------|
-| [content-seeding/](content-seeding/) | 🟡 In progress | Pipeline that converts published lessons from the sibling content repo (`eql/content`) into committed Supabase seed files (hierarchy rows + screen JSONB). [content-source-contract.md](content-seeding/content-source-contract.md) defines the source contract: filesystem-as-source-of-truth, `.publish.md` opt-in, content-id → UUIDv5 derivation, change detection / watermarking, and mapping into `courses → sections → topics → lessons → screens`. |
-
 ## Plans (`plans/`)
 
-Superpowers-style implementation plans, named `YYYY-MM-DD-<feature>.md`. Task-by-task with `- [ ]` checkboxes.
+Superpowers-style implementation plans, named `YYYY-MM-DD-<feature>.md`. Task-by-task with `- [ ]` checkboxes. **A plan is listed here once it has been implemented** — not when the plan file is first written.
 
-| Plan | Status | Summary |
-|------|--------|---------|
-| [plans/2026-06-12-content-seeding-pipeline.md](plans/2026-06-12-content-seeding-pipeline.md) | 🟡 In progress | Implements the content-seeding spec as a Claude Code skill. Deterministic dependency-free Node scripts (`skills/content-seeding/`, `node:test`-tested) handle tree scanning, UUIDv5, hierarchy SQL, JSON validation, SQL emission and staleness detection; the single LLM step converts `.publish.md` lesson markdown → per-lesson `*.screens.json` (validated against `src/types/screen-content.ts`). |
-| [plans/2026-06-11-src-reorganization.md](plans/2026-06-11-src-reorganization.md) | ✅ Done | Moved all source from the repo root into `src/` (`src/app`, `src/lib`, `src/types`, `src/ui/{components,hooks,stores,…}`) with no runtime change; `@/*` alias remapped with a fallback array so existing imports resolve unchanged. |
+| Plan | Summary |
+|------|---------|
+| [plans/2026-06-13-seed-noop-lesson-hash-plan.md](plans/2026-06-13-seed-noop-lesson-hash-plan.md) | Make re-applying content seeds to an already-populated DB a true no-op for unchanged lessons. Adds a nullable `lessons.seed_hash`; the generated per-lesson SQL is wrapped in a `DO`-block guard (`seed_hash IS DISTINCT FROM <hash>`) that skips the shift/upsert/prune unless the lesson's screens hash changed — avoiding redundant writes, `updated_at` churn, and FK cascades into `user_exercise_mistakes`. Design: [plans/2026-06-13-seed-noop-lesson-hash-design.md](plans/2026-06-13-seed-noop-lesson-hash-design.md). |
+| [plans/2026-06-12-content-seeding-pipeline.md](plans/2026-06-12-content-seeding-pipeline.md) | Implements the content-seeding spec as a Claude Code skill. Deterministic dependency-free Node scripts (`skills/content-seeding/`, `node:test`-tested) handle tree scanning, UUIDv5, hierarchy SQL, JSON validation, SQL emission and staleness detection; the single LLM step converts `.publish.md` lesson markdown → per-lesson `*.screens.json` (validated against `src/types/screen-content.ts`). |
+| [plans/2026-06-11-src-reorganization.md](plans/2026-06-11-src-reorganization.md) | Moved all source from the repo root into `src/` (`src/app`, `src/lib`, `src/types`, `src/ui/{components,hooks,stores,…}`) with no runtime change; `@/*` alias remapped with a fallback array so existing imports resolve unchanged. |
 
 ## Completed specs (`archive/`)
 
