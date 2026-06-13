@@ -79,7 +79,8 @@ CREATE TABLE public.lessons (
     name TEXT NOT NULL,
     lesson_type TEXT CHECK (lesson_type IN ('theory', 'practice')),
     "order" SMALLINT NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    seed_hash TEXT  -- set by content-seeding; gates no-op re-apply (NULL = never seeded)
 );
 
 ALTER TABLE public.lessons ENABLE ROW LEVEL SECURITY;
