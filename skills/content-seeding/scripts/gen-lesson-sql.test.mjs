@@ -95,7 +95,7 @@ test('matching: pairs need unique ids and both texts', () => {
   assert.ok(validateLessonFile({ _meta: meta, screens: [match] }).some((e) => /unique/.test(e)))
 })
 
-import { lessonSql } from './gen-lesson-sql.mjs'
+import { lessonSql, lessonHash } from './gen-lesson-sql.mjs'
 import { uuidv5 } from './lib.mjs'
 
 test('lessonSql emits shift + upsert + prune inside one transaction', () => {
@@ -118,4 +118,26 @@ test('lessonSql escapes apostrophes inside content', () => {
 
 test('lessonSql throws on invalid input', () => {
   assert.throws(() => lessonSql({ _meta: meta, screens: [] }), /invalid/i)
+})
+
+test('lessonHash is deterministic and changes when content changes', () => {
+  const h1 = lessonHash(valid)
+  assert.match(h1, /^[0-9a-f]{64}$/)
+  assert.equal(h1, lessonHash(structuredClone(valid)))
+  const changed = structuredClone(valid)
+  changed.screens[0].content.paragraphs = ['different']
+  assert.notEqual(lessonHash(changed), h1)
+})
+
+test('lessonSql guards shift/upsert/prune behind a seed_hash check', () => {
+  const sql = lessonSql(valid)
+  const lessonUuid = uuidv5('01-02-01-01')
+  const hash = lessonHash(valid)
+  assert.ok(sql.includes('DO $$'))
+  assert.ok(sql.includes(`IF (SELECT seed_hash FROM public.lessons WHERE id = '${lessonUuid}') IS DISTINCT FROM '${hash}' THEN`))
+  assert.ok(sql.includes(`UPDATE public.lessons SET seed_hash = '${hash}' WHERE id = '${lessonUuid}';`))
+  // existing statements still present, now inside the guard
+  assert.ok(sql.includes(`SET screen_order = screen_order + 1000 WHERE lesson_id = '${lessonUuid}'`))
+  assert.ok(sql.includes('ON CONFLICT (id) DO UPDATE'))
+  assert.ok(sql.includes(`DELETE FROM public.screens WHERE lesson_id = '${lessonUuid}' AND id NOT IN`))
 })
