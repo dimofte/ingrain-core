@@ -14,7 +14,7 @@ BEGIN
   NEW.updated_at = NOW();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- Helper function to increment active_days
 -- Called by triggers when user completes a lesson or practice
@@ -34,7 +34,7 @@ BEGIN
     last_activity_date = p_date
   WHERE user_id = p_user_id;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- ============================================
 -- USER MANAGEMENT FUNCTIONS
@@ -70,7 +70,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
 -- Update last_login_at using server NOW()
 CREATE OR REPLACE FUNCTION public.update_last_login(p_user_id UUID)
@@ -80,7 +80,7 @@ BEGIN
   SET last_login_at = NOW()
   WHERE id = p_user_id;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
 -- Grant execute permission to authenticated users
 GRANT EXECUTE ON FUNCTION public.update_last_login(UUID) TO authenticated;
@@ -152,7 +152,7 @@ BEGIN
 
   RETURN v_next_lesson_id;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- RPC: Complete a lesson with client's local date for accurate active day tracking
 -- Updates both user_lesson_progress (for analytics) and user_course_progress (for UI)
@@ -233,7 +233,7 @@ BEGIN
   -- Record active day using client's local date (only increments if not already counted today)
   PERFORM public.record_user_active_day(p_user_id, p_local_date);
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
 -- Grant execute permission to authenticated users
 GRANT EXECUTE ON FUNCTION public.complete_lesson(UUID, UUID, DATE) TO authenticated;
@@ -265,7 +265,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- Trigger: trg_lesson_completed
 CREATE TRIGGER trg_lesson_completed
@@ -313,7 +313,7 @@ BEGIN
   -- Record active day (only increments if not already counted today)
   PERFORM public.record_user_active_day(p_user_id, p_local_date);
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- Complete a practice session
 CREATE OR REPLACE FUNCTION public.complete_practice_session(
@@ -333,7 +333,7 @@ BEGIN
   INSERT INTO public.user_activities (user_id, activity_type, reference_id, metadata)
   VALUES (p_user_id, 'practice_completed', p_practice_id, '{"action": "session_complete"}'::jsonb);
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- Select (activate) a practice
 CREATE OR REPLACE FUNCTION public.select_practice(
@@ -359,7 +359,7 @@ BEGIN
     today_date = NULL
   WHERE user_id = p_user_id AND practice_id = p_practice_id;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- ============================================
 -- EXERCISE MISTAKE FUNCTIONS
@@ -379,7 +379,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 -- Trigger for INSERT and UPDATE OF selected_answer only
 -- This allows other updates (e.g., is_last_correct for mastery) to skip timestamp/rep_count logic
