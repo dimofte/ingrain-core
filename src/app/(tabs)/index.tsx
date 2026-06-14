@@ -10,12 +10,12 @@ import {
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { useDashboard } from '@/hooks/useDashboard';
-import { ACTIVE_LISTENING_COURSE_ID, ACTIVE_LISTENING_COURSE_TITLE } from '@/constants/courses';
+import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { data, isPending, isError, refetch } = useDashboard(ACTIVE_LISTENING_COURSE_ID);
+  const { data, isPending, isError, refetch } = useDashboard(COURSE_ID);
 
   if (isPending) {
     return (
@@ -93,7 +93,7 @@ export default function DashboardScreen() {
 
           {data.sectionProgress.length > 0 && (
             <CourseProgressBar
-              courseName={ACTIVE_LISTENING_COURSE_TITLE}
+              courseName={COURSE_TITLE}
               progressPercent={data.stats.completionPercentage}
               sections={data.sectionProgress}
               currentSectionProgress={data.currentSectionProgress}

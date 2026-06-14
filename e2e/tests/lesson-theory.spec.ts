@@ -3,30 +3,36 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
-const THEORY_LESSON_ID = '00000000-0000-0000-0000-000000000301';
-const SECTION_ID = '00000000-0000-0000-0000-000000000201';
+// Couple Foundations › Section 1 (What Is Really Going On) › Topic 1 ›
+// "When Nothing Means Something" (theory). 9 screens: info×4, MCQ, info, MCQ, info×2.
+const THEORY_LESSON_ID = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
+const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
+const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
 
 const LESSONS = [
   {
     id: THEORY_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'What Is Active Listening?',
-    description: 'Understand the difference between hearing and active listening.',
+    name: 'When Nothing Means Something',
+    description: 'How small, everyday bids shape connection.',
     lesson_order: 1,
   },
 ];
 
+// Paragraph counts per info screen, in screen order (screens 5 and 7 are MCQs).
+// Screen: 1 info(2) · 2 info(2) · 3 info(3) · 4 info(3) · 5 MCQ · 6 info(4) · 7 MCQ · 8 info(2) · 9 info(1)
+const INFO_PARAGRAPHS_BEFORE_FIRST_MCQ = [2, 2, 3, 3];
+
 /**
- * Helper to set up lesson-related API mocks
+ * Helper to set up lesson-related API mocks. Only the `screens` endpoint is left
+ * un-mocked so it reads the real seeded Couple Foundations content.
  */
 async function mockLessonApis(page: Page) {
   await page.route('**/rest/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([
-        { id: SECTION_ID, section_order: 1, course_id: '00000000-0000-0000-0000-000000000101' },
-      ]),
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
     });
   });
 
@@ -39,6 +45,14 @@ async function mockLessonApis(page: Page) {
   });
 
   await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: '[]',
+    });
+  });
+
+  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -69,6 +83,15 @@ async function completeInfoScreen(page: Page, paragraphCount: number) {
   await page.getByTestId('info-continue-button').click();
 }
 
+/**
+ * Walk the info screens that precede the first MCQ (screen index 4).
+ */
+async function advanceToFirstMcq(page: Page) {
+  for (const count of INFO_PARAGRAPHS_BEFORE_FIRST_MCQ) {
+    await completeInfoScreen(page, count);
+  }
+}
+
 test.describe('Theory Lesson Flow', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasStorageState, 'Missing authenticated storage state');
@@ -84,10 +107,9 @@ test.describe('Theory Lesson Flow', () => {
     // Should show lesson content container
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Should show progress dots (3 screens total for theory lesson per current seed)
-    // Screen 0: info, Screen 1: info, Screen 2: MCQ
+    // Should show progress dots (9 screens total for this theory lesson per seed)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(3);
+    await expect(progressDots).toHaveCount(9);
 
     // Current screen (first) should have primary color dot (pill shape)
     const currentDot = page.getByTestId('progress-dot-0');
@@ -99,10 +121,7 @@ test.describe('Theory Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // First screen is info - should show title
-    await expect(page.getByTestId('info-screen-title')).toBeVisible();
-
-    // First paragraph should be visible
+    // First paragraph should be visible (info screens in this lesson have no title)
     await expect(page.getByTestId('info-paragraph-0')).toBeVisible();
 
     // Tap hint should be visible (more paragraphs to reveal)
@@ -118,13 +137,10 @@ test.describe('Theory Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // First info screen has 3 paragraphs per seed data (paragraphs 0, 1, 2)
-    // First paragraph is auto-revealed, tap to reveal remaining 2
+    // First info screen has 2 paragraphs per seed data (paragraphs 0, 1)
+    // First paragraph is auto-revealed, tap to reveal the remaining one
     await page.getByTestId('info-screen-pressable').click();
     await expect(page.getByTestId('info-paragraph-1')).toHaveCSS('opacity', '1');
-
-    await page.getByTestId('info-screen-pressable').click();
-    await expect(page.getByTestId('info-paragraph-2')).toHaveCSS('opacity', '1');
 
     // Tap hint should disappear when all revealed
     await expect(page.getByTestId('tap-hint')).toHaveCount(0);
@@ -135,8 +151,8 @@ test.describe('Theory Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Complete first info screen (3 paragraphs per seed data)
-    await completeInfoScreen(page, 3);
+    // Complete first info screen (2 paragraphs per seed data)
+    await completeInfoScreen(page, 2);
 
     // Should now be on second screen (progress dot 1 should be current)
     await expect(page.getByTestId('progress-dot-1')).toBeVisible();
@@ -151,12 +167,10 @@ test.describe('Theory Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Navigate through 2 info screens to reach MCQ (screen index 2)
-    // Both have 3 paragraphs per seed data
-    await completeInfoScreen(page, 3); // Screen 0
-    await completeInfoScreen(page, 3); // Screen 1
+    // Navigate through 4 info screens to reach the first MCQ (screen index 4)
+    await advanceToFirstMcq(page);
 
-    // Now on screen 2 - MCQ
+    // Now on the MCQ screen
     await expect(page.getByTestId('mcq-question')).toBeVisible();
     await expect(page.getByTestId('mcq-check-button')).toBeVisible();
     await expect(page.getByTestId('option-a')).toBeVisible();
@@ -167,9 +181,8 @@ test.describe('Theory Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Navigate to MCQ (2 info screens with 3 paragraphs each per seed)
-    await completeInfoScreen(page, 3); // Screen 0
-    await completeInfoScreen(page, 3); // Screen 1
+    // Navigate to the first MCQ (4 info screens)
+    await advanceToFirstMcq(page);
 
     // Answer correctly (option-b is correct per seed data)
     await page.getByTestId('option-b').click();
@@ -179,16 +192,12 @@ test.describe('Theory Lesson Flow', () => {
     await expect(page.getByTestId('mcq-feedback')).toBeVisible();
     await expect(page.getByTestId('feedback-continue-button')).toBeVisible();
 
-    // Verify correct answer feedback contains success message
-    // (Note: current screen dot stays primary until navigating away;
-    // since MCQ is last screen, we verify feedback content instead)
-    await expect(page.getByText(/Great|Correct|Right|Exactly/i)).toBeVisible();
+    // Verify correct-answer feedback content (from seed)
+    await expect(page.getByText(/Bids are tiny/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
-    const firstDot = page.getByTestId('progress-dot-0');
-    const secondDot = page.getByTestId('progress-dot-1');
-    await expect(firstDot).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
-    await expect(secondDot).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-3')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
   });
 
   test('shows red dot for incorrect MCQ answer', async ({ page }) => {
@@ -196,9 +205,8 @@ test.describe('Theory Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Navigate to MCQ (2 info screens with 3 paragraphs each per seed)
-    await completeInfoScreen(page, 3); // Screen 0
-    await completeInfoScreen(page, 3); // Screen 1
+    // Navigate to the first MCQ (4 info screens)
+    await advanceToFirstMcq(page);
 
     // Answer incorrectly (option-a is incorrect per seed data)
     await page.getByTestId('option-a').click();
@@ -207,16 +215,12 @@ test.describe('Theory Lesson Flow', () => {
     // Should show error feedback
     await expect(page.getByTestId('mcq-feedback')).toBeVisible();
 
-    // Verify incorrect answer feedback (contains explanation or correction)
-    // (Note: current screen dot stays primary until navigating away;
-    // since MCQ is last screen, we verify feedback content instead)
-    await expect(page.getByText(/Actually|opposite|incorrect/i)).toBeVisible();
+    // Verify incorrect-answer feedback content (from seed)
+    await expect(page.getByText(/points the other way/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
-    const firstDot = page.getByTestId('progress-dot-0');
-    const secondDot = page.getByTestId('progress-dot-1');
-    await expect(firstDot).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
-    await expect(secondDot).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-3')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
   });
 
   test('shows close button that triggers exit confirmation', async ({ page }) => {

@@ -5,36 +5,36 @@ const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 
 // Sections
-const SECTION_1 = '00000000-0000-0000-0000-000000000201'; // Foundations
-const SECTION_2 = '00000000-0000-0000-0000-000000000202'; // Going Deeper
+const SECTION_1 = '00000000-0000-0000-0000-000000000201'; // What Is Really Going On
+const SECTION_2 = '00000000-0000-0000-0000-000000000202'; // Why You Lose Your Mind in Fights
 
 // Topics
-const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Understanding Listening
-const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // Asking Questions
-const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // Advanced Techniques
+const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Bids for Connection
+const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // The Four Horsemen
+const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // The Negative Cycle
 
 // Lessons
-const LESSON_1 = '00000000-0000-0000-0000-000000000301'; // What Is Active Listening?
-const LESSON_2 = '00000000-0000-0000-0000-000000000302'; // Reflecting Feelings
-const LESSON_3 = '00000000-0000-0000-0000-000000000303'; // Clarifying Questions
-const LESSON_4 = '00000000-0000-0000-0000-000000000304'; // Summarizing What You Heard
-const LESSON_5 = '00000000-0000-0000-0000-000000000305'; // Listening Without Fixing
-const LESSON_6 = '00000000-0000-0000-0000-000000000306'; // Closing the Loop
+const LESSON_1 = '00000000-0000-0000-0000-000000000301'; // When Nothing Means Something
+const LESSON_2 = '00000000-0000-0000-0000-000000000302'; // Turning Toward Bids
+const LESSON_3 = '00000000-0000-0000-0000-000000000303'; // Spotting Criticism
+const LESSON_4 = '00000000-0000-0000-0000-000000000304'; // Naming the Horsemen
+const LESSON_5 = '00000000-0000-0000-0000-000000000305'; // Breaking the Loop
+const LESSON_6 = '00000000-0000-0000-0000-000000000306'; // Seeing the Cycle
 
 // Mock data
 const SECTIONS = [
   {
     id: SECTION_1,
-    name: 'Foundations',
-    description: 'Core skills for attentive, empathic listening.',
+    name: 'What Is Really Going On',
+    description: 'The hidden patterns beneath everyday conflict.',
     section_order: 1,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: SECTION_2,
-    name: 'Going Deeper',
-    description: 'Advanced techniques for meaningful conversations.',
+    name: 'Why You Lose Your Mind in Fights',
+    description: 'What flooding does to you mid-argument.',
     section_order: 2,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -44,24 +44,24 @@ const SECTIONS = [
 const TOPICS = [
   {
     id: TOPIC_1,
-    name: 'Understanding Listening',
-    description: 'Learn what separates active listening from simply hearing.',
+    name: 'Bids for Connection',
+    description: 'How small bids carry connection.',
     order: 1,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_2,
-    name: 'Asking Questions',
-    description: 'Master the art of asking clarifying questions.',
+    name: 'The Four Horsemen',
+    description: 'The four conflict patterns that predict trouble.',
     order: 2,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_3,
-    name: 'Advanced Techniques',
-    description: 'Go deeper with summarizing and staying present.',
+    name: 'The Negative Cycle',
+    description: 'How reach-and-retreat loops take hold.',
     order: 1,
     section_id: SECTION_2,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -71,7 +71,7 @@ const TOPICS = [
 const LESSONS = [
   {
     id: LESSON_1,
-    name: 'What Is Active Listening?',
+    name: 'When Nothing Means Something',
     lesson_type: 'theory',
     order: 1,
     topic_id: TOPIC_1,
@@ -79,7 +79,7 @@ const LESSONS = [
   },
   {
     id: LESSON_2,
-    name: 'Reflecting Feelings',
+    name: 'Turning Toward Bids',
     lesson_type: 'practice',
     order: 2,
     topic_id: TOPIC_1,
@@ -87,7 +87,7 @@ const LESSONS = [
   },
   {
     id: LESSON_3,
-    name: 'Clarifying Questions',
+    name: 'Spotting Criticism',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_2,
@@ -95,7 +95,7 @@ const LESSONS = [
   },
   {
     id: LESSON_4,
-    name: 'Summarizing What You Heard',
+    name: 'Naming the Horsemen',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_2,
@@ -103,7 +103,7 @@ const LESSONS = [
   },
   {
     id: LESSON_5,
-    name: 'Listening Without Fixing',
+    name: 'Breaking the Loop',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_3,
@@ -111,7 +111,7 @@ const LESSONS = [
   },
   {
     id: LESSON_6,
-    name: 'Closing the Loop',
+    name: 'Seeing the Cycle',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_3,
@@ -212,14 +212,14 @@ test.describe('Lesson List with Topics', () => {
       const section1Header = page.getByTestId(`section-header-${SECTION_1}`);
       await expect(section1Header).toBeVisible();
       await expect(section1Header).toContainText('01');
-      await expect(section1Header).toContainText('Foundations');
-      await expect(section1Header).toContainText('Core skills for attentive, empathic listening.');
+      await expect(section1Header).toContainText('What Is Really Going On');
+      await expect(section1Header).toContainText('The hidden patterns beneath everyday conflict.');
 
       // Check section 2 header
       const section2Header = page.getByTestId(`section-header-${SECTION_2}`);
       await expect(section2Header).toBeVisible();
       await expect(section2Header).toContainText('02');
-      await expect(section2Header).toContainText('Going Deeper');
+      await expect(section2Header).toContainText('Why You Lose Your Mind in Fights');
     });
   });
 
@@ -236,9 +236,9 @@ test.describe('Lesson List with Topics', () => {
       // Check completed topic card (Topic 1 - all lessons before current)
       const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
       await expect(topic1Card).toBeVisible();
-      await expect(topic1Card).toContainText('Understanding Listening');
+      await expect(topic1Card).toContainText('Bids for Connection');
       await expect(topic1Card).toContainText(
-        'Learn what separates active listening from simply hearing.'
+        'How small bids carry connection.'
       );
       await expect(topic1Card).toContainText('COMPLETED');
       await expect(topic1Card).toHaveAttribute('data-status', 'completed');
@@ -246,15 +246,15 @@ test.describe('Lesson List with Topics', () => {
       // Check active topic card (Topic 2 - current lesson is in this topic)
       const topic2Card = page.getByTestId(`topic-card-${TOPIC_2}`);
       await expect(topic2Card).toBeVisible();
-      await expect(topic2Card).toContainText('Asking Questions');
-      await expect(topic2Card).toContainText('Master the art of asking clarifying questions.');
+      await expect(topic2Card).toContainText('The Four Horsemen');
+      await expect(topic2Card).toContainText('The four conflict patterns that predict trouble.');
       await expect(topic2Card).toContainText('UP NEXT');
       await expect(topic2Card).toHaveAttribute('data-status', 'active');
 
       // Check locked topic card (Topic 3 - after current topic)
       const topic3Card = page.getByTestId(`topic-card-${TOPIC_3}`);
       await expect(topic3Card).toBeVisible();
-      await expect(topic3Card).toContainText('Advanced Techniques');
+      await expect(topic3Card).toContainText('The Negative Cycle');
       await expect(topic3Card).toContainText('LOCKED');
       await expect(topic3Card).toHaveAttribute('data-status', 'locked');
     });
@@ -332,11 +332,11 @@ test.describe('Lesson List with Topics', () => {
       // Active topic should be expanded
       const lesson3 = page.getByTestId(`lesson-${LESSON_3}`);
       await expect(lesson3).toBeVisible();
-      await expect(lesson3).toContainText('Clarifying Questions');
+      await expect(lesson3).toContainText('Spotting Criticism');
 
       const lesson4 = page.getByTestId(`lesson-${LESSON_4}`);
       await expect(lesson4).toBeVisible();
-      await expect(lesson4).toContainText('Summarizing What You Heard');
+      await expect(lesson4).toContainText('Naming the Horsemen');
     });
 
     test('lesson navigation buttons work correctly', async ({ page }) => {

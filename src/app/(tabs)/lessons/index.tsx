@@ -9,7 +9,7 @@ import {
   calculateCourseProgress,
   calculateCurrentSectionProgress,
 } from '@/hooks/useCourseStructure';
-import { ACTIVE_LISTENING_COURSE_ID, ACTIVE_LISTENING_COURSE_TITLE } from '@/constants/courses';
+import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 import type { SectionStatus } from '@/types';
 
@@ -21,7 +21,7 @@ export default function LessonListScreen() {
     isPending,
     isError,
     refetch,
-  } = useCourseStructure(ACTIVE_LISTENING_COURSE_ID);
+  } = useCourseStructure(COURSE_ID);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeTopicY, setActiveTopicY] = useState<number | null>(null);
   const hasScrolledToActive = useRef(false);
@@ -139,7 +139,7 @@ export default function LessonListScreen() {
         testID="lesson-list-container"
         data-testid="lesson-list-container">
         <LessonListHeader
-          title={ACTIVE_LISTENING_COURSE_TITLE}
+          title={COURSE_TITLE}
           progressPercent={0}
           progressBlocks={[]}
           onBack={handleBack}
@@ -163,7 +163,7 @@ export default function LessonListScreen() {
       data-testid="lesson-list-container">
       {/* Sticky header */}
       <LessonListHeader
-        title={ACTIVE_LISTENING_COURSE_TITLE}
+        title={COURSE_TITLE}
         progressPercent={progressPercent}
         progressBlocks={progressBlocks}
         currentSectionProgress={currentSectionProgress}

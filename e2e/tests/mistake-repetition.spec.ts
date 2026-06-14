@@ -3,16 +3,19 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
-const PRACTICE_LESSON_ID = '00000000-0000-0000-0000-000000000302';
-const SECTION_ID = '00000000-0000-0000-0000-000000000201';
-const OTHER_LESSON_ID = '00000000-0000-0000-0000-000000000301';
+// Couple Foundations › Section 1 › Topic 1 › practice lesson (8 screens; screen 0 is
+// mcq-single with correct option = b per seed).
+const PRACTICE_LESSON_ID = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
+const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
+const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
+const OTHER_LESSON_ID = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
 
 const LESSONS = [
   {
     id: PRACTICE_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'Reflecting Feelings',
-    description: 'Practice naming emotions to show understanding.',
+    name: 'When Nothing Means Something — Practice',
+    description: 'Practice spotting and answering bids.',
     lesson_order: 2,
   },
 ];
@@ -25,9 +28,7 @@ async function mockLessonApis(page: Page) {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([
-        { id: SECTION_ID, section_order: 1, course_id: '00000000-0000-0000-0000-000000000101' },
-      ]),
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
     });
   });
 
@@ -40,6 +41,14 @@ async function mockLessonApis(page: Page) {
   });
 
   await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: '[]',
+    });
+  });
+
+  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -144,17 +153,17 @@ test.describe('Mistake Repetition - Same-Lesson Retry (US1)', () => {
     await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Initially should have 3 screens (per current seed: 2 MCQ + 1 multi-select)
+    // Initially should have 8 screens (per seed)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(3);
+    await expect(progressDots).toHaveCount(8);
 
-    // Answer first MCQ incorrectly
-    await page.getByTestId('option-b').click();
+    // Answer first MCQ incorrectly (screen 0 correct option is b, so a is wrong)
+    await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
-    // Progress dots should now show 4 screens (3 + 1 retry added)
-    await expect(progressDots).toHaveCount(4);
+    // Progress dots should now show 9 screens (8 + 1 retry added)
+    await expect(progressDots).toHaveCount(9);
   });
 });
 
