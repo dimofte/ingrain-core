@@ -209,7 +209,7 @@ Focusing on code reuse between the mobile and web apps.
 
 ## Functional Requirements
 
-Can be found in docs/epics.md
+Can be found in epics.md (same folder)
 
 ---
 
@@ -308,8 +308,8 @@ This PRD contains detailed requirements that must be decomposed into implementab
 
 ## References
 
-- **Product Brief:** [docs/product-brief-eql-2025-11-07.md](docs/product-brief-eql-2025-11-07.md)
-- **Workflow Status:** [docs/bmm-workflow-status.yaml](docs/bmm-workflow-status.yaml)
+- **Product Brief:** [docs/archive/product-brief-eql-2025-11-07.md](docs/archive/product-brief-eql-2025-11-07.md)
+- **Workflow Status:** [docs/archive/bmm-workflow-status.yaml](docs/archive/bmm-workflow-status.yaml)
 
 ---
 

@@ -35,12 +35,16 @@
 - Which course they belong to
 - Their order within the course
 
-**Lessons** within sections need:
-- A name and brief description
+**Topics** within sections need:
+- A name and description
 - Which section they belong to
-- How long the lesson typically takes
+- Their order within the section
+
+**Lessons** within topics need:
+- A name
+- Which topic they belong to
 - Whether it's a theory or practice lesson
-- Its order within the section
+- Its order within the topic
 - What skills it teaches (for matching homework suggestions)
 
 ---

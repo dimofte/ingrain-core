@@ -3,30 +3,32 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
-const PRACTICE_LESSON_ID = '00000000-0000-0000-0000-000000000302';
-const SECTION_ID = '00000000-0000-0000-0000-000000000201';
+// Couple Foundations › Section 1 › Topic 1 › "When Nothing Means Something — Practice".
+// 8 screens: 0 mcq-single(✓b) · 1 mcq-multi(✓a,c) · 2 matching · 3 single · 4 single · 5 multi · 6 single · 7 single.
+const PRACTICE_LESSON_ID = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
+const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
+const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
 
 const LESSONS = [
   {
     id: PRACTICE_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'Reflecting Feelings',
-    description: 'Practice naming emotions to show understanding.',
+    name: 'When Nothing Means Something — Practice',
+    description: 'Practice spotting and answering bids.',
     lesson_order: 2,
   },
 ];
 
 /**
- * Helper to set up lesson-related API mocks
+ * Helper to set up lesson-related API mocks. Only the `screens` endpoint is left
+ * un-mocked so it reads the real seeded Couple Foundations content.
  */
 async function mockLessonApis(page: Page) {
   await page.route('**/rest/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([
-        { id: SECTION_ID, section_order: 1, course_id: '00000000-0000-0000-0000-000000000101' },
-      ]),
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
     });
   });
 
@@ -39,6 +41,14 @@ async function mockLessonApis(page: Page) {
   });
 
   await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: '[]',
+    });
+  });
+
+  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -62,6 +72,17 @@ async function mockLessonApis(page: Page) {
   });
 }
 
+/**
+ * Answer the first screen (mcq-single, correct option = b per seed) correctly and
+ * advance, leaving the player on screen index 1 (the multi-select). Answering
+ * correctly avoids appending a same-lesson retry, keeping the dot indices stable.
+ */
+async function advancePastFirstMcq(page: Page) {
+  await page.getByTestId('option-b').click();
+  await page.getByTestId('mcq-check-button').click();
+  await page.getByTestId('feedback-continue-button').click();
+}
+
 test.describe('Practice Lesson Flow', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasStorageState, 'Missing authenticated storage state');
@@ -75,10 +96,9 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Practice lesson has 3 exercises per current seed (shortened)
-    // Screen 0: MCQ, Screen 1: MCQ, Screen 2: Multi-select
+    // Practice lesson has 8 screens per seed
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(3);
+    await expect(progressDots).toHaveCount(8);
   });
 
   test('displays MCQ screen (first exercise type)', async ({ page }) => {
@@ -86,7 +106,7 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // First screen is MCQ
+    // First screen is an MCQ (mcq-single)
     await expect(page.getByTestId('mcq-question')).toBeVisible();
     await expect(page.getByTestId('mcq-check-button')).toBeVisible();
   });
@@ -96,8 +116,8 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Answer correctly (option-a is correct in seed)
-    await page.getByTestId('option-a').click();
+    // Answer correctly (option-b is correct in seed)
+    await page.getByTestId('option-b').click();
     await page.getByTestId('mcq-check-button').click();
 
     // Verify feedback shows
@@ -114,8 +134,8 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Answer incorrectly (option-b is incorrect in seed)
-    await page.getByTestId('option-b').click();
+    // Answer incorrectly (option-a is incorrect in seed; correct is b)
+    await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
 
     // Verify error feedback shows
@@ -127,19 +147,15 @@ test.describe('Practice Lesson Flow', () => {
     await expect(firstDot).toHaveCSS('background-color', 'rgb(238, 138, 115)'); // $accentSoft
   });
 
-  test('displays multi-select screen (screen 3)', async ({ page }) => {
+  test('displays multi-select screen (screen 2)', async ({ page }) => {
     await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Navigate through first 2 MCQ screens (per seed structure: MCQ, MCQ, Multi-select)
-    for (let i = 0; i < 2; i++) {
-      await page.getByTestId('option-a').click();
-      await page.getByTestId('mcq-check-button').click();
-      await page.getByTestId('feedback-continue-button').click();
-    }
+    // Navigate past the first MCQ; screen index 1 is the multi-select per seed
+    await advancePastFirstMcq(page);
 
-    // Should now be on multi-select screen (index 2)
+    // Should now be on the multi-select screen (index 1)
     await expect(page.getByTestId('multiselect-question')).toBeVisible();
     await expect(page.getByTestId('multiselect-hint')).toBeVisible();
     await expect(page.getByTestId('multiselect-check-button')).toBeVisible();
@@ -150,14 +166,10 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Navigate through first 2 MCQ screens (per seed structure)
-    for (let i = 0; i < 2; i++) {
-      await page.getByTestId('option-a').click();
-      await page.getByTestId('mcq-check-button').click();
-      await page.getByTestId('feedback-continue-button').click();
-    }
+    // Navigate past the first MCQ to the multi-select (index 1)
+    await advancePastFirstMcq(page);
 
-    // On multi-select screen - select correct options (a and c in seed)
+    // Select correct options (a and c in seed)
     await page.getByTestId('option-a').click();
     await page.getByTestId('option-c').click();
     await page.getByTestId('multiselect-check-button').click();
@@ -166,8 +178,8 @@ test.describe('Practice Lesson Flow', () => {
     await expect(page.getByTestId('multiselect-feedback')).toBeVisible();
     await page.getByTestId('feedback-continue-button').click();
 
-    // Dot at index 2 should be green
-    const multiSelectDot = page.getByTestId('progress-dot-2');
+    // Dot at index 1 (the multi-select) should be green
+    const multiSelectDot = page.getByTestId('progress-dot-1');
     await expect(multiSelectDot).toHaveCSS('background-color', 'rgb(163, 184, 153)');
   });
 
@@ -176,14 +188,10 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Navigate through first 2 MCQ screens (per seed structure)
-    for (let i = 0; i < 2; i++) {
-      await page.getByTestId('option-a').click();
-      await page.getByTestId('mcq-check-button').click();
-      await page.getByTestId('feedback-continue-button').click();
-    }
+    // Navigate past the first MCQ to the multi-select (index 1)
+    await advancePastFirstMcq(page);
 
-    // On multi-select - select wrong option (only b, missing a and c)
+    // Select a wrong option (only b; correct is a and c)
     await page.getByTestId('option-b').click();
     await page.getByTestId('multiselect-check-button').click();
 
@@ -191,8 +199,8 @@ test.describe('Practice Lesson Flow', () => {
     await expect(page.getByTestId('multiselect-feedback')).toBeVisible();
     await page.getByTestId('feedback-continue-button').click();
 
-    // Dot at index 2 should be red
-    const multiSelectDot = page.getByTestId('progress-dot-2');
+    // Dot at index 1 should be red
+    const multiSelectDot = page.getByTestId('progress-dot-1');
     await expect(multiSelectDot).toHaveCSS('background-color', 'rgb(238, 138, 115)'); // $accentSoft
   });
 
@@ -201,21 +209,21 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Answer first MCQ correctly (option-a is correct per seed)
-    await page.getByTestId('option-a').click();
+    // Answer first MCQ correctly (option-b is correct per seed)
+    await page.getByTestId('option-b').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
-    // Answer second MCQ incorrectly (option-a is incorrect for 2nd MCQ, option-b is correct per seed)
-    await page.getByTestId('option-a').click();
-    await page.getByTestId('mcq-check-button').click();
+    // Answer the multi-select (index 1) incorrectly (only b; correct is a and c)
+    await page.getByTestId('option-b').click();
+    await page.getByTestId('multiselect-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
-    // First dot should be green (correct answer)
+    // First dot should be green (correct MCQ)
     const firstDot = page.getByTestId('progress-dot-0');
     await expect(firstDot).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
 
-    // Second dot should be red (incorrect answer)
+    // Second dot should be red (incorrect multi-select)
     const secondDot = page.getByTestId('progress-dot-1');
     await expect(secondDot).toHaveCSS('background-color', 'rgb(238, 138, 115)'); // $accentSoft
 

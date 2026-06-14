@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { LessonPlayer } from '@/components/domain/lesson';
-import { ACTIVE_LISTENING_COURSE_ID } from '@/constants/courses';
+import { COURSE_ID } from '@/constants/courses';
 
 export default function LessonContentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -9,5 +9,5 @@ export default function LessonContentScreen() {
     return null;
   }
 
-  return <LessonPlayer lessonId={id} courseId={ACTIVE_LISTENING_COURSE_ID} />;
+  return <LessonPlayer lessonId={id} courseId={COURSE_ID} />;
 }

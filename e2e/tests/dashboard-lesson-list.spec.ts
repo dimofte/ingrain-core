@@ -9,9 +9,9 @@ const SECTION_1 = '00000000-0000-0000-0000-000000000201';
 const SECTION_2 = '00000000-0000-0000-0000-000000000202';
 
 // Topics
-const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Understanding Listening
-const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // Asking Questions
-const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // Advanced Techniques
+const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Bids for Connection
+const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // The Four Horsemen
+const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // The Negative Cycle
 
 // Lessons
 const LESSON_1 = '00000000-0000-0000-0000-000000000301';
@@ -40,8 +40,8 @@ const DEFAULT_PRACTICE = [
     today_practice: 3,
     practice: {
       id: '00000000-0000-0000-0000-000000000501',
-      title: 'Notice Unnamed Feelings',
-      description: 'Notice when someone expresses a feeling without naming it.',
+      title: 'Catch a Bid',
+      description: 'Notice one small bid for connection and turn toward it.',
     },
   },
 ];
@@ -84,16 +84,16 @@ type MockOptions = {
 const SECTIONS = [
   {
     id: SECTION_1,
-    name: 'Foundations',
-    description: 'Core skills for attentive, empathic listening.',
+    name: 'What Is Really Going On',
+    description: 'The hidden patterns beneath everyday conflict.',
     section_order: 1,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: SECTION_2,
-    name: 'Going Deeper',
-    description: 'Advanced techniques for meaningful conversations.',
+    name: 'Why You Lose Your Mind in Fights',
+    description: 'What flooding does to you mid-argument.',
     section_order: 2,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -103,24 +103,24 @@ const SECTIONS = [
 const TOPICS = [
   {
     id: TOPIC_1,
-    name: 'Understanding Listening',
-    description: 'Learn what separates active listening from simply hearing.',
+    name: 'Bids for Connection',
+    description: 'How small bids carry connection.',
     order: 1,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_2,
-    name: 'Asking Questions',
-    description: 'Master the art of asking clarifying questions.',
+    name: 'The Four Horsemen',
+    description: 'The four conflict patterns that predict trouble.',
     order: 2,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_3,
-    name: 'Advanced Techniques',
-    description: 'Go deeper with summarizing and staying present.',
+    name: 'The Negative Cycle',
+    description: 'How reach-and-retreat loops take hold.',
     order: 1,
     section_id: SECTION_2,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -130,7 +130,7 @@ const TOPICS = [
 const LESSONS = [
   {
     id: LESSON_1,
-    name: 'What Is Active Listening?',
+    name: 'When Nothing Means Something',
     lesson_type: 'theory',
     order: 1,
     topic_id: TOPIC_1,
@@ -138,7 +138,7 @@ const LESSONS = [
   },
   {
     id: LESSON_2,
-    name: 'Reflecting Feelings',
+    name: 'Turning Toward Bids',
     lesson_type: 'practice',
     order: 2,
     topic_id: TOPIC_1,
@@ -146,7 +146,7 @@ const LESSONS = [
   },
   {
     id: LESSON_3,
-    name: 'Clarifying Questions',
+    name: 'Spotting Criticism',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_2,
@@ -154,7 +154,7 @@ const LESSONS = [
   },
   {
     id: LESSON_4,
-    name: 'Summarizing What You Heard',
+    name: 'Naming the Horsemen',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_2,
@@ -162,7 +162,7 @@ const LESSONS = [
   },
   {
     id: LESSON_5,
-    name: 'Listening Without Fixing',
+    name: 'Breaking the Loop',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_3,
@@ -170,7 +170,7 @@ const LESSONS = [
   },
   {
     id: LESSON_6,
-    name: 'Closing the Loop',
+    name: 'Seeing the Cycle',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_3,
@@ -273,7 +273,7 @@ test.describe('Dashboard and Lesson List', () => {
       // Note: Label can be "First Lesson" or "Continue Learning" depending on mock state
       await expect(heroCard).toContainText(/First Lesson|Continue Learning/);
       // Dashboard now shows topic name, not lesson name (per FR-020)
-      await expect(heroCard).toContainText('Asking Questions');
+      await expect(heroCard).toContainText('The Four Horsemen');
     });
 
     test('displays practice section', async ({ page }) => {
@@ -281,7 +281,7 @@ test.describe('Dashboard and Lesson List', () => {
 
       const practiceCard = page.getByTestId('practice-card');
       await expect(practiceCard).toBeVisible({ timeout: 10000 });
-      await expect(practiceCard).toContainText('Notice Unnamed Feelings');
+      await expect(practiceCard).toContainText('Catch a Bid');
       await expect(practiceCard).toContainText('PRACTICED 3× THIS WEEK');
     });
 
@@ -358,9 +358,9 @@ test.describe('Lesson List Navigation', () => {
 
     const backButton = page.getByTestId('lesson-list-back-button');
     await expect(backButton).toBeVisible();
-    // Header shows course name "Active Listening"
+    // Header shows course name "Couple Foundations"
     const header = page.getByTestId('lesson-list-header');
-    await expect(header).toContainText('Active Listening');
+    await expect(header).toContainText('Couple Foundations');
   });
 
   test('displays completed topics with green border', async ({ page }) => {
@@ -483,7 +483,7 @@ test.describe('Topic Card Interactions', () => {
             screen_order: 1,
             screen_type: 'info',
             content: {
-              title: 'Clarifying Questions',
+              title: 'Spotting Criticism',
               paragraphs: ['This is a test screen.'],
             },
           },
@@ -513,7 +513,7 @@ test.describe('Topic Card Interactions', () => {
             screen_order: 1,
             screen_type: 'info',
             content: {
-              title: 'Clarifying Questions',
+              title: 'Spotting Criticism',
               paragraphs: ['This is a test screen.'],
             },
           },

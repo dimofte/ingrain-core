@@ -3,23 +3,25 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
-const THEORY_LESSON_ID = '00000000-0000-0000-0000-000000000301';
-const PRACTICE_LESSON_ID = '00000000-0000-0000-0000-000000000302';
-const SECTION_ID = '00000000-0000-0000-0000-000000000201';
+// Couple Foundations › Section 1 (What Is Really Going On) › Topic 1.
+const THEORY_LESSON_ID = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
+const PRACTICE_LESSON_ID = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
+const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
+const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
 
 const LESSONS = [
   {
     id: THEORY_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'What Is Active Listening?',
-    description: 'Understand the difference between hearing and active listening.',
+    name: 'When Nothing Means Something',
+    description: 'How small, everyday bids shape connection.',
     lesson_order: 1,
   },
   {
     id: PRACTICE_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'Reflecting Feelings',
-    description: 'Practice naming emotions to show understanding.',
+    name: 'When Nothing Means Something — Practice',
+    description: 'Practice spotting and answering bids.',
     lesson_order: 2,
   },
 ];
@@ -32,9 +34,7 @@ async function mockLessonApis(page: Page) {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([
-        { id: SECTION_ID, section_order: 1, course_id: '00000000-0000-0000-0000-000000000101' },
-      ]),
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
     });
   });
 
@@ -47,6 +47,14 @@ async function mockLessonApis(page: Page) {
   });
 
   await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: '[]',
+    });
+  });
+
+  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -198,8 +206,7 @@ test.describe('Exit Confirmation Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Complete first info screen (3 paragraphs per seed, first auto-revealed so 2 clicks needed)
-    await page.getByTestId('info-screen-pressable').click();
+    // Complete first info screen (2 paragraphs per seed, first auto-revealed so 1 click needed)
     await page.getByTestId('info-screen-pressable').click();
     await expect(page.getByTestId('info-continue-button')).toBeEnabled();
     await page.getByTestId('info-continue-button').click();

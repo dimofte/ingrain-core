@@ -11,6 +11,7 @@
     "tsc": "tsc",
     "test": "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium",
     "test:unit": "jest",
+    "test:seeding": "node --test \"skills/content-seeding/scripts/**/*.test.mjs\"",
     "test:e2e": "pnpm test",
     "test:e2e:full": "playwright test -c e2e/playwright.config.ts",
     "test:e2e:ui": "playwright test --ui -c e2e/playwright.config.ts",

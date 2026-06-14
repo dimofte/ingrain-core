@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "lessonId": "01-02-01-01",
+    "kind": "theory",
+    "sourcePath": "draft/01/02-staying-calm/01-noticing/01-theory.publish.md",
+    "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "formatVersion": 1
+  },
+  "screens": [
+    { "type": "info", "content": { "title": "Noticing Early", "paragraphs": ["Body one.", "Body two."] } }
+  ]
+}

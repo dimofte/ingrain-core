@@ -8,11 +8,11 @@
 
 CREATE POLICY "Users can view own profile"
 ON public.users FOR SELECT
-USING (auth.uid() = id);
+USING ((select auth.uid()) = id);
 
 CREATE POLICY "Users can update own profile"
 ON public.users FOR UPDATE
-USING (auth.uid() = id);
+USING ((select auth.uid()) = id);
 
 -- ============================================
 -- CONTENT POLICIES (Courses, Sections, Lessons, Screens, Practice Options)
@@ -52,15 +52,15 @@ USING (true);
 
 CREATE POLICY "Users view own lesson progress"
 ON public.user_lesson_progress FOR SELECT
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users update own lesson progress"
 ON public.user_lesson_progress FOR INSERT
-WITH CHECK (auth.uid() = user_id);
+WITH CHECK ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users update own lesson progress update"
 ON public.user_lesson_progress FOR UPDATE
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 -- ============================================
 -- USER_COURSE_PROGRESS POLICIES
@@ -68,15 +68,15 @@ USING (auth.uid() = user_id);
 
 CREATE POLICY "Users view own course progress"
 ON public.user_course_progress FOR SELECT
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users update own course progress"
 ON public.user_course_progress FOR INSERT
-WITH CHECK (auth.uid() = user_id);
+WITH CHECK ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users update own course progress update"
 ON public.user_course_progress FOR UPDATE
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 -- ============================================
 -- USER_EXERCISE_MISTAKES POLICIES
@@ -84,15 +84,15 @@ USING (auth.uid() = user_id);
 
 CREATE POLICY "Users view own mistakes"
 ON public.user_exercise_mistakes FOR SELECT
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users insert own mistakes"
 ON public.user_exercise_mistakes FOR INSERT
-WITH CHECK (auth.uid() = user_id);
+WITH CHECK ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users update own mistakes"
 ON public.user_exercise_mistakes FOR UPDATE
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 -- ============================================
 -- USER_STREAKS POLICIES
@@ -100,15 +100,15 @@ USING (auth.uid() = user_id);
 
 CREATE POLICY "Users view own streaks"
 ON public.user_streaks FOR SELECT
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users insert own streaks"
 ON public.user_streaks FOR INSERT
-WITH CHECK (auth.uid() = user_id);
+WITH CHECK ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users update own streaks"
 ON public.user_streaks FOR UPDATE
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 -- ============================================
 -- USER_PRACTICE POLICIES
@@ -116,15 +116,15 @@ USING (auth.uid() = user_id);
 
 CREATE POLICY "Users view own practice"
 ON public.user_practice FOR SELECT
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users insert own practice"
 ON public.user_practice FOR INSERT
-WITH CHECK (auth.uid() = user_id);
+WITH CHECK ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users update own practice"
 ON public.user_practice FOR UPDATE
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 -- ============================================
 -- USER_ACTIVITIES POLICIES
@@ -132,8 +132,8 @@ USING (auth.uid() = user_id);
 
 CREATE POLICY "Users view own activities"
 ON public.user_activities FOR SELECT
-USING (auth.uid() = user_id);
+USING ((select auth.uid()) = user_id);
 
 CREATE POLICY "Users insert own activities"
 ON public.user_activities FOR INSERT
-WITH CHECK (auth.uid() = user_id);
+WITH CHECK ((select auth.uid()) = user_id);

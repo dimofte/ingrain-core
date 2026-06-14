@@ -49,3 +49,24 @@ CREATE INDEX idx_user_activities_feed ON public.user_activities(user_id, created
 CREATE INDEX idx_mistakes_cross_lesson_review
 ON public.user_exercise_mistakes(user_id, is_last_correct, created_at)
 WHERE is_last_correct = FALSE;
+
+-- ============================================
+-- FOREIGN KEY COVERING INDEXES
+-- ============================================
+-- Indexes on FK columns that lack a leading-column index.
+-- Speeds up joins and ON DELETE CASCADE/SET checks; clears the
+-- "unindexed_foreign_keys" performance advisor.
+
+CREATE INDEX idx_sections_course_id ON public.sections(course_id);
+
+CREATE INDEX idx_user_lesson_progress_lesson_id ON public.user_lesson_progress(lesson_id);
+
+CREATE INDEX idx_user_course_progress_course_id ON public.user_course_progress(course_id);
+CREATE INDEX idx_user_course_progress_current_topic_id ON public.user_course_progress(current_topic_id);
+CREATE INDEX idx_user_course_progress_current_lesson_id ON public.user_course_progress(current_lesson_id);
+CREATE INDEX idx_user_course_progress_current_section_id ON public.user_course_progress(current_section_id);
+
+CREATE INDEX idx_user_exercise_mistakes_lesson_id ON public.user_exercise_mistakes(lesson_id);
+CREATE INDEX idx_user_exercise_mistakes_screen_id ON public.user_exercise_mistakes(screen_id);
+
+CREATE INDEX idx_user_practice_practice_id ON public.user_practice(practice_id);

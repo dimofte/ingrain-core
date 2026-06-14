@@ -1,6 +1,6 @@
 # eql - Database Schema
 
-This document describes the database structure derived from requirements in `data.md` and technical decisions in `technical-decisions.md`.
+This document describes the database structure derived from requirements in `data.md` and technical decisions in `../archive/db-tech-decisions.md` (archived; the `TD-DB-00x` tags below refer to sections in that document).
 It may contain some differenced from the technical decisions document. This document has higher priority (ie. in case of conflict with TD, use this document).
 ---
 
@@ -10,12 +10,14 @@ It may contain some differenced from the technical decisions document. This docu
 |-------|---------|
 | `users` | User accounts and preferences |
 | `courses` | Top-level learning content containers |
-| `sections` | Groups of lessons within a course |
+| `sections` | Groups of topics within a course |
+| `topics` | Groups of lessons within a section |
 | `lessons` | Individual learning units |
 | `screens` | Content screens within lessons |
-| `user_lesson_progress` | Tracks lesson completion per user |
+| `user_lesson_progress` | Tracks lesson completion per user (analytics) |
+| `user_course_progress` | Tracks user's current position in a course (active UI) |
 | `user_exercise_mistakes` | Records user answers to exercises |
-| `user_streaks` | Engagement streak tracking |
+| `user_streaks` | Engagement streak / active-day tracking |
 | `practice_options` | Real-world practice content library |
 | `lesson_practice` | Links lessons to recommended practice |
 | `user_practice` | User's practice selections and practice stats |
@@ -42,7 +44,7 @@ Learning content organized into courses.
 
 ### sections
 
-Groups of related lessons within a course.
+Groups of related topics within a course.
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -55,6 +57,29 @@ Groups of related lessons within a course.
 
 **Relationships:**
 - Belongs to one `course`
+- Has many `topics`
+
+---
+
+### topics
+
+Groups of related lessons within a section.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | UUID | Primary key |
+| `section_id` | UUID | → sections.id |
+| `name` | TEXT | Topic title |
+| `description` | TEXT | Topic description |
+| `order` | SMALLINT | Order within section (column is quoted: `"order"`) |
+| `created_at` | TIMESTAMPTZ | Creation timestamp |
+
+**Relationships:**
+- Belongs to one `section`
+- Has many `lessons`
+
+**Indexes:**
+- `idx_topics_section_id` on section_id
 
 ---
 
@@ -65,18 +90,21 @@ Individual learning units containing screens.
 | Column | Type | Description |
 |--------|------|-------------|
 | `id` | UUID | Primary key |
-| `section_id` | UUID | → sections.id |
+| `topic_id` | UUID | → topics.id |
 | `name` | TEXT | Lesson title |
-| `description` | TEXT | Brief lesson description |
-| `duration_minutes` | SMALLINT | Estimated completion time |
-| `lesson_type` | TEXT | 'theory' or 'practice' |
-| `lesson_order` | SMALLINT | Order within section |
+| `lesson_type` | TEXT | 'theory' or 'practice' (CHECK constraint) |
+| `order` | SMALLINT | Order within topic (column is quoted: `"order"`) |
 | `created_at` | TIMESTAMPTZ | Creation timestamp |
 
 **Relationships:**
-- Belongs to one `section`
+- Belongs to one `topic`
 - Has many `screens`
 - Links to many `practice_options` via `lesson_practice`
+
+**Indexes:**
+- `idx_lessons_topic_id` on topic_id
+
+> **Note:** `description` and `duration_minutes` were removed from `lessons` when the topic hierarchy was introduced. They are not currently stored at the topic level either (`topics` has `description` but no duration column).
 
 ---
 
@@ -133,6 +161,9 @@ User accounts (managed by Supabase Auth, extended with profile data).
 | `last_notification_at` | TIMESTAMPTZ | When last notification was sent |
 | `created_at` | TIMESTAMPTZ | Account creation (signup) |
 | `last_login_at` | TIMESTAMPTZ | Most recent login |
+| `auth_provider` | TEXT | OAuth provider ('google', 'apple', 'unknown', etc.); set by `handle_new_user` |
+
+Rows are created automatically by the `handle_new_user` trigger on `auth.users` (see `auth-triggers.sql`), which also initializes a `user_streaks` row.
 
 ---
 
@@ -157,7 +188,7 @@ Tracks which lessons each user has completed. This table is mostly used for anal
 - Belongs to one `lesson`
 
 **Triggers:**
-- `trg_lesson_completed`: On first completion, creates/updates `user_practice` rows for linked practice
+- `trg_lesson_completed` (runs `on_lesson_completed`): On first completion, creates/updates `user_practice` rows for linked practice **and** logs a `lesson_completed` activity. Active-day tracking is handled by the `complete_lesson` RPC instead (for correct client-timezone handling), so direct inserts here do not count active days.
 
 ---
 
@@ -170,8 +201,8 @@ Tracks user progress through courses. This is actively used to show the user whe
 | `user_id` | UUID | → users.id |
 | `course_id` | UUID | → courses.id |
 | `completed_at` | TIMESTAMPTZ | If complete, when the course was completed; otherwise null |
-| `started_at` | TIMESTAMPTZ | When user started the course |
 | `current_section_id` | UUID | → sections.id; the section containing the next lesson to be completed |
+| `current_topic_id` | UUID | → topics.id; the topic containing the next lesson to be completed |
 | `current_lesson_id` | UUID | → lessons.id; the next lesson to be completed |
 
 **Primary Key:** (user_id, course_id)
@@ -191,16 +222,26 @@ Records user wrong answers to exercise screens for adaptive repetition.
 | `id` | UUID | Primary key |
 | `user_id` | UUID | → users.id |
 | `screen_id` | UUID | → screens.id |
-| `is_last_correct` | BOOLEAN | Whether answer was correct the last time it was attempted |
+| `lesson_id` | UUID | → lessons.id (NOT NULL); source lesson where the mistake occurred |
+| `is_last_correct` | BOOLEAN | Whether answer was correct the last time it was attempted (default TRUE) |
 | `selected_answer` | JSONB | What user selected, when they made the mistake |
-| `rep_count` | SMALLINT | Number of times the user has done the exercise |
+| `rep_count` | SMALLINT | Number of times the user has done the exercise (default 1) |
+| `created_at` | TIMESTAMPTZ | First failure timestamp (FIFO selection + same-day exclusion) |
+| `attempted_at` | TIMESTAMPTZ | Last attempt timestamp (updated on each retry) |
+
+**Constraints:**
+- Unique on (user_id, screen_id)
 
 **Relationships:**
 - Belongs to one `user`
 - Belongs to one `screen`
+- Belongs to one `lesson`
 
 **Indexes:**
-- `idx_attempts_user_incorrect` on (user_id, is_last_correct) WHERE is_last_correct = FALSE
+- `idx_mistakes_cross_lesson_review` on (user_id, is_last_correct, created_at) WHERE is_last_correct = FALSE
+
+**Triggers:**
+- `update_mistake_timestamps_trigger`: BEFORE INSERT OR UPDATE OF `selected_answer` — sets `attempted_at = now()` and increments `rep_count` on UPDATE
 
 ---
 
@@ -213,8 +254,9 @@ Engagement streak tracking per user.
 | `user_id` | UUID | Primary key, → users.id |
 | `current_streak` | INT | Current consecutive-day count |
 | `longest_streak` | INT | All-time longest streak |
-| `last_activity_date` | DATE | Date of most recent lesson completion |
+| `last_activity_date` | DATE | Date of most recent active day (lesson or practice) |
 | `milestone_celebrated` | INT | Latest milestone user has seen celebration for |
+| `active_days` | INT | Total distinct active days (incremented via `record_user_active_day`) |
 
 **Relationships:**
 - Belongs to one `user` (1:1)
@@ -332,19 +374,50 @@ Activity feed events for tracking notable user actions.
 
 ## Database Functions
 
-### mark_practice_completed(user_id, practice_id, local_date)
+> Authoritative source: `supabase/schemas/functions.sql`. Summary below.
 
-Atomically updates practice completion counters.
+### complete_lesson(p_user_id, p_lesson_id, p_local_date)
 
-**Parameters:**
-- `p_user_id` UUID
-- `p_practice_id` UUID
-- `p_local_date` DATE (user's local date)
+Primary RPC called by the app when a user finishes a lesson. `SECURITY DEFINER`, granted to `authenticated`.
+
+**Actions:**
+- Upserts `user_lesson_progress` (marks completed — analytics).
+- Resolves the next lesson via `get_next_lesson_id` and upserts `user_course_progress` with the next `current_lesson_id` / `current_topic_id` / `current_section_id` (sets `completed_at` when the course is finished).
+- Records the active day via `record_user_active_day` using the client's local date.
+
+### get_next_lesson_id(p_lesson_id)
+
+Returns the next lesson in course order, walking the **Course → Section → Topic → Lesson** hierarchy (next lesson in topic → first lesson of next topic in section → first lesson of first topic in next section). Returns NULL at the end of the course.
+
+### record_user_active_day(p_user_id, p_date)
+
+Increments `user_streaks.active_days` and updates `last_activity_date`, but only if the last active date is before `p_date` (avoids double-counting within a day).
+
+### mark_practice_completed(p_user_id, p_practice_id, p_local_date)
+
+Atomically updates practice counters and logs activity.
 
 **Updates:**
 - Increments `total_practice`, `session_practice`
 - Decrements `pending_ideal` (minimum 0)
 - Resets or increments `today_practice` based on date
+- Inserts a `practice_logged` activity and records the active day
+
+### select_practice(p_user_id, p_practice_id)
+
+Deactivates any currently active practice, then activates the selected one (sets `is_active`, `current_selected_at`, `first_selected_at`, increments `times_selected`, resets session/today counters).
+
+### complete_practice_session(p_user_id, p_practice_id)
+
+Marks the active practice session done (`is_active = FALSE`, increments `times_completed`, resets `session_practice`) and logs a `practice_completed` activity.
+
+### Other functions
+
+- `handle_new_user()` — creates the `public.users` profile row (with `auth_provider`) and `user_streaks` row on auth signup. Called by a trigger in `auth-triggers.sql`.
+- `update_last_login(p_user_id)` — sets `users.last_login_at = NOW()`.
+- `update_updated_at()` — generic `updated_at` trigger helper.
+- `update_mistake_timestamps()` — see `user_exercise_mistakes` triggers.
+- `on_lesson_completed()` — trigger function behind `trg_lesson_completed`.
 
 ---
 
@@ -352,12 +425,27 @@ Atomically updates practice completion counters.
 
 ### trg_lesson_completed
 
-Fires on `user_lesson_progress` INSERT or UPDATE when lesson is completed for the first time.
+Fires on `user_lesson_progress` INSERT or UPDATE (runs `on_lesson_completed`) when a lesson is completed for the first time.
 
 **Actions:**
 - For each practice linked to the completed lesson via `lesson_practice`:
   - Creates `user_practice` row if not exists
   - Adds `ideal_rep_count` to `pending_ideal`
+- Inserts a `lesson_completed` row into `user_activities`.
+
+> Active-day tracking is **not** done here — it lives in the `complete_lesson` RPC for correct client-timezone handling.
+
+### update_mistake_timestamps_trigger
+
+Fires BEFORE INSERT OR UPDATE OF `selected_answer` on `user_exercise_mistakes`. Sets `attempted_at = now()` and increments `rep_count` on UPDATE. Scoped to `selected_answer` so other updates (e.g. flipping `is_last_correct` on mastery) skip the rep/timestamp logic.
+
+### trg_screens_updated_at
+
+Fires BEFORE UPDATE on `screens` to maintain `updated_at`.
+
+### handle_new_user (auth)
+
+Lives in `auth-triggers.sql` on `auth.users` (CLI cannot diff it). Calls `handle_new_user()`.
 
 ---
 
@@ -366,14 +454,16 @@ Fires on `user_lesson_progress` INSERT or UPDATE when lesson is completed for th
 ```
 courses
   └── sections (1:N)
-        └── lessons (1:N)
-              ├── screens (1:N)
-              │     └── user_exercise_mistakes (1:N)
-              ├── lesson_practice (N:M) ─── practice_options
-              └── user_lesson_progress (N:M) ─── users
+        └── topics (1:N)
+              └── lessons (1:N)
+                    ├── screens (1:N)
+                    │     └── user_exercise_mistakes (1:N)
+                    ├── lesson_practice (N:M) ─── practice_options
+                    └── user_lesson_progress (N:M) ─── users
 
 users
   ├── user_lesson_progress (1:N)
+  ├── user_course_progress (1:N) ─── courses / sections / topics / lessons (current_* pointers)
   ├── user_exercise_mistakes (1:N)
   ├── user_practice (1:N)
   ├── user_streaks (1:1)

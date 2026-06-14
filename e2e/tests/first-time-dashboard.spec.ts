@@ -9,8 +9,8 @@ const TOPIC_ID = '00000000-0000-0000-0000-000000000401';
 const TOPICS = [
   {
     id: TOPIC_ID,
-    name: 'Understanding Listening',
-    description: 'Learn what separates active listening from simply hearing.',
+    name: 'Bids for Connection',
+    description: 'How small bids carry connection.',
     order: 1,
     section_id: SECTION_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -21,7 +21,7 @@ const LESSONS = [
   {
     id: '00000000-0000-0000-0000-000000000301',
     topic_id: TOPIC_ID,
-    name: 'What Is Active Listening?',
+    name: 'When Nothing Means Something',
     lesson_type: 'theory',
     order: 1,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -29,7 +29,7 @@ const LESSONS = [
   {
     id: '00000000-0000-0000-0000-000000000302',
     topic_id: TOPIC_ID,
-    name: 'Reflecting Feelings',
+    name: 'Turning Toward Bids',
     lesson_type: 'practice',
     order: 2,
     created_at: '2025-01-01T00:00:00.000Z',

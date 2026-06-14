@@ -1,2 +1,3 @@
-export const ACTIVE_LISTENING_COURSE_ID = '00000000-0000-0000-0000-000000000101';
-export const ACTIVE_LISTENING_COURSE_TITLE = 'Active Listening';
+// The course the app currently surfaces (dashboard + lesson list).
+export const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
+export const COURSE_TITLE = 'Couple Foundations';

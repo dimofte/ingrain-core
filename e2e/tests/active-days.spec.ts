@@ -34,7 +34,7 @@ test.describe('Active Days Display', () => {
           {
             id: '00000000-0000-0000-0000-000000000301',
             section_id: SECTION_ID,
-            name: 'What Is Active Listening?',
+            name: 'When Nothing Means Something',
             lesson_order: 1,
           },
         ]),

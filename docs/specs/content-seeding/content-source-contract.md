@@ -1,0 +1,84 @@
+# Content source contract
+
+How this app (`eql/ui`) consumes couple-course content from the sibling **content repo**
+(`eql/content`) to seed the Supabase DB.
+
+- **Status:** v2 — supersedes the tracker/watermark design (2026-06). Both sides implemented:
+  content side in `../content/instructions/publish/`, app side in `skills/content-seeding/`.
+- **Owner split:** the content repo owns authoring AND markdown→screens conversion; its
+  committed `*.screens.json` files are the published artifact. **This repo owns turning those
+  JSONs into seed SQL** — UUID derivation, upserts, supabase config. The content repo never
+  produces SQL; this repo never parses lesson markdown.
+
+## 1. Where content lives
+
+Sibling checkout (default `../content`, configurable via `CONTENT_REPO_PATH`):
+
+    draft/<CC>/<SS-slug>/<TT-slug>/<NN>-<kind>.publish.md       ← a published lesson (source)
+    draft/<CC>/<SS-slug>/<TT-slug>/json/<NN>-<kind>.screens.json ← its conversion (committed artifact)
+    draft/<CC>/info.yaml                                      ← course: name, format_version, schema
+    draft/<CC>/<SS-slug>/info.yaml                            ← section: name
+    draft/<CC>/<SS-slug>/<TT-slug>/info.yaml                  ← topic: name, teaser
+
+`<kind>` ∈ `theory|anchor|review|recap`. Only `*.publish.md` lessons exist for seeding
+purposes; drafts and noise dirs (`meta/`, `reviews/`, `bak/`) are ignored. The filesystem
+is the source of truth — no manifest, no git-history dependency.
+
+## 2. Identity
+
+Positional ids from directory number prefixes: course `CC`, section `CC-SS`, topic
+`CC-SS-TT`, lesson `CC-SS-TT-NN`. Renaming display names is safe; renumbering changes
+identity (= delete+create in the DB; coordinate post-launch). The app derives DB UUIDs as
+UUIDv5 over these ids (fixed namespace in `skills/content-seeding/scripts/lib.mjs` —
+never change it). Screen UUIDs: UUIDv5 over `<lesson-id>/screen-<NN>` (array position).
+
+## 3. The screens JSON (the actual contract artifact)
+
+    {
+      "_meta": {
+        "lessonId": "01-02-07-01",
+        "kind": "theory",
+        "sourcePath": "draft/01/.../01-theory.publish.md",
+        "sourceSha256": "<sha256 of the source md bytes at conversion time>",
+        "formatVersion": 1
+      },
+      "screens": [ { "type": "<screen_type>", "content": { ... } }, ... ]
+    }
+
+- `screens[].type` ∈ `info | multiple_choice_single | multiple_choice_multi | ordering | matching`;
+  `content` shapes are canonically defined in `src/types/screen-content.ts` (this repo).
+- Array position = screen order.
+- `sourceSha256` is the staleness signal: conversion is stale iff it differs from the
+  current md hash. No git dates, no watermark.
+- Validated twice with equivalent rules: at authoring time
+  (`../content/instructions/publish/assets/validate-screens.mjs`) and at consumption time
+  (`skills/content-seeding/scripts/gen-lesson-sql.mjs`). Keep both in sync.
+
+## 4. App-side pipeline
+
+`node skills/content-seeding/scripts/gen-seeds.mjs` wipes and regenerates
+`supabase/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
+topics/lessons upserts; `lesson_type`: theory→theory, others→practice; lesson names
+derived from topic name + kind) and per lesson a `sql/<lesson-id>.sql` (screens upsert,
+idempotent against a live DB). Lessons without a `.screens.json` are excluded, and
+emptied topics/sections pruned; stale conversions are seeded (last good version) and
+reported. Generation is deterministic → `git diff supabase/seeds/content/` is the change
+detector. Applied locally via `supabase db reset` (`sql_paths` globs in
+`supabase/config.toml`).
+
+## 5. format_version
+
+Course-level, global, migrate-forward. The pipeline hard-fails on an unknown value
+(`SUPPORTED_FORMAT_VERSION` in `gen-hierarchy.mjs`); bumping it means updating the
+content repo's converter, both validators, and this constant — then reconverting.
+
+## 6. Production (future)
+
+Generated SQL is idempotent against a live DB. Selective apply = `git diff --name-only
+<deployed-ref> HEAD -- supabase/seeds/content/`, apply `hierarchy.sql` files first, then
+lesson files, with `psql -f`. Not built yet.
+
+## References
+- Conversion skill + conventions: `../content/instructions/publish/SKILL.md`
+- Conversion guide (md → screens JSON): `../content/instructions/publish/authoring.md`
+- Canonical screen shapes: `src/types/screen-content.ts` (this repo)

@@ -729,8 +729,8 @@ export const fonts = {
 
 ### Related Documents
 
-- Product Requirements: `docs/PRD.md`
-- Product Brief: `docs/product-brief-eql-2025-11-07.md`
+- Product Requirements: `docs/core/PRD.md`
+- Product Brief: `docs/archive/product-brief-eql-2025-11-07.md`
 
 ### Core Interactive Deliverables
 

@@ -5,13 +5,13 @@ const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 
 // Sections
-const SECTION_1 = '00000000-0000-0000-0000-000000000201'; // Foundations
-const SECTION_2 = '00000000-0000-0000-0000-000000000202'; // Going Deeper
+const SECTION_1 = '00000000-0000-0000-0000-000000000201'; // What Is Really Going On
+const SECTION_2 = '00000000-0000-0000-0000-000000000202'; // Why You Lose Your Mind in Fights
 
 // Topics
-const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Understanding Listening
-const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // Asking Questions
-const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // Advanced Techniques
+const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Bids for Connection
+const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // The Four Horsemen
+const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // The Negative Cycle
 
 // Lessons
 const LESSON_1 = '00000000-0000-0000-0000-000000000301';
@@ -25,16 +25,16 @@ const LESSON_6 = '00000000-0000-0000-0000-000000000306';
 const SECTIONS = [
   {
     id: SECTION_1,
-    name: 'Foundations',
-    description: 'Core skills for attentive, empathic listening.',
+    name: 'What Is Really Going On',
+    description: 'The hidden patterns beneath everyday conflict.',
     section_order: 1,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: SECTION_2,
-    name: 'Going Deeper',
-    description: 'Advanced techniques for meaningful conversations.',
+    name: 'Why You Lose Your Mind in Fights',
+    description: 'What flooding does to you mid-argument.',
     section_order: 2,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -44,24 +44,24 @@ const SECTIONS = [
 const TOPICS = [
   {
     id: TOPIC_1,
-    name: 'Understanding Listening',
-    description: 'Learn what separates active listening from simply hearing.',
+    name: 'Bids for Connection',
+    description: 'How small bids carry connection.',
     order: 1,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_2,
-    name: 'Asking Questions',
-    description: 'Master the art of asking clarifying questions.',
+    name: 'The Four Horsemen',
+    description: 'The four conflict patterns that predict trouble.',
     order: 2,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_3,
-    name: 'Advanced Techniques',
-    description: 'Go deeper with summarizing and staying present.',
+    name: 'The Negative Cycle',
+    description: 'How reach-and-retreat loops take hold.',
     order: 1,
     section_id: SECTION_2,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -71,7 +71,7 @@ const TOPICS = [
 const LESSONS = [
   {
     id: LESSON_1,
-    name: 'What Is Active Listening?',
+    name: 'When Nothing Means Something',
     lesson_type: 'theory',
     order: 1,
     topic_id: TOPIC_1,
@@ -79,7 +79,7 @@ const LESSONS = [
   },
   {
     id: LESSON_2,
-    name: 'Reflecting Feelings',
+    name: 'Turning Toward Bids',
     lesson_type: 'practice',
     order: 2,
     topic_id: TOPIC_1,
@@ -87,7 +87,7 @@ const LESSONS = [
   },
   {
     id: LESSON_3,
-    name: 'Clarifying Questions',
+    name: 'Spotting Criticism',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_2,
@@ -95,7 +95,7 @@ const LESSONS = [
   },
   {
     id: LESSON_4,
-    name: 'Summarizing What You Heard',
+    name: 'Naming the Horsemen',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_2,
@@ -103,7 +103,7 @@ const LESSONS = [
   },
   {
     id: LESSON_5,
-    name: 'Listening Without Fixing',
+    name: 'Breaking the Loop',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_3,
@@ -111,7 +111,7 @@ const LESSONS = [
   },
   {
     id: LESSON_6,
-    name: 'Closing the Loop',
+    name: 'Seeing the Cycle',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_3,
@@ -416,10 +416,10 @@ test.describe('Progress Indicators', () => {
       await expect(heroCard).toBeVisible({ timeout: 10000 });
 
       // Should show topic name
-      await expect(heroCard).toContainText('Asking Questions');
+      await expect(heroCard).toContainText('The Four Horsemen');
 
       // Should NOT show individual lesson name
-      await expect(heroCard).not.toContainText('Clarifying Questions');
+      await expect(heroCard).not.toContainText('Spotting Criticism');
     });
 
     test('granular progress reflects lesson-level completion', async ({ page }) => {
