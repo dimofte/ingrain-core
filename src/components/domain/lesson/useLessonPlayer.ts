@@ -17,7 +17,7 @@ import {
   useMarkMastered,
   useUpdateMistakeAttempt,
 } from '@/hooks/useExerciseMistakes';
-import { useCompleteLesson } from '@/hooks/useLessonProgress';
+import { useCompleteLesson, getLocalDateString } from '@/hooks/useLessonProgress';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { ScreenResult } from '@/types/lesson-player';
 import type { AnyScreenContent, ScreenType } from '@/types/screen-content';
@@ -166,15 +166,15 @@ export function useLessonPlayer({
   const finishLesson = useCallback(() => {
     // Don't persist completion in review mode
     if (!isReviewMode && userId) {
-      completeLessonMutation.mutate(
-        { userId, lessonId, courseId },
-        {
-          onSettled: () => {
-            // Navigate regardless of success/failure (offline-first: mutation queued)
-            navigateToLessonList();
-          },
-        }
-      );
+      // Fire-and-navigate: the mutation optimistically advances progress immediately and,
+      // if offline, is paused + persisted to resume on reconnect/reload (Constitution III).
+      completeLessonMutation.mutate({
+        userId,
+        lessonId,
+        courseId,
+        localDate: getLocalDateString(),
+      });
+      navigateToLessonList();
     } else {
       navigateToLessonList();
     }

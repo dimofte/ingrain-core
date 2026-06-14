@@ -4,6 +4,12 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { REACT_QUERY_CACHE_KEY } from './storageKeys';
+import { queryKeys } from './queryKeys';
+import { completeLesson } from './api/lessons';
+import { setupOnlineManager } from './setupOnlineManager';
+import { advanceCourseStructureForCompletion } from './utils/courseStructure';
+import type { CompleteLessonParams } from '@/hooks/useLessonProgress';
+import type { SectionWithTopics } from '@/types/section';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,6 +20,79 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// ---------------------------------------------------------------------------
+// Offline-first lesson completion (Constitution Principle III)
+//
+// The completion mutation is registered as a keyed default so that a mutation
+// which was paused while offline (and persisted by PersistQueryClientProvider)
+// can resume with a real `mutationFn` after an app reload. onMutate applies an
+// optimistic advance to the cached course structure so the lesson shows as
+// completed immediately — even with no connection — and rolls back on failure.
+// ---------------------------------------------------------------------------
+type CompleteLessonContext = {
+  structureKey: ReturnType<typeof queryKeys.courses.structure>;
+  previousStructure: SectionWithTopics[] | undefined;
+};
+
+function invalidateAfterCompletion({ userId, courseId }: CompleteLessonParams) {
+  queryClient.invalidateQueries({ queryKey: queryKeys.progress.user(userId) });
+  queryClient.invalidateQueries({ queryKey: queryKeys.progress.isFirstTime(userId) });
+  queryClient.invalidateQueries({ queryKey: queryKeys.progress.activeDays(userId) });
+  queryClient.invalidateQueries({
+    queryKey: queryKeys.lessons.listWithProgress(courseId, userId),
+  });
+  queryClient.invalidateQueries({ queryKey: queryKeys.lessons.current(courseId, userId) });
+  queryClient.invalidateQueries({ queryKey: queryKeys.courses.structure(courseId, userId) });
+  queryClient.invalidateQueries({ queryKey: queryKeys.topics.current(courseId, userId) });
+}
+
+queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
+  mutationFn: (variables: CompleteLessonParams) =>
+    completeLesson(variables.userId, variables.lessonId, variables.localDate),
+
+  onMutate: async (variables: CompleteLessonParams): Promise<CompleteLessonContext> => {
+    const { userId, courseId, lessonId } = variables;
+    const structureKey = queryKeys.courses.structure(courseId, userId);
+    // Prevent an in-flight refetch from clobbering the optimistic update.
+    await queryClient.cancelQueries({ queryKey: structureKey });
+
+    const previousStructure = queryClient.getQueryData<SectionWithTopics[]>(structureKey);
+    if (previousStructure) {
+      queryClient.setQueryData<SectionWithTopics[]>(
+        structureKey,
+        advanceCourseStructureForCompletion(previousStructure, lessonId)
+      );
+    }
+    return { structureKey, previousStructure };
+  },
+
+  onError: (error, _variables, onMutateResult) => {
+    const ctx = onMutateResult as CompleteLessonContext | undefined;
+    if (ctx?.previousStructure) {
+      // Roll back the optimistic advance.
+      queryClient.setQueryData(ctx.structureKey, ctx.previousStructure);
+    } else if (ctx?.structureKey) {
+      // Mutation was resumed after a reload (no in-memory snapshot) and then failed —
+      // reconcile with server truth instead of leaving stale optimistic data.
+      queryClient.invalidateQueries({ queryKey: ctx.structureKey });
+    }
+    if (__DEV__) {
+      console.error('complete_lesson mutation failed', error);
+    }
+  },
+
+  onSuccess: (_data, variables: CompleteLessonParams) => {
+    // Refetch authoritative state so any optimistic drift is reconciled.
+    invalidateAfterCompletion(variables);
+  },
+
+  retry: 3,
+});
+
+// Wire connectivity detection so paused mutations resume on reconnect.
+// Platform-resolved: native uses NetInfo; web relies on the default browser events.
+setupOnlineManager();
 
 export const resetContentCache = async () => {
   await queryClient.invalidateQueries({
@@ -43,6 +122,8 @@ export const AppQueryProvider = ({ children }: Props) => {
         if (__DEV__) {
           console.log('Query cache restored successfully');
         }
+        // Resume any completion mutations that were persisted while offline.
+        queryClient.resumePausedMutations();
       }}>
       {children}
     </PersistQueryClientProvider>

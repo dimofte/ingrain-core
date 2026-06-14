@@ -110,12 +110,12 @@ If a design requires a platform-specific implementation, call it out explicitly 
 
 ### 5. Zustand: Selective Immer Usage
 ```typescript
-// ✅ useProgressStore - HAS Immer (nested state)
+// ✅ useSettingsStore - HAS Immer (nested/multi-field state)
 import { immer } from 'zustand/middleware/immer'
-export const useProgressStore = create<ProgressState>()(
+export const useSettingsStore = create<SettingsState>()(
   immer((set) => ({
-    lessons: {},
-    markComplete: (id) => set((state) => { state.lessons[id].completed = true }),
+    theme: 'system',
+    setTheme: (theme) => set((state) => { state.theme = theme }),
   }))
 )
 // ✅ useAuthStore - NO Immer (flat state)
@@ -188,19 +188,28 @@ function LessonScreen() {
 </ErrorBoundary>
 ```
 ### ❌ Forgetting Offline Queue
+Writes must survive being offline. Register the mutation via `queryClient.setMutationDefaults`
+with a `mutationKey` (so a mutation paused while offline can resume with a real `mutationFn`
+after an app reload), apply an optimistic cache update in `onMutate`, and let the existing
+`PersistQueryClientProvider` persist paused mutations + `resumePausedMutations()` re-send them
+on reconnect. See `src/lib/queryClient.tsx` (`completeLesson`) for the reference implementation.
 ```typescript
-// ✅ CORRECT - Use mutation queue for writes
-const { mutate } = useMutation({
-  mutationFn: updateProgress,
+// ✅ CORRECT - keyed mutation defaults + optimistic update; persistence/resume is wired
+// once in src/lib/queryClient.tsx (PersistQueryClientProvider + onlineManager).
+queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
+  mutationFn: (data) => completeLesson(data),
   onMutate: async (data) => {
-    // Optimistic update
-    useProgressStore.getState().markComplete(data.lessonId)
+    // Optimistic update of the cached query that drives the UI
+    queryClient.setQueryData(key, (old) => advance(old, data))
   },
-  onError: () => {
-    // Queue for retry
-    useProgressStore.getState().queueMutation(data)
+  onError: (_e, _data, ctx) => {
+    // Roll back the optimistic update
+    queryClient.setQueryData(key, ctx.previous)
   },
+  retry: 3,
 })
+// Component just observes the keyed mutation:
+const { mutate } = useMutation({ mutationKey: queryKeys.mutations.completeLesson() })
 ```
 ---
 ## File Naming Conventions
@@ -250,7 +259,7 @@ import { LessonCard, StreakBadge } from '@/components/domain'
 // Hooks
 import { useLessons, useAuth } from '@/hooks'
 // Stores
-import { useAuthStore, useProgressStore } from '@/stores'
+import { useAuthStore, useSettingsStore } from '@/stores'
 // Query Keys
 import { queryKeys } from '@/lib/queryKeys'
 // Supabase (only in hooks/lib)
