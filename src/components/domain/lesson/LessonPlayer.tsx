@@ -11,14 +11,16 @@
  * - Navigates back to lesson list on completion
  */
 
+import { useEffect } from 'react';
 import { Stack } from 'tamagui';
 import { X } from '@tamagui/lucide-icons';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
 
 import { useLessonPlayer } from './useLessonPlayer';
-import { ExitConfirmationSheet } from './sheets';
+import { ExitConfirmationSheet, FeedbackReportSheet } from './sheets';
 import { renderScreenWithReviewInfo, renderRetryScreen } from './retry';
 
 interface LessonPlayerProps {
@@ -65,6 +67,34 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
     handleContinueLearning,
     handleLeave,
   } = useLessonPlayer({ lessonId, courseId, isReviewMode });
+
+  const setFeedbackScreenContext = useFeedbackSheetStore((s) => s.setScreenContext);
+  const closeFeedback = useFeedbackSheetStore((s) => s.close);
+  const isFeedbackOpen = useFeedbackSheetStore((s) => s.isOpen);
+
+  // Keep the feedback store's screen identity in sync with the visible screen.
+  // Null during retry phase and on injected review exercises -> flag hidden.
+  useEffect(() => {
+    const screen = !isRetryPhase ? (currentScreenInfo?.screen ?? null) : null;
+    setFeedbackScreenContext(
+      screen
+        ? {
+            screenId: screen.id,
+            lessonId: screen.lesson_id,
+            screenOrder: screen.screen_order,
+          }
+        : null
+    );
+  }, [currentScreenInfo, isRetryPhase, setFeedbackScreenContext]);
+
+  // Clear feedback state when leaving the lesson.
+  useEffect(
+    () => () => {
+      closeFeedback();
+      setFeedbackScreenContext(null);
+    },
+    [closeFeedback, setFeedbackScreenContext]
+  );
 
   // Loading state
   if (isLoading) {
@@ -146,6 +176,9 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
       {showExitSheet && (
         <ExitConfirmationSheet onContinue={handleContinueLearning} onLeave={handleLeave} />
       )}
+
+      {/* Feedback report overlay */}
+      {isFeedbackOpen && <FeedbackReportSheet />}
     </Stack>
   );
 }
