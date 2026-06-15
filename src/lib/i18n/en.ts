@@ -73,5 +73,18 @@ export const en = {
     'lesson.feedback.submit': 'Send feedback',
     'lesson.feedback.thanks': 'Thanks for your feedback!',
     'lesson.feedback.closeA11yLabel': 'Close feedback',
+
+    // Topic Card (dashboard lesson list)
+    'topicCard.status.upNext': 'UP NEXT',
+    'topicCard.status.completed': 'COMPLETED',
+    'topicCard.status.locked': 'LOCKED',
+    'topicCard.kind.discover': 'Discover',
+    'topicCard.kind.lockIn': 'Lock In',
+    'topicCard.kind.refresh': 'Refresh',
+    'topicCard.kind.reconnect': 'Reconnect',
+    'topicCard.continue': 'Continue',
+    'topicCard.continueA11y': 'Continue lesson',
+    'topicCard.expandA11y': 'Expand topic {{name}}',
+    'topicCard.collapseA11y': 'Collapse topic {{name}}',
   },
 } as const;

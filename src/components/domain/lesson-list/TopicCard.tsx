@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Button, Card, Text, XStack, YStack } from 'tamagui';
 import { Play } from '@tamagui/lucide-icons';
 import { StatusDots } from './StatusDots';
 import { LessonItem } from './LessonItem';
+import { lessonKindLabel } from '@/lib/utils/lessonLabel';
 import type { TopicWithLessons, TopicStatus } from '@/types';
 
 interface TopicCardProps {
@@ -13,10 +15,10 @@ interface TopicCardProps {
   testID?: string;
 }
 
-const statusLabels: Record<TopicStatus, string> = {
-  completed: 'COMPLETED',
-  active: 'UP NEXT',
-  locked: 'LOCKED',
+const statusLabels: Record<TopicStatus, { key: string; default: string }> = {
+  completed: { key: 'topicCard.status.completed', default: 'COMPLETED' },
+  active: { key: 'topicCard.status.upNext', default: 'UP NEXT' },
+  locked: { key: 'topicCard.status.locked', default: 'LOCKED' },
 };
 
 const tagColors: Record<TopicStatus, string> = {
@@ -44,6 +46,7 @@ const titleColors: Record<TopicStatus, string> = {
  * - Clicking on lessons does not collapse the card
  */
 export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCardProps) {
+  const { t } = useTranslation();
   const canExpand = topic.status !== 'locked';
   const isActive = topic.status === 'active';
   const [isExpanded, setIsExpanded] = useState(false);
@@ -88,7 +91,12 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
           accessibilityRole={canExpand && !isActive ? 'button' : undefined}
           accessibilityLabel={
             canExpand && !isActive
-              ? `${isExpanded ? 'Collapse' : 'Expand'} topic ${topic.name}`
+              ? t(isExpanded ? 'topicCard.collapseA11y' : 'topicCard.expandA11y', {
+                  name: topic.name,
+                  defaultValue: isExpanded
+                    ? 'Collapse topic {{name}}'
+                    : 'Expand topic {{name}}',
+                })
               : undefined
           }
           testID={testID ? `${testID}-toggle` : undefined}
@@ -112,7 +120,7 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
               fontWeight="700"
               letterSpacing={0.5}
               color={tagColors[topic.status]}>
-              {statusLabels[topic.status]}
+              {t(statusLabels[topic.status].key, statusLabels[topic.status].default)}
             </Text>
             <StatusDots statuses={lessonStatuses} />
           </XStack>
@@ -149,7 +157,7 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
               {topic.lessons.map((lesson) => (
                 <LessonItem
                   key={lesson.id}
-                  label={lesson.name}
+                  label={lessonKindLabel(lesson, t)}
                   status={lesson.status}
                   onPress={onLessonPress ? () => onLessonPress(lesson.id) : undefined}
                   testID={`lesson-${lesson.id}`}
@@ -172,13 +180,13 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
                   hoverStyle={{ backgroundColor: '$primary', opacity: 0.9 }}
                   pressStyle={{ backgroundColor: '$primary', opacity: 0.85 }}
                   onPress={onContinue}
-                  accessibilityLabel="Continue lesson"
+                  accessibilityLabel={t('topicCard.continueA11y', 'Continue lesson')}
                   testID="continue-button"
                   data-testid="continue-button">
                   <XStack alignItems="center" justifyContent="center" gap={8}>
                     <Play size={16} color="white" strokeWidth={3} />
                     <Text fontFamily="$body" color="white" fontSize={13} fontWeight="600">
-                      Continue
+                      {t('topicCard.continue', 'Continue')}
                     </Text>
                   </XStack>
                 </Button>
