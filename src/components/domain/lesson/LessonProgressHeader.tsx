@@ -1,6 +1,9 @@
-import { X } from '@tamagui/lucide-icons';
+import { Flag, X } from '@tamagui/lucide-icons';
 import { Stack, XStack } from 'tamagui';
+import { useTranslation } from 'react-i18next';
 import type { ScreenResult } from '@/types/lesson-player';
+import { useUserProfile } from '@/hooks/useUserProfile';
+import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
 
 interface LessonProgressHeaderProps {
   totalScreens: number;
@@ -43,6 +46,14 @@ export function LessonProgressHeader({
   screenResults,
   onClose,
 }: LessonProgressHeaderProps) {
+  const { t } = useTranslation();
+  const { data: profile } = useUserProfile();
+  const openFeedback = useFeedbackSheetStore((s) => s.open);
+  const isFeedbackOpen = useFeedbackSheetStore((s) => s.isOpen);
+  const screenContext = useFeedbackSheetStore((s) => s.screenContext);
+  // Flag only on regular screens (screenContext present) for permitted users.
+  const canFlag = profile?.can_report === true && screenContext !== null;
+
   return (
     <XStack alignItems="center" justifyContent="space-between" marginBottom="$6">
       {/* Close button */}
@@ -83,8 +94,26 @@ export function LessonProgressHeader({
         })}
       </XStack>
 
-      {/* Spacer for symmetry */}
-      <Stack width={32} />
+      {/* Flag button (regular screens only) or spacer for symmetry */}
+      {canFlag ? (
+        <Stack
+          width={32}
+          height={32}
+          alignItems="center"
+          justifyContent="center"
+          onPress={openFeedback}
+          cursor="pointer"
+          borderRadius="$2"
+          hoverStyle={{ backgroundColor: '$surface' }}
+          pressStyle={{ backgroundColor: '$surface' }}
+          accessibilityLabel={t('lesson.feedback.flagA11yLabel')}
+          accessibilityRole="button"
+          data-testid="lesson-flag-button">
+          <Flag size={20} color={isFeedbackOpen ? '$primary' : '$textTertiary'} />
+        </Stack>
+      ) : (
+        <Stack width={32} />
+      )}
     </XStack>
   );
 }

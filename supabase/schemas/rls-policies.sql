@@ -137,3 +137,13 @@ USING ((select auth.uid()) = user_id);
 CREATE POLICY "Users insert own activities"
 ON public.user_activities FOR INSERT
 WITH CHECK ((select auth.uid()) = user_id);
+
+-- ============================================
+-- SCREEN_FEEDBACK POLICIES
+-- ============================================
+-- Users may submit their own feedback. No select/update/delete for
+-- regular users — triage happens out-of-band.
+
+CREATE POLICY "Users insert own screen feedback"
+ON public.screen_feedback FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);

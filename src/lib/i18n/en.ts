@@ -59,5 +59,19 @@ export const en = {
     'dashboard.practice.doneAccessibility': 'Mark practice as done',
     'dashboard.practice.replaceAccessibility': 'Replace practice',
     'dashboard.practice.addAccessibility': 'Add practice item',
+
+    // Lesson - Screen Feedback ("Report a problem")
+    'lesson.feedback.flagA11yLabel': 'Report a problem with this screen',
+    'lesson.feedback.title': 'Report a problem',
+    'lesson.feedback.subtitle': 'Help us improve this screen. Pick what applies.',
+    'lesson.feedback.category.confusing': 'Confusing',
+    'lesson.feedback.category.typo': 'Typo / error',
+    'lesson.feedback.category.wrongAnswer': 'Wrong answer',
+    'lesson.feedback.category.tooHard': 'Too hard',
+    'lesson.feedback.category.other': 'Other',
+    'lesson.feedback.commentPlaceholder': 'Add details (optional)…',
+    'lesson.feedback.submit': 'Send feedback',
+    'lesson.feedback.thanks': 'Thanks for your feedback!',
+    'lesson.feedback.closeA11yLabel': 'Close feedback',
   },
 } as const;

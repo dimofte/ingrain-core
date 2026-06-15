@@ -16,6 +16,7 @@ export interface UserProfile {
   notification_time: string | null;
   notification_types: string[] | null;
   last_notification_at: string | null;
+  can_report: boolean;
 }
 
 /**
@@ -51,6 +52,7 @@ export const useUserProfile = () => {
             'created_at',
             'last_login_at',
             'auth_provider',
+            'can_report',
           ].join(',')
         )
         .eq('id', userId)
