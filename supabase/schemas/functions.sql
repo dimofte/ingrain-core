@@ -55,7 +55,10 @@ BEGIN
     'unknown'
   );
 
-  -- Insert user profile with auth_provider and last_login_at
+  -- Insert user profile with auth_provider and last_login_at.
+  -- ON CONFLICT DO NOTHING keeps signup from ever failing if a profile row already
+  -- exists (e.g. seeded users, or a re-fired trigger), which would otherwise abort
+  -- auth user creation and leave the account unusable.
   INSERT INTO public.users (id, email, display_name, auth_provider, last_login_at)
   VALUES (
     NEW.id,
@@ -63,10 +66,12 @@ BEGIN
     NEW.raw_user_meta_data->>'display_name',
     v_provider,
     NOW()
-  );
+  )
+  ON CONFLICT (id) DO NOTHING;
 
   -- Initialize user streaks
-  INSERT INTO public.user_streaks (user_id) VALUES (NEW.id);
+  INSERT INTO public.user_streaks (user_id) VALUES (NEW.id)
+  ON CONFLICT (user_id) DO NOTHING;
 
   RETURN NEW;
 END;
