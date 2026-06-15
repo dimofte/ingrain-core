@@ -19,7 +19,8 @@ CREATE TABLE public.users (
     last_notification_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     last_login_at TIMESTAMPTZ,
-    auth_provider TEXT
+    auth_provider TEXT,
+    can_report BOOLEAN NOT NULL DEFAULT true
 );
 
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
@@ -209,6 +210,27 @@ COMMENT ON COLUMN public.user_exercise_mistakes.created_at IS
 
 COMMENT ON COLUMN public.user_exercise_mistakes.attempted_at IS
 'Last attempt timestamp. Updated on each retry attempt.';
+
+-- ============================================
+-- SCREEN_FEEDBACK (user-reported problems on a lesson screen)
+-- ============================================
+
+CREATE TABLE public.screen_feedback (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    screen_id UUID NOT NULL REFERENCES public.screens(id) ON DELETE CASCADE,
+    lesson_id UUID NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+    course_id UUID NOT NULL,
+    screen_order INTEGER NOT NULL,
+    category TEXT NOT NULL,
+    comment TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.screen_feedback ENABLE ROW LEVEL SECURITY;
+
+COMMENT ON TABLE public.screen_feedback IS
+'User-reported problems on a lesson screen (Duolingo-style flag). category holds a stable id from FEEDBACK_CATEGORIES; comment is optional (required app-side for category=other).';
 
 -- ============================================
 -- 12. USER_PRACTICE (references users, practice_options)

@@ -70,3 +70,12 @@ CREATE INDEX idx_user_exercise_mistakes_lesson_id ON public.user_exercise_mistak
 CREATE INDEX idx_user_exercise_mistakes_screen_id ON public.user_exercise_mistakes(screen_id);
 
 CREATE INDEX idx_user_practice_practice_id ON public.user_practice(practice_id);
+
+-- ============================================
+-- SCREEN_FEEDBACK INDEXES
+-- ============================================
+
+CREATE INDEX idx_screen_feedback_screen_id ON public.screen_feedback(screen_id);
+CREATE INDEX idx_screen_feedback_user_id ON public.screen_feedback(user_id);
+CREATE INDEX idx_screen_feedback_lesson_id ON public.screen_feedback(lesson_id);
+CREATE INDEX idx_screen_feedback_created_at ON public.screen_feedback(created_at DESC);
