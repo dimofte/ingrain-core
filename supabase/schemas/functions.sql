@@ -77,6 +77,11 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
+-- handle_new_user is invoked only by the trigger on auth.users (see auth-triggers.sql).
+-- Triggers fire regardless of EXECUTE grants, so revoke the default PUBLIC grant to keep
+-- this SECURITY DEFINER function from being callable as an RPC (security advisor 0028/0029).
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
 -- Update last_login_at using server NOW()
 CREATE OR REPLACE FUNCTION public.update_last_login(p_user_id UUID)
 RETURNS VOID AS $$
@@ -87,7 +92,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
--- Grant execute permission to authenticated users
+-- SECURITY DEFINER: restrict to signed-in users. Revoke the default PUBLIC grant
+-- (which is how anon could call it) before granting to authenticated (advisor 0028/0029).
+REVOKE EXECUTE ON FUNCTION public.update_last_login(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.update_last_login(UUID) TO authenticated;
 
 -- ============================================
@@ -240,7 +247,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
--- Grant execute permission to authenticated users
+-- SECURITY DEFINER: restrict to signed-in users. Revoke the default PUBLIC grant
+-- (which is how anon could call it) before granting to authenticated (advisor 0028/0029).
+REVOKE EXECUTE ON FUNCTION public.complete_lesson(UUID, UUID, DATE) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.complete_lesson(UUID, UUID, DATE) TO authenticated;
 
 -- Trigger function: on_lesson_completed
