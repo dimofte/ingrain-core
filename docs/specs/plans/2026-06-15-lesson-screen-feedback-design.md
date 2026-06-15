@@ -115,26 +115,45 @@ export type FeedbackCategoryId = (typeof FEEDBACK_CATEGORIES)[number]['id'];
 The flag button lives deep inside each screen's header, but the sheet must be
 rendered once at the lesson container level and know the **current screen
 identity**. To avoid threading an `onFlagPress` prop through `screenRenderers`
-into every screen component, use a tiny dedicated store:
+into every screen component, use a tiny dedicated store that holds both the
+open state and the current screen's identity:
 
 ```ts
 // src/stores/useFeedbackSheetStore.ts
+interface ScreenFeedbackContext {
+  screenId: string;
+  lessonId: string;
+  screenOrder: number;
+}
 interface FeedbackSheetState {
   isOpen: boolean;
+  screenContext: ScreenFeedbackContext | null;
   open: () => void;
   close: () => void;
+  setScreenContext: (ctx: ScreenFeedbackContext | null) => void;
 }
 ```
 
-- `LessonProgressHeader`'s flag button calls `open()`.
-- `LessonPlayer` (`src/components/domain/lesson/LessonPlayer.tsx`) renders
-  `<FeedbackReportSheet>` once when `isOpen`, the same way it conditionally
-  renders the exit sheet. It binds screen identity from its existing
-  `currentScreenInfo` (`screen.id`, `screen.lesson_id`, `screen.screen_order`),
-  plus `COURSE_ID` and the auth `userId`.
-- The store carries no screen data — `LessonPlayer` already owns the current
-  screen, keeping the store minimal and the identity always correct at submit
-  time.
+- `LessonPlayer` (`src/components/domain/lesson/LessonPlayer.tsx`) is the single
+  source of the current screen. An effect keeps `screenContext` in sync from its
+  existing `currentScreenInfo` (`screen.id`/`lesson_id`/`screen_order`).
+- `LessonProgressHeader`'s flag button reads `screenContext` + `open()` from the
+  store; it calls `open()` on press.
+- `LessonPlayer` renders `<FeedbackReportSheet>` once when `isOpen`, the same way
+  it conditionally renders the exit sheet. The sheet reads `screenContext` and
+  the auth `userId` itself, plus the `COURSE_ID` constant.
+- On unmount, `LessonPlayer` clears the store (`close()` +
+  `setScreenContext(null)`) so a half-open sheet doesn't leak across lessons.
+
+### Scope: regular screens only
+
+The flag is shown **only on regular lesson screens** — not on injected
+cross-lesson review exercises or same-lesson retry repeats. Those reference
+screens whose `lesson_id`/`screen_order` aren't directly available at that point
+(`currentScreenInfo.screen` is `null` during reviews, and `RetryQueueItem`
+carries only `screenId`), and they're repeats of already-seen content. The
+header hides the flag whenever `screenContext` is `null`, which is exactly the
+review/retry case — so this falls out of the wiring above for free.
 
 ## Gating
 
@@ -181,20 +200,24 @@ screen_feedback
   `tables.sql`.
 - Regenerate `src/types/database.ts` after the migration.
 
-## Submission (offline-first)
+## Submission
 
-Mirror the `exercise-mistakes` pattern (Constitution III).
+Mirror the existing write pattern (`recordMistake`, `completeLesson`) — a plain
+TanStack Query mutation. **Note:** this codebase does *not* implement a
+persisted offline mutation queue; reads are offline-first via the persisted
+query cache, but writes (mistakes, lesson completion) are plain mutations. To
+stay DRY and consistent (Constitution 0), feedback submission uses the same
+plain-mutation approach rather than introducing a one-off queue.
 
 - `src/lib/api/feedback.ts` → `reportScreenFeedback(input)` doing
   `supabase.from('screen_feedback').insert(...)`.
-- `src/hooks/useReportFeedback.ts` → a TanStack Query mutation. Register its
-  mutation default in `src/lib/queryClient.tsx` so a queued submission resumes
-  after reconnect (same mechanism as lesson completion).
-- Query keys (if any reads are added later) go through the `queryKeys` factory
-  (`src/lib/queryKeys.ts`) — Constitution II. The mutation itself needs a stable
-  `mutationKey` for offline resumption; add a `queryKeys.feedback.*` entry.
-- Fire-and-forget from the UI: optimistic thank-you, no blocking spinner; a
-  failed online attempt still queues.
+- `src/hooks/useReportFeedback.ts` → a `useMutation`. No cache invalidation
+  (there are no feedback reads), so no `queryKeys` entry is needed (YAGNI —
+  Constitution II governs query *keys*, and we add no queries).
+- **Fire-and-forget UX:** on submit the UI optimistically shows a thank-you
+  state and auto-closes; the insert runs in the background. A failure is not
+  surfaced (low-stakes feedback) — matching the non-blocking feel of the
+  existing mistake/completion writes.
 
 ## i18n
 
@@ -243,7 +266,6 @@ enable/validation logic, and `useReportFeedback` offline-queue behavior.
 - `src/components/domain/lesson/LessonPlayer.tsx` (render the sheet)
 - `src/components/domain/lesson/sheets/index.ts` (export)
 - `src/hooks/useUserProfile.ts` (`can_report`)
-- `src/lib/queryClient.tsx` (mutation default), `src/lib/queryKeys.ts`
 - `src/lib/i18n/en.ts`
 - `src/types/database.ts` (regenerated)
 
