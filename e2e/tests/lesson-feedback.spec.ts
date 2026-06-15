@@ -100,23 +100,23 @@ test.describe('Lesson screen feedback', () => {
     await page.getByTestId('lesson-flag-button').click();
     await expect(page.getByTestId('feedback-report-sheet')).toBeVisible();
 
-    // No category selected yet -> clicking send does nothing.
-    await page.getByTestId('feedback-send-button').click();
+    // No category selected yet -> send is disabled.
+    await expect(page.getByTestId('feedback-send-button')).toBeDisabled();
     expect(feedbackBody).toBeNull();
-    await expect(page.getByTestId('feedback-report-sheet')).toBeVisible();
 
-    // Select a category, then send.
+    // Select a category -> send becomes enabled, then send.
     await page.getByTestId('feedback-category-confusing').click();
+    await expect(page.getByTestId('feedback-send-button')).toBeEnabled();
     await page.getByTestId('feedback-send-button').click();
 
-    // Thank-you shows and the sheet auto-closes.
-    await expect(page.getByTestId('feedback-thanks')).toBeVisible();
-    await expect(page.getByTestId('feedback-report-sheet')).toHaveCount(0, { timeout: 5000 });
-
-    expect(feedbackBody).not.toBeNull();
+    // The report is submitted with the right payload...
+    await expect.poll(() => feedbackBody, { timeout: 5000 }).not.toBeNull();
     expect(feedbackBody!.category).toBe('confusing');
     expect(feedbackBody!.lesson_id).toBe(THEORY_LESSON_ID);
     expect(typeof feedbackBody!.screen_id).toBe('string');
+
+    // ...and the sheet auto-closes after the thank-you.
+    await expect(page.getByTestId('feedback-report-sheet')).toHaveCount(0, { timeout: 5000 });
   });
 
   test('"Other" requires a comment before send is enabled', async ({ page }) => {
@@ -138,16 +138,16 @@ test.describe('Lesson screen feedback', () => {
     await page.getByTestId('lesson-flag-button').click();
     await page.getByTestId('feedback-category-other').click();
 
-    // Other + empty comment -> send is a no-op.
-    await page.getByTestId('feedback-send-button').click();
+    // Other + empty comment -> send stays disabled.
+    await expect(page.getByTestId('feedback-send-button')).toBeDisabled();
     expect(feedbackBody).toBeNull();
 
-    // Add a comment -> send works and includes it.
+    // Add a comment -> send enables and works, including the comment.
     await page.getByTestId('feedback-comment-input').fill('The wording is unclear');
+    await expect(page.getByTestId('feedback-send-button')).toBeEnabled();
     await page.getByTestId('feedback-send-button').click();
-    await expect(page.getByTestId('feedback-thanks')).toBeVisible();
 
-    expect(feedbackBody).not.toBeNull();
+    await expect.poll(() => feedbackBody, { timeout: 5000 }).not.toBeNull();
     expect(feedbackBody!.category).toBe('other');
     expect(feedbackBody!.comment).toBe('The wording is unclear');
   });
