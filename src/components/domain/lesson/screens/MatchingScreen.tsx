@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Pressable } from 'react-native';
-import { Button, Stack, Text, XStack, YStack } from 'tamagui';
+import { Button, Stack, XStack, YStack } from 'tamagui';
+import { Markdown } from '@/components/ui';
 import { LessonProgressHeader } from '../LessonProgressHeader';
 
 interface MatchingPair {
@@ -105,15 +106,16 @@ export function MatchingScreen({
 
       {/* Question */}
       <Stack marginBottom="$6" paddingHorizontal="$2">
-        <Text
+        <Markdown
+          variant="inline"
+          testID="matching-question"
           fontFamily="$heading"
           fontSize={20}
           fontWeight="500"
           lineHeight={28}
-          color="$textPrimary"
-          data-testid="matching-question">
+          color="$textPrimary">
           {question}
-        </Text>
+        </Markdown>
       </Stack>
 
       {/* Matching Area */}
@@ -259,7 +261,8 @@ function MatchItem({ text, state, onPress, testID }: MatchItemProps) {
         }
         animation={animationSpeed}
         data-testid={testID}>
-        <Text
+        <Markdown
+          variant="inline"
           fontSize={13}
           color={textColor}
           fontWeight={textWeight}
@@ -267,7 +270,7 @@ function MatchItem({ text, state, onPress, testID }: MatchItemProps) {
           textAlign="left"
           userSelect="none">
           {text}
-        </Text>
+        </Markdown>
       </Stack>
     </Pressable>
   );

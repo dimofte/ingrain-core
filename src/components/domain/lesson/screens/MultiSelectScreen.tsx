@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, ScrollView, Stack, Text, YStack } from 'tamagui';
+import { Button, ScrollView, Stack, Text, XStack, YStack } from 'tamagui';
+import { Markdown } from '@/components/ui';
 import { LessonProgressHeader } from '../LessonProgressHeader';
 import { ExerciseOption, OptionState } from './ExerciseOption';
 import { FeedbackSheet } from '../sheets';
@@ -103,16 +104,18 @@ export function MultiSelectScreen({
 
         {/* Question */}
         <Stack marginBottom="$6" paddingHorizontal="$2">
-          <Text
-            fontFamily="$heading"
-            fontSize={20}
-            fontWeight="500"
-            lineHeight={28}
-            color="$textPrimary"
-            marginBottom="$2"
-            data-testid="multiselect-question">
-            {question}
-          </Text>
+          <Stack marginBottom="$2">
+            <Markdown
+              variant="inline"
+              testID="multiselect-question"
+              fontFamily="$heading"
+              fontSize={20}
+              fontWeight="500"
+              lineHeight={28}
+              color="$textPrimary">
+              {question}
+            </Markdown>
+          </Stack>
           <Text
             fontSize={13}
             color="$textTertiary"
@@ -182,36 +185,53 @@ export function MultiSelectScreen({
           onContinue={() => onComplete(isAllCorrect)}
           testID="multiselect-feedback">
           {isAllCorrect ? (
-            <Text fontSize={14} lineHeight={21} color="$successDark" fontFamily="$body">
+            <Markdown
+              variant="block"
+              fontSize={14}
+              lineHeight={21}
+              color="$successDark"
+              fontFamily="$body">
               {correctFeedback}
-            </Text>
+            </Markdown>
           ) : (
             <YStack gap="$2">
               {/* Show feedback for missed correct options */}
               {options
                 .filter((opt) => opt.isCorrect && !selectedIds.has(opt.id))
                 .map((opt) => (
-                  <Text
-                    key={opt.id}
-                    fontSize={13}
-                    lineHeight={20}
-                    color="$accentDark"
-                    fontFamily="$body">
-                    • {opt.feedback || `"${opt.text}" should be selected`}
-                  </Text>
+                  <XStack key={opt.id} gap="$1.5" alignItems="flex-start">
+                    <Text fontSize={13} lineHeight={20} color="$accentDark" fontFamily="$body">
+                      •
+                    </Text>
+                    <Markdown
+                      variant="block"
+                      flex={1}
+                      fontSize={13}
+                      lineHeight={20}
+                      color="$accentDark"
+                      fontFamily="$body">
+                      {opt.feedback || `"${opt.text}" should be selected`}
+                    </Markdown>
+                  </XStack>
                 ))}
               {/* Show feedback for incorrectly selected options */}
               {options
                 .filter((opt) => !opt.isCorrect && selectedIds.has(opt.id))
                 .map((opt) => (
-                  <Text
-                    key={opt.id}
-                    fontSize={13}
-                    lineHeight={20}
-                    color="$accentDark"
-                    fontFamily="$body">
-                    • {opt.feedback || `"${opt.text}" is not correct`}
-                  </Text>
+                  <XStack key={opt.id} gap="$1.5" alignItems="flex-start">
+                    <Text fontSize={13} lineHeight={20} color="$accentDark" fontFamily="$body">
+                      •
+                    </Text>
+                    <Markdown
+                      variant="block"
+                      flex={1}
+                      fontSize={13}
+                      lineHeight={20}
+                      color="$accentDark"
+                      fontFamily="$body">
+                      {opt.feedback || `"${opt.text}" is not correct`}
+                    </Markdown>
+                  </XStack>
                 ))}
             </YStack>
           )}

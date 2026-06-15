@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, ScrollView, Stack, Text, YStack } from 'tamagui';
+import { Markdown } from '@/components/ui';
 import { LessonProgressHeader } from '../LessonProgressHeader';
 
 interface InformationScreenProps {
@@ -73,20 +74,23 @@ export function InformationScreen({
               const isCurrent = index === revealedCount - 1;
 
               return (
-                <Text
+                <YStack
                   key={index}
-                  fontSize={15}
-                  lineHeight={25.5}
-                  color="$textSecondary"
                   paddingLeft="$3"
                   borderLeftWidth={3}
                   borderLeftColor={isCurrent ? '$primary' : 'transparent'}
                   opacity={isRevealed ? 1 : 0}
                   animation="quick"
-                  fontFamily="$body"
                   data-testid={`info-paragraph-${index}`}>
-                  {paragraph}
-                </Text>
+                  <Markdown
+                    variant="block"
+                    fontSize={15}
+                    lineHeight={25.5}
+                    color="$textSecondary"
+                    fontFamily="$body">
+                    {paragraph}
+                  </Markdown>
+                </YStack>
               );
             })}
           </YStack>

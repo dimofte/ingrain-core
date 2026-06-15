@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Pressable } from 'react-native';
 import { Button, Stack, Text, XStack, YStack } from 'tamagui';
+import { Markdown } from '@/components/ui';
 import { LessonProgressHeader } from '../LessonProgressHeader';
 import { FeedbackSheet } from '../sheets';
 
@@ -103,15 +104,16 @@ export function OrderingScreen({
 
         {/* Question */}
         <Stack marginBottom="$6" paddingHorizontal="$2">
-          <Text
+          <Markdown
+            variant="inline"
+            testID="ordering-question"
             fontFamily="$heading"
             fontSize={20}
             fontWeight="500"
             lineHeight={28}
-            color="$textPrimary"
-            data-testid="ordering-question">
+            color="$textPrimary">
             {question}
-          </Text>
+          </Markdown>
         </Stack>
 
         <YStack flex={1} gap="$5" paddingHorizontal="$2">
@@ -167,7 +169,15 @@ export function OrderingScreen({
                       hoverStyle={{ backgroundColor: '$primaryPale' }}
                       borderRadius={2}
                       onPress={() => handlePhraseClick(id)}>
-                      {phrase?.text}
+                      <Markdown
+                        variant="inline"
+                        fontFamily="$heading"
+                        fontStyle="italic"
+                        fontSize={16}
+                        lineHeight={27}
+                        color="$textPrimary">
+                        {phrase?.text ?? ''}
+                      </Markdown>
                       {index < selectedOrder.length - 1 ? ' ' : ''}
                     </Text>
                   );
@@ -209,13 +219,14 @@ export function OrderingScreen({
                         : {}
                     }
                     data-testid={`phrase-${phrase.id}`}>
-                    <Text
+                    <Markdown
+                      variant="inline"
                       fontSize={14}
                       color={used ? '$textTertiary' : '$textPrimary'}
                       fontFamily="$body"
                       userSelect="none">
                       {phrase.text}
-                    </Text>
+                    </Markdown>
 
                     {/* Order badge */}
                     {orderNum && (
@@ -314,14 +325,15 @@ export function OrderingScreen({
                           {index + 1}
                         </Text>
                       </Stack>
-                      <Text
+                      <Markdown
+                        variant="inline"
                         flex={1}
                         fontSize={13}
                         color="$accentDark"
                         fontFamily="$body"
                         lineHeight={20}>
                         {phrase.text}
-                      </Text>
+                      </Markdown>
                     </XStack>
                   ))}
               </YStack>
