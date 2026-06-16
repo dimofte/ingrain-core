@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eql-v3';
+const CACHE_NAME = 'eql-v4';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache on install
@@ -71,6 +71,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Some browsers issue requests with cache mode 'only-if-cached' (back/forward
+  // navigation, bfcache, certain reloads). Re-fetching one of those from inside
+  // a service worker throws net::ERR_CACHE_MISS. Let the browser handle them.
+  if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') {
+    return;
+  }
+
   // Handle navigation requests (page loads)
   if (event.request.mode === 'navigate') {
     event.respondWith(
@@ -106,14 +113,22 @@ self.addEventListener('fetch', (event) => {
       }
       try {
         const networkResponse = await fetch(event.request);
-        // Cache successful responses for static assets
-        if (networkResponse.ok && event.request.url.match(/\.(js|css|png|jpg|svg|ico|woff2?)$/)) {
+        // Cache final, successful responses for hashed static assets (incl. fonts).
+        // Guard on status === 200 so partial (206) / opaque responses never poison
+        // the cache and get served forever by the cache-first branch above.
+        if (
+          networkResponse.status === 200 &&
+          /\.(js|css|png|jpg|jpeg|svg|ico|ttf|otf|woff2?)$/.test(url.pathname)
+        ) {
           cache.put(event.request, networkResponse.clone());
         }
         return networkResponse;
       } catch (_error) {
-        // Return empty response for failed asset requests
-        return new Response('', { status: 503 });
+        // Network failed and nothing is cached. Surface a genuine network error
+        // (Response.error()) rather than a fake empty 503: loaders like FontFace
+        // and dynamic import() accept an empty body as "loaded but broken" and
+        // wedge boot on the splash spinner. A real error stays retryable.
+        return Response.error();
       }
     })()
   );
