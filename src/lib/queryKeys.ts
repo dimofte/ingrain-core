@@ -55,4 +55,7 @@ export const queryKeys = {
       [...queryKeys.mistakes.all, 'eligible', userId, lessonId] as const,
     byUser: (userId: string) => [...queryKeys.mistakes.all, 'user', userId] as const,
   },
+  mutations: {
+    completeLesson: () => ['mutations', 'completeLesson'] as const,
+  },
 };

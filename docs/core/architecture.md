@@ -52,8 +52,8 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
 *   **Rationale**: Simple, unopinionated, and works outside React components (great for auth tokens and async logic).
 *   **Stores**:
     *   `useAuthStore`: Session, User Profile.
-    *   `useProgressStore`: Optimistic updates for lesson completion.
     *   `useSettingsStore`: Theme, Notifications.
+*   **Note**: Lesson progress is *not* held in Zustand. Reads go through TanStack Query, and offline-first completion writes use TanStack Query persisted mutations (`queryClient.setMutationDefaults` + `resumePausedMutations()` in `src/lib/queryClient.tsx`).
 **Component Architecture**
 *   **Decision**: Atomic Design (Loose)
 *   **Library**: Tamagui
@@ -121,11 +121,11 @@ The repository is the canonical directory structure. For file placement and nami
 | **Epic 1: Foundation** | `src/lib/*`, `src/stores/*`, `supabase/migrations/`, `.github/workflows/` |
 | **Epic 2: Auth & Onboarding** | `src/app/(auth)/*`, `src/stores/useAuthStore.ts`, `src/hooks/useAuth.ts` |
 | **Epic 3: Lesson Engine** | `src/features/lesson-engine/*`, `src/app/(tabs)/lesson/*`, `src/components/domain/ExerciseFeedback.tsx` |
-| **Epic 4: Progress & Engagement** | `src/stores/useProgressStore.ts`, `src/components/domain/StreakBadge.tsx`, `/supabase/functions/calculate-streak/` |
+| **Epic 4: Progress & Engagement** | `src/hooks/useLessonProgress.ts`, `src/lib/queryClient.tsx` (persisted mutations), `src/components/domain/StreakBadge.tsx`, `/supabase/functions/calculate-streak/` |
 | **Epic 5: Practice & Homework** | `src/features/practice-tracker/*`, `src/app/(tabs)/practice.tsx` |
 ### Integration Points
 **Internal Communication:**
-*   **Lesson Engine → Progress Store**: When user completes a screen, `useProgressStore.markScreenComplete(screenId)` is called.
+*   **Lesson Engine → Progress**: When a user completes a lesson, a TanStack Query mutation (`src/hooks/useLessonProgress.ts`) writes progress; offline writes are queued and replayed via persisted mutations (`src/lib/queryClient.tsx`).
 *   **Auth Store → React Query**: On logout, call `queryClient.clear()` to reset cache.
 *   **Offline Queue → Supabase**: `useOfflineSync` hook watches network status and replays pending mutations.
 **External Integrations:**

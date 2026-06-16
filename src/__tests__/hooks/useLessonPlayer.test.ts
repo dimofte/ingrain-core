@@ -42,6 +42,7 @@ jest.mock('@/hooks/useExerciseMistakes', () => ({
 
 jest.mock('@/hooks/useLessonProgress', () => ({
   useCompleteLesson: () => ({ mutate: jest.fn() }),
+  getLocalDateString: () => '2026-01-01',
 }));
 
 // Import after mocks (required for Jest mock hoisting)

@@ -2,9 +2,8 @@
  * React Query hooks for lesson progress mutations
  */
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
-import { completeLesson } from '@/lib/api/lessons';
 
 /**
  * Get client's local date in YYYY-MM-DD format.
@@ -22,43 +21,23 @@ export interface CompleteLessonParams {
   userId: string;
   lessonId: string;
   courseId: string;
+  /** Client's local date (YYYY-MM-DD), captured at completion time so a mutation
+   *  that resumes later (after reconnect/reload) still records the correct day. */
+  localDate: string;
 }
 
 /**
  * Mutation to mark a lesson as completed.
- * Persists to database and updates active day count.
+ *
+ * The actual behaviour (RPC call, optimistic update, rollback, invalidation, retry)
+ * is registered once via `queryClient.setMutationDefaults` in `@/lib/queryClient`,
+ * keyed by `queryKeys.mutations.completeLesson()`. This hook only attaches an observer
+ * to that keyed mutation. Keeping the logic in the defaults is what lets a mutation
+ * paused while offline resume — with a real `mutationFn` — after an app reload
+ * (Offline-First Architecture, Constitution Principle III).
  */
 export function useCompleteLesson() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ userId, lessonId }: CompleteLessonParams) =>
-      completeLesson(userId, lessonId, getLocalDateString()),
-    onSuccess: (_data, variables) => {
-      // Invalidate queries that depend on lesson completion
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.progress.user(variables.userId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.progress.isFirstTime(variables.userId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.progress.activeDays(variables.userId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.lessons.listWithProgress(variables.courseId, variables.userId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.lessons.current(variables.courseId, variables.userId),
-      });
-      // Invalidate course structure for topic hierarchy updates
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.courses.structure(variables.courseId, variables.userId),
-      });
-      // Invalidate current topic
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.topics.current(variables.courseId, variables.userId),
-      });
-    },
+  return useMutation<void, Error, CompleteLessonParams>({
+    mutationKey: queryKeys.mutations.completeLesson(),
   });
 }
