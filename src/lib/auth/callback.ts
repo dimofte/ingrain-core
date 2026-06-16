@@ -1,5 +1,10 @@
 import { supabase } from '@/lib/supabase';
 import { exchangeCodeForSession, type OAuthProvider } from '@/lib/auth/oauth';
+import {
+  normalizeProvider,
+  isMeaningfulProvider,
+  isProviderLinkedToUser,
+} from '@/lib/auth/providerMatching';
 
 type CallbackParams = {
   code?: string;
@@ -15,16 +20,6 @@ export type CallbackResult =
       type: 'redirect';
       destination: { pathname: '/(tabs)' } | { pathname: '/(auth)'; params?: { error?: string } };
     };
-
-const normalizeProvider = (value: string | null | undefined): string | null => {
-  if (!value) return null;
-  const normalized = value.trim().toLowerCase();
-  if (!normalized) return null;
-  return normalized;
-};
-
-const isMeaningfulProvider = (provider: string | null): provider is string =>
-  !!provider && provider !== 'unknown';
 
 const detectProviderMismatchByEmail = async (email: string, provider: OAuthProvider) => {
   const { data, error } = await supabase
@@ -125,9 +120,12 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
       // Best-effort; do not block authentication on profile update failures.
     }
 
-    // Check for provider mismatch (user signed up with different provider)
+    // Check for provider mismatch (user signed up with a different provider).
+    // Skip the check when this provider is already linked to the signed-in user:
+    // a legitimately linked account (e.g. email + google) may use either provider.
     const email = user.email?.trim();
-    if (email) {
+    const providerAlreadyLinked = isProviderLinkedToUser(providerNormalized, user.identities);
+    if (email && !providerAlreadyLinked) {
       try {
         const mismatch = await detectProviderMismatchByEmail(email, provider);
         if (mismatch) {
