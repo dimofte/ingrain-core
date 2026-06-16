@@ -1,6 +1,7 @@
 import { Check } from '@tamagui/lucide-icons';
-import { Stack, Text, XStack } from 'tamagui';
+import { Stack, XStack } from 'tamagui';
 import { Pressable } from 'react-native';
+import { Markdown } from '@/components/ui';
 
 export type OptionState = 'default' | 'selected' | 'correct' | 'incorrect' | 'show-correct';
 
@@ -136,7 +137,8 @@ export function ExerciseOption({
         )}
 
         {/* Option text */}
-        <Text
+        <Markdown
+          variant="inline"
           flex={1}
           fontSize={15}
           lineHeight={22.5}
@@ -147,7 +149,7 @@ export function ExerciseOption({
           marginLeft={multiSelect ? 0 : '$2'}
           fontFamily="$body">
           {text}
-        </Text>
+        </Markdown>
       </XStack>
     </Pressable>
   );

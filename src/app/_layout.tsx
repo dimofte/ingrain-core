@@ -81,7 +81,7 @@ export default function RootLayout() {
   const theme = useSettingsStore((s) => s.theme);
   useSupabaseAuthSync();
 
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Newsreader_400Regular,
     Newsreader_500Medium,
     Newsreader_600SemiBold,
@@ -99,7 +99,11 @@ export default function RootLayout() {
     }
   }, []);
 
-  if (!fontsLoaded) {
+  // Block on fonts only while they are still loading. If a font fails to load
+  // (flaky network, a poisoned service-worker response), render anyway with
+  // system/CSS fallbacks instead of hanging on the splash spinner forever.
+  // On web the Google Fonts <link> above already provides the typefaces.
+  if (!fontsLoaded && !fontError) {
     return (
       <View style={styles.fontLoadingContainer}>
         <ActivityIndicator size="large" color="#d46349" />

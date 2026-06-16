@@ -15,11 +15,15 @@ interface TopicCardProps {
   testID?: string;
 }
 
+// Phrase-case source strings; the tag is visually uppercased via CSS (textTransform).
 const statusLabels: Record<TopicStatus, { key: string; default: string }> = {
-  completed: { key: 'topicCard.status.completed', default: 'COMPLETED' },
-  active: { key: 'topicCard.status.upNext', default: 'UP NEXT' },
-  locked: { key: 'topicCard.status.locked', default: 'LOCKED' },
+  completed: { key: 'topicCard.status.completed', default: 'Completed' },
+  active: { key: 'topicCard.status.inProgress', default: 'In progress' },
+  locked: { key: 'topicCard.status.locked', default: 'Locked' },
 };
+
+// Active but not started yet → "Up next" instead of "In progress".
+const upNextLabel = { key: 'topicCard.status.upNext', default: 'Up next' };
 
 const tagColors: Record<TopicStatus, string> = {
   completed: '$successDark',
@@ -64,6 +68,10 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
   };
 
   const lessonStatuses = topic.lessons.map((l) => l.status);
+
+  // An active topic reads "In progress"; before any lesson is done it reads "Up next".
+  const hasStartedTopic = topic.lessons.some((l) => l.status === 'complete');
+  const statusTag = isActive && !hasStartedTopic ? upNextLabel : statusLabels[topic.status];
 
   return (
     <Card
@@ -119,8 +127,9 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
               fontSize={10}
               fontWeight="700"
               letterSpacing={0.5}
+              textTransform="uppercase"
               color={tagColors[topic.status]}>
-              {t(statusLabels[topic.status].key, statusLabels[topic.status].default)}
+              {t(statusTag.key, statusTag.default)}
             </Text>
             <StatusDots statuses={lessonStatuses} />
           </XStack>

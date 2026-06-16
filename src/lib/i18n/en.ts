@@ -75,9 +75,11 @@ export const en = {
     'lesson.feedback.closeA11yLabel': 'Close feedback',
 
     // Topic Card (dashboard lesson list)
-    'topicCard.status.upNext': 'UP NEXT',
-    'topicCard.status.completed': 'COMPLETED',
-    'topicCard.status.locked': 'LOCKED',
+    // Status tags are phrase case; the card uppercases them visually via CSS.
+    'topicCard.status.upNext': 'Up next',
+    'topicCard.status.inProgress': 'In progress',
+    'topicCard.status.completed': 'Completed',
+    'topicCard.status.locked': 'Locked',
     'topicCard.kind.discover': 'Discover',
     'topicCard.kind.lockIn': 'Lock In',
     'topicCard.kind.refresh': 'Refresh',

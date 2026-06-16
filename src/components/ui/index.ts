@@ -1,6 +1,8 @@
 // UI Components - Primitive Tamagui components
 // Per architecture: /components/ui/ contains primitives that know nothing about business logic
 
+export { Markdown } from './Markdown';
+export type { MarkdownProps } from './Markdown';
 export { LoadingSkeleton, AnimatedSkeleton } from './LoadingSkeleton';
 export { Spinner } from './Spinner';
 export { EmptyState } from './EmptyState';

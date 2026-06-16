@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, ScrollView, Stack, Text, YStack } from 'tamagui';
+import { Button, ScrollView, Stack, YStack } from 'tamagui';
+import { Markdown } from '@/components/ui';
 import { LessonProgressHeader } from '../LessonProgressHeader';
 import { ExerciseOption, OptionState } from './ExerciseOption';
 import { FeedbackSheet } from '../sheets';
@@ -83,15 +84,16 @@ export function MCQScreen({
 
         {/* Question */}
         <Stack marginBottom="$6" paddingHorizontal="$2">
-          <Text
+          <Markdown
+            variant="inline"
+            testID="mcq-question"
             fontFamily="$heading"
             fontSize={20}
             fontWeight="500"
             lineHeight={28}
-            color="$textPrimary"
-            data-testid="mcq-question">
+            color="$textPrimary">
             {question}
-          </Text>
+          </Markdown>
         </Stack>
 
         {/* Options */}
@@ -152,7 +154,8 @@ export function MCQScreen({
           type={isCorrect ? 'success' : 'error'}
           onContinue={() => onComplete(isCorrect, selectedId)}
           testID="mcq-feedback">
-          <Text
+          <Markdown
+            variant="block"
             fontSize={14}
             lineHeight={21}
             color={isCorrect ? '$successDark' : '$accentDark'}
@@ -160,7 +163,7 @@ export function MCQScreen({
             {isCorrect
               ? correctFeedback
               : (options.find((opt) => opt.id === selectedId)?.feedback ?? 'Try again!')}
-          </Text>
+          </Markdown>
         </FeedbackSheet>
       )}
     </Stack>
