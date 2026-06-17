@@ -67,7 +67,4 @@ Feature specifications and plans. **See [specs/INDEX.md](specs/INDEX.md) for the
 Historical / superseded documents. Not authoritative — kept for reference.
 
 - **[archive/product-brief-eql-2025-11-07.md](archive/product-brief-eql-2025-11-07.md)** — Original product brief.
-- **[archive/implementation-readiness-report-2025-12-04.md](archive/implementation-readiness-report-2025-12-04.md)** — Solutioning-gate readiness report.
-- **[archive/bmm-workflow-status.yaml](archive/bmm-workflow-status.yaml)** — BMM planning-phase progress tracker (planning complete).
 - **[archive/db-tech-decisions.md](archive/db-tech-decisions.md)** — Rationale behind DB schema decisions (TD-DB-00x); referenced by `data/db.md`.
-- **archive/sprint-artifacts/** — Archived sprint story docs (folder). Note: `sprint-artifacts/sprint-status.yaml` is still the **live** story-status tracker referenced by the Constitution and BMAD config.

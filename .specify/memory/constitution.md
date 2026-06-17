@@ -84,8 +84,6 @@ In case of conflict:
 - A Constitution principle overrides everything.
 - For non-principle implementation rules, `docs/core/project-context.md` is authoritative.
 
-After features that belong to stories (as described in `docs/core/epics.md`) are planned, implemented, reviewed, or otherwise change status, update `docs/archive/sprint-artifacts/sprint-status.yaml` so spec-kit and BMAD stay in sync.
-
 ## Change Process
 
 To change implementation rules/patterns, update `docs/core/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
