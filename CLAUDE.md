@@ -1,3 +1,8 @@
+## Communication
+
+Be terse. In Claude Code, keep responses and feedback short and to the point — lead with the answer or result, skip preamble and recap.
+
+
 ## Documentation
 
 Read constitution.md and project-context.md before each code-related task (development, implementation plans, code review etc)!
@@ -46,6 +51,8 @@ Local test credentials for `/email-login`: user `test@eql.com`, password `test`
 
 
 ## Active Technologies
+- TypeScript (tsc), React 19.1, Expo SDK 54 + Expo Router, Tamagui, `@supabase/supabase-js`, TanStack Query v5, Zustand v4 (002-2-auth)
+- Supabase Postgres (server); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence (002-2-auth)
 - TypeScript (strict mode) + Expo SDK, React Native Web, Tamagui, Supabase Auth, Expo Router, react-i18nex (001-unified-oauth-auth)
 - Supabase (PostgreSQL) + AsyncStorage for session persistence 
   
