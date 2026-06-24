@@ -1,5 +1,5 @@
 export { TopicCard } from './TopicCard';
-export { LessonItem } from './LessonItem';
+export { LessonStepStrip } from './LessonStepStrip';
 export { LessonListHeader } from './LessonListHeader';
 export { SectionHeader } from './SectionHeader';
 export { StatusDots } from './StatusDots';

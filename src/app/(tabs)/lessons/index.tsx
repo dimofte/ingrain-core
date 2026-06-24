@@ -16,12 +16,7 @@ import type { SectionStatus } from '@/types';
 export default function LessonListScreen() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
-  const {
-    data: sections,
-    isPending,
-    isError,
-    refetch,
-  } = useCourseStructure(COURSE_ID);
+  const { data: sections, isPending, isError, refetch } = useCourseStructure(COURSE_ID);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeTopicY, setActiveTopicY] = useState<number | null>(null);
   const hasScrolledToActive = useRef(false);
@@ -39,39 +34,14 @@ export default function LessonListScreen() {
     setIsScrolled(offsetY > 10);
   }, []);
 
-  // Navigate to specific lesson
+  // Navigate to specific lesson (also used as the "continue" affordance: the
+  // active topic's current step is the start point).
   const handleLessonPress = useCallback(
     (lessonId: string) => {
       router.push(TAB_ROUTES.LESSON_CONTENT(lessonId) as Href);
     },
     [router]
   );
-
-  // Find the current lesson to continue
-  const findCurrentLesson = useCallback(() => {
-    if (!sections) return null;
-    for (const section of sections) {
-      for (const topic of section.topics) {
-        if (topic.status === 'active') {
-          // Find the current or first incomplete lesson
-          const currentLesson = topic.lessons.find((l) => l.status === 'current');
-          if (currentLesson) return currentLesson.id;
-          // If no current, find first locked (would be next after completing current)
-          const firstIncomplete = topic.lessons.find((l) => l.status !== 'complete');
-          if (firstIncomplete) return firstIncomplete.id;
-        }
-      }
-    }
-    return null;
-  }, [sections]);
-
-  // Handle continue button press
-  const handleContinue = useCallback(() => {
-    const lessonId = findCurrentLesson();
-    if (lessonId) {
-      router.push(TAB_ROUTES.LESSON_CONTENT(lessonId) as Href);
-    }
-  }, [findCurrentLesson, router]);
 
   // Calculate progress data for the header
   const progressPercent = sections ? calculateCourseProgress(sections) : 0;
@@ -210,7 +180,6 @@ export default function LessonListScreen() {
                     }>
                     <TopicCard
                       topic={topic}
-                      onContinue={handleContinue}
                       onLessonPress={handleLessonPress}
                       testID={`topic-card-${topic.id}`}
                     />

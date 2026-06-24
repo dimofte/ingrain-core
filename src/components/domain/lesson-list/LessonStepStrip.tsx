@@ -1,0 +1,144 @@
+import { Fragment } from 'react';
+import { Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Text, View, XStack, YStack } from 'tamagui';
+import { Anchor, ChevronRight, Lightbulb, RotateCw, Waypoints } from '@tamagui/lucide-icons';
+import { lessonKind, lessonKindLabel, type LessonKind } from '@/lib/utils/lessonLabel';
+import type { LessonStatus, LessonWithStatus } from '@/types';
+
+interface LessonStepStripProps {
+  lessons: LessonWithStatus[];
+  onLessonPress?: (lessonId: string) => void;
+  testID?: string;
+}
+
+const KIND_ICON: Record<LessonKind, typeof Anchor> = {
+  discover: Lightbulb,
+  anchor: Anchor,
+  refresh: RotateCw,
+  reconnect: Waypoints,
+};
+
+// Chip border/icon/background per lesson status (matches design.html .d1-chip states).
+const chipBorderColor: Record<LessonStatus, string> = {
+  complete: '$successLight',
+  current: '$primary',
+  locked: '$border',
+};
+const chipIconColor: Record<LessonStatus, string> = {
+  complete: '$success',
+  current: '#ffffff',
+  locked: '$textTertiary',
+};
+const chipBackground: Record<LessonStatus, string> = {
+  complete: 'rgba(124, 148, 115, 0.08)',
+  current: '$primary',
+  locked: '$surface',
+};
+const nameColor: Record<LessonStatus, string> = {
+  complete: '$success',
+  current: '$primaryDark',
+  locked: '$textTertiary',
+};
+
+/**
+ * LessonStepStrip — horizontal strip of lesson "steps" inside an expanded topic card.
+ * Each step is a labelled chip (Discover · Anchor · Refresh · Reconnect) coloured by
+ * status. The single `current` step is magnified and acts as the start affordance;
+ * complete and current steps are pressable to (re)open the lesson, locked ones are not.
+ */
+export function LessonStepStrip({ lessons, onLessonPress, testID }: LessonStepStripProps) {
+  const { t } = useTranslation();
+  // When a row contains the magnified current step, every step uses a larger
+  // chip→label gap so the labels stay aligned across the (taller) current chip.
+  const rowHasCurrent = lessons.some((l) => l.status === 'current');
+  const labelGap = rowHasCurrent ? 12 : 5;
+
+  return (
+    <XStack
+      alignItems="flex-start"
+      justifyContent="space-evenly"
+      borderTopWidth={1}
+      borderTopColor="$borderLight"
+      paddingTop="$4"
+      testID={testID}
+      data-testid={testID}>
+      {lessons.map((lesson, index) => {
+        const { status } = lesson;
+        const Icon = KIND_ICON[lessonKind(lesson)];
+        const isCurrent = status === 'current';
+        const isLocked = status === 'locked';
+        const label = lessonKindLabel(lesson, t);
+        const chipSize = isCurrent ? 46 : 34;
+        const iconSize = isCurrent ? 22 : 17;
+
+        const step = (
+          <YStack alignItems="center" gap={labelGap} opacity={isLocked ? 0.5 : 1}>
+            <View
+              width={chipSize}
+              height={chipSize}
+              borderRadius={999}
+              alignItems="center"
+              justifyContent="center"
+              borderWidth={1.5}
+              borderColor={chipBorderColor[status]}
+              backgroundColor={chipBackground[status]}
+              marginTop={isCurrent ? -6 : 0}
+              {...(isCurrent
+                ? {
+                    shadowColor: '#4e8a96',
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.35,
+                    shadowRadius: 12,
+                    elevation: 4,
+                  }
+                : {})}>
+              <Icon size={iconSize} color={chipIconColor[status]} strokeWidth={2} />
+            </View>
+            <Text
+              fontFamily="$body"
+              fontSize={8.5}
+              fontWeight="600"
+              letterSpacing={0.17}
+              textTransform="uppercase"
+              color={nameColor[status]}
+              marginTop={isCurrent ? -6 : 0}>
+              {label}
+            </Text>
+          </YStack>
+        );
+
+        const canPress = !isLocked && onLessonPress;
+
+        return (
+          <Fragment key={lesson.id}>
+            {index > 0 && (
+              <View marginTop={11} flexShrink={0}>
+                <ChevronRight size={12} color="$border" strokeWidth={2.5} />
+              </View>
+            )}
+            <View testID={`lesson-${lesson.id}`} data-testid={`lesson-${lesson.id}`}>
+              {canPress ? (
+                <Pressable
+                  onPress={() => onLessonPress(lesson.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('topicCard.openStepA11y', {
+                    name: label,
+                    defaultValue: 'Open lesson {{name}}',
+                  })}
+                  testID={`lesson-${lesson.id}-button`}
+                  data-testid={`lesson-${lesson.id}-button`}
+                  style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+                  {step}
+                </Pressable>
+              ) : (
+                step
+              )}
+            </View>
+          </Fragment>
+        );
+      })}
+    </XStack>
+  );
+}

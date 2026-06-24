@@ -233,15 +233,15 @@ test.describe('Lesson List with Topics', () => {
     }) => {
       await page.goto('/lessons');
 
-      // Check completed topic card (Topic 1 - all lessons before current)
+      // Check completed topic card (Topic 1 - all lessons before current).
+      // Collapsed cards show the top row + title only; the description lives in
+      // the expanded body now (asserted in the expand test below).
       const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
       await expect(topic1Card).toBeVisible();
       await expect(topic1Card).toContainText('Bids for Connection');
-      await expect(topic1Card).toContainText(
-        'How small bids carry connection.'
-      );
       await expect(topic1Card).toContainText('COMPLETED');
       await expect(topic1Card).toHaveAttribute('data-status', 'completed');
+      await expect(topic1Card).toHaveAttribute('data-expanded', 'false');
 
       // Check active topic card (Topic 2 - current lesson is in this topic)
       const topic2Card = page.getByTestId(`topic-card-${TOPIC_2}`);
@@ -259,18 +259,16 @@ test.describe('Lesson List with Topics', () => {
       await expect(topic3Card).toHaveAttribute('data-status', 'locked');
     });
 
-    test('active topic card is always expanded showing lessons', async ({ page }) => {
+    test('active topic card is always expanded showing its step strip', async ({ page }) => {
       await page.goto('/lessons');
 
       const topic2Card = page.getByTestId(`topic-card-${TOPIC_2}`);
       await expect(topic2Card).toHaveAttribute('data-expanded', 'true');
 
-      // Should show lessons
+      // Should show the description and the lesson step strip
+      await expect(topic2Card).toContainText('The four conflict patterns that predict trouble.');
       await expect(page.getByTestId(`lesson-${LESSON_3}`)).toBeVisible();
       await expect(page.getByTestId(`lesson-${LESSON_4}`)).toBeVisible();
-
-      // Should show continue button
-      await expect(page.getByTestId('continue-button')).toBeVisible();
     });
 
     test('completed topic cards can be expanded to view lessons', async ({ page }) => {
@@ -285,8 +283,9 @@ test.describe('Lesson List with Topics', () => {
       const toggleButton = page.getByTestId(`topic-card-${TOPIC_1}-toggle`);
       await toggleButton.click();
 
-      // Should expand and show lessons
+      // Should expand and reveal the description + lesson steps
       await expect(topic1Card).toHaveAttribute('data-expanded', 'true');
+      await expect(topic1Card).toContainText('How small bids carry connection.');
       await expect(page.getByTestId(`lesson-${LESSON_1}`)).toBeVisible();
       await expect(page.getByTestId(`lesson-${LESSON_2}`)).toBeVisible();
 
@@ -326,17 +325,18 @@ test.describe('Lesson List with Topics', () => {
       await mockCourseStructure(page);
     });
 
-    test('displays lessons within expanded topic with proper status icons', async ({ page }) => {
+    test('displays lesson steps labelled by kind within expanded topic', async ({ page }) => {
       await page.goto('/lessons');
 
-      // Active topic should be expanded
+      // Active topic is expanded; steps are labelled by kind, not lesson name.
+      // LESSON_3 is a practice (anchor) lesson; LESSON_4 is theory (discover).
       const lesson3 = page.getByTestId(`lesson-${LESSON_3}`);
       await expect(lesson3).toBeVisible();
-      await expect(lesson3).toContainText('Spotting Criticism');
+      await expect(lesson3).toContainText(/anchor/i);
 
       const lesson4 = page.getByTestId(`lesson-${LESSON_4}`);
       await expect(lesson4).toBeVisible();
-      await expect(lesson4).toContainText('Naming the Horsemen');
+      await expect(lesson4).toContainText(/discover/i);
     });
 
     test('lesson navigation buttons work correctly', async ({ page }) => {

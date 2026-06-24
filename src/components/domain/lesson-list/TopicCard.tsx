@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Text, XStack, YStack } from 'tamagui';
-import { Play } from '@tamagui/lucide-icons';
+import { Card, Text, XStack, YStack } from 'tamagui';
 import { StatusDots } from './StatusDots';
-import { LessonItem } from './LessonItem';
-import { lessonKindLabel } from '@/lib/utils/lessonLabel';
+import { LessonStepStrip } from './LessonStepStrip';
 import type { TopicWithLessons, TopicStatus } from '@/types';
 
 interface TopicCardProps {
   topic: TopicWithLessons;
-  onContinue?: () => void;
   onLessonPress?: (lessonId: string) => void;
   testID?: string;
 }
@@ -26,7 +23,7 @@ const statusLabels: Record<TopicStatus, { key: string; default: string }> = {
 const upNextLabel = { key: 'topicCard.status.upNext', default: 'Up next' };
 
 const tagColors: Record<TopicStatus, string> = {
-  completed: '$successDark',
+  completed: '$success',
   active: '$primary',
   locked: '$textTertiary',
 };
@@ -39,26 +36,26 @@ const borderColors: Record<TopicStatus, string> = {
 
 const titleColors: Record<TopicStatus, string> = {
   completed: '$color',
-  active: '$primary',
-  locked: '$color',
+  active: '$color',
+  locked: '$textMuted',
 };
 
 /**
- * TopicCard - Expandable topic card with dots and lessons
- * - Active cards are always expanded and don't show the top row
- * - Other cards expand/collapse when the top section (title/description) is clicked
- * - Clicking on lessons does not collapse the card
+ * TopicCard - Expandable topic card with status tag, dots and a lesson step strip.
+ * - The top row (status tag + dots) and title are always visible.
+ * - Active cards are always expanded; completed cards expand/collapse on press;
+ *   locked cards can't expand.
+ * - The expanded body shows the topic description and a horizontal step strip
+ *   (Discover · Anchor · Refresh · Reconnect); its current step starts the lesson.
  */
-export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCardProps) {
+export function TopicCard({ topic, onLessonPress, testID }: TopicCardProps) {
   const { t } = useTranslation();
   const canExpand = topic.status !== 'locked';
   const isActive = topic.status === 'active';
   const [isExpanded, setIsExpanded] = useState(false);
 
-  // Active cards are always expanded and never show top row
-  const showTopRow = !isActive && !isExpanded;
+  // Active cards are always expanded; others reveal their body when expanded.
   const showExpandedContent = isActive || isExpanded;
-  const showContinueButton = isActive;
 
   const handlePress = () => {
     // Active cards stay expanded, locked cards can't expand
@@ -86,7 +83,7 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
       borderTopColor="$borderLight"
       borderRightColor="$borderLight"
       borderBottomColor="$borderLight"
-      opacity={topic.status === 'completed' ? 0.8 : 1}
+      opacity={topic.status === 'completed' ? 0.9 : 1}
       testID={testID}
       data-testid={testID}
       data-status={topic.status}
@@ -101,9 +98,7 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
             canExpand && !isActive
               ? t(isExpanded ? 'topicCard.collapseA11y' : 'topicCard.expandA11y', {
                   name: topic.name,
-                  defaultValue: isExpanded
-                    ? 'Collapse topic {{name}}'
-                    : 'Expand topic {{name}}',
+                  defaultValue: isExpanded ? 'Collapse topic {{name}}' : 'Expand topic {{name}}',
                 })
               : undefined
           }
@@ -113,15 +108,8 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
               pressed && canExpand && !isActive ? (topic.status === 'completed' ? 0.75 : 0.95) : 1,
             textAlign: 'left',
           })}>
-          {/* Top row: tag + dots - always shown for active cards, animates out when other cards expand */}
-          <XStack
-            alignItems="center"
-            justifyContent="space-between"
-            marginBottom={isActive || showTopRow ? 8 : 0}
-            animation="quickest"
-            opacity={isActive || showTopRow ? 1 : 0}
-            maxHeight={isActive || showTopRow ? 20 : 0}
-            overflow="hidden">
+          {/* Top row: tag + dots - always visible, even when expanded */}
+          <XStack alignItems="center" justifyContent="space-between" marginBottom={8}>
             <Text
               fontFamily="$body"
               fontSize={10}
@@ -139,14 +127,8 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
             fontFamily="$heading"
             fontSize={15}
             fontWeight="600"
-            color={titleColors[topic.status]}
-            marginBottom={4}>
+            color={titleColors[topic.status]}>
             {topic.name}
-          </Text>
-
-          {/* Description */}
-          <Text fontFamily="$body" fontSize={13} color="$textMuted" lineHeight={18}>
-            {topic.description}
           </Text>
         </Pressable>
 
@@ -156,51 +138,22 @@ export function TopicCard({ topic, onContinue, onLessonPress, testID }: TopicCar
             animation="quicker"
             maxHeight={showExpandedContent ? 500 : 0}
             marginTop={showExpandedContent ? 12 : 0}
-            paddingTop={showExpandedContent ? 12 : 0}
-            borderTopWidth={showExpandedContent ? 1 : 0}
-            borderTopColor="$borderLight"
+            gap="$4"
             overflow="hidden"
             pointerEvents={showExpandedContent ? 'auto' : 'none'}>
-            {/* Lesson list */}
-            <YStack>
-              {topic.lessons.map((lesson) => (
-                <LessonItem
-                  key={lesson.id}
-                  label={lessonKindLabel(lesson, t)}
-                  status={lesson.status}
-                  onPress={onLessonPress ? () => onLessonPress(lesson.id) : undefined}
-                  testID={`lesson-${lesson.id}`}
-                />
-              ))}
-            </YStack>
-
-            {/* Continue button - only for active topics */}
-            {showContinueButton && (
-              <YStack
-                marginTop={12}
-                paddingTop={12}
-                borderTopWidth={1}
-                borderTopColor="$borderLight">
-                <Button
-                  backgroundColor="$primary"
-                  borderRadius={8}
-                  paddingVertical={12}
-                  paddingHorizontal={16}
-                  hoverStyle={{ backgroundColor: '$primary', opacity: 0.9 }}
-                  pressStyle={{ backgroundColor: '$primary', opacity: 0.85 }}
-                  onPress={onContinue}
-                  accessibilityLabel={t('topicCard.continueA11y', 'Continue lesson')}
-                  testID="continue-button"
-                  data-testid="continue-button">
-                  <XStack alignItems="center" justifyContent="center" gap={8}>
-                    <Play size={16} color="white" strokeWidth={3} />
-                    <Text fontFamily="$body" color="white" fontSize={13} fontWeight="600">
-                      {t('topicCard.continue', 'Continue')}
-                    </Text>
-                  </XStack>
-                </Button>
-              </YStack>
+            {/* Topic description */}
+            {!!topic.description && (
+              <Text fontFamily="$body" fontSize={13} color="$textMuted" lineHeight={20}>
+                {topic.description}
+              </Text>
             )}
+
+            {/* Lesson step strip */}
+            <LessonStepStrip
+              lessons={topic.lessons}
+              onLessonPress={onLessonPress}
+              testID={testID ? `${testID}-steps` : undefined}
+            />
           </YStack>
         )}
       </YStack>

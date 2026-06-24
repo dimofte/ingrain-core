@@ -12,7 +12,7 @@ export { SectionProgressBar } from './progress/SectionProgressBar';
 export { LessonListHeader } from './lesson-list/LessonListHeader';
 export { TopicCard } from './lesson-list/TopicCard';
 export { SectionHeader } from './lesson-list/SectionHeader';
-export { LessonItem } from './lesson-list/LessonItem';
+export { LessonStepStrip } from './lesson-list/LessonStepStrip';
 export { StatusDots } from './lesson-list/StatusDots';
 
 // Lesson player components - re-exported from lesson/
