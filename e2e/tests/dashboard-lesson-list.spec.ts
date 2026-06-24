@@ -470,7 +470,9 @@ test.describe('Topic Card Interactions', () => {
     await expect(page.getByTestId(`lesson-${LESSON_5}`)).not.toBeVisible();
   });
 
-  test('continue button navigates to current lesson', async ({ page }) => {
+  test('active topic current step starts the current lesson', async ({ page }) => {
+    // The magnified "current" step in the active topic's step strip is the
+    // start/continue affordance (the old standalone Continue button is gone).
     // Mock screens API
     await page.route('**/rest/v1/screens**', async (route: Route) => {
       await route.fulfill({
@@ -493,8 +495,8 @@ test.describe('Topic Card Interactions', () => {
 
     await page.goto('/lessons');
 
-    // Click continue button on active topic
-    await page.getByTestId('continue-button').click();
+    // Click the current step (current lesson) on the active topic
+    await page.getByTestId(`lesson-${LESSON_3}-button`).click();
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
     expect(page.url()).toContain(`/lessons/${LESSON_3}`);
