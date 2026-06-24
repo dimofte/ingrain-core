@@ -23,7 +23,7 @@ const statusLabels: Record<TopicStatus, { key: string; default: string }> = {
 const upNextLabel = { key: 'topicCard.status.upNext', default: 'Up next' };
 
 const tagColors: Record<TopicStatus, string> = {
-  completed: '$successDark',
+  completed: '$success',
   active: '$primary',
   locked: '$textTertiary',
 };
@@ -36,8 +36,8 @@ const borderColors: Record<TopicStatus, string> = {
 
 const titleColors: Record<TopicStatus, string> = {
   completed: '$color',
-  active: '$primary',
-  locked: '$color',
+  active: '$color',
+  locked: '$textMuted',
 };
 
 /**
@@ -83,7 +83,7 @@ export function TopicCard({ topic, onLessonPress, testID }: TopicCardProps) {
       borderTopColor="$borderLight"
       borderRightColor="$borderLight"
       borderBottomColor="$borderLight"
-      opacity={topic.status === 'completed' ? 0.8 : 1}
+      opacity={topic.status === 'completed' ? 0.9 : 1}
       testID={testID}
       data-testid={testID}
       data-status={topic.status}
