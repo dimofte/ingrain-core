@@ -1,5 +1,5 @@
-import { Fragment } from 'react';
-import { Pressable } from 'react-native';
+import { Fragment, useState } from 'react';
+import { Pressable, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View, XStack, YStack } from 'tamagui';
 import { Anchor, ChevronRight, Lightbulb, RotateCw, Waypoints } from '@tamagui/lucide-icons';
@@ -54,13 +54,26 @@ export function LessonStepStrip({ lessons, onLessonPress, testID }: LessonStepSt
   const rowHasCurrent = lessons.some((l) => l.status === 'current');
   const labelGap = rowHasCurrent ? 12 : 5;
 
+  // Steps are centred (not spread to the edges) with a gap of 3% of the strip width
+  // between each step and chevron, matching design.html .d1-strip (gap: 3%).
+  const [stripWidth, setStripWidth] = useState(0);
+  const columnGap = stripWidth ? Math.round(stripWidth * 0.03) : 10;
+  const onStripLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0 && w !== stripWidth) setStripWidth(w);
+  };
+
   return (
     <XStack
       alignItems="flex-start"
-      justifyContent="space-evenly"
+      justifyContent="center"
+      flexWrap="wrap"
+      rowGap={20}
+      columnGap={columnGap}
       borderTopWidth={1}
       borderTopColor="$borderLight"
       paddingTop="$4"
+      onLayout={onStripLayout}
       testID={testID}
       data-testid={testID}>
       {lessons.map((lesson, index) => {
@@ -113,7 +126,7 @@ export function LessonStepStrip({ lessons, onLessonPress, testID }: LessonStepSt
         return (
           <Fragment key={lesson.id}>
             {index > 0 && (
-              <View marginTop={11} flexShrink={0}>
+              <View marginTop={10} flexShrink={0}>
                 <ChevronRight size={12} color="$border" strokeWidth={2.5} />
               </View>
             )}

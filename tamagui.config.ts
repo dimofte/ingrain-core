@@ -98,6 +98,12 @@ const headingFont = createFont({
 });
 
 const smoothBezier = 'cubic-bezier(0.215, 0.610, 0.355, 1.000)';
+// NOTE: `baseAnimations` is an already-built driver object (CSS on web, react-native on
+// native); spreading extra keys over it is ignored by the driver, so these overrides do not
+// change the built-in timings — they are kept only for parity with the prior config. To match
+// the lesson-list expand/collapse feel (docs/design/design.html), the lesson cards use the
+// built-in `quicker` key (cubic-bezier(0.215,0.610,0.355,1) 300ms), which is close to the
+// design's 320ms material curve and applies on both platforms.
 const animations = {
   ...baseAnimations,
   quick: `${smoothBezier} 250ms`,

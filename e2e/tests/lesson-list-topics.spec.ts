@@ -239,7 +239,8 @@ test.describe('Lesson List with Topics', () => {
       const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
       await expect(topic1Card).toBeVisible();
       await expect(topic1Card).toContainText('Bids for Connection');
-      await expect(topic1Card).toContainText('COMPLETED');
+      // Status tags are phrase-case in the DOM and uppercased via CSS; match case-insensitively.
+      await expect(topic1Card).toContainText(/completed/i);
       await expect(topic1Card).toHaveAttribute('data-status', 'completed');
       await expect(topic1Card).toHaveAttribute('data-expanded', 'false');
 
@@ -248,14 +249,14 @@ test.describe('Lesson List with Topics', () => {
       await expect(topic2Card).toBeVisible();
       await expect(topic2Card).toContainText('The Four Horsemen');
       await expect(topic2Card).toContainText('The four conflict patterns that predict trouble.');
-      await expect(topic2Card).toContainText('UP NEXT');
+      await expect(topic2Card).toContainText(/up next/i);
       await expect(topic2Card).toHaveAttribute('data-status', 'active');
 
       // Check locked topic card (Topic 3 - after current topic)
       const topic3Card = page.getByTestId(`topic-card-${TOPIC_3}`);
       await expect(topic3Card).toBeVisible();
       await expect(topic3Card).toContainText('The Negative Cycle');
-      await expect(topic3Card).toContainText('LOCKED');
+      await expect(topic3Card).toContainText(/locked/i);
       await expect(topic3Card).toHaveAttribute('data-status', 'locked');
     });
 
@@ -314,7 +315,7 @@ test.describe('Lesson List with Topics', () => {
       const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
 
       // Topic 1 has 2 completed lessons, so should show 2 complete dots
-      await expect(topic1Card).toContainText('COMPLETED');
+      await expect(topic1Card).toContainText(/completed/i);
       // Note: StatusDots component renders dots based on lesson statuses
       // Visual verification would check for filled circles for completed lessons
     });

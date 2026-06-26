@@ -163,9 +163,9 @@ export default function LessonListScreen() {
                 testID={`section-header-${section.id}`}
               />
 
-              {/* Topics in this section */}
-              <YStack paddingHorizontal={20} gap={12}>
-                {section.topics.map((topic) => (
+              {/* Topics in this section — cardless list rows divided by borders */}
+              <YStack paddingHorizontal={20} paddingBottom={4}>
+                {section.topics.map((topic, index) => (
                   <YStack
                     key={topic.id}
                     onLayout={
@@ -181,6 +181,7 @@ export default function LessonListScreen() {
                     <TopicCard
                       topic={topic}
                       onLessonPress={handleLessonPress}
+                      isLast={index === section.topics.length - 1}
                       testID={`topic-card-${topic.id}`}
                     />
                   </YStack>
