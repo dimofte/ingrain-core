@@ -45,6 +45,19 @@ All specs and plans live under `docs/specs/`:
 - Superpowers plans: **save to `docs/specs/plans/YYYY-MM-DD-<feature-name>.md`** (overrides the superpowers skill default of `docs/superpowers/plans/`).
 
 
+## Nomenclature (in transition)
+
+We are renaming a few concepts. **For now this is only an internal shorthand** — a faster way to refer to one concept vs. the other. The codebase (DB enum `lesson_type`, tables/columns like `user_practice`/`practice_id`, components like `PracticeCard`, routes, analytics events) still uses the old names (`theory`, `practice`); nothing has been renamed. We will gradually adopt the new names going forward.
+
+| New name | Concept | Current name in code |
+|----------|---------|----------------------|
+| **primer** | the theory lessons (info-screen lessons that teach a concept) — `lesson_type = 'theory'` | `theory` |
+| **drill** | the in-app practice lessons (anchor / review / recap) — `lesson_type = 'practice'` | `practice` |
+| **quest** | the "Daily practice" items (daily IRL / out-of-app practice) | `practice` (daily-practice feature) |
+
+When a user says "primer", "drill", or "quest", map it to the corresponding concept above. Do **not** mass-rename existing identifiers, files, or strings on the basis of this note.
+
+
 ## Local testing via browser
 Added hidden email login page at `/email-login` for local agent testing (email/password only).
 Local test credentials for `/email-login`: user `test@eql.com`, password `test`
