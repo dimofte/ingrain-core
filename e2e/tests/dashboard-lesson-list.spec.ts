@@ -276,13 +276,12 @@ test.describe('Dashboard and Lesson List', () => {
       await expect(heroCard).toContainText('The Four Horsemen');
     });
 
-    test('displays practice section', async ({ page }) => {
+    test('displays daily practice (quests) section with add button', async ({ page }) => {
       await page.goto('/');
 
-      const practiceCard = page.getByTestId('practice-card');
-      await expect(practiceCard).toBeVisible({ timeout: 10000 });
-      await expect(practiceCard).toContainText('Catch a Bid');
-      await expect(practiceCard).toContainText('PRACTICED 3× THIS WEEK');
+      const questsSection = page.getByTestId('dashboard-quests');
+      await expect(questsSection).toBeVisible({ timeout: 10000 });
+      await expect(page.getByTestId('add-quest-button')).toBeVisible();
     });
 
     test('displays footer with day counter', async ({ page }) => {
@@ -296,9 +295,9 @@ test.describe('Dashboard and Lesson List', () => {
       await expect(daySection).toBeVisible();
     });
 
-    test('handles no practice items edge case', async ({ page }) => {
-      await page.unroute('**/rest/v1/user_practice**');
-      await page.route('**/rest/v1/user_practice**', async (route) => {
+    test('shows quests empty state when there are no active quests', async ({ page }) => {
+      // No active quests → the section renders its empty state (add button always shown).
+      await page.route('**/rest/v1/user_quests**', async (route) => {
         await route.fulfill({
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -307,15 +306,9 @@ test.describe('Dashboard and Lesson List', () => {
       });
 
       await page.goto('/');
-
-      // Wait for dashboard to load
       await expect(page.getByTestId('dashboard-hero-card')).toBeVisible({ timeout: 10000 });
-
-      // Note: For first-time users, practice shows empty state + teaser instead of add button
-      // For returning users, it shows empty state + add button
-      // Due to mock limitations, we just verify the empty state is shown
-      const emptyState = page.getByTestId('practice-empty-state');
-      await expect(emptyState).toBeVisible();
+      await expect(page.getByTestId('dashboard-quests-empty')).toBeVisible();
+      await expect(page.getByTestId('add-quest-button')).toBeVisible();
     });
 
     test('hides streak when 0 days', async ({ page }) => {
