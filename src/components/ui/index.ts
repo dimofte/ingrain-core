@@ -7,6 +7,8 @@ export { LoadingSkeleton, AnimatedSkeleton } from './LoadingSkeleton';
 export { Spinner } from './Spinner';
 export { EmptyState } from './EmptyState';
 export { SocialAuthButton } from './SocialAuthButton';
+export { SegmentedControl } from './SegmentedControl';
+export type { SegmentOption } from './SegmentedControl';
 
 // Re-export common Tamagui components for convenience
 export {

@@ -3,19 +3,42 @@ import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
 import {
   DashboardHero,
-  PracticeCard,
+  DashboardQuestsSection,
   DashboardFooter,
   CourseProgressBar,
   // WelcomeSection,
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { useDashboard } from '@/hooks/useDashboard';
+import {
+  useQuestCatalog,
+  useLogQuestRep,
+  useArchiveQuest,
+  usePauseQuest,
+  useUndoLastRep,
+} from '@/hooks/useQuests';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useSeenQuestsStore, newQuestCount } from '@/stores/useSeenQuestsStore';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 
 export default function DashboardScreen() {
   const router = useRouter();
   const { data, isPending, isError, refetch } = useDashboard(COURSE_ID);
+
+  const userId = useAuthStore((s) => s.user?.id);
+  const { data: catalog } = useQuestCatalog();
+  const seenIds = useSeenQuestsStore((s) => s.seenIds);
+  const logRep = useLogQuestRep();
+  const archive = useArchiveQuest();
+  const pause = usePauseQuest();
+  const undo = useUndoLastRep();
+
+  const unlockedIds = (catalog ?? []).map((q) => q.questId);
+  const newCount = newQuestCount(unlockedIds, new Set(seenIds));
+  const run = (mutate: (v: { userId: string; questId: string }) => void) => (questId: string) => {
+    if (userId) mutate({ userId, questId });
+  };
 
   if (isPending) {
     return (
@@ -102,10 +125,15 @@ export default function DashboardScreen() {
           )}
         </YStack>
 
-        <PracticeCard
-          practice={data.currentPractice}
-          isFirstTime={data.isFirstTimeUser}
-          testID="practice-card"
+        <DashboardQuestsSection
+          quests={data.activeQuests}
+          newCount={newCount}
+          onAddPress={() => router.push(TAB_ROUTES.QUESTS as Href)}
+          onLog={run(logRep.mutate)}
+          onArchive={run(archive.mutate)}
+          onPause={run(pause.mutate)}
+          onUndo={run(undo.mutate)}
+          testID="dashboard-quests"
         />
 
         <DashboardFooter

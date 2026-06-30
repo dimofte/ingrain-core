@@ -26,11 +26,18 @@ export function useQuestCatalog() {
 }
 
 // Thin mutation hooks — they attach to the keyed defaults registered in
-// `lib/queryClient.tsx`. Components call `mutate({ userId, questId })`.
-export const useLogQuestRep = () => useMutation({ mutationKey: queryKeys.mutations.logQuestRep() });
-export const useUndoLastRep = () => useMutation({ mutationKey: queryKeys.mutations.undoLastRep() });
-export const useAddQuest = () => useMutation({ mutationKey: queryKeys.mutations.addQuest() });
-export const usePauseQuest = () => useMutation({ mutationKey: queryKeys.mutations.pauseQuest() });
-export const useArchiveQuest = () =>
-  useMutation({ mutationKey: queryKeys.mutations.archiveQuest() });
-export const useRepeatQuest = () => useMutation({ mutationKey: queryKeys.mutations.repeatQuest() });
+// `lib/queryClient.tsx` (which own the mutationFn + optimistic logic).
+// Components call `mutate({ userId, questId })`.
+export interface QuestMutationVars {
+  userId: string;
+  questId: string;
+}
+const useQuestMutation = (mutationKey: readonly unknown[]) =>
+  useMutation<void, Error, QuestMutationVars>({ mutationKey });
+
+export const useLogQuestRep = () => useQuestMutation(queryKeys.mutations.logQuestRep());
+export const useUndoLastRep = () => useQuestMutation(queryKeys.mutations.undoLastRep());
+export const useAddQuest = () => useQuestMutation(queryKeys.mutations.addQuest());
+export const usePauseQuest = () => useQuestMutation(queryKeys.mutations.pauseQuest());
+export const useArchiveQuest = () => useQuestMutation(queryKeys.mutations.archiveQuest());
+export const useRepeatQuest = () => useQuestMutation(queryKeys.mutations.repeatQuest());

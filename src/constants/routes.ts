@@ -22,7 +22,7 @@ export const TAB_ROUTES = {
   COURSE_DETAIL: (courseId: string) => `/(tabs)/course/${courseId}`,
   LESSON_LIST: '/(tabs)/lessons',
   LESSON_CONTENT: (lessonId: string) => `/(tabs)/lessons/${lessonId}`,
-  PRACTICE: '/(tabs)/practice',
+  QUESTS: '/(tabs)/quests',
   PROFILE: '/(tabs)/profile',
 } as const;
 
@@ -37,7 +37,7 @@ export type RouteParams = {
   '/(tabs)/course/[courseId]': { courseId: string };
   '/(tabs)/lessons': undefined;
   '/(tabs)/lessons/[id]': { id: string };
-  '/(tabs)/practice': undefined;
+  '/(tabs)/quests': undefined;
   '/(tabs)/profile': undefined;
 };
 
