@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
@@ -6,6 +7,7 @@ import {
   DashboardQuestsSection,
   DashboardFooter,
   CourseProgressBar,
+  QuestUnlockedModal,
   // WelcomeSection,
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
@@ -19,6 +21,7 @@ import {
 } from '@/hooks/useQuests';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSeenQuestsStore, newQuestCount } from '@/stores/useSeenQuestsStore';
+import { useQuestAnnounceStore } from '@/stores/useQuestAnnounceStore';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 
@@ -39,6 +42,20 @@ export default function DashboardScreen() {
   const run = (mutate: (v: { userId: string; questId: string }) => void) => (questId: string) => {
     if (userId) mutate({ userId, questId });
   };
+
+  // Post-lesson unlock modal: announce newly-unlocked, unseen quests at most once
+  // per session. "Check it out" → catalog (marks them seen); "Not now" keeps the badge.
+  const announcedIds = useQuestAnnounceStore((s) => s.announcedIds);
+  const announce = useQuestAnnounceStore((s) => s.announce);
+  const [unlockModalVisible, setUnlockModalVisible] = useState(false);
+  const seenSet = new Set(seenIds);
+  const unannounced = unlockedIds.filter((id) => !seenSet.has(id) && !announcedIds.includes(id));
+  useEffect(() => {
+    if (unannounced.length > 0) {
+      announce(unannounced);
+      setUnlockModalVisible(true);
+    }
+  }, [unannounced.length, announce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isPending) {
     return (
@@ -142,6 +159,16 @@ export default function DashboardScreen() {
           testID="dashboard-footer"
         />
       </YStack>
+
+      <QuestUnlockedModal
+        visible={unlockModalVisible}
+        questCount={newCount}
+        onView={() => {
+          setUnlockModalVisible(false);
+          router.push(TAB_ROUTES.QUESTS as Href);
+        }}
+        onDismiss={() => setUnlockModalVisible(false)}
+      />
     </ScrollView>
   );
 }

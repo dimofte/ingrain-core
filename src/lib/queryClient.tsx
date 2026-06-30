@@ -55,6 +55,10 @@ function invalidateAfterCompletion({ userId, courseId }: CompleteLessonParams) {
   queryClient.invalidateQueries({ queryKey: queryKeys.lessons.current(courseId, userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.courses.structure(courseId, userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.topics.current(courseId, userId) });
+  // Completing a lesson may unlock quests (server-side trigger) — refetch so the
+  // dashboard unlock badge and the catalog reflect the newly-available quests.
+  queryClient.invalidateQueries({ queryKey: queryKeys.quests.catalog(userId) });
+  queryClient.invalidateQueries({ queryKey: queryKeys.quests.active(userId) });
 }
 
 queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
