@@ -41,15 +41,9 @@ export {
   parseScreen,
 } from './screen';
 
-// Practice types
-export type {
-  PracticeOption,
-  UserPractice,
-  LessonPractice,
-  PracticeWithUserProgress,
-  PracticeSuggestion,
-  ActivePracticeView,
-} from './practice';
+// Quest types
+export type { Quest, UserQuest, QuestType, QuestStatus, UserQuestView } from './quest';
+export { isQuestComplete } from './quest';
 
 // Dashboard and lesson list types
 export type {
@@ -57,7 +51,6 @@ export type {
   DashboardData,
   DashboardLesson,
   DashboardStats,
-  PracticeItem,
 } from './dashboard';
 
 export type {

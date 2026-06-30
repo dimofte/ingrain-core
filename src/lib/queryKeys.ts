@@ -41,13 +41,10 @@ export const queryKeys = {
     all: ['screens'] as const,
     byLesson: (lessonId: string) => [...queryKeys.screens.all, 'byLesson', lessonId] as const,
   },
-  practice: {
-    all: ['practice'] as const,
-    current: (userId: string | undefined) =>
-      [...queryKeys.practice.all, 'current', userId] as const,
-    active: (userId: string) => [...queryKeys.practice.all, 'active', userId] as const,
-    suggestions: (userId: string) => [...queryKeys.practice.all, 'suggestions', userId] as const,
-    history: (userId: string) => [...queryKeys.practice.all, 'history', userId] as const,
+  quests: {
+    all: ['quests'] as const,
+    active: (userId: string | undefined) => [...queryKeys.quests.all, 'active', userId] as const,
+    catalog: (userId: string | undefined) => [...queryKeys.quests.all, 'catalog', userId] as const,
   },
   mistakes: {
     all: ['mistakes'] as const,
@@ -57,5 +54,11 @@ export const queryKeys = {
   },
   mutations: {
     completeLesson: () => ['mutations', 'completeLesson'] as const,
+    addQuest: () => ['mutations', 'addQuest'] as const,
+    pauseQuest: () => ['mutations', 'pauseQuest'] as const,
+    archiveQuest: () => ['mutations', 'archiveQuest'] as const,
+    repeatQuest: () => ['mutations', 'repeatQuest'] as const,
+    logQuestRep: () => ['mutations', 'logQuestRep'] as const,
+    undoLastRep: () => ['mutations', 'undoLastRep'] as const,
   },
 };
