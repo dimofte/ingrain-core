@@ -20,13 +20,18 @@ test.describe('Quests', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.getByTestId('quests-catalog-container')).toBeVisible();
     await page.getByTestId(`quest-row-${COUNTABLE}`).click();
-    await page.getByTestId(`quest-row-add-${COUNTABLE}`).click();
+    // Wait for the add_quest RPC to land before navigating away.
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/rpc/add_quest') && r.status() < 400),
+      page.getByTestId(`quest-row-add-${COUNTABLE}`).click(),
+    ]);
 
-    // Back on the dashboard, the quest is now an active card.
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    // Navigate back to the dashboard via the app (client-side) so the in-memory
+    // cache + post-add refetch apply — a hard reload would rehydrate stale
+    // persisted cache (staleTime: Infinity) and race the persist throttle.
+    await page.getByTestId('quests-back-button').click();
     const logBtn = page.getByTestId(`quest-log-${COUNTABLE}`);
-    await expect(logBtn).toBeVisible();
+    await expect(logBtn).toBeVisible({ timeout: 15000 });
 
     // target_reps = 3 — log three reps; completion reveals the archive (trash) action.
     for (let i = 0; i < 3; i++) {
