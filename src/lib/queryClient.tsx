@@ -17,6 +17,7 @@ import {
 import { setupOnlineManager } from './setupOnlineManager';
 import { advanceCourseStructureForCompletion } from './utils/courseStructure';
 import { applyRepDelta, applyStatusChange, applyRepeat } from './utils/questCache';
+import { useQuestAnnounceStore } from '@/stores/useQuestAnnounceStore';
 import type { CompleteLessonParams } from '@/hooks/useLessonProgress';
 import type { SectionWithTopics } from '@/types/section';
 import type { UserQuestView } from '@/types/quest';
@@ -56,9 +57,11 @@ function invalidateAfterCompletion({ userId, courseId }: CompleteLessonParams) {
   queryClient.invalidateQueries({ queryKey: queryKeys.courses.structure(courseId, userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.topics.current(courseId, userId) });
   // Completing a lesson may unlock quests (server-side trigger) — refetch so the
-  // dashboard unlock badge and the catalog reflect the newly-available quests.
+  // dashboard unlock badge and the catalog reflect the newly-available quests,
+  // and flag a post-lesson unlock modal (shown if anything new is unseen).
   queryClient.invalidateQueries({ queryKey: queryKeys.quests.catalog(userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.quests.active(userId) });
+  useQuestAnnounceStore.getState().setPendingUnlock(true);
 }
 
 queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {

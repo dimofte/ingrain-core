@@ -43,19 +43,21 @@ export default function DashboardScreen() {
     if (userId) mutate({ userId, questId });
   };
 
-  // Post-lesson unlock modal: announce newly-unlocked, unseen quests at most once
-  // per session. "Check it out" → catalog (marks them seen); "Not now" keeps the badge.
-  const announcedIds = useQuestAnnounceStore((s) => s.announcedIds);
-  const announce = useQuestAnnounceStore((s) => s.announce);
+  // Post-lesson unlock modal: shown only after a lesson completion that left
+  // newly-unlocked unseen quests. "Check it out" → catalog (marks them seen);
+  // "Not now" keeps the badge.
+  const pendingUnlock = useQuestAnnounceStore((s) => s.pendingUnlock);
+  const setPendingUnlock = useQuestAnnounceStore((s) => s.setPendingUnlock);
   const [unlockModalVisible, setUnlockModalVisible] = useState(false);
-  const seenSet = new Set(seenIds);
-  const unannounced = unlockedIds.filter((id) => !seenSet.has(id) && !announcedIds.includes(id));
   useEffect(() => {
-    if (unannounced.length > 0) {
-      announce(unannounced);
+    if (pendingUnlock && newCount > 0) {
       setUnlockModalVisible(true);
+      setPendingUnlock(false);
+    } else if (pendingUnlock) {
+      // Completion left nothing new to show — clear the flag without a modal.
+      setPendingUnlock(false);
     }
-  }, [unannounced.length, announce]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pendingUnlock, newCount, setPendingUnlock]);
 
   if (isPending) {
     return (
