@@ -199,6 +199,16 @@ export function QuestCatalogRow({
       );
     }
 
+    const archiveButton = (
+      <PrimaryButton
+        variant="neutral"
+        icon={<Archive size={20} color="$textMuted" strokeWidth={2} />}
+        label={t('quests.action.archive', 'Archive')}
+        onPress={() => onArchive(quest.questId)}
+        testID={`quest-row-archive-${quest.questId}`}
+      />
+    );
+
     if (tab === 'available') {
       return (
         <XStack gap="$3" width="100%">
@@ -209,12 +219,7 @@ export function QuestCatalogRow({
             onPress={() => onAdd(quest.questId)}
             testID={`quest-row-add-${quest.questId}`}
           />
-          <IconButton
-            icon={<Archive size={20} color="$textMuted" strokeWidth={2} />}
-            label={t('quests.action.archive', 'Archive')}
-            onPress={() => onArchive(quest.questId)}
-            testID={`quest-row-archive-${quest.questId}`}
-          />
+          {archiveButton}
         </XStack>
       );
     }
@@ -225,13 +230,14 @@ export function QuestCatalogRow({
         <XStack gap="$3" width="100%">
           <PrimaryButton
             variant="success"
-            icon={<Archive size={18} color="white" strokeWidth={2.2} />}
+            icon={<Archive size={20} color="white" strokeWidth={2.2} />}
             label={t('quests.action.archive', 'Archive')}
             onPress={() => onArchive(quest.questId)}
             testID={`quest-row-archive-${quest.questId}`}
           />
-          <IconButton
-            icon={<RotateCcw size={20} color="$textMuted" strokeWidth={2} />}
+          <PrimaryButton
+            variant="outline"
+            icon={<RotateCcw size={20} color="$primary" strokeWidth={2.2} />}
             label={t('quests.action.repeat', 'Repeat')}
             onPress={() => onRepeat(quest.questId)}
             testID={`quest-row-repeat-${quest.questId}`}
@@ -249,18 +255,13 @@ export function QuestCatalogRow({
           onPress={() => onPause(quest.questId)}
           testID={`quest-row-pause-${quest.questId}`}
         />
-        <IconButton
-          icon={<Archive size={20} color="$textMuted" strokeWidth={2} />}
-          label={t('quests.action.archive', 'Archive')}
-          onPress={() => onArchive(quest.questId)}
-          testID={`quest-row-archive-${quest.questId}`}
-        />
+        {archiveButton}
       </XStack>
     );
   }
 }
 
-type PrimaryVariant = 'fill' | 'success' | 'outline' | 'pause';
+type PrimaryVariant = 'fill' | 'success' | 'outline' | 'pause' | 'neutral';
 
 const PRIMARY_VARIANTS: Record<
   PrimaryVariant,
@@ -288,6 +289,13 @@ const PRIMARY_VARIANTS: Record<
     hoverBorder: '$primary',
   },
   pause: {
+    background: 'transparent',
+    color: '$textMuted',
+    borderColor: '$border',
+    hoverBg: '$borderLight',
+    hoverBorder: '$textTertiary',
+  },
+  neutral: {
     background: 'transparent',
     color: '$textMuted',
     borderColor: '$border',
@@ -331,34 +339,6 @@ function PrimaryButton({ label, icon, variant, onPress, testID, fullWidth }: Pri
           {label}
         </Text>
       </XStack>
-    </Button>
-  );
-}
-
-interface IconButtonProps {
-  icon: React.ReactNode;
-  label: string;
-  onPress: () => void;
-  testID: string;
-}
-
-function IconButton({ icon, label, onPress, testID }: IconButtonProps) {
-  return (
-    <Button
-      width={48}
-      minHeight={46}
-      backgroundColor="transparent"
-      borderWidth={1.5}
-      borderColor="$border"
-      borderRadius="$3"
-      onPress={onPress}
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      hoverStyle={{ backgroundColor: '$borderLight', borderColor: '$textTertiary' }}
-      pressStyle={{ backgroundColor: '$borderLight' }}
-      testID={testID}
-      {...{ 'data-testid': testID }}>
-      {icon}
     </Button>
   );
 }

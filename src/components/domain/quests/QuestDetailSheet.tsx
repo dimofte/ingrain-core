@@ -131,15 +131,18 @@ export function QuestDetailSheet({
               </XStack>
             ) : null}
             <XStack gap={10}>
-              <FooterButton
-                icon={<Undo2 size={19} color="$primary" />}
-                label={t('quests.action.undo', 'Undo')}
-                color="$primary"
-                borderColor="$primary"
-                onPress={handle(onUndo)}
-                testID="quest-detail-undo"
-                accessibilityLabel={t('quests.action.undo', 'Undo')}
-              />
+              {/* Undo only makes sense once it's been marked done. */}
+              {oneTimeDone ? (
+                <FooterButton
+                  icon={<Undo2 size={19} color="$primary" />}
+                  label={t('quests.action.undo', 'Undo')}
+                  color="$primary"
+                  borderColor="$primary"
+                  onPress={handle(onUndo)}
+                  testID="quest-detail-undo"
+                  accessibilityLabel={t('quests.action.undo', 'Undo')}
+                />
+              ) : null}
               <FooterButton
                 icon={<Archive size={19} color="$textMuted" />}
                 label={t('quests.action.archive', 'Archive')}

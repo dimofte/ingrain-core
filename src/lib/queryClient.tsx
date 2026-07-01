@@ -179,7 +179,7 @@ registerQuestMutation(queryKeys.mutations.archiveQuest(), archiveQuest, (list, i
   applyStatusChange(list, id, 'archived')
 );
 registerQuestMutation(queryKeys.mutations.unarchiveQuest(), unarchiveQuest, (list, id) =>
-  applyStatusChange(list, id, 'available')
+  applyStatusChange(list, id, 'available', { resetIfCompleted: true })
 );
 registerQuestMutation(queryKeys.mutations.repeatQuest(), repeatQuest, (list, id) =>
   applyRepeat(list, id)

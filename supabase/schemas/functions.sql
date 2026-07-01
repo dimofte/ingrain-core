@@ -438,12 +438,16 @@ REVOKE EXECUTE ON FUNCTION public.undo_last_rep(UUID, UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.undo_last_rep(UUID, UUID) TO authenticated;
 
 -- Unarchive a quest: always returns it to the available pool (never straight to
--- active). Re-adding from Available then applies the reset/resume rules.
+-- active). A completed cycle resets here (so it returns fresh to Available); a
+-- partial quest keeps its progress to resume when added.
 CREATE OR REPLACE FUNCTION public.unarchive_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 BEGIN
-  UPDATE public.user_quests SET status = 'available'
-  WHERE user_id = p_user_id AND quest_id = p_quest_id AND status = 'archived';
+  UPDATE public.user_quests uq SET
+    status = 'available',
+    progress_reps = CASE WHEN uq.completed_at IS NOT NULL THEN 0 ELSE uq.progress_reps END,
+    completed_at  = CASE WHEN uq.completed_at IS NOT NULL THEN NULL ELSE uq.completed_at END
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'archived';
   IF NOT FOUND THEN RAISE EXCEPTION 'quest not archived'; END IF;
   INSERT INTO public.user_activities (user_id, activity_type, reference_id)
   VALUES (p_user_id, 'quest_unarchived', p_quest_id);
