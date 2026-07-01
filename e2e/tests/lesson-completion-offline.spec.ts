@@ -174,6 +174,8 @@ test.describe('Offline-first lesson completion', () => {
     await completeInfoScreen(page, 1);
 
     await rpcRequest;
+    // Post-lesson sheet appears; "Continue learning" returns to the lesson list.
+    await page.getByTestId('lesson-complete-continue').click();
     await expect(page.getByTestId('lesson-list-container')).toBeVisible({ timeout: 20000 });
     await expect.poll(() => state.rpcCount).toBe(1);
   });
@@ -191,7 +193,9 @@ test.describe('Offline-first lesson completion', () => {
     await page.context().setOffline(true);
     await completeInfoScreen(page, 1);
 
-    // Navigated away immediately, but the RPC must NOT have been sent while offline.
+    // Post-lesson sheet appears (quest-count fetch fails offline → neutral copy);
+    // "Continue learning" returns to the lesson list.
+    await page.getByTestId('lesson-complete-continue').click();
     await expect(page.getByTestId('lesson-list-container')).toBeVisible({ timeout: 20000 });
     await page.waitForTimeout(1500);
     expect(state.rpcCount).toBe(0);

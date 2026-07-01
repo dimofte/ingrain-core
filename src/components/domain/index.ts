@@ -12,7 +12,6 @@ export { QuestCard } from './quests/QuestCard';
 export { QuestDots } from './quests/QuestDots';
 export { QuestDetailSheet } from './quests/QuestDetailSheet';
 export { QuestCatalogRow } from './quests/QuestCatalogRow';
-export { QuestUnlockedModal } from './quests/QuestUnlockedModal';
 
 // Progress components
 export { SectionProgressBar } from './progress/SectionProgressBar';

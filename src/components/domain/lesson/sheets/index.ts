@@ -4,3 +4,4 @@
 export { FeedbackSheet } from './FeedbackSheet';
 export { ExitConfirmationSheet } from './ExitConfirmationSheet';
 export { FeedbackReportSheet } from './FeedbackReportSheet';
+export { LessonCompleteSheet } from './LessonCompleteSheet';

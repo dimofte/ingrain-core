@@ -52,7 +52,7 @@ export const en = {
       'What you learn in lessons becomes skills to practice in real situations.',
     'dashboard.quests.addButton': 'Add a skill to practice',
     'dashboard.quests.addAccessibility': 'Add a skill to practice',
-    'dashboard.quests.startFirstLesson': 'Start your first lesson',
+    'dashboard.quests.startFirstLesson': 'Head to your lessons',
     'dashboard.quests.newBadge_one': '{{count}} new',
     'dashboard.quests.newBadge_other': '{{count}} new',
 
@@ -82,13 +82,16 @@ export const en = {
     'quests.action.undo': 'Undo',
     'quests.action.undoLast': 'Undo last',
 
-    // Quests - post-lesson unlock modal
-    'quests.unlocked.title': 'Skill practice available',
-    'quests.unlocked.subtitle_one': 'You unlocked {{count}} new way to practice this in real life.',
-    'quests.unlocked.subtitle_other':
-      'You unlocked {{count}} new ways to practice this in real life.',
-    'quests.unlocked.view': 'Check it out',
-    'quests.unlocked.dismiss': 'Not now',
+    // Quests - post-lesson completion sheet
+    'quests.lessonComplete.titleUnlocked': 'Ready to try this for real?',
+    'quests.lessonComplete.titleNone': 'Lesson complete',
+    'quests.lessonComplete.subtitleUnlocked_one':
+      'You just unlocked {{count}} real-world practice. Small reps, real change.',
+    'quests.lessonComplete.subtitleUnlocked_other':
+      'You just unlocked {{count}} real-world practices. Small reps, real change.',
+    'quests.lessonComplete.subtitleNone': 'Nice work — keep the momentum going.',
+    'quests.lessonComplete.continue': 'Continue learning',
+    'quests.lessonComplete.seePractice': 'See practice',
 
     // Lesson - Screen Feedback ("Report a problem")
     'lesson.feedback.flagA11yLabel': 'Report a problem with this screen',

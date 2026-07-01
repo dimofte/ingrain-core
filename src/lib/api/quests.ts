@@ -76,6 +76,17 @@ export async function fetchAllUserQuests(userId: string): Promise<UserQuestView[
     .filter((v): v is UserQuestView => v !== null);
 }
 
+/** Count of published quests a lesson unlocks (for the post-lesson sheet). */
+export async function fetchLessonQuestCount(lessonId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('quests')
+    .select('id', { count: 'exact', head: true })
+    .eq('lesson_id', lessonId)
+    .eq('is_published', true);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 const rpc =
   (fn: string) =>
   async (userId: string, questId: string): Promise<void> => {

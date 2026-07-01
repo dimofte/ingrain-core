@@ -18,6 +18,7 @@ import {
   useUpdateMistakeAttempt,
 } from '@/hooks/useExerciseMistakes';
 import { useCompleteLesson, getLocalDateString } from '@/hooks/useLessonProgress';
+import { fetchLessonQuestCount } from '@/lib/api/quests';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { ScreenResult } from '@/types/lesson-player';
 import type { AnyScreenContent, ScreenType } from '@/types/screen-content';
@@ -76,6 +77,10 @@ export interface UseLessonPlayerResult {
   // UI state
   /** Whether exit confirmation sheet is visible */
   showExitSheet: boolean;
+  /** Whether the post-lesson completion sheet is visible */
+  showCompleteSheet: boolean;
+  /** Number of quests the just-completed lesson unlocked (drives the sheet copy) */
+  unlockedQuestCount: number;
 
   // Handlers
   /** Called when user completes a screen (correct/incorrect/info) */
@@ -86,6 +91,10 @@ export interface UseLessonPlayerResult {
   handleContinueLearning: () => void;
   /** Called when user confirms leaving lesson */
   handleLeave: () => void;
+  /** Completion sheet: continue with lessons (→ lesson list) */
+  handleGoToLessons: () => void;
+  /** Completion sheet: open the Daily Practice catalog */
+  handleGoToPractice: () => void;
 }
 
 export function useLessonPlayer({
@@ -115,6 +124,8 @@ export function useLessonPlayer({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [screenResults, setScreenResults] = useState<(ScreenResult | null)[]>([]);
   const [showExitSheet, setShowExitSheet] = useState(false);
+  const [showCompleteSheet, setShowCompleteSheet] = useState(false);
+  const [unlockedQuestCount, setUnlockedQuestCount] = useState(0);
 
   // Same-lesson retry queue state (US1)
   const [retryQueue, setRetryQueue] = useState<RetryQueueItem[]>([]);
@@ -134,6 +145,7 @@ export function useLessonPlayer({
         setCurrentIndex(0);
         setScreenResults([]);
         setShowExitSheet(false);
+        setShowCompleteSheet(false);
         setRetryQueue([]);
         setIsRetryPhase(false);
         setCurrentRetryIndex(0);
@@ -161,24 +173,39 @@ export function useLessonPlayer({
     router.replace('/lessons');
   }, [router]);
 
-  // Complete lesson and navigate away
-  // Persists completion to database (unless review mode)
+  // Complete lesson. In review mode there's no completion to persist, so just
+  // return to the list. Otherwise persist (offline-capable) and show the
+  // post-lesson sheet — the user chooses to keep learning or go to practice.
   const finishLesson = useCallback(() => {
-    // Don't persist completion in review mode
-    if (!isReviewMode && userId) {
-      // Fire-and-navigate: the mutation optimistically advances progress immediately and,
-      // if offline, is paused + persisted to resume on reconnect/reload (Constitution III).
-      completeLessonMutation.mutate({
-        userId,
-        lessonId,
-        courseId,
-        localDate: getLocalDateString(),
-      });
+    if (isReviewMode || !userId) {
       navigateToLessonList();
-    } else {
-      navigateToLessonList();
+      return;
     }
+    // Fire-and-forget: the mutation optimistically advances progress and, if
+    // offline, is paused + persisted to resume on reconnect (Constitution III).
+    completeLessonMutation.mutate({
+      userId,
+      lessonId,
+      courseId,
+      localDate: getLocalDateString(),
+    });
+    // Show the completion sheet once we know how many quests this lesson unlocks
+    // (best-effort; offline just yields the neutral copy).
+    fetchLessonQuestCount(lessonId)
+      .then((n) => setUnlockedQuestCount(n))
+      .catch(() => setUnlockedQuestCount(0))
+      .finally(() => setShowCompleteSheet(true));
   }, [isReviewMode, userId, lessonId, courseId, completeLessonMutation, navigateToLessonList]);
+
+  const handleGoToLessons = useCallback(() => {
+    setShowCompleteSheet(false);
+    navigateToLessonList();
+  }, [navigateToLessonList]);
+
+  const handleGoToPractice = useCallback(() => {
+    setShowCompleteSheet(false);
+    router.replace('/quests');
+  }, [router]);
 
   // Helper to move to next screen or enter retry phase or complete
   const moveToNextOrComplete = useCallback(() => {
@@ -342,11 +369,15 @@ export function useLessonPlayer({
 
     // UI state
     showExitSheet,
+    showCompleteSheet,
+    unlockedQuestCount,
 
     // Handlers
     handleScreenComplete,
     handleClose,
     handleContinueLearning,
     handleLeave,
+    handleGoToLessons,
+    handleGoToPractice,
   };
 }

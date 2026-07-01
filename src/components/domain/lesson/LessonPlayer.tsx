@@ -20,7 +20,7 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
 
 import { useLessonPlayer } from './useLessonPlayer';
-import { ExitConfirmationSheet, FeedbackReportSheet } from './sheets';
+import { ExitConfirmationSheet, FeedbackReportSheet, LessonCompleteSheet } from './sheets';
 import { renderScreenWithReviewInfo, renderRetryScreen } from './retry';
 
 interface LessonPlayerProps {
@@ -60,12 +60,16 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
 
     // UI state
     showExitSheet,
+    showCompleteSheet,
+    unlockedQuestCount,
 
     // Handlers
     handleScreenComplete,
     handleClose,
     handleContinueLearning,
     handleLeave,
+    handleGoToLessons,
+    handleGoToPractice,
   } = useLessonPlayer({ lessonId, courseId, isReviewMode });
 
   const setFeedbackScreenContext = useFeedbackSheetStore((s) => s.setScreenContext);
@@ -175,6 +179,15 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
       {/* Exit confirmation overlay */}
       {showExitSheet && (
         <ExitConfirmationSheet onContinue={handleContinueLearning} onLeave={handleLeave} />
+      )}
+
+      {/* Post-lesson completion overlay */}
+      {showCompleteSheet && (
+        <LessonCompleteSheet
+          questCount={unlockedQuestCount}
+          onContinueLearning={handleGoToLessons}
+          onSeePractice={handleGoToPractice}
+        />
       )}
 
       {/* Feedback report overlay */}
