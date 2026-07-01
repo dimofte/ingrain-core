@@ -147,7 +147,9 @@ export default function DashboardScreen() {
         <DashboardQuestsSection
           quests={data.activeQuests}
           newCount={newCount}
+          canAdd={unlockedIds.length > 0}
           onAddPress={() => router.push(TAB_ROUTES.QUESTS as Href)}
+          onStartLesson={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
           onLog={run(logRep.mutate)}
           onArchive={run(archive.mutate)}
           onPause={run(pause.mutate)}

@@ -52,6 +52,7 @@ export const en = {
       'What you learn in lessons becomes skills to practice in real situations.',
     'dashboard.quests.addButton': 'Add a skill to practice',
     'dashboard.quests.addAccessibility': 'Add a skill to practice',
+    'dashboard.quests.startFirstLesson': 'Start your first lesson',
     'dashboard.quests.newBadge_one': '{{count}} new',
     'dashboard.quests.newBadge_other': '{{count}} new',
 

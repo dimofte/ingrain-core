@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { XStack, YStack, Stack, Text } from 'tamagui';
-import { Sprout, ChevronRight } from '@tamagui/lucide-icons';
+import { Sprout, ChevronRight, ArrowUp } from '@tamagui/lucide-icons';
 import type { UserQuestView } from '@/types/quest';
 import { QuestCard } from './QuestCard';
 import { QuestDetailSheet } from './QuestDetailSheet';
@@ -10,7 +10,10 @@ interface DashboardQuestsSectionProps {
   quests: UserQuestView[];
   /** Count of newly-unlocked, unseen quests (drives the Add-button badge). */
   newCount: number;
+  /** Whether the user has any unlocked quests yet (else it's the first-run state). */
+  canAdd: boolean;
   onAddPress: () => void;
+  onStartLesson: () => void;
   onLog: (questId: string) => void;
   onArchive: (questId: string) => void;
   onPause: (questId: string) => void;
@@ -26,7 +29,9 @@ interface DashboardQuestsSectionProps {
 export function DashboardQuestsSection({
   quests,
   newCount,
+  canAdd,
   onAddPress,
+  onStartLesson,
   onLog,
   onArchive,
   onPause,
@@ -39,31 +44,59 @@ export function DashboardQuestsSection({
   return (
     <YStack gap="$3" testID={testID} {...{ 'data-testid': testID }}>
       <XStack alignItems="center" gap="$2">
+        <Sprout size={26} color="$success" style={{ marginTop: -3 }} />
         <Text fontFamily="$heading" fontSize={19} fontWeight="600" color="$color">
           {t('dashboard.quests.title', 'Daily Practice')}
         </Text>
-        <Sprout size={18} color="$success" />
       </XStack>
 
       {quests.length === 0 ? (
         <YStack
-          backgroundColor="$backgroundCard"
+          backgroundColor="$surface"
           borderWidth={1}
           borderColor="$border"
           borderRadius={12}
           padding="$5"
           gap="$1"
+          alignItems="center"
           testID="dashboard-quests-empty"
           {...{ 'data-testid': 'dashboard-quests-empty' }}>
-          <Text fontFamily="$body" fontSize={15} fontWeight="600" color="$color">
+          <Text
+            fontFamily="$body"
+            fontSize={15}
+            fontWeight="600"
+            color="$color"
+            textAlign="center">
             {t('dashboard.quests.emptyTitle', 'Nothing in motion yet')}
           </Text>
-          <Text fontFamily="$body" fontSize={13} color="$textMuted" lineHeight={20}>
+          <Text
+            fontFamily="$body"
+            fontSize={13}
+            color="$textMuted"
+            lineHeight={20}
+            textAlign="center">
             {t(
               'dashboard.quests.emptySub',
               'What you learn in lessons becomes skills to practice in real situations.'
             )}
           </Text>
+          {!canAdd && (
+            <XStack
+              onPress={onStartLesson}
+              cursor="pointer"
+              alignItems="center"
+              gap={5}
+              marginTop="$3"
+              accessibilityRole="button"
+              accessibilityLabel={t('dashboard.quests.startFirstLesson', 'Start your first lesson')}
+              testID="start-first-lesson"
+              {...{ 'data-testid': 'start-first-lesson' }}>
+              <ArrowUp size={14} color="$primary" />
+              <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$primary">
+                {t('dashboard.quests.startFirstLesson', 'Start your first lesson')}
+              </Text>
+            </XStack>
+          )}
         </YStack>
       ) : (
         <YStack>
@@ -80,8 +113,9 @@ export function DashboardQuestsSection({
       )}
 
       <Stack
-        onPress={onAddPress}
-        cursor="pointer"
+        onPress={canAdd ? onAddPress : undefined}
+        cursor={canAdd ? 'pointer' : 'not-allowed'}
+        opacity={canAdd ? 1 : 0.5}
         flexDirection="row"
         alignItems="center"
         gap="$3"
@@ -89,9 +123,10 @@ export function DashboardQuestsSection({
         borderRadius={12}
         borderWidth={1}
         borderColor="$border"
-        backgroundColor="$backgroundCard"
-        pressStyle={{ borderColor: '$textTertiary' }}
+        backgroundColor="$surface"
+        pressStyle={canAdd ? { borderColor: '$textTertiary' } : undefined}
         accessibilityRole="button"
+        accessibilityState={{ disabled: !canAdd }}
         accessibilityLabel={t('dashboard.quests.addAccessibility', 'Add a skill to practice')}
         testID="add-quest-button"
         {...{ 'data-testid': 'add-quest-button' }}>
@@ -102,14 +137,19 @@ export function DashboardQuestsSection({
           alignItems="center"
           justifyContent="center"
           borderWidth={2}
-          borderColor="$success"
-          borderStyle="dashed">
-          <Sprout size={16} color="$success" />
+          borderStyle="dotted"
+          borderColor={canAdd ? '$success' : '$textTertiary'}>
+          <Sprout size={16} color={canAdd ? '$success' : '$textTertiary'} />
         </Stack>
-        <Text flex={1} fontFamily="$body" fontSize={15} fontWeight="500" color="$textMuted">
+        <Text
+          flex={1}
+          fontFamily="$body"
+          fontSize={15}
+          fontWeight="500"
+          color={canAdd ? '$textMuted' : '$textTertiary'}>
           {t('dashboard.quests.addButton', 'Add a skill to practice')}
         </Text>
-        {newCount > 0 && (
+        {canAdd && newCount > 0 && (
           <Stack
             backgroundColor="$accent"
             borderRadius={999}
