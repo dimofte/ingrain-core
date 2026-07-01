@@ -9,6 +9,7 @@ export type QuestStatus = 'available' | 'active' | 'archived';
 export interface UserQuestView {
   questId: string;
   lessonId: string | null;
+  lessonName: string | null;
   title: string;
   description: string | null;
   guidance: string | null;

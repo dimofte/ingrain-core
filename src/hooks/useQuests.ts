@@ -40,4 +40,5 @@ export const useUndoLastRep = () => useQuestMutation(queryKeys.mutations.undoLas
 export const useAddQuest = () => useQuestMutation(queryKeys.mutations.addQuest());
 export const usePauseQuest = () => useQuestMutation(queryKeys.mutations.pauseQuest());
 export const useArchiveQuest = () => useQuestMutation(queryKeys.mutations.archiveQuest());
+export const useUnarchiveQuest = () => useQuestMutation(queryKeys.mutations.unarchiveQuest());
 export const useRepeatQuest = () => useQuestMutation(queryKeys.mutations.repeatQuest());

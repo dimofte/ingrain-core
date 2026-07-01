@@ -42,7 +42,11 @@ export function SegmentedControl<T extends string>({
             paddingVertical={7}
             borderRadius={8}
             cursor="pointer"
-            backgroundColor={selected ? '$backgroundCard' : 'transparent'}
+            backgroundColor={selected ? '$surface' : 'transparent'}
+            shadowColor="$color"
+            shadowOpacity={selected ? 0.08 : 0}
+            shadowRadius={2}
+            shadowOffset={{ width: 0, height: 1 }}
             onPress={() => onChange(option.value)}
             accessibilityRole="button"
             accessibilityState={{ selected }}

@@ -57,6 +57,7 @@ export const queryKeys = {
     addQuest: () => ['mutations', 'addQuest'] as const,
     pauseQuest: () => ['mutations', 'pauseQuest'] as const,
     archiveQuest: () => ['mutations', 'archiveQuest'] as const,
+    unarchiveQuest: () => ['mutations', 'unarchiveQuest'] as const,
     repeatQuest: () => ['mutations', 'repeatQuest'] as const,
     logQuestRep: () => ['mutations', 'logQuestRep'] as const,
     undoLastRep: () => ['mutations', 'undoLastRep'] as const,

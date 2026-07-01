@@ -11,6 +11,7 @@ import {
   useAddQuest,
   usePauseQuest,
   useArchiveQuest,
+  useUnarchiveQuest,
   useRepeatQuest,
 } from '@/hooks/useQuests';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -34,6 +35,8 @@ export default function QuestsCatalogScreen() {
 
   const [tab, setTab] = useState<QuestTab>('available');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // Rows whose NEW badge has been cleared by expanding them this session.
+  const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
 
   // Snapshot the seen set on first load so NEW badges stay visible this visit,
   // then mark everything currently unlocked as seen (clears the dashboard badge).
@@ -44,9 +47,15 @@ export default function QuestsCatalogScreen() {
     markSeen(catalog.map((q) => q.questId));
   }, [catalog, markSeen]);
 
+  const toggleRow = (id: string) => {
+    setExpandedId((cur) => (cur === id ? null : id));
+    setOpenedIds((cur) => (cur.has(id) ? cur : new Set(cur).add(id)));
+  };
+
   const addQuest = useAddQuest();
   const pauseQuest = usePauseQuest();
   const archiveQuest = useArchiveQuest();
+  const unarchiveQuest = useUnarchiveQuest();
   const repeatQuest = useRepeatQuest();
   const run = (mutate: (v: { userId: string; questId: string }) => void) => (questId: string) => {
     if (userId) mutate({ userId, questId });
@@ -63,8 +72,12 @@ export default function QuestsCatalogScreen() {
     { value: 'archived', label: t('quests.filter.archived', 'Archived') },
   ];
 
+  // NEW until the user opens (expands) the row.
   const isNew = (q: UserQuestView) =>
-    tab === 'available' && seenSnapshot.current !== null && !seenSnapshot.current.has(q.questId);
+    tab === 'available' &&
+    seenSnapshot.current !== null &&
+    !seenSnapshot.current.has(q.questId) &&
+    !openedIds.has(q.questId);
 
   return (
     <YStack
@@ -103,17 +116,19 @@ export default function QuestsCatalogScreen() {
         ) : rows.length === 0 ? (
           <EmptyState message={t(`quests.empty.${tab}`, 'Nothing here yet.')} />
         ) : (
-          rows.map((q) => (
+          rows.map((q, i) => (
             <QuestCatalogRow
               key={q.questId}
               quest={q}
               tab={tab}
               expanded={expandedId === q.questId}
-              onToggle={(id) => setExpandedId((cur) => (cur === id ? null : id))}
+              onToggle={toggleRow}
               isNew={isNew(q)}
+              isLast={i === rows.length - 1}
               onAdd={run(addQuest.mutate)}
               onPause={run(pauseQuest.mutate)}
               onArchive={run(archiveQuest.mutate)}
+              onUnarchive={run(unarchiveQuest.mutate)}
               onRepeat={run(repeatQuest.mutate)}
             />
           ))

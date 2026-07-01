@@ -10,6 +10,7 @@ import {
   addQuest,
   pauseQuest,
   archiveQuest,
+  unarchiveQuest,
   repeatQuest,
   logQuestRep,
   undoLastRep,
@@ -178,6 +179,9 @@ registerQuestMutation(queryKeys.mutations.pauseQuest(), pauseQuest, (list, id) =
 );
 registerQuestMutation(queryKeys.mutations.archiveQuest(), archiveQuest, (list, id) =>
   applyStatusChange(list, id, 'archived')
+);
+registerQuestMutation(queryKeys.mutations.unarchiveQuest(), unarchiveQuest, (list, id) =>
+  applyStatusChange(list, id, 'available')
 );
 registerQuestMutation(queryKeys.mutations.repeatQuest(), repeatQuest, (list, id) =>
   applyRepeat(list, id)

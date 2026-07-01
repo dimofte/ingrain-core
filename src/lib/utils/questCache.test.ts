@@ -4,6 +4,7 @@ import type { UserQuestView } from '@/types/quest';
 const base: UserQuestView = {
   questId: 'q1',
   lessonId: 'l1',
+  lessonName: 'Lesson One',
   title: 't',
   description: null,
   guidance: null,

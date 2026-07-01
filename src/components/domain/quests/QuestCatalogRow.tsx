@@ -2,15 +2,7 @@ import { useState } from 'react';
 import { Pressable, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Stack, Text, View, XStack, YStack } from 'tamagui';
-import {
-  Archive,
-  ArchiveRestore,
-  ChevronDown,
-  Lightbulb,
-  Pause,
-  Plus,
-  RotateCcw,
-} from '@tamagui/lucide-icons';
+import { Archive, ArchiveRestore, ChevronDown, Lightbulb, Pause, Plus, RotateCcw } from '@tamagui/lucide-icons';
 import { QuestDots } from './QuestDots';
 import { isQuestComplete, type UserQuestView } from '@/types/quest';
 
@@ -27,10 +19,14 @@ interface QuestCatalogRowProps {
   onToggle: (questId: string) => void;
   /** Show the NEW badge (available tab). */
   isNew?: boolean;
-  /** Add to practice / Unarchive / Repeat (re-activate). */
+  /** Last row in its list — drop the bottom separator. */
+  isLast?: boolean;
+  /** Add to practice (available → active). */
   onAdd: (id: string) => void;
   onPause: (id: string) => void;
   onArchive: (id: string) => void;
+  /** Unarchive (archived → available). */
+  onUnarchive: (id: string) => void;
   /** Repeat in place (active + complete). */
   onRepeat: (id: string) => void;
 }
@@ -45,10 +41,10 @@ function railColor(tab: QuestTab, complete: boolean): string {
 
 /**
  * QuestCatalogRow — an expandable catalog row in the quests ("daily practice")
- * list. Collapsed it shows a left accent rail, the quest title and a chevron;
- * tapping the header toggles expansion (TopicCard-style animated max-height).
- * Expanded it reveals the description, one tip, the dot track and a tab-aware
- * action row. Purely presentational: props in, callbacks out.
+ * list. Collapsed it shows a left rail, the lesson eyebrow + quest title and a
+ * chevron; tapping the header toggles expansion. Expanded it reveals a "completed
+ * N times" line (green), the description, one tip, the dot track (countable only)
+ * and a tab-aware action row. Purely presentational: props in, callbacks out.
  */
 export function QuestCatalogRow({
   quest,
@@ -56,9 +52,11 @@ export function QuestCatalogRow({
   expanded,
   onToggle,
   isNew,
+  isLast,
   onAdd,
   onPause,
   onArchive,
+  onUnarchive,
   onRepeat,
 }: QuestCatalogRowProps) {
   const { t } = useTranslation();
@@ -72,8 +70,6 @@ export function QuestCatalogRow({
     if (h > 0 && h !== bodyHeight) setBodyHeight(h);
   };
 
-  const actions = renderActions();
-
   return (
     <Pressable
       onPress={() => onToggle(quest.questId)}
@@ -84,36 +80,33 @@ export function QuestCatalogRow({
       <XStack
         gap="$3"
         paddingVertical="$3"
-        borderBottomWidth={1}
+        borderBottomWidth={isLast ? 0 : 1}
         borderBottomColor="$borderLight">
         {/* Left accent rail */}
-        <View
-          width={3}
-          borderRadius={2}
-          alignSelf="stretch"
-          backgroundColor={railColor(tab, complete)}
-        />
+        <View width={3} borderRadius={2} alignSelf="stretch" backgroundColor={railColor(tab, complete)} />
 
-        <YStack flex={1} gap={0}>
-          {/* Header: title + meta on the left, chevron on the right */}
-          <XStack gap="$2" alignItems="flex-start">
+        <YStack flex={1} gap={0} alignItems="flex-start">
+          {/* Header: eyebrow + title on the left, chevron on the right */}
+          <XStack gap="$2" alignItems="flex-start" width="100%">
             <YStack flex={1} gap={2}>
+              {!!quest.lessonName && (
+                <Text fontFamily="$body" fontSize={12} fontWeight="400" color="$textTertiary" lineHeight={16}>
+                  {quest.lessonName}
+                </Text>
+              )}
               <XStack alignItems="center" gap="$2" flexWrap="wrap">
                 <Text
                   fontFamily="$body"
-                  fontWeight="600"
+                  fontWeight="500"
                   fontSize={expanded ? 16 : 15}
-                  lineHeight={20}
+                  lineHeight={21}
                   color="$color"
+                  textAlign="left"
                   animation={EXPAND_ANIMATION}>
                   {quest.title}
                 </Text>
                 {isNew && (
-                  <Stack
-                    paddingHorizontal={6}
-                    paddingVertical={2}
-                    borderRadius={4}
-                    backgroundColor="$primaryBg">
+                  <Stack paddingHorizontal={6} paddingVertical={2} borderRadius={4} backgroundColor="$primaryBg">
                     <Text
                       fontFamily="$body"
                       fontSize={9}
@@ -126,13 +119,6 @@ export function QuestCatalogRow({
                   </Stack>
                 )}
               </XStack>
-              {quest.timesCompleted > 0 && (
-                <Text fontFamily="$body" fontSize={12} color="$textTertiary" lineHeight={16}>
-                  {t('quests.completedCount', 'Completed {{count}} times', {
-                    count: quest.timesCompleted,
-                  })}
-                </Text>
-              )}
             </YStack>
 
             <View animation={EXPAND_ANIMATION} rotate={expanded ? '180deg' : '0deg'} marginTop={3}>
@@ -142,18 +128,25 @@ export function QuestCatalogRow({
 
           {/* Expandable body */}
           <YStack
+            width="100%"
             animation={EXPAND_ANIMATION}
             overflow="hidden"
-            maxHeight={expanded ? bodyHeight || 600 : 0}
+            maxHeight={expanded ? (bodyHeight ? bodyHeight + 16 : 600) : 0}
             opacity={expanded ? 1 : 0}
             marginTop={expanded ? 12 : 0}
             paddingTop={expanded ? 12 : 0}
             borderTopWidth={expanded ? 1 : 0}
             borderTopColor="$borderLight"
             pointerEvents={expanded ? 'auto' : 'none'}>
-            <YStack gap="$4" onLayout={onBodyLayout}>
+            <YStack gap="$4" alignItems="flex-start" onLayout={onBodyLayout}>
+              {quest.timesCompleted > 0 && (
+                <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$success" textAlign="left">
+                  {t('quests.completedCount', 'Completed {{count}} times', { count: quest.timesCompleted })}
+                </Text>
+              )}
+
               {!!quest.description && (
-                <Text fontFamily="$body" fontSize={14} color="$textMuted" lineHeight={22}>
+                <Text fontFamily="$body" fontSize={14} color="$textMuted" lineHeight={22} textAlign="left">
                   {quest.description}
                 </Text>
               )}
@@ -161,27 +154,30 @@ export function QuestCatalogRow({
               {!!tip && (
                 <XStack
                   gap="$2"
-                  backgroundColor="$backgroundCard"
+                  width="100%"
+                  backgroundColor="$surface"
                   borderWidth={1}
                   borderColor="$border"
                   borderRadius="$3"
                   padding={12}>
                   <Lightbulb size={16} color="$accent" strokeWidth={2} />
-                  <Text flex={1} fontFamily="$body" fontSize={14} color="$textMuted" lineHeight={20}>
+                  <Text flex={1} fontFamily="$body" fontSize={14} color="$textMuted" lineHeight={20} textAlign="left">
                     {tip}
                   </Text>
                 </XStack>
               )}
 
-              <XStack justifyContent="center">
-                <QuestDots
-                  progress={quest.progressReps}
-                  target={quest.targetReps}
-                  testID={`quest-row-dots-${quest.questId}`}
-                />
-              </XStack>
+              {quest.questType === 'countable' && (
+                <XStack width="100%" justifyContent="flex-start">
+                  <QuestDots
+                    progress={quest.progressReps}
+                    target={quest.targetReps}
+                    testID={`quest-row-dots-${quest.questId}`}
+                  />
+                </XStack>
+              )}
 
-              {actions}
+              {renderActions()}
             </YStack>
           </YStack>
         </YStack>
@@ -191,37 +187,30 @@ export function QuestCatalogRow({
 
   function renderActions() {
     if (tab === 'archived') {
-      const repeatLabel = quest.timesCompleted > 0;
       return (
         <PrimaryButton
           fullWidth
           variant="outline"
-          icon={
-            repeatLabel ? (
-              <RotateCcw size={16} color="$primary" strokeWidth={2.2} />
-            ) : (
-              <ArchiveRestore size={16} color="$primary" strokeWidth={2.2} />
-            )
-          }
-          label={repeatLabel ? t('quests.action.repeat', 'Repeat') : t('quests.action.unarchive', 'Unarchive')}
-          onPress={() => onAdd(quest.questId)}
-          testID={`quest-row-add-${quest.questId}`}
+          icon={<ArchiveRestore size={18} color="$primary" strokeWidth={2.2} />}
+          label={t('quests.action.unarchive', 'Unarchive')}
+          onPress={() => onUnarchive(quest.questId)}
+          testID={`quest-row-unarchive-${quest.questId}`}
         />
       );
     }
 
     if (tab === 'available') {
       return (
-        <XStack gap="$3">
+        <XStack gap="$3" width="100%">
           <PrimaryButton
             variant="fill"
-            icon={<Plus size={16} color="white" strokeWidth={2.2} />}
+            icon={<Plus size={20} color="white" strokeWidth={2.4} />}
             label={t('quests.action.add', 'Add to practice')}
             onPress={() => onAdd(quest.questId)}
             testID={`quest-row-add-${quest.questId}`}
           />
           <IconButton
-            icon={<Archive size={19} color="$textMuted" strokeWidth={2} />}
+            icon={<Archive size={20} color="$textMuted" strokeWidth={2} />}
             label={t('quests.action.archive', 'Archive')}
             onPress={() => onArchive(quest.questId)}
             testID={`quest-row-archive-${quest.questId}`}
@@ -233,16 +222,16 @@ export function QuestCatalogRow({
     // tab === 'active'
     if (complete) {
       return (
-        <XStack gap="$3">
+        <XStack gap="$3" width="100%">
           <PrimaryButton
             variant="success"
-            icon={<Archive size={16} color="white" strokeWidth={2.2} />}
+            icon={<Archive size={18} color="white" strokeWidth={2.2} />}
             label={t('quests.action.archive', 'Archive')}
             onPress={() => onArchive(quest.questId)}
             testID={`quest-row-archive-${quest.questId}`}
           />
           <IconButton
-            icon={<RotateCcw size={19} color="$textMuted" strokeWidth={2} />}
+            icon={<RotateCcw size={20} color="$textMuted" strokeWidth={2} />}
             label={t('quests.action.repeat', 'Repeat')}
             onPress={() => onRepeat(quest.questId)}
             testID={`quest-row-repeat-${quest.questId}`}
@@ -252,7 +241,7 @@ export function QuestCatalogRow({
     }
 
     return (
-      <XStack gap="$3">
+      <XStack gap="$3" width="100%">
         <PrimaryButton
           variant="pause"
           icon={<Pause size={20} color="$textMuted" strokeWidth={2.2} />}
@@ -261,7 +250,7 @@ export function QuestCatalogRow({
           testID={`quest-row-pause-${quest.questId}`}
         />
         <IconButton
-          icon={<Archive size={19} color="$textMuted" strokeWidth={2} />}
+          icon={<Archive size={20} color="$textMuted" strokeWidth={2} />}
           label={t('quests.action.archive', 'Archive')}
           onPress={() => onArchive(quest.questId)}
           testID={`quest-row-archive-${quest.questId}`}
@@ -275,12 +264,36 @@ type PrimaryVariant = 'fill' | 'success' | 'outline' | 'pause';
 
 const PRIMARY_VARIANTS: Record<
   PrimaryVariant,
-  { background: string; color: string; borderColor: string }
+  { background: string; color: string; borderColor: string; hoverBg: string; hoverBorder: string }
 > = {
-  fill: { background: '$primary', color: 'white', borderColor: '$primary' },
-  success: { background: '$success', color: 'white', borderColor: '$success' },
-  outline: { background: 'transparent', color: '$primary', borderColor: '$primary' },
-  pause: { background: 'transparent', color: '$textMuted', borderColor: '$border' },
+  fill: {
+    background: '$primary',
+    color: 'white',
+    borderColor: '$primary',
+    hoverBg: '$primaryDark',
+    hoverBorder: '$primaryDark',
+  },
+  success: {
+    background: '$success',
+    color: 'white',
+    borderColor: '$success',
+    hoverBg: '$successDark',
+    hoverBorder: '$successDark',
+  },
+  outline: {
+    background: 'transparent',
+    color: '$primary',
+    borderColor: '$primary',
+    hoverBg: '$primaryBg',
+    hoverBorder: '$primary',
+  },
+  pause: {
+    background: 'transparent',
+    color: '$textMuted',
+    borderColor: '$border',
+    hoverBg: '$borderLight',
+    hoverBorder: '$textTertiary',
+  },
 };
 
 interface PrimaryButtonProps {
@@ -298,12 +311,16 @@ function PrimaryButton({ label, icon, variant, onPress, testID, fullWidth }: Pri
     <Button
       flex={fullWidth ? undefined : 1}
       width={fullWidth ? '100%' : undefined}
-      minHeight={44}
+      minHeight={46}
       backgroundColor={v.background}
       color={v.color}
       borderWidth={1.5}
       borderColor={v.borderColor}
       borderRadius="$3"
+      // Explicit hover/press so the theme's default (pale bg + white text) never
+      // makes filled buttons unreadable.
+      hoverStyle={{ backgroundColor: v.hoverBg, borderColor: v.hoverBorder }}
+      pressStyle={{ backgroundColor: v.hoverBg, borderColor: v.hoverBorder }}
       onPress={onPress}
       accessibilityLabel={label}
       testID={testID}
@@ -329,7 +346,7 @@ function IconButton({ icon, label, onPress, testID }: IconButtonProps) {
   return (
     <Button
       width={48}
-      minHeight={44}
+      minHeight={46}
       backgroundColor="transparent"
       borderWidth={1.5}
       borderColor="$border"
@@ -337,7 +354,7 @@ function IconButton({ icon, label, onPress, testID }: IconButtonProps) {
       onPress={onPress}
       accessibilityLabel={label}
       accessibilityRole="button"
-      hoverStyle={{ backgroundColor: '$borderLight' }}
+      hoverStyle={{ backgroundColor: '$borderLight', borderColor: '$textTertiary' }}
       pressStyle={{ backgroundColor: '$borderLight' }}
       testID={testID}
       {...{ 'data-testid': testID }}>
