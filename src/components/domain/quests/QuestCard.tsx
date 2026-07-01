@@ -29,7 +29,7 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
   const isOneTime = questType === 'one_time';
   const oneTimeDone = isOneTime && progressReps > 0;
 
-  // ••• menu button — opens the detail sheet.
+  // ••• menu button — opens the detail sheet. Circular, primary-outlined (design .dp-help).
   const menuButton = (
     <XStack
       width={ICON_SIZE}
@@ -38,15 +38,25 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
       alignItems="center"
       justifyContent="center"
       flexShrink={0}
-      marginLeft="auto"
+      borderWidth={1.5}
+      borderColor="$primary"
       cursor="pointer"
-      pressStyle={{ backgroundColor: '$border' }}
+      pressStyle={{ backgroundColor: '$primaryBg' }}
+      hoverStyle={{ backgroundColor: '$primaryBg' }}
       onPress={() => onOpenDetail(quest)}
       accessibilityRole="button"
       accessibilityLabel={t('quests.action.options', 'Quest options')}
       testID={`quest-menu-${questId}`}
       {...{ 'data-testid': `quest-menu-${questId}` }}>
-      <MoreHorizontal size={20} color="$textTertiary" />
+      <MoreHorizontal size={20} color="$primary" />
+    </XStack>
+  );
+
+  // Right-aligned action group: trash (when present) sits next to the ••• menu.
+  const rightGroup = (trash: boolean) => (
+    <XStack marginLeft="auto" alignItems="center" gap="$2" flexShrink={0}>
+      {trash ? trashButton : null}
+      {menuButton}
     </XStack>
   );
 
@@ -74,7 +84,7 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
 
   return (
     <Card
-      backgroundColor="$backgroundCard"
+      backgroundColor="$surface"
       borderRadius={12}
       padding="$4"
       borderWidth={1}
@@ -124,8 +134,7 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
                 ? t('quests.oneTime.done', 'Nailed it')
                 : t('quests.oneTime.todo', 'Your move')}
             </Text>
-            {oneTimeDone ? trashButton : null}
-            {menuButton}
+            {rightGroup(oneTimeDone)}
           </>
         ) : (
           <>
@@ -150,8 +159,7 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
               <Plus size={20} color="white" />
             </XStack>
             <QuestDots progress={progressReps} target={quest.targetReps} />
-            {complete ? trashButton : null}
-            {menuButton}
+            {rightGroup(complete)}
           </>
         )}
       </XStack>

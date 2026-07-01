@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Button, YStack } from 'tamagui';
+import { Button, Stack, YStack } from 'tamagui';
 import {
   DashboardHero,
   DashboardQuestsSection,
   DashboardFooter,
   CourseProgressBar,
+  QuestDetailSheet,
   // WelcomeSection,
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
+import type { UserQuestView } from '@/types/quest';
 import { useDashboard } from '@/hooks/useDashboard';
 import {
   useQuestCatalog,
@@ -39,6 +42,10 @@ export default function DashboardScreen() {
   const run = (mutate: (v: { userId: string; questId: string }) => void) => (questId: string) => {
     if (userId) mutate({ userId, questId });
   };
+
+  // Detail sheet is rendered at the screen root (below) so its backdrop covers
+  // the whole screen — not clipped inside the dashboard ScrollView.
+  const [detailQuest, setDetailQuest] = useState<UserQuestView | null>(null);
 
   if (isPending) {
     return (
@@ -84,12 +91,13 @@ export default function DashboardScreen() {
   }
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: '#fffcf9' }}
-      contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
-      showsHorizontalScrollIndicator={false}
-      testID="dashboard-scroll"
-      data-testid="dashboard-scroll">
+    <Stack flex={1}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: '#fffcf9' }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
+        showsHorizontalScrollIndicator={false}
+        testID="dashboard-scroll"
+        data-testid="dashboard-scroll">
       <YStack
         flex={1}
         backgroundColor="$background"
@@ -133,8 +141,7 @@ export default function DashboardScreen() {
           onStartLesson={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
           onLog={run(logRep.mutate)}
           onArchive={run(archive.mutate)}
-          onPause={run(pause.mutate)}
-          onUndo={run(undo.mutate)}
+          onOpenDetail={setDetailQuest}
           testID="dashboard-quests"
         />
 
@@ -144,6 +151,15 @@ export default function DashboardScreen() {
           testID="dashboard-footer"
         />
       </YStack>
-    </ScrollView>
+      </ScrollView>
+
+      <QuestDetailSheet
+        quest={detailQuest}
+        onClose={() => setDetailQuest(null)}
+        onUndo={run(undo.mutate)}
+        onPause={run(pause.mutate)}
+        onArchive={run(archive.mutate)}
+      />
+    </Stack>
   );
 }

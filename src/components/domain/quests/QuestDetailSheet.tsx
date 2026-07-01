@@ -29,7 +29,7 @@ export function QuestDetailSheet({
 
   if (quest === null) return null;
 
-  const { questId, title, description, guidance, tips, questType, progressReps, targetReps } =
+  const { questId, lessonName, title, description, guidance, tips, questType, progressReps, targetReps } =
     quest;
   const complete = isQuestComplete(quest);
   const isOneTime = questType === 'one_time';
@@ -63,10 +63,10 @@ export function QuestDetailSheet({
         bottom={0}
         left={0}
         right={0}
-        backgroundColor="$backgroundCard"
+        backgroundColor="$surface"
         borderTopLeftRadius="$6"
         borderTopRightRadius="$6"
-        paddingTop="$3"
+        paddingTop="$5"
         paddingBottom="$6"
         paddingHorizontal="$5"
         shadowColor="$textPrimary"
@@ -76,28 +76,19 @@ export function QuestDetailSheet({
         gap="$4"
         testID="quest-detail-sheet"
         {...{ 'data-testid': 'quest-detail-sheet' }}>
-        {/* Grab handle. */}
-        <Stack
-          width={36}
-          height={4}
-          borderRadius={99}
-          backgroundColor="$border"
-          alignSelf="center"
-          marginBottom="$2"
-        />
-
-        {/* Header + accent rail. */}
+        {/* Header: accent rail + lesson eyebrow + title. */}
         <XStack gap="$3">
           <Stack width={3} borderRadius={2} backgroundColor="$accentPale" alignSelf="stretch" />
-          <Text
-            flex={1}
-            fontFamily="$body"
-            fontSize={17}
-            fontWeight="700"
-            lineHeight={22}
-            color="$color">
-            {title}
-          </Text>
+          <YStack flex={1} gap={2}>
+            {!!lessonName && (
+              <Text fontFamily="$body" fontSize={12} fontWeight="400" color="$textTertiary" lineHeight={16}>
+                {lessonName}
+              </Text>
+            )}
+            <Text fontFamily="$body" fontSize={17} fontWeight="700" lineHeight={22} color="$color">
+              {title}
+            </Text>
+          </YStack>
         </XStack>
 
         {description ? (
@@ -116,7 +107,7 @@ export function QuestDetailSheet({
           <XStack
             key={i}
             gap={10}
-            backgroundColor="$backgroundCard"
+            backgroundColor="$surface"
             borderWidth={1}
             borderColor="$border"
             borderRadius="$4"

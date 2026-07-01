@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { XStack, YStack, Stack, Text } from 'tamagui';
 import { Sprout, ChevronRight, ArrowUp } from '@tamagui/lucide-icons';
 import type { UserQuestView } from '@/types/quest';
 import { QuestCard } from './QuestCard';
-import { QuestDetailSheet } from './QuestDetailSheet';
 
 interface DashboardQuestsSectionProps {
   quests: UserQuestView[];
@@ -16,8 +14,8 @@ interface DashboardQuestsSectionProps {
   onStartLesson: () => void;
   onLog: (questId: string) => void;
   onArchive: (questId: string) => void;
-  onPause: (questId: string) => void;
-  onUndo: (questId: string) => void;
+  /** Open the detail sheet (rendered at the screen root, not here). */
+  onOpenDetail: (quest: UserQuestView) => void;
   testID?: string;
 }
 
@@ -34,17 +32,15 @@ export function DashboardQuestsSection({
   onStartLesson,
   onLog,
   onArchive,
-  onPause,
-  onUndo,
+  onOpenDetail,
   testID = 'dashboard-quests',
 }: DashboardQuestsSectionProps) {
   const { t } = useTranslation();
-  const [detailQuest, setDetailQuest] = useState<UserQuestView | null>(null);
 
   return (
     <YStack gap="$3" testID={testID} {...{ 'data-testid': testID }}>
-      <XStack alignItems="center" gap="$2">
-        <Sprout size={26} color="$success" style={{ marginTop: -3 }} />
+      <XStack alignItems="flex-end" gap="$2">
+        <Sprout size={26} color="$success" />
         <Text fontFamily="$heading" fontSize={19} fontWeight="600" color="$color">
           {t('dashboard.quests.title', 'Daily Practice')}
         </Text>
@@ -106,7 +102,7 @@ export function DashboardQuestsSection({
               quest={q}
               onLog={onLog}
               onArchive={onArchive}
-              onOpenDetail={setDetailQuest}
+              onOpenDetail={onOpenDetail}
             />
           ))}
         </YStack>
@@ -164,14 +160,6 @@ export function DashboardQuestsSection({
         )}
         <ChevronRight size={18} color="$textTertiary" />
       </Stack>
-
-      <QuestDetailSheet
-        quest={detailQuest}
-        onClose={() => setDetailQuest(null)}
-        onUndo={onUndo}
-        onPause={onPause}
-        onArchive={onArchive}
-      />
     </YStack>
   );
 }
