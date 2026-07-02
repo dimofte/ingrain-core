@@ -123,7 +123,7 @@ export function DashboardQuestsSection({
         pressStyle={canAdd ? { borderColor: '$textTertiary' } : undefined}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canAdd }}
-        accessibilityLabel={t('dashboard.quests.addAccessibility', 'Add a skill to practice')}
+        accessibilityLabel={t('dashboard.quests.openAccessibility', 'Open your practice collection')}
         testID="add-quest-button"
         {...{ 'data-testid': 'add-quest-button' }}>
         <Stack
@@ -143,7 +143,7 @@ export function DashboardQuestsSection({
           fontSize={15}
           fontWeight="500"
           color={canAdd ? '$textMuted' : '$textTertiary'}>
-          {t('dashboard.quests.addButton', 'Add a skill to practice')}
+          {t('dashboard.quests.openButton', 'Open your practice collection')}
         </Text>
         {canAdd && newCount > 0 && (
           <Stack

@@ -50,8 +50,8 @@ export const en = {
     'dashboard.quests.emptyTitle': 'Nothing in motion yet',
     'dashboard.quests.emptySub':
       'What you learn in lessons becomes skills to practice in real situations.',
-    'dashboard.quests.addButton': 'Add a skill to practice',
-    'dashboard.quests.addAccessibility': 'Add a skill to practice',
+    'dashboard.quests.openButton': 'Open your practice collection',
+    'dashboard.quests.openAccessibility': 'Open your practice collection',
     'dashboard.quests.startFirstLesson': 'Head to your lessons',
     'dashboard.quests.newBadge_one': '{{count}} new',
     'dashboard.quests.newBadge_other': '{{count}} new',
