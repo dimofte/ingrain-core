@@ -26,6 +26,12 @@ jobs:
 
       - name: Build web app
         run: pnpm build:web
+        env:
+          # Expo inlines EXPO_PUBLIC_* into the web bundle at build time, so the
+          # Supabase config must be present here (not just in the test step) or the
+          # app throws "supabaseUrl is required" on boot and renders a blank page.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
       - name: Run Playwright tests
         run: pnpm exec playwright test -c e2e/playwright.config.ts
