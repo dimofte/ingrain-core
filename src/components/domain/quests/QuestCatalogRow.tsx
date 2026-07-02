@@ -90,7 +90,7 @@ export function QuestCatalogRow({
           <XStack gap="$2" alignItems="flex-start" width="100%">
             <YStack flex={1} gap={2}>
               {!!quest.lessonName && (
-                <Text fontFamily="$body" fontSize={12} fontWeight="400" color="$textTertiary" lineHeight={16}>
+                <Text fontFamily="$body" fontSize={12} fontWeight="400" color="$textTertiary" lineHeight={16} textAlign="left">
                   {quest.lessonName}
                 </Text>
               )}
