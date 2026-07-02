@@ -23,5 +23,8 @@ export default defineConfig({
     url: 'http://127.0.0.1:8081',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
+    // serve `await`s an npm-registry update check before binding the port; in CI's
+    // restricted network that request hangs and the server never starts. Skip it.
+    env: { NO_UPDATE_CHECK: '1' },
   },
 });
