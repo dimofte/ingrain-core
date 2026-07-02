@@ -26,5 +26,7 @@ export default defineConfig({
     // serve `await`s an npm-registry update check before binding the port; in CI's
     // restricted network that request hangs and the server never starts. Skip it.
     env: { NO_UPDATE_CHECK: '1' },
+    stdout: 'pipe',
+    stderr: 'pipe',
   },
 });
