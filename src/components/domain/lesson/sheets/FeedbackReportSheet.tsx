@@ -3,6 +3,7 @@ import { Check, X } from '@tamagui/lucide-icons';
 import { Button, Stack, Text, TextArea, XStack } from 'tamagui';
 import { useTranslation } from 'react-i18next';
 
+import { BottomSheet } from '@/components/ui';
 import { COURSE_ID } from '@/constants/courses';
 import {
   FEEDBACK_CATEGORIES,
@@ -50,38 +51,15 @@ export function FeedbackReportSheet() {
   };
 
   return (
-    <>
-      {/* Backdrop — tap dismisses */}
-      <Stack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        backgroundColor="rgba(0, 0, 0, 0.4)"
-        onPress={close}
-        cursor="pointer"
-        accessibilityLabel={t('lesson.feedback.closeA11yLabel')}
-        data-testid="feedback-sheet-overlay"
-      />
-
-      {/* Sheet */}
-      <Stack
-        position="absolute"
-        bottom={0}
-        left={0}
-        right={0}
-        backgroundColor="$surface"
-        padding="$5"
-        paddingBottom="$6"
-        borderTopLeftRadius="$6"
-        borderTopRightRadius="$6"
-        shadowColor="$textPrimary"
-        shadowOpacity={0.15}
-        shadowRadius={20}
-        shadowOffset={{ width: 0, height: -4 }}
-        gap="$3"
-        data-testid="feedback-report-sheet">
+    <BottomSheet
+      onDismiss={close}
+      backdropTestID="feedback-sheet-overlay"
+      backdropA11yLabel={t('lesson.feedback.closeA11yLabel')}
+      backgroundColor="$surface"
+      padding="$5"
+      paddingBottom="$6"
+      gap="$3"
+      data-testid="feedback-report-sheet">
         {submitted ? (
           <XStack gap="$3" alignItems="center" paddingVertical="$3" data-testid="feedback-thanks">
             <Check size={20} color="$success" strokeWidth={2.5} />
@@ -185,7 +163,6 @@ export function FeedbackReportSheet() {
             </Button>
           </>
         )}
-      </Stack>
-    </>
+    </BottomSheet>
   );
 }

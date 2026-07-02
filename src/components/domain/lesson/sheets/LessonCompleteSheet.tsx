@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Stack, Text, XStack } from 'tamagui';
 import { Sprout } from '@tamagui/lucide-icons';
+import { BottomSheet } from '@/components/ui';
 
 interface LessonCompleteSheetProps {
   /** Number of real-world quests this lesson just unlocked (0 = none). */
@@ -36,37 +37,16 @@ export function LessonCompleteSheet({
     : t('quests.lessonComplete.subtitleNone', 'Nice work — keep the momentum going.');
 
   return (
-    <>
-      <Stack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        backgroundColor="rgba(0, 0, 0, 0.4)"
-        onPress={onContinueLearning}
-        cursor="pointer"
-        accessibilityLabel="Dismiss"
-        data-testid="lesson-complete-overlay"
-      />
-
-      <Stack
-        position="absolute"
-        bottom={0}
-        left={0}
-        right={0}
-        backgroundColor="$background"
-        padding="$5"
-        paddingBottom="$6"
-        borderTopLeftRadius="$6"
-        borderTopRightRadius="$6"
-        shadowColor="$textPrimary"
-        shadowOpacity={0.15}
-        shadowRadius={20}
-        shadowOffset={{ width: 0, height: -4 }}
-        gap="$3"
-        testID="lesson-complete-sheet"
-        data-testid="lesson-complete-sheet">
+    <BottomSheet
+      onDismiss={onContinueLearning}
+      backdropTestID="lesson-complete-overlay"
+      backdropA11yLabel="Dismiss"
+      backgroundColor="$background"
+      padding="$5"
+      paddingBottom="$6"
+      gap="$3"
+      testID="lesson-complete-sheet"
+      data-testid="lesson-complete-sheet">
         {unlocked && (
           <XStack alignItems="center" justifyContent="center">
             <Stack
@@ -135,7 +115,6 @@ export function LessonCompleteSheet({
           data-testid="lesson-complete-practice">
           {t('quests.lessonComplete.seePractice', 'See practice')}
         </Button>
-      </Stack>
-    </>
+    </BottomSheet>
   );
 }

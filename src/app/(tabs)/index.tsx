@@ -19,6 +19,7 @@ import {
   useArchiveQuest,
   usePauseQuest,
   useUndoLastRep,
+  useRepeatQuest,
 } from '@/hooks/useQuests';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSeenQuestsStore, newQuestCount } from '@/stores/useSeenQuestsStore';
@@ -36,6 +37,7 @@ export default function DashboardScreen() {
   const archive = useArchiveQuest();
   const pause = usePauseQuest();
   const undo = useUndoLastRep();
+  const repeat = useRepeatQuest();
 
   const unlockedIds = (catalog ?? []).map((q) => q.questId);
   const newCount = newQuestCount(unlockedIds, new Set(seenIds));
@@ -159,6 +161,7 @@ export default function DashboardScreen() {
         onUndo={run(undo.mutate)}
         onPause={run(pause.mutate)}
         onArchive={run(archive.mutate)}
+        onRepeat={run(repeat.mutate)}
       />
     </Stack>
   );

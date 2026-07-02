@@ -9,6 +9,8 @@ export { EmptyState } from './EmptyState';
 export { SocialAuthButton } from './SocialAuthButton';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentOption } from './SegmentedControl';
+export { BottomSheet } from './BottomSheet';
+export type { BottomSheetProps } from './BottomSheet';
 
 // Re-export common Tamagui components for convenience
 export {

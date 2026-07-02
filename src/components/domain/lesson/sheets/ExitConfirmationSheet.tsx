@@ -1,4 +1,5 @@
-import { Button, Stack, Text } from 'tamagui';
+import { Button, Text } from 'tamagui';
+import { BottomSheet } from '@/components/ui';
 
 interface ExitConfirmationSheetProps {
   onContinue: () => void;
@@ -12,38 +13,15 @@ interface ExitConfirmationSheetProps {
  */
 export function ExitConfirmationSheet({ onContinue, onLeave }: ExitConfirmationSheetProps) {
   return (
-    <>
-      {/* Backdrop overlay - tapping dismisses (same as Continue learning) */}
-      <Stack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        backgroundColor="rgba(0, 0, 0, 0.4)"
-        onPress={onContinue}
-        cursor="pointer"
-        accessibilityLabel="Dismiss exit confirmation"
-        data-testid="exit-sheet-overlay"
-      />
-
-      {/* Sheet content */}
-      <Stack
-        position="absolute"
-        bottom={0}
-        left={0}
-        right={0}
-        backgroundColor="$background"
-        padding="$5"
-        paddingBottom="$6"
-        borderTopLeftRadius="$6"
-        borderTopRightRadius="$6"
-        shadowColor="$textPrimary"
-        shadowOpacity={0.15}
-        shadowRadius={20}
-        shadowOffset={{ width: 0, height: -4 }}
-        gap="$4"
-        data-testid="exit-confirmation-sheet">
+    <BottomSheet
+      onDismiss={onContinue}
+      backdropTestID="exit-sheet-overlay"
+      backdropA11yLabel="Dismiss exit confirmation"
+      backgroundColor="$background"
+      padding="$5"
+      paddingBottom="$6"
+      gap="$4"
+      data-testid="exit-confirmation-sheet">
         {/* Title */}
         <Text
           fontFamily="$heading"
@@ -93,7 +71,6 @@ export function ExitConfirmationSheet({ onContinue, onLeave }: ExitConfirmationS
           data-testid="exit-leave-button">
           Leave
         </Button>
-      </Stack>
-    </>
+    </BottomSheet>
   );
 }

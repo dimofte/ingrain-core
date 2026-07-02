@@ -1,4 +1,4 @@
-import { Check, MoreHorizontal, Plus, Trash2 } from '@tamagui/lucide-icons';
+import { Archive, Check, MoreHorizontal, Plus } from '@tamagui/lucide-icons';
 import { useTranslation } from 'react-i18next';
 import { Card, Text, XStack } from 'tamagui';
 import { QUEST_DOT_CAP } from '@/lib/utils/questDots';
@@ -52,16 +52,16 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
     </XStack>
   );
 
-  // Right-aligned action group: trash (when present) sits next to the ••• menu.
-  const rightGroup = (trash: boolean) => (
+  // Right-aligned action group: archive (when present) sits next to the ••• menu.
+  const rightGroup = (showArchive: boolean) => (
     <XStack marginLeft="auto" alignItems="center" gap="$2" flexShrink={0}>
-      {trash ? trashButton : null}
+      {showArchive ? archiveButton : null}
       {menuButton}
     </XStack>
   );
 
-  // trash button — archive.
-  const trashButton = (
+  // archive button.
+  const archiveButton = (
     <XStack
       width={ICON_SIZE}
       height={ICON_SIZE}
@@ -78,7 +78,7 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
       accessibilityLabel={t('quests.action.archive', 'Archive')}
       testID={`quest-archive-${questId}`}
       {...{ 'data-testid': `quest-archive-${questId}` }}>
-      <Trash2 size={16} color="$textMuted" />
+      <Archive size={16} color="$textMuted" />
     </XStack>
   );
 
