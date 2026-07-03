@@ -96,6 +96,8 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
       width={3}
       borderRadius={3}
       backgroundColor={stripeColors[topic.status]}
+      testID="topic-stripe"
+      {...{ 'data-testid': 'topic-stripe' }}
     />
   );
 

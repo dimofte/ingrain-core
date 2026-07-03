@@ -102,6 +102,15 @@ test.describe('First-Time Dashboard', () => {
       });
     });
 
+    // Daily practice was replaced by quests; first-time user has none.
+    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([]),
+      });
+    });
+
     // Mock streak with 0 days
     await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
       await route.fulfill({
@@ -216,6 +225,15 @@ test.describe('Returning User Without Practice', () => {
 
     // Mock empty practice (returning user with no practice yet)
     await page.route('**/rest/v1/user_practice**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([]),
+      });
+    });
+
+    // Daily practice was replaced by quests; returning user has none active.
+    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
