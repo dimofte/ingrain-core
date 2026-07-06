@@ -129,7 +129,7 @@ export default function QuestsCatalogScreen() {
             <LoadingSkeleton size="card" />
           </YStack>
         ) : rows.length === 0 ? (
-          <EmptyState message={t(`quests.empty.${tab}`, 'Nothing here yet.')} icon={EMPTY_ICON[tab]} />
+          <EmptyState message={t(`quests.empty.${tab}`, 'Nothing here yet.')} icon={EMPTY_ICON[tab]} compact />
         ) : (
           rows.map((q, i) => (
             <QuestCatalogRow

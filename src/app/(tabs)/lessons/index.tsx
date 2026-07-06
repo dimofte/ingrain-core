@@ -117,7 +117,7 @@ export default function LessonListScreen() {
           testID="lesson-list-header"
         />
         <YStack flex={1} padding="$4" justifyContent="center">
-          <EmptyState message="No lessons found" description="Check back later for new lessons." icon={SearchX} />
+          <EmptyState message="No lessons found" description="Check back later for new lessons." icon={SearchX} compact />
         </YStack>
       </YStack>
     );
