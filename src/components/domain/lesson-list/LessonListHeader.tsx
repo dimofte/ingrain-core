@@ -58,9 +58,17 @@ export function LessonListHeader({
           accessibilityLabel="Back to dashboard"
           testID="lesson-list-back-button"
           data-testid="lesson-list-back-button"
-          style={{ opacity: 0.8 }}>
-          <View alignItems="center" justifyContent="center">
-            <ChevronLeft size={24} color="$color" strokeWidth={2.5} />
+          style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+          <View
+            width={40}
+            height={40}
+            marginLeft={-6}
+            borderRadius={999}
+            backgroundColor="rgba(78,138,150,0.12)"
+            alignItems="center"
+            justifyContent="center"
+            hoverStyle={{ backgroundColor: 'rgba(78,138,150,0.18)' }}>
+            <ChevronLeft size={22} color="$primary" strokeWidth={2.5} />
           </View>
         </Pressable>
 

@@ -58,19 +58,20 @@ export function LessonProgressHeader({
     <XStack alignItems="center" justifyContent="space-between" marginBottom="$6">
       {/* Close button */}
       <Stack
-        width={32}
-        height={32}
+        width={36}
+        height={36}
         alignItems="center"
         justifyContent="center"
         onPress={onClose}
         cursor="pointer"
-        borderRadius="$2"
-        hoverStyle={{ backgroundColor: '$surface' }}
-        pressStyle={{ backgroundColor: '$surface' }}
+        borderRadius={999}
+        backgroundColor="rgba(51,38,29,0.06)"
+        hoverStyle={{ backgroundColor: 'rgba(51,38,29,0.10)' }}
+        pressStyle={{ scale: 0.92 }}
         accessibilityLabel="Close lesson"
         accessibilityRole="button"
         data-testid="lesson-close-button">
-        <X size={20} color="$textTertiary" />
+        <X size={20} color="$textPrimary" />
       </Stack>
 
       {/* Progress dots */}

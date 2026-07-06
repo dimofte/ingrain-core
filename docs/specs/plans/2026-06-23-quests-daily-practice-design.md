@@ -39,7 +39,7 @@ badge, removal of the legacy practice feature.
 | Per-user model | **Single row** per (user, quest); re-take reuses the row |
 | Status | **`status` enum** `available` / `active` / `archived` (replaces the old `is_wip` boolean) |
 | Completed invariant | A fully completed quest is only ever **active** ("keep going") or **archived** — **never available** |
-| Active cap | **5** `active` quests on the dashboard; `Add to practice` disabled at cap |
+| Active cap | **5** `active` quests on the dashboard; `Practice` disabled at cap |
 | Pause / Archive | **Pause** (incomplete only) → `available`, keeps progress. **Archive** (any progress, any time) → `archived` |
 | Re-activation | On any move *into* `active`: if prior cycle completed → reset to 0; else resume |
 | Unlock flow | Post-lesson modal ("skill practice available" → *Check it out* / *Nvm*); manual add from catalog |
@@ -97,7 +97,7 @@ dashboard) · **`archived`**.
 with `quests.lesson_id = <completed lesson>`, `ON CONFLICT (user_id, quest_id) DO NOTHING`.
 "Unlocked" = row exists. Existing progress is never disturbed.
 
-**Add to practice (cap 5).** `add_quest(user, quest)`:
+**Practice (cap 5).** `add_quest(user, quest)`:
 - reject if no row (not unlocked) or already `active`;
 - reject if the user already has 5 `active` rows;
 - set `status='active'`, `current_added_at=now()`, `first_added_at=coalesce(first_added_at, now())`;
@@ -200,7 +200,7 @@ Rows sorted **recent first** (`unlocked_at`/`current_added_at` desc). A row expa
 
 | Tab | Contents | Row actions |
 |---|---|---|
-| **Available** | fresh (never added) + paused-partial; `NEW` badge on unseen | **Add to practice** (primary) + **Archive** (icon) |
+| **Available** | fresh (never added) + paused-partial; `NEW` badge on unseen | **Practice** (primary) + **Archive** (icon) |
 | **Active** | mirror of dashboard (`active`) | in-progress: **Pause** + Archive; completed: **Archive** + **Repeat** |
 | **Archived** | archived (completed show "✓ completed N times") | **Unarchive** (completed: **Repeat** — resets to 0 on activation) |
 

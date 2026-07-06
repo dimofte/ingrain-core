@@ -90,11 +90,20 @@ export default function QuestsCatalogScreen() {
           <Stack
             onPress={() => router.back()}
             cursor="pointer"
+            width={40}
+            height={40}
+            marginLeft={-6}
+            borderRadius={999}
+            backgroundColor="rgba(78,138,150,0.12)"
+            alignItems="center"
+            justifyContent="center"
+            hoverStyle={{ backgroundColor: 'rgba(78,138,150,0.18)' }}
+            pressStyle={{ scale: 0.92 }}
             accessibilityRole="button"
             accessibilityLabel="Go back"
             testID="quests-back-button"
             {...{ 'data-testid': 'quests-back-button' }}>
-            <ChevronLeft size={24} color="$color" />
+            <ChevronLeft size={22} color="$primary" />
           </Stack>
           <Text fontFamily="$heading" fontSize={22} fontWeight="600" color="$color">
             {t('quests.catalog.title', 'Daily Practice')}

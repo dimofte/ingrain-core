@@ -21,7 +21,7 @@ interface QuestCatalogRowProps {
   isNew?: boolean;
   /** Last row in its list — drop the bottom separator. */
   isLast?: boolean;
-  /** Add to practice (available → active). */
+  /** Practice (available → active). */
   onAdd: (id: string) => void;
   onPause: (id: string) => void;
   onArchive: (id: string) => void;
@@ -215,7 +215,7 @@ export function QuestCatalogRow({
           <PrimaryButton
             variant="fill"
             icon={<Plus size={20} color="white" strokeWidth={2.4} />}
-            label={t('quests.action.add', 'Add to practice')}
+            label={t('quests.action.practice', 'Practice')}
             onPress={() => onAdd(quest.questId)}
             testID={`quest-row-add-${quest.questId}`}
           />

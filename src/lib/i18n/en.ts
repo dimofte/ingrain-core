@@ -74,7 +74,7 @@ export const en = {
     'quests.empty.archived': 'Nothing archived yet.',
 
     // Quests - actions
-    'quests.action.add': 'Add to practice',
+    'quests.action.practice': 'Practice',
     'quests.action.pause': 'Pause',
     'quests.action.archive': 'Archive',
     'quests.action.unarchive': 'Unarchive',

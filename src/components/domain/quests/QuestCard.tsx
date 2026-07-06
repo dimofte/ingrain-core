@@ -29,7 +29,7 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
   const isOneTime = questType === 'one_time';
   const oneTimeDone = isOneTime && progressReps > 0;
 
-  // ••• menu button — opens the detail sheet. Circular, primary-outlined (design .dp-help).
+  // ••• menu button — opens the detail sheet. Circular aegean tint disc (design .dp-help).
   const menuButton = (
     <XStack
       width={ICON_SIZE}
@@ -38,17 +38,16 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
       alignItems="center"
       justifyContent="center"
       flexShrink={0}
-      borderWidth={1.5}
-      borderColor="$primary"
+      backgroundColor="rgba(78,138,150,0.13)"
       cursor="pointer"
-      pressStyle={{ backgroundColor: '$primaryBg' }}
-      hoverStyle={{ backgroundColor: '$primaryBg' }}
+      pressStyle={{ backgroundColor: 'rgba(78,138,150,0.22)', scale: 0.92 }}
+      hoverStyle={{ backgroundColor: 'rgba(78,138,150,0.22)' }}
       onPress={() => onOpenDetail(quest)}
       accessibilityRole="button"
       accessibilityLabel={t('quests.action.options', 'Quest options')}
       testID={`quest-menu-${questId}`}
       {...{ 'data-testid': `quest-menu-${questId}` }}>
-      <MoreHorizontal size={20} color="$primary" />
+      <MoreHorizontal size={20} color="$primaryDark" />
     </XStack>
   );
 
@@ -60,7 +59,7 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
     </XStack>
   );
 
-  // archive button.
+  // archive button — circular neutral warm tint disc (design .dp-remove).
   const archiveButton = (
     <XStack
       width={ICON_SIZE}
@@ -69,16 +68,16 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
       alignItems="center"
       justifyContent="center"
       flexShrink={0}
-      borderWidth={1.5}
-      borderColor="$textTertiary"
+      backgroundColor="rgba(122,106,95,0.12)"
       cursor="pointer"
-      pressStyle={{ backgroundColor: '$border' }}
+      pressStyle={{ backgroundColor: 'rgba(122,106,95,0.2)', scale: 0.92 }}
+      hoverStyle={{ backgroundColor: 'rgba(122,106,95,0.2)' }}
       onPress={() => onArchive(questId)}
       accessibilityRole="button"
       accessibilityLabel={t('quests.action.archive', 'Archive')}
       testID={`quest-archive-${questId}`}
       {...{ 'data-testid': `quest-archive-${questId}` }}>
-      <Archive size={16} color="$textMuted" />
+      <Archive size={16} color="$textSecondary" />
     </XStack>
   );
 
