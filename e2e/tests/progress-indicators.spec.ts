@@ -174,6 +174,15 @@ const mockCourseStructure = async (
     });
   });
 
+  // Daily practice was replaced by quests (user_quests table).
+  await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([]),
+    });
+  });
+
   await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
     await route.fulfill({
       status: 200,

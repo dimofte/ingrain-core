@@ -6,7 +6,7 @@ import {
   fetchIsFirstTimeUser,
   fetchActiveDaysCount,
 } from '@/lib/api/progress';
-import { fetchCurrentPractice } from '@/lib/api/practice';
+import { fetchActiveQuests } from '@/lib/api/quests';
 import { fetchCourseStructure } from '@/lib/api/topics';
 import { useAuthStore } from '@/stores/useAuthStore';
 import {
@@ -51,8 +51,8 @@ export function useDashboard(courseId: string) {
         staleTime: Infinity,
       },
       {
-        queryKey: queryKeys.practice.current(userId),
-        queryFn: () => fetchCurrentPractice(userId as string),
+        queryKey: queryKeys.quests.active(userId),
+        queryFn: () => fetchActiveQuests(userId as string),
         enabled: !!userId,
         staleTime: Infinity,
       },
@@ -85,7 +85,7 @@ export function useDashboard(courseId: string) {
 
   const [
     lessonResult,
-    practiceResult,
+    activeQuestsResult,
     statsResult,
     firstTimeResult,
     activeDaysResult,
@@ -113,14 +113,14 @@ export function useDashboard(courseId: string) {
 
   const data: DashboardData | undefined =
     lessonResult.data !== undefined &&
-    practiceResult.data !== undefined &&
+    activeQuestsResult.data !== undefined &&
     statsResult.data !== undefined &&
     firstTimeResult.data !== undefined &&
     activeDaysResult.data !== undefined &&
     structureResult.data !== undefined
       ? {
           currentLesson: lessonResult.data ?? null,
-          currentPractice: practiceResult.data ?? null,
+          activeQuests: activeQuestsResult.data ?? [],
           stats: {
             ...statsResult.data,
             completionPercentage, // Override with accurate calculation from structure

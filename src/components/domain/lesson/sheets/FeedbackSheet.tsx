@@ -1,6 +1,7 @@
 import { Check, X } from '@tamagui/lucide-icons';
 import { Button, Stack, XStack } from 'tamagui';
 import type { ReactNode } from 'react';
+import { BottomSheet } from '@/components/ui';
 
 interface FeedbackSheetProps {
   type: 'success' | 'error';
@@ -16,20 +17,7 @@ export function FeedbackSheet({ type, children, onContinue, testID }: FeedbackSh
   const buttonHoverColor = type === 'success' ? '$successDark' : '$accentDark';
 
   return (
-    <Stack
-      position="absolute"
-      bottom={0}
-      left={0}
-      right={0}
-      backgroundColor={backgroundColor}
-      padding="$5"
-      borderTopLeftRadius="$6"
-      borderTopRightRadius="$6"
-      shadowColor="$textPrimary"
-      shadowOpacity={0.15}
-      shadowRadius={20}
-      shadowOffset={{ width: 0, height: -4 }}
-      data-testid={testID}>
+    <BottomSheet backgroundColor={backgroundColor} padding="$5" data-testid={testID}>
       {/* Feedback content */}
       <XStack gap="$3" alignItems="flex-start" marginBottom="$4">
         {type === 'success' ? (
@@ -61,6 +49,6 @@ export function FeedbackSheet({ type, children, onContinue, testID }: FeedbackSh
         data-testid="feedback-continue-button">
         Continue
       </Button>
-    </Stack>
+    </BottomSheet>
   );
 }

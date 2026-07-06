@@ -253,7 +253,7 @@ REVOKE EXECUTE ON FUNCTION public.complete_lesson(UUID, UUID, DATE) FROM PUBLIC,
 GRANT EXECUTE ON FUNCTION public.complete_lesson(UUID, UUID, DATE) TO authenticated;
 
 -- Trigger function: on_lesson_completed
--- Handles user_practice population and activity logging
+-- Unlocks linked quests and logs the completion activity
 CREATE OR REPLACE FUNCTION public.on_lesson_completed()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -261,13 +261,12 @@ BEGIN
   IF (TG_OP = 'INSERT' AND NEW.is_completed = TRUE) OR
      (TG_OP = 'UPDATE' AND OLD.is_completed = FALSE AND NEW.is_completed = TRUE) THEN
 
-    -- Create/Update user_practice rows for linked practice
-    INSERT INTO public.user_practice (user_id, practice_id, pending_ideal)
-    SELECT NEW.user_id, lp.practice_id, lp.ideal_rep_count
-    FROM public.lesson_practice lp
-    WHERE lp.lesson_id = NEW.lesson_id
-    ON CONFLICT (user_id, practice_id) DO UPDATE
-    SET pending_ideal = user_practice.pending_ideal + EXCLUDED.pending_ideal;
+    -- Unlock published quests linked to the just-completed lesson
+    INSERT INTO public.user_quests (user_id, quest_id, status, unlocked_at)
+    SELECT NEW.user_id, q.id, 'available', NOW()
+    FROM public.quests q
+    WHERE q.lesson_id = NEW.lesson_id AND q.is_published = TRUE
+    ON CONFLICT (user_id, quest_id) DO NOTHING;
 
     -- Log activity
     INSERT INTO public.user_activities (user_id, activity_type, reference_id)
@@ -287,93 +286,176 @@ CREATE TRIGGER trg_lesson_completed
   FOR EACH ROW EXECUTE FUNCTION public.on_lesson_completed();
 
 -- ============================================
--- PRACTICE FUNCTIONS
+-- QUEST FUNCTIONS
 -- ============================================
+-- All are SECURITY DEFINER + SET search_path = '' with REVOKE/GRANT.
+-- One-time quests reuse log_quest_rep / undo_last_rep (target_reps = 1).
 
--- Mark a practice as completed (single execution)
-CREATE OR REPLACE FUNCTION public.mark_practice_completed(
-  p_user_id UUID,
-  p_practice_id UUID,
-  p_local_date DATE
-)
+-- Add a quest to the dashboard (available/archived -> active). Re-activation
+-- resets a completed cycle; resumes a partial one. Enforces the active cap (5).
+CREATE OR REPLACE FUNCTION public.add_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
+DECLARE
+  v_status TEXT;
+  v_active_count INT;
 BEGIN
-  INSERT INTO public.user_practice (user_id, practice_id, total_practice, session_practice, today_practice, today_date)
-  VALUES (
-    p_user_id,
-    p_practice_id,
-    1, -- total
-    1, -- session
-    1, -- today
-    p_local_date
-  )
-  ON CONFLICT (user_id, practice_id) DO UPDATE
-  SET
-    total_practice = user_practice.total_practice + 1,
-    session_practice = user_practice.session_practice + 1,
-    -- Reset today_practice if date changed, else increment
-    today_practice = CASE
-      WHEN user_practice.today_date = EXCLUDED.today_date THEN user_practice.today_practice + 1
-      ELSE 1
-    END,
-    today_date = EXCLUDED.today_date,
-    -- Decrement pending_ideal, floor at 0
-    pending_ideal = GREATEST(user_practice.pending_ideal - 1, 0);
+  SELECT status INTO v_status
+  FROM public.user_quests
+  WHERE user_id = p_user_id AND quest_id = p_quest_id;
 
-  -- Log activity
+  IF v_status IS NULL THEN RAISE EXCEPTION 'quest not unlocked'; END IF;
+  IF v_status = 'active' THEN RETURN; END IF; -- idempotent
+
+  SELECT count(*) INTO v_active_count
+  FROM public.user_quests WHERE user_id = p_user_id AND status = 'active';
+  IF v_active_count >= 5 THEN RAISE EXCEPTION 'active quest cap reached'; END IF;
+
+  UPDATE public.user_quests uq SET
+    status = 'active',
+    current_added_at = NOW(),
+    first_added_at = COALESCE(uq.first_added_at, NOW()),
+    progress_reps = CASE WHEN uq.completed_at IS NOT NULL THEN 0 ELSE uq.progress_reps END,
+    completed_at  = CASE WHEN uq.completed_at IS NOT NULL THEN NULL ELSE uq.completed_at END
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id;
+
   INSERT INTO public.user_activities (user_id, activity_type, reference_id)
-  VALUES (p_user_id, 'practice_logged', p_practice_id);
-
-  -- Record active day (only increments if not already counted today)
-  PERFORM public.record_user_active_day(p_user_id, p_local_date);
+  VALUES (p_user_id, 'quest_added', p_quest_id);
 END;
-$$ LANGUAGE plpgsql SET search_path = '';
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
--- Complete a practice session
-CREATE OR REPLACE FUNCTION public.complete_practice_session(
-  p_user_id UUID,
-  p_practice_id UUID
-)
+REVOKE EXECUTE ON FUNCTION public.add_quest(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.add_quest(UUID, UUID) TO authenticated;
+
+-- Pause an active, incomplete quest (-> available, keeps progress)
+CREATE OR REPLACE FUNCTION public.pause_quest(p_user_id UUID, p_quest_id UUID)
+RETURNS VOID AS $$
+DECLARE v_progress INT; v_target SMALLINT;
+BEGIN
+  SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
+  FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
+  IF NOT FOUND THEN RAISE EXCEPTION 'quest not active'; END IF;
+  IF v_progress >= v_target THEN RAISE EXCEPTION 'cannot pause a completed quest'; END IF;
+
+  UPDATE public.user_quests SET status = 'available'
+  WHERE user_id = p_user_id AND quest_id = p_quest_id;
+  INSERT INTO public.user_activities (user_id, activity_type, reference_id)
+  VALUES (p_user_id, 'quest_paused', p_quest_id);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE EXECUTE ON FUNCTION public.pause_quest(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.pause_quest(UUID, UUID) TO authenticated;
+
+-- Archive a quest from any status/progress (-> archived)
+CREATE OR REPLACE FUNCTION public.archive_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 BEGIN
-  UPDATE public.user_practice
-  SET
-    is_active = FALSE,
-    times_completed = COALESCE(times_completed, 0) + 1,
-    session_practice = 0
-  WHERE user_id = p_user_id AND practice_id = p_practice_id;
-
-  -- Log activity
-  INSERT INTO public.user_activities (user_id, activity_type, reference_id, metadata)
-  VALUES (p_user_id, 'practice_completed', p_practice_id, '{"action": "session_complete"}'::jsonb);
+  UPDATE public.user_quests SET status = 'archived'
+  WHERE user_id = p_user_id AND quest_id = p_quest_id AND status <> 'archived';
+  IF NOT FOUND THEN RAISE EXCEPTION 'quest not found or already archived'; END IF;
+  INSERT INTO public.user_activities (user_id, activity_type, reference_id)
+  VALUES (p_user_id, 'quest_archived', p_quest_id);
 END;
-$$ LANGUAGE plpgsql SET search_path = '';
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
--- Select (activate) a practice
-CREATE OR REPLACE FUNCTION public.select_practice(
-  p_user_id UUID,
-  p_practice_id UUID
-)
+REVOKE EXECUTE ON FUNCTION public.archive_quest(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.archive_quest(UUID, UUID) TO authenticated;
+
+-- Repeat a completed active quest: start a fresh cycle in place
+CREATE OR REPLACE FUNCTION public.repeat_quest(p_user_id UUID, p_quest_id UUID)
+RETURNS VOID AS $$
+DECLARE v_progress INT; v_target SMALLINT;
+BEGIN
+  SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
+  FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
+  IF NOT FOUND THEN RAISE EXCEPTION 'quest not active'; END IF;
+  IF v_progress < v_target THEN RAISE EXCEPTION 'quest not complete'; END IF;
+
+  UPDATE public.user_quests SET progress_reps = 0, completed_at = NULL
+  WHERE user_id = p_user_id AND quest_id = p_quest_id;
+  INSERT INTO public.user_activities (user_id, activity_type, reference_id)
+  VALUES (p_user_id, 'quest_repeated', p_quest_id);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE EXECUTE ON FUNCTION public.repeat_quest(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.repeat_quest(UUID, UUID) TO authenticated;
+
+-- Log one rep. Completes at target (bumps times_completed once); caps at 18.
+CREATE OR REPLACE FUNCTION public.log_quest_rep(p_user_id UUID, p_quest_id UUID)
+RETURNS VOID AS $$
+DECLARE v_progress INT; v_target SMALLINT;
+BEGIN
+  SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
+  FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
+  IF NOT FOUND THEN RAISE EXCEPTION 'quest not active'; END IF;
+  IF v_progress >= 18 THEN RAISE EXCEPTION 'rep cap reached'; END IF;
+
+  UPDATE public.user_quests uq SET
+    progress_reps   = uq.progress_reps + 1,
+    total_reps      = uq.total_reps + 1,
+    times_completed = CASE WHEN uq.progress_reps + 1 = v_target THEN uq.times_completed + 1 ELSE uq.times_completed END,
+    completed_at    = CASE WHEN uq.progress_reps + 1 = v_target THEN NOW() ELSE uq.completed_at END
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id;
+
+  INSERT INTO public.user_activities (user_id, activity_type, reference_id)
+  VALUES (p_user_id,
+          CASE WHEN v_progress + 1 = v_target THEN 'quest_completed' ELSE 'quest_logged' END,
+          p_quest_id);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE EXECUTE ON FUNCTION public.log_quest_rep(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.log_quest_rep(UUID, UUID) TO authenticated;
+
+-- Undo the last rep. Crossing back below target clears completion.
+CREATE OR REPLACE FUNCTION public.undo_last_rep(p_user_id UUID, p_quest_id UUID)
+RETURNS VOID AS $$
+DECLARE v_progress INT; v_target SMALLINT;
+BEGIN
+  SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
+  FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
+  IF NOT FOUND THEN RAISE EXCEPTION 'quest not active'; END IF;
+  IF v_progress <= 0 THEN RETURN; END IF;
+
+  UPDATE public.user_quests uq SET
+    progress_reps   = GREATEST(uq.progress_reps - 1, 0),
+    total_reps      = GREATEST(uq.total_reps - 1, 0),
+    times_completed = CASE WHEN uq.progress_reps = v_target THEN GREATEST(uq.times_completed - 1, 0) ELSE uq.times_completed END,
+    completed_at    = CASE WHEN uq.progress_reps = v_target THEN NULL ELSE uq.completed_at END
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id;
+
+  INSERT INTO public.user_activities (user_id, activity_type, reference_id)
+  VALUES (p_user_id, 'quest_undo', p_quest_id);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE EXECUTE ON FUNCTION public.undo_last_rep(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.undo_last_rep(UUID, UUID) TO authenticated;
+
+-- Unarchive a quest: always returns it to the available pool (never straight to
+-- active). A completed cycle resets here (so it returns fresh to Available); a
+-- partial quest keeps its progress to resume when added.
+CREATE OR REPLACE FUNCTION public.unarchive_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 BEGIN
-  -- First deactivate any currently active practice for this user
-  UPDATE public.user_practice
-  SET is_active = FALSE
-  WHERE user_id = p_user_id AND is_active = TRUE;
-
-  -- Activate the selected practice
-  UPDATE public.user_practice
-  SET
-    is_active = TRUE,
-    current_selected_at = NOW(),
-    first_selected_at = COALESCE(first_selected_at, NOW()),
-    times_selected = COALESCE(times_selected, 0) + 1,
-    session_practice = 0,
-    today_practice = 0,
-    today_date = NULL
-  WHERE user_id = p_user_id AND practice_id = p_practice_id;
+  UPDATE public.user_quests uq SET
+    status = 'available',
+    progress_reps = CASE WHEN uq.completed_at IS NOT NULL THEN 0 ELSE uq.progress_reps END,
+    completed_at  = CASE WHEN uq.completed_at IS NOT NULL THEN NULL ELSE uq.completed_at END
+  WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'archived';
+  IF NOT FOUND THEN RAISE EXCEPTION 'quest not archived'; END IF;
+  INSERT INTO public.user_activities (user_id, activity_type, reference_id)
+  VALUES (p_user_id, 'quest_unarchived', p_quest_id);
 END;
-$$ LANGUAGE plpgsql SET search_path = '';
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE EXECUTE ON FUNCTION public.unarchive_quest(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.unarchive_quest(UUID, UUID) TO authenticated;
 
 -- ============================================
 -- EXERCISE MISTAKE FUNCTIONS

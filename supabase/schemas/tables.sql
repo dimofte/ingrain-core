@@ -104,34 +104,25 @@ CREATE TABLE public.screens (
 ALTER TABLE public.screens ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
--- 6. PRACTICE_OPTIONS
+-- 6. QUESTS (catalog — content-authored, unlocked by completing the linked lesson)
+-- One lesson unlocks N quests; each quest is tied to exactly one lesson.
 -- ============================================
 
-CREATE TABLE public.practice_options (
+CREATE TABLE public.quests (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    lesson_id UUID REFERENCES public.lessons(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     description TEXT,
     guidance TEXT,
-    examples TEXT[],
     tips TEXT[],
+    quest_type TEXT NOT NULL CHECK (quest_type IN ('one_time', 'countable')),
+    target_reps SMALLINT NOT NULL DEFAULT 1 CHECK (target_reps BETWEEN 1 AND 18),
+    display_order SMALLINT DEFAULT 0,
     is_published BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE public.practice_options ENABLE ROW LEVEL SECURITY;
-
--- ============================================
--- 7. LESSON_PRACTICE (junction: lessons + practice_options)
--- ============================================
-
-CREATE TABLE public.lesson_practice (
-    lesson_id UUID REFERENCES public.lessons(id) ON DELETE CASCADE,
-    practice_id UUID REFERENCES public.practice_options(id) ON DELETE CASCADE,
-    ideal_rep_count SMALLINT DEFAULT 3,
-    PRIMARY KEY (lesson_id, practice_id)
-);
-
-ALTER TABLE public.lesson_practice ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.quests ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
 -- 8. USER_STREAKS (references users)
@@ -233,26 +224,24 @@ COMMENT ON TABLE public.screen_feedback IS
 'User-reported problems on a lesson screen (Duolingo-style flag). category holds a stable id from FEEDBACK_CATEGORIES; comment is optional (required app-side for category=other).';
 
 -- ============================================
--- 12. USER_PRACTICE (references users, practice_options)
+-- 12. USER_QUESTS (per-user quest state — one row per user×quest)
 -- ============================================
 
-CREATE TABLE public.user_practice (
+CREATE TABLE public.user_quests (
     user_id UUID REFERENCES public.users(id) ON DELETE CASCADE,
-    practice_id UUID REFERENCES public.practice_options(id) ON DELETE CASCADE,
-    pending_ideal INT DEFAULT 0,
-    total_practice INT DEFAULT 0,
-    times_selected SMALLINT DEFAULT 0,
-    times_completed SMALLINT DEFAULT 0,
-    first_selected_at TIMESTAMPTZ,
-    is_active BOOLEAN DEFAULT FALSE,
-    current_selected_at TIMESTAMPTZ,
-    session_practice INT DEFAULT 0,
-    today_practice SMALLINT DEFAULT 0,
-    today_date DATE,
-    PRIMARY KEY (user_id, practice_id)
+    quest_id UUID REFERENCES public.quests(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'active', 'archived')),
+    progress_reps INT DEFAULT 0,
+    times_completed INT DEFAULT 0,
+    total_reps INT DEFAULT 0,
+    unlocked_at TIMESTAMPTZ,
+    first_added_at TIMESTAMPTZ,
+    current_added_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    PRIMARY KEY (user_id, quest_id)
 );
 
-ALTER TABLE public.user_practice ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_quests ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
 -- 13. USER_ACTIVITIES (references users)

@@ -60,7 +60,17 @@ test.describe('Settings Navigation', () => {
       });
     });
 
-    await page.route('**/rest/v1/user_practice**', async (route: Route) => {
+    // Course structure now fetches topics between sections and lessons.
+    await page.route('**/rest/v1/topics**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([]),
+      });
+    });
+
+    // Daily practice was replaced by quests (user_quests table).
+    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },

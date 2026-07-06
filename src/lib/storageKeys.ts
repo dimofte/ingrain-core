@@ -22,3 +22,9 @@ export const REACT_QUERY_CACHE_KEY = 'eql-query-cache';
  * Used by `stores/useSettingsStore.ts`.
  */
 export const SETTINGS_STORAGE_KEY = 'eql-settings';
+
+/**
+ * Zustand persisted set of seen (unlock-acknowledged) quest ids.
+ * Used by `stores/useSeenQuestsStore.ts` to drive the client-only unlock badge.
+ */
+export const SEEN_QUESTS_KEY = 'eql-seen-quests';

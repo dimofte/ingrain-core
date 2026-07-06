@@ -15,7 +15,7 @@ ON public.users FOR UPDATE
 USING ((select auth.uid()) = id);
 
 -- ============================================
--- CONTENT POLICIES (Courses, Sections, Lessons, Screens, Practice Options)
+-- CONTENT POLICIES (Courses, Sections, Lessons, Screens, Quests)
 -- ============================================
 
 CREATE POLICY "Public content is viewable"
@@ -38,13 +38,9 @@ CREATE POLICY "Public content is viewable"
 ON public.screens FOR SELECT
 USING (true);
 
-CREATE POLICY "Public content is viewable"
-ON public.practice_options FOR SELECT
+CREATE POLICY "Published quests are viewable"
+ON public.quests FOR SELECT
 USING (is_published = true);
-
-CREATE POLICY "Public content is viewable"
-ON public.lesson_practice FOR SELECT
-USING (true);
 
 -- ============================================
 -- USER_LESSON_PROGRESS POLICIES
@@ -111,19 +107,19 @@ ON public.user_streaks FOR UPDATE
 USING ((select auth.uid()) = user_id);
 
 -- ============================================
--- USER_PRACTICE POLICIES
+-- USER_QUESTS POLICIES (owner-only)
 -- ============================================
 
-CREATE POLICY "Users view own practice"
-ON public.user_practice FOR SELECT
+CREATE POLICY "Users view own quests"
+ON public.user_quests FOR SELECT
 USING ((select auth.uid()) = user_id);
 
-CREATE POLICY "Users insert own practice"
-ON public.user_practice FOR INSERT
+CREATE POLICY "Users insert own quests"
+ON public.user_quests FOR INSERT
 WITH CHECK ((select auth.uid()) = user_id);
 
-CREATE POLICY "Users update own practice"
-ON public.user_practice FOR UPDATE
+CREATE POLICY "Users update own quests"
+ON public.user_quests FOR UPDATE
 USING ((select auth.uid()) = user_id);
 
 -- ============================================

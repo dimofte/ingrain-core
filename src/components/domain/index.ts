@@ -2,10 +2,16 @@
 // Per architecture: /components/domain/ receives data via props, no direct API calls
 
 export { DashboardHero } from './dashboard/DashboardHero';
-export { PracticeCard } from './dashboard/PracticeCard';
 export { DashboardFooter } from './dashboard/DashboardFooter';
 export { WelcomeSection } from './dashboard/WelcomeSection';
 export { CourseProgressBar } from './dashboard/CourseProgressBar';
+
+// Quests (daily practice)
+export { DashboardQuestsSection } from './quests/DashboardQuestsSection';
+export { QuestCard } from './quests/QuestCard';
+export { QuestDots } from './quests/QuestDots';
+export { QuestDetailSheet } from './quests/QuestDetailSheet';
+export { QuestCatalogRow } from './quests/QuestCatalogRow';
 
 // Progress components
 export { SectionProgressBar } from './progress/SectionProgressBar';

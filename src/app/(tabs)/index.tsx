@@ -1,21 +1,53 @@
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Button, YStack } from 'tamagui';
+import { Button, Stack, YStack } from 'tamagui';
 import {
   DashboardHero,
-  PracticeCard,
+  DashboardQuestsSection,
   DashboardFooter,
   CourseProgressBar,
+  QuestDetailSheet,
   // WelcomeSection,
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
+import type { UserQuestView } from '@/types/quest';
 import { useDashboard } from '@/hooks/useDashboard';
+import {
+  useQuestCatalog,
+  useLogQuestRep,
+  useArchiveQuest,
+  usePauseQuest,
+  useUndoLastRep,
+  useRepeatQuest,
+} from '@/hooks/useQuests';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useSeenQuestsStore, newQuestCount } from '@/stores/useSeenQuestsStore';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 
 export default function DashboardScreen() {
   const router = useRouter();
   const { data, isPending, isError, refetch } = useDashboard(COURSE_ID);
+
+  const userId = useAuthStore((s) => s.user?.id);
+  const { data: catalog } = useQuestCatalog();
+  const seenIds = useSeenQuestsStore((s) => s.seenIds);
+  const logRep = useLogQuestRep();
+  const archive = useArchiveQuest();
+  const pause = usePauseQuest();
+  const undo = useUndoLastRep();
+  const repeat = useRepeatQuest();
+
+  const unlockedIds = (catalog ?? []).map((q) => q.questId);
+  const newCount = newQuestCount(unlockedIds, new Set(seenIds));
+  const run = (mutate: (v: { userId: string; questId: string }) => void) => (questId: string) => {
+    if (userId) mutate({ userId, questId });
+  };
+
+  // Detail sheet is rendered at the screen root (below) so its backdrop covers
+  // the whole screen — not clipped inside the dashboard ScrollView.
+  const [detailQuest, setDetailQuest] = useState<UserQuestView | null>(null);
 
   if (isPending) {
     return (
@@ -61,12 +93,13 @@ export default function DashboardScreen() {
   }
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: '#fffcf9' }}
-      contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
-      showsHorizontalScrollIndicator={false}
-      testID="dashboard-scroll"
-      data-testid="dashboard-scroll">
+    <Stack flex={1}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: '#fffcf9' }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
+        showsHorizontalScrollIndicator={false}
+        testID="dashboard-scroll"
+        data-testid="dashboard-scroll">
       <YStack
         flex={1}
         backgroundColor="$background"
@@ -102,10 +135,16 @@ export default function DashboardScreen() {
           )}
         </YStack>
 
-        <PracticeCard
-          practice={data.currentPractice}
-          isFirstTime={data.isFirstTimeUser}
-          testID="practice-card"
+        <DashboardQuestsSection
+          quests={data.activeQuests}
+          newCount={newCount}
+          canAdd={unlockedIds.length > 0}
+          onAddPress={() => router.push(TAB_ROUTES.QUESTS as Href)}
+          onStartLesson={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
+          onLog={run(logRep.mutate)}
+          onArchive={run(archive.mutate)}
+          onOpenDetail={setDetailQuest}
+          testID="dashboard-quests"
         />
 
         <DashboardFooter
@@ -114,6 +153,16 @@ export default function DashboardScreen() {
           testID="dashboard-footer"
         />
       </YStack>
-    </ScrollView>
+      </ScrollView>
+
+      <QuestDetailSheet
+        quest={detailQuest}
+        onClose={() => setDetailQuest(null)}
+        onUndo={run(undo.mutate)}
+        onPause={run(pause.mutate)}
+        onArchive={run(archive.mutate)}
+        onRepeat={run(repeat.mutate)}
+      />
+    </Stack>
   );
 }

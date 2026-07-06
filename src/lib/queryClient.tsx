@@ -6,10 +6,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { REACT_QUERY_CACHE_KEY } from './storageKeys';
 import { queryKeys } from './queryKeys';
 import { completeLesson } from './api/lessons';
+import {
+  addQuest,
+  pauseQuest,
+  archiveQuest,
+  unarchiveQuest,
+  repeatQuest,
+  logQuestRep,
+  undoLastRep,
+} from './api/quests';
 import { setupOnlineManager } from './setupOnlineManager';
 import { advanceCourseStructureForCompletion } from './utils/courseStructure';
+import { applyRepDelta, applyStatusChange, applyRepeat } from './utils/questCache';
 import type { CompleteLessonParams } from '@/hooks/useLessonProgress';
 import type { SectionWithTopics } from '@/types/section';
+import type { UserQuestView } from '@/types/quest';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,6 +56,11 @@ function invalidateAfterCompletion({ userId, courseId }: CompleteLessonParams) {
   queryClient.invalidateQueries({ queryKey: queryKeys.lessons.current(courseId, userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.courses.structure(courseId, userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.topics.current(courseId, userId) });
+  // Completing a lesson may unlock quests (server-side trigger) — refetch so the
+  // dashboard unlock badge and the catalog reflect the newly-available quests.
+  // (The post-lesson sheet is shown from the lesson player itself.)
+  queryClient.invalidateQueries({ queryKey: queryKeys.quests.catalog(userId) });
+  queryClient.invalidateQueries({ queryKey: queryKeys.quests.active(userId) });
 }
 
 queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
@@ -89,6 +105,85 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
 
   retry: 3,
 });
+
+// ---------------------------------------------------------------------------
+// Offline-first quest mutations (Constitution Principle III)
+//
+// Each quest action is a keyed mutation default so a write paused while offline
+// resumes after reload. onMutate optimistically transforms BOTH cached quest
+// lists (dashboard `active` + `catalog`); onError rolls them back; onSuccess
+// invalidates so server truth reconciles any drift.
+// ---------------------------------------------------------------------------
+interface QuestVars {
+  userId: string;
+  questId: string;
+}
+type QuestSnapshot = ReadonlyArray<readonly [readonly unknown[], UserQuestView[] | undefined]>;
+type QuestContext = { snaps: QuestSnapshot };
+
+function questListKeys(userId: string) {
+  return [queryKeys.quests.active(userId), queryKeys.quests.catalog(userId)] as const;
+}
+
+async function snapshotQuestLists(userId: string): Promise<QuestSnapshot> {
+  const keys = questListKeys(userId);
+  await Promise.all(keys.map((k) => queryClient.cancelQueries({ queryKey: k })));
+  return keys.map((k) => [k, queryClient.getQueryData<UserQuestView[]>(k)] as const);
+}
+
+function rollbackQuestLists(snaps: QuestSnapshot) {
+  snaps.forEach(([k, prev]) => queryClient.setQueryData(k as unknown[], prev));
+}
+
+function invalidateQuestLists(userId: string) {
+  questListKeys(userId).forEach((k) => queryClient.invalidateQueries({ queryKey: k }));
+}
+
+/** Register one quest mutation default with a shared optimistic snapshot/rollback. */
+function registerQuestMutation(
+  key: readonly unknown[],
+  mutationFn: (userId: string, questId: string) => Promise<void>,
+  transform: (list: UserQuestView[] | undefined, questId: string) => UserQuestView[]
+) {
+  queryClient.setMutationDefaults(key, {
+    mutationFn: (v: QuestVars) => mutationFn(v.userId, v.questId),
+    onMutate: async (v: QuestVars): Promise<QuestContext> => {
+      const snaps = await snapshotQuestLists(v.userId);
+      snaps.forEach(([k, prev]) =>
+        queryClient.setQueryData(k as unknown[], transform(prev, v.questId))
+      );
+      return { snaps };
+    },
+    onError: (_e, _v, ctx) => {
+      const c = ctx as QuestContext | undefined;
+      if (c?.snaps) rollbackQuestLists(c.snaps);
+    },
+    onSuccess: (_d, v: QuestVars) => invalidateQuestLists(v.userId),
+    retry: 3,
+  });
+}
+
+registerQuestMutation(queryKeys.mutations.logQuestRep(), logQuestRep, (list, id) =>
+  applyRepDelta(list, id, 1, new Date().toISOString())
+);
+registerQuestMutation(queryKeys.mutations.undoLastRep(), undoLastRep, (list, id) =>
+  applyRepDelta(list, id, -1, new Date().toISOString())
+);
+registerQuestMutation(queryKeys.mutations.addQuest(), addQuest, (list, id) =>
+  applyStatusChange(list, id, 'active', { resetIfCompleted: true })
+);
+registerQuestMutation(queryKeys.mutations.pauseQuest(), pauseQuest, (list, id) =>
+  applyStatusChange(list, id, 'available')
+);
+registerQuestMutation(queryKeys.mutations.archiveQuest(), archiveQuest, (list, id) =>
+  applyStatusChange(list, id, 'archived')
+);
+registerQuestMutation(queryKeys.mutations.unarchiveQuest(), unarchiveQuest, (list, id) =>
+  applyStatusChange(list, id, 'available', { resetIfCompleted: true })
+);
+registerQuestMutation(queryKeys.mutations.repeatQuest(), repeatQuest, (list, id) =>
+  applyRepeat(list, id)
+);
 
 // Wire connectivity detection so paused mutations resume on reconnect.
 // Platform-resolved: native uses NetInfo; web relies on the default browser events.

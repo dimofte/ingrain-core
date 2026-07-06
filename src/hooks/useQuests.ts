@@ -1,0 +1,44 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
+import { fetchActiveQuests, fetchAllUserQuests } from '@/lib/api/quests';
+import { useAuthStore } from '@/stores/useAuthStore';
+
+/** Active quests shown on the dashboard. */
+export function useActiveQuests() {
+  const userId = useAuthStore((s) => s.user?.id);
+  return useQuery({
+    queryKey: queryKeys.quests.active(userId),
+    queryFn: () => fetchActiveQuests(userId as string),
+    enabled: !!userId,
+    staleTime: Infinity,
+  });
+}
+
+/** All of the user's quests for the catalog page (split by status in the screen). */
+export function useQuestCatalog() {
+  const userId = useAuthStore((s) => s.user?.id);
+  return useQuery({
+    queryKey: queryKeys.quests.catalog(userId),
+    queryFn: () => fetchAllUserQuests(userId as string),
+    enabled: !!userId,
+    staleTime: Infinity,
+  });
+}
+
+// Thin mutation hooks — they attach to the keyed defaults registered in
+// `lib/queryClient.tsx` (which own the mutationFn + optimistic logic).
+// Components call `mutate({ userId, questId })`.
+export interface QuestMutationVars {
+  userId: string;
+  questId: string;
+}
+const useQuestMutation = (mutationKey: readonly unknown[]) =>
+  useMutation<void, Error, QuestMutationVars>({ mutationKey });
+
+export const useLogQuestRep = () => useQuestMutation(queryKeys.mutations.logQuestRep());
+export const useUndoLastRep = () => useQuestMutation(queryKeys.mutations.undoLastRep());
+export const useAddQuest = () => useQuestMutation(queryKeys.mutations.addQuest());
+export const usePauseQuest = () => useQuestMutation(queryKeys.mutations.pauseQuest());
+export const useArchiveQuest = () => useQuestMutation(queryKeys.mutations.archiveQuest());
+export const useUnarchiveQuest = () => useQuestMutation(queryKeys.mutations.unarchiveQuest());
+export const useRepeatQuest = () => useQuestMutation(queryKeys.mutations.repeatQuest());

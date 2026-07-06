@@ -1,4 +1,9 @@
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+
+// webServer.cwd defaults to this config file's directory (e2e/); pin it to the
+// repo root so `serve -s dist` resolves the real dist/ instead of e2e/dist.
+const repoRoot = path.resolve(__dirname, '..');
 
 export default defineConfig({
   testDir: './tests',
@@ -20,8 +25,13 @@ export default defineConfig({
   webServer: {
     // Serve as an SPA so deep links like '/(auth)/login' return index.html (client-side routing).
     command: 'pnpm exec serve -s dist -l tcp://127.0.0.1:8081',
+    cwd: repoRoot,
     url: 'http://127.0.0.1:8081',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
+    // serve `await`s an npm-registry update check before binding the port; in CI's
+    // restricted network that request hangs and the server never starts. Skip it.
+    env: { NO_UPDATE_CHECK: '1' },
+    stderr: 'pipe',
   },
 });

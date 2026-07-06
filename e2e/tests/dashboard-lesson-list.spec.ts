@@ -75,6 +75,7 @@ const DEFAULT_COURSE_PROGRESS: UserCourseProgressMock[] = [
 type MockOptions = {
   page: Page;
   practice?: UserPracticeMock[];
+  quests?: unknown[];
   streak?: UserStreakMock[];
   progress?: UserLessonProgressMock[];
   courseProgress?: UserCourseProgressMock[];
@@ -210,6 +211,7 @@ const mockCourseStructure = async (page: Page) => {
 const mockDashboard = async ({
   page,
   practice = DEFAULT_PRACTICE,
+  quests = [],
   streak = DEFAULT_STREAK,
   progress = DEFAULT_PROGRESS,
   courseProgress = DEFAULT_COURSE_PROGRESS,
@@ -247,6 +249,17 @@ const mockDashboard = async ({
     });
   });
 
+  // Daily practice was replaced by quests; the dashboard fetches user_quests
+  // (both active and full catalog). Default to none so the section renders its
+  // empty state; individual tests override this route when they need quests.
+  await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(quests),
+    });
+  });
+
   await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
     await route.fulfill({
       status: 200,
@@ -276,13 +289,12 @@ test.describe('Dashboard and Lesson List', () => {
       await expect(heroCard).toContainText('The Four Horsemen');
     });
 
-    test('displays practice section', async ({ page }) => {
+    test('displays daily practice (quests) section with add button', async ({ page }) => {
       await page.goto('/');
 
-      const practiceCard = page.getByTestId('practice-card');
-      await expect(practiceCard).toBeVisible({ timeout: 10000 });
-      await expect(practiceCard).toContainText('Catch a Bid');
-      await expect(practiceCard).toContainText('PRACTICED 3× THIS WEEK');
+      const questsSection = page.getByTestId('dashboard-quests');
+      await expect(questsSection).toBeVisible({ timeout: 10000 });
+      await expect(page.getByTestId('add-quest-button')).toBeVisible();
     });
 
     test('displays footer with day counter', async ({ page }) => {
@@ -296,9 +308,9 @@ test.describe('Dashboard and Lesson List', () => {
       await expect(daySection).toBeVisible();
     });
 
-    test('handles no practice items edge case', async ({ page }) => {
-      await page.unroute('**/rest/v1/user_practice**');
-      await page.route('**/rest/v1/user_practice**', async (route) => {
+    test('shows quests empty state when there are no active quests', async ({ page }) => {
+      // No active quests → the section renders its empty state (add button always shown).
+      await page.route('**/rest/v1/user_quests**', async (route) => {
         await route.fulfill({
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -307,15 +319,9 @@ test.describe('Dashboard and Lesson List', () => {
       });
 
       await page.goto('/');
-
-      // Wait for dashboard to load
       await expect(page.getByTestId('dashboard-hero-card')).toBeVisible({ timeout: 10000 });
-
-      // Note: For first-time users, practice shows empty state + teaser instead of add button
-      // For returning users, it shows empty state + add button
-      // Due to mock limitations, we just verify the empty state is shown
-      const emptyState = page.getByTestId('practice-empty-state');
-      await expect(emptyState).toBeVisible();
+      await expect(page.getByTestId('dashboard-quests-empty')).toBeVisible();
+      await expect(page.getByTestId('add-quest-button')).toBeVisible();
     });
 
     test('hides streak when 0 days', async ({ page }) => {
@@ -363,31 +369,36 @@ test.describe('Lesson List Navigation', () => {
     await expect(header).toContainText('Couple Foundations');
   });
 
-  test('displays completed topics with green border', async ({ page }) => {
+  // The status colour lives on the card's left accent stripe (a child View), not a
+  // CSS border on the row. Assert the stripe's background colour.
+  test('displays completed topics with green stripe', async ({ page }) => {
     await page.goto('/lessons');
 
     // Topic 1 should be completed (both lessons completed)
     const completedTopic = page.locator('[data-status="completed"]').first();
     await expect(completedTopic).toBeVisible();
-    await expect(completedTopic).toHaveCSS('border-left-color', 'rgb(124, 148, 115)');
+    const stripe = completedTopic.getByTestId('topic-stripe');
+    await expect(stripe).toHaveCSS('background-color', 'rgb(124, 148, 115)'); // $success
   });
 
-  test('displays active topic with primary border', async ({ page }) => {
+  test('displays active topic with primary stripe', async ({ page }) => {
     await page.goto('/lessons');
 
     // Topic 2 is active (current topic)
     const activeTopic = page.locator('[data-status="active"]').first();
     await expect(activeTopic).toBeVisible();
-    await expect(activeTopic).toHaveCSS('border-left-color', 'rgb(78, 138, 150)'); // $primary (Aegean)
+    const stripe = activeTopic.getByTestId('topic-stripe');
+    await expect(stripe).toHaveCSS('background-color', 'rgb(78, 138, 150)'); // $primary (Aegean)
   });
 
-  test('displays locked topics with neutral border', async ({ page }) => {
+  test('displays locked topics with neutral stripe', async ({ page }) => {
     await page.goto('/lessons');
 
     // Topic 3 is locked
     const lockedTopic = page.locator('[data-status="locked"]').first();
     await expect(lockedTopic).toBeVisible();
-    await expect(lockedTopic).toHaveCSS('border-left-color', 'rgb(240, 228, 216)');
+    const stripe = lockedTopic.getByTestId('topic-stripe');
+    await expect(stripe).toHaveCSS('background-color', 'rgb(240, 228, 216)'); // $border
   });
 
   test('navigates back from lesson list to dashboard', async ({ page }) => {

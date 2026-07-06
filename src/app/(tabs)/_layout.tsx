@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Home, BookOpen, Target, User } from '@tamagui/lucide-icons';
+import { Home, BookOpen, User } from '@tamagui/lucide-icons';
 
 export default function TabsLayout() {
   return (
@@ -31,16 +31,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="practice"
-        options={{
-          title: 'Practice',
-          tabBarIcon: ({ color, size }) => <Target size={size} color={color} />,
-          // @ts-ignore
-          tabBarTestID: 'tab-practice',
-          tabBarAccessibilityLabel: 'Practice tab',
-        }}
-      />
-      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
@@ -52,6 +42,12 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="lessons"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="quests"
         options={{
           href: null,
         }}

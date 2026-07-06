@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearSupabaseAuthStorage } from './supabaseStorage';
-import { REACT_QUERY_CACHE_KEY, SETTINGS_STORAGE_KEY } from './storageKeys';
+import { REACT_QUERY_CACHE_KEY, SETTINGS_STORAGE_KEY, SEEN_QUESTS_KEY } from './storageKeys';
 
 /**
  * Clear all persisted local data.
@@ -21,14 +21,16 @@ export const clearAllLocalData = async (): Promise<void> => {
     // Clear React Query persisted cache
     await AsyncStorage.removeItem(REACT_QUERY_CACHE_KEY);
 
-    // Clear persisted settings store
+    // Clear persisted settings + seen-quests stores
     if (Platform.OS === 'web') {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.removeItem(SETTINGS_STORAGE_KEY);
         window.localStorage.removeItem(REACT_QUERY_CACHE_KEY);
+        window.localStorage.removeItem(SEEN_QUESTS_KEY);
       }
     } else {
       await AsyncStorage.removeItem(SETTINGS_STORAGE_KEY);
+      await AsyncStorage.removeItem(SEEN_QUESTS_KEY);
     }
 
     if (__DEV__) {

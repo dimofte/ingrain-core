@@ -102,6 +102,15 @@ test.describe('First-Time Dashboard', () => {
       });
     });
 
+    // Daily practice was replaced by quests; first-time user has none.
+    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([]),
+      });
+    });
+
     // Mock streak with 0 days
     await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
       await route.fulfill({
@@ -121,33 +130,29 @@ test.describe('First-Time Dashboard', () => {
     await expect(heroCard).toContainText('First Lesson');
   });
 
-  test('displays practice empty state for first-time users', async ({ page }) => {
+  test('displays quests empty state for first-time users', async ({ page }) => {
     await mockFirstTimeUser(page);
+    await page.route('**/rest/v1/user_quests**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: '[]',
+      });
+    });
     await page.goto('/');
 
-    const emptyState = page.getByTestId('practice-empty-state');
+    const emptyState = page.getByTestId('dashboard-quests-empty');
     await expect(emptyState).toBeVisible({ timeout: 10000 });
-    await expect(emptyState).toContainText('Complete lessons to unlock');
+    await expect(emptyState).toContainText('Nothing in motion yet');
   });
 
-  test('displays practice teaser for first-time users', async ({ page }) => {
+  test('shows add quest button for first-time users', async ({ page }) => {
     await mockFirstTimeUser(page);
     await page.goto('/');
 
-    const teaser = page.getByTestId('practice-teaser');
-    await expect(teaser).toBeVisible({ timeout: 10000 });
-    await expect(teaser).toContainText('Coming Soon');
-  });
-
-  test('hides add practice button for first-time users', async ({ page }) => {
-    await mockFirstTimeUser(page);
-    await page.goto('/');
-
-    // Wait for dashboard to load
+    // The Add button is always available (no first-time hiding in the quests UX).
     await expect(page.getByTestId('dashboard-hero-card')).toBeVisible({ timeout: 10000 });
-
-    // Add button should not be visible for first-time users
-    await expect(page.getByTestId('practice-add-button')).toHaveCount(0);
+    await expect(page.getByTestId('add-quest-button')).toBeVisible();
   });
 
   test('displays Day 1 for first-time users', async ({ page }) => {
@@ -227,6 +232,15 @@ test.describe('Returning User Without Practice', () => {
       });
     });
 
+    // Daily practice was replaced by quests; returning user has none active.
+    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([]),
+      });
+    });
+
     // Mock streak
     await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
       await route.fulfill({
@@ -246,35 +260,27 @@ test.describe('Returning User Without Practice', () => {
     await expect(heroCard).toContainText('Continue Learning');
   });
 
-  test('displays empty state for returning users without practice', async ({ page }) => {
+  test('displays quests empty state for returning users without active quests', async ({ page }) => {
     await mockReturningUserNoPractice(page);
+    await page.route('**/rest/v1/user_quests**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: '[]',
+      });
+    });
     await page.goto('/');
 
-    const emptyState = page.getByTestId('practice-empty-state');
+    const emptyState = page.getByTestId('dashboard-quests-empty');
     await expect(emptyState).toBeVisible({ timeout: 10000 });
-    await expect(emptyState).toContainText('Complete lessons to unlock');
+    await expect(emptyState).toContainText('Nothing in motion yet');
   });
 
-  test('shows add practice button for returning users', async ({ page }) => {
+  test('shows add quest button for returning users', async ({ page }) => {
     await mockReturningUserNoPractice(page);
     await page.goto('/');
 
-    // Wait for dashboard to load
     await expect(page.getByTestId('dashboard-hero-card')).toBeVisible({ timeout: 10000 });
-
-    // Add button should be visible for returning users
-    const addButton = page.getByTestId('practice-add-button');
-    await expect(addButton).toBeVisible();
-  });
-
-  test('hides teaser for returning users', async ({ page }) => {
-    await mockReturningUserNoPractice(page);
-    await page.goto('/');
-
-    // Wait for dashboard to load
-    await expect(page.getByTestId('dashboard-hero-card')).toBeVisible({ timeout: 10000 });
-
-    // Teaser should not be visible for returning users
-    await expect(page.getByTestId('practice-teaser')).toHaveCount(0);
+    await expect(page.getByTestId('add-quest-button')).toBeVisible();
   });
 });

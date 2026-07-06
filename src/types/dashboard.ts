@@ -1,19 +1,13 @@
 import type { Tables } from './database';
 import type { SectionStatus } from './section';
 import type { Topic } from './topic';
+import type { UserQuestView } from './quest';
 
 export type DashboardLesson = Tables<'lessons'>;
 
 export type SectionProgressData = {
   id: string;
   status: SectionStatus;
-};
-
-export type PracticeItem = {
-  id: string;
-  title: string;
-  description: string | null;
-  practiceCount: number;
 };
 
 export type DashboardStats = {
@@ -23,7 +17,7 @@ export type DashboardStats = {
 
 export type DashboardData = {
   currentLesson: DashboardLesson | null;
-  currentPractice: PracticeItem | null;
+  activeQuests: UserQuestView[];
   stats: DashboardStats;
   isFirstTimeUser: boolean;
   activeDays: number;

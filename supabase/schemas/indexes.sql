@@ -21,18 +21,11 @@ CREATE INDEX idx_lessons_topic_id ON public.lessons(topic_id);
 CREATE INDEX idx_screens_lesson_id ON public.screens(lesson_id);
 
 -- ============================================
--- LESSON_PRACTICE INDEXES
+-- USER_QUESTS INDEXES
 -- ============================================
 
-CREATE INDEX idx_lesson_practice_lesson ON public.lesson_practice(lesson_id);
-CREATE INDEX idx_lesson_practice_practice ON public.lesson_practice(practice_id);
-
--- ============================================
--- USER_PRACTICE INDEXES
--- ============================================
-
-CREATE INDEX idx_user_practice_active ON public.user_practice(user_id) WHERE is_active = TRUE;
-CREATE INDEX idx_user_practice_suggestions ON public.user_practice(user_id, pending_ideal DESC) WHERE pending_ideal > 0;
+-- Cheap dashboard read: a user's active quests only (≤5 by the cap).
+CREATE INDEX idx_user_quests_active ON public.user_quests(user_id) WHERE status = 'active';
 
 -- ============================================
 -- USER_ACTIVITIES INDEXES
@@ -69,7 +62,8 @@ CREATE INDEX idx_user_course_progress_current_section_id ON public.user_course_p
 CREATE INDEX idx_user_exercise_mistakes_lesson_id ON public.user_exercise_mistakes(lesson_id);
 CREATE INDEX idx_user_exercise_mistakes_screen_id ON public.user_exercise_mistakes(screen_id);
 
-CREATE INDEX idx_user_practice_practice_id ON public.user_practice(practice_id);
+CREATE INDEX idx_user_quests_quest_id ON public.user_quests(quest_id);
+CREATE INDEX idx_quests_lesson_id ON public.quests(lesson_id);
 
 -- ============================================
 -- SCREEN_FEEDBACK INDEXES

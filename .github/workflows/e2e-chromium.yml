@@ -14,12 +14,10 @@ jobs:
       - uses: actions/checkout@v5
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10.12.1
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -30,6 +28,12 @@ jobs:
 
       - name: Build web app
         run: pnpm build:web
+        env:
+          # Expo inlines EXPO_PUBLIC_* into the web bundle at build time, so the
+          # Supabase config must be present here (not just in the test step) or the
+          # app throws "supabaseUrl is required" on boot and renders a blank page.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
       - name: Run Playwright tests (Chromium)
         run: pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium

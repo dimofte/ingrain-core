@@ -61,39 +61,6 @@ export type Database = {
         }
         Relationships: []
       }
-      lesson_practice: {
-        Row: {
-          ideal_rep_count: number | null
-          lesson_id: string
-          practice_id: string
-        }
-        Insert: {
-          ideal_rep_count?: number | null
-          lesson_id: string
-          practice_id: string
-        }
-        Update: {
-          ideal_rep_count?: number | null
-          lesson_id?: string
-          practice_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "lesson_practice_lesson_id_fkey"
-            columns: ["lesson_id"]
-            isOneToOne: false
-            referencedRelation: "lessons"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "lesson_practice_practice_id_fkey"
-            columns: ["practice_id"]
-            isOneToOne: false
-            referencedRelation: "practice_options"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       lessons: {
         Row: {
           created_at: string | null
@@ -132,38 +99,55 @@ export type Database = {
           },
         ]
       }
-      practice_options: {
+      quests: {
         Row: {
           created_at: string | null
           description: string | null
-          examples: string[] | null
+          display_order: number | null
           guidance: string | null
           id: string
           is_published: boolean | null
+          lesson_id: string | null
+          quest_type: string
+          target_reps: number
           tips: string[] | null
           title: string
         }
         Insert: {
           created_at?: string | null
           description?: string | null
-          examples?: string[] | null
+          display_order?: number | null
           guidance?: string | null
           id?: string
           is_published?: boolean | null
+          lesson_id?: string | null
+          quest_type: string
+          target_reps?: number
           tips?: string[] | null
           title: string
         }
         Update: {
           created_at?: string | null
           description?: string | null
-          examples?: string[] | null
+          display_order?: number | null
           guidance?: string | null
           id?: string
           is_published?: boolean | null
+          lesson_id?: string | null
+          quest_type?: string
+          target_reps?: number
           tips?: string[] | null
           title?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "quests_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       screen_feedback: {
         Row: {
@@ -526,59 +510,53 @@ export type Database = {
           },
         ]
       }
-      user_practice: {
+      user_quests: {
         Row: {
-          current_selected_at: string | null
-          first_selected_at: string | null
-          is_active: boolean | null
-          pending_ideal: number | null
-          practice_id: string
-          session_practice: number | null
+          completed_at: string | null
+          current_added_at: string | null
+          first_added_at: string | null
+          progress_reps: number | null
+          quest_id: string
+          status: string
           times_completed: number | null
-          times_selected: number | null
-          today_date: string | null
-          today_practice: number | null
-          total_practice: number | null
+          total_reps: number | null
+          unlocked_at: string | null
           user_id: string
         }
         Insert: {
-          current_selected_at?: string | null
-          first_selected_at?: string | null
-          is_active?: boolean | null
-          pending_ideal?: number | null
-          practice_id: string
-          session_practice?: number | null
+          completed_at?: string | null
+          current_added_at?: string | null
+          first_added_at?: string | null
+          progress_reps?: number | null
+          quest_id: string
+          status?: string
           times_completed?: number | null
-          times_selected?: number | null
-          today_date?: string | null
-          today_practice?: number | null
-          total_practice?: number | null
+          total_reps?: number | null
+          unlocked_at?: string | null
           user_id: string
         }
         Update: {
-          current_selected_at?: string | null
-          first_selected_at?: string | null
-          is_active?: boolean | null
-          pending_ideal?: number | null
-          practice_id?: string
-          session_practice?: number | null
+          completed_at?: string | null
+          current_added_at?: string | null
+          first_added_at?: string | null
+          progress_reps?: number | null
+          quest_id?: string
+          status?: string
           times_completed?: number | null
-          times_selected?: number | null
-          today_date?: string | null
-          today_practice?: number | null
-          total_practice?: number | null
+          total_reps?: number | null
+          unlocked_at?: string | null
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "user_practice_practice_id_fkey"
-            columns: ["practice_id"]
+            foreignKeyName: "user_quests_quest_id_fkey"
+            columns: ["quest_id"]
             isOneToOne: false
-            referencedRelation: "practice_options"
+            referencedRelation: "quests"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "user_practice_user_id_fkey"
+            foreignKeyName: "user_quests_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -674,25 +652,37 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_quest: {
+        Args: { p_quest_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      archive_quest: {
+        Args: { p_quest_id: string; p_user_id: string }
+        Returns: undefined
+      }
       complete_lesson: {
         Args: { p_lesson_id: string; p_local_date: string; p_user_id: string }
         Returns: undefined
       }
-      complete_practice_session: {
-        Args: { p_practice_id: string; p_user_id: string }
+      get_next_lesson_id: { Args: { p_lesson_id: string }; Returns: string }
+      log_quest_rep: {
+        Args: { p_quest_id: string; p_user_id: string }
         Returns: undefined
       }
-      get_next_lesson_id: { Args: { p_lesson_id: string }; Returns: string }
-      mark_practice_completed: {
-        Args: { p_local_date: string; p_practice_id: string; p_user_id: string }
+      pause_quest: {
+        Args: { p_quest_id: string; p_user_id: string }
         Returns: undefined
       }
       record_user_active_day: {
         Args: { p_date: string; p_user_id: string }
         Returns: undefined
       }
-      select_practice: {
-        Args: { p_practice_id: string; p_user_id: string }
+      repeat_quest: {
+        Args: { p_quest_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      undo_last_rep: {
+        Args: { p_quest_id: string; p_user_id: string }
         Returns: undefined
       }
       update_last_login: { Args: { p_user_id: string }; Returns: undefined }
