@@ -4,6 +4,7 @@ import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
 import { TopicCard, SectionHeader, LessonListHeader } from '@/components/domain/lesson-list';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
+import { TriangleAlert, SearchX } from '@tamagui/lucide-icons';
 import {
   useCourseStructure,
   calculateCourseProgress,
@@ -87,7 +88,7 @@ export default function LessonListScreen() {
         gap="$4"
         testID="lesson-list-container"
         data-testid="lesson-list-container">
-        <EmptyState message="Unable to load lessons" description="Please try again." />
+        <EmptyState message="Unable to load lessons" description="Please try again." icon={TriangleAlert} />
         <Button
           onPress={() => refetch()}
           backgroundColor="$primary"
@@ -116,7 +117,7 @@ export default function LessonListScreen() {
           testID="lesson-list-header"
         />
         <YStack flex={1} padding="$4" justifyContent="center">
-          <EmptyState message="No lessons found" description="Check back later for new lessons." />
+          <EmptyState message="No lessons found" description="Check back later for new lessons." icon={SearchX} />
         </YStack>
       </YStack>
     );

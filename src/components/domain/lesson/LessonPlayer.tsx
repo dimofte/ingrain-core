@@ -13,7 +13,7 @@
 
 import { useEffect } from 'react';
 import { Stack } from 'tamagui';
-import { X } from '@tamagui/lucide-icons';
+import { X, TriangleAlert, FileX2 } from '@tamagui/lucide-icons';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
@@ -116,7 +116,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
         <EmptyState
           message="Unable to load lesson"
           description="Please try again later"
-          icon="⚠️"
+          icon={TriangleAlert}
         />
       </Stack>
     );
@@ -141,7 +141,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
           data-testid="lesson-close-button">
           <X size={20} color="$textTertiary" />
         </Stack>
-        <EmptyState message="No content available" icon="📭" />
+        <EmptyState message="No content available" icon={FileX2} />
       </Stack>
     );
   }

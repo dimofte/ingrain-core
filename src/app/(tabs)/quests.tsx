@@ -3,7 +3,7 @@ import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { XStack, YStack, Stack, Text } from 'tamagui';
-import { ChevronLeft } from '@tamagui/lucide-icons';
+import { ChevronLeft, ClipboardPenLine, Compass, Archive } from '@tamagui/lucide-icons';
 import { SegmentedControl, type SegmentOption, EmptyState, LoadingSkeleton } from '@/components/ui';
 import { QuestCatalogRow } from '@/components/domain';
 import {
@@ -19,6 +19,12 @@ import { useSeenQuestsStore } from '@/stores/useSeenQuestsStore';
 import type { UserQuestView } from '@/types/quest';
 
 type QuestTab = 'available' | 'active' | 'archived';
+
+const EMPTY_ICON: Record<QuestTab, typeof ClipboardPenLine> = {
+  available: Compass,
+  active: ClipboardPenLine,
+  archived: Archive,
+};
 
 function sortRecentFirst(a: UserQuestView, b: UserQuestView): number {
   const ka = a.currentAddedAt ?? a.unlockedAt ?? '';
@@ -123,7 +129,7 @@ export default function QuestsCatalogScreen() {
             <LoadingSkeleton size="card" />
           </YStack>
         ) : rows.length === 0 ? (
-          <EmptyState message={t(`quests.empty.${tab}`, 'Nothing here yet.')} />
+          <EmptyState message={t(`quests.empty.${tab}`, 'Nothing here yet.')} icon={EMPTY_ICON[tab]} />
         ) : (
           rows.map((q, i) => (
             <QuestCatalogRow

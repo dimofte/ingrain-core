@@ -11,6 +11,7 @@ import {
   // WelcomeSection,
 } from '@/components/domain';
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
+import { TriangleAlert } from '@tamagui/lucide-icons';
 import type { UserQuestView } from '@/types/quest';
 import { useDashboard } from '@/hooks/useDashboard';
 import {
@@ -78,7 +79,7 @@ export default function DashboardScreen() {
         gap="$4"
         testID="dashboard-container"
         data-testid="dashboard-container">
-        <EmptyState message="Unable to load dashboard" description="Please try again." />
+        <EmptyState message="Unable to load dashboard" description="Please try again." icon={TriangleAlert} />
         <Button
           onPress={refetch}
           backgroundColor="$primary"

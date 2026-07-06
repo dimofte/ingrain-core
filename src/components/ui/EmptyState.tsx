@@ -1,22 +1,23 @@
-import { YStack, Text, H3 } from 'tamagui';
+import { YStack, Text, H6 } from 'tamagui';
+import { SearchX } from '@tamagui/lucide-icons';
 
 interface EmptyStateProps {
   message: string;
   description?: string;
-  icon?: string;
+  icon?: typeof SearchX;
 }
 
 /**
  * EmptyState - Standard "no data" component per architecture docs.
  * Use when query returns no data.
  */
-export function EmptyState({ message, description, icon = '📭' }: EmptyStateProps) {
+export function EmptyState({ message, description, icon: Icon = SearchX }: EmptyStateProps) {
   return (
     <YStack flex={1} alignItems="center" justifyContent="center" padding="$6" gap="$3">
-      <Text fontSize="$10">{icon}</Text>
-      <H3 color="$color" textAlign="center">
+      <Icon size={48} color="$textMuted" />
+      <H6 color="$color" textAlign="center">
         {message}
-      </H3>
+      </H6>
       {description && (
         <Text color="$textMuted" textAlign="center">
           {description}
