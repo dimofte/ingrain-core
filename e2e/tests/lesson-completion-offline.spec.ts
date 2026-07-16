@@ -8,8 +8,9 @@ import { expect, test, type Page, type Route } from '@playwright/test';
  * — crucially — that completing while offline does NOT lose the write: the mutation is
  * paused/queued and is sent once connectivity returns.
  *
- * Drives the real seeded theory lesson "When Nothing Means Something" (9 screens), while
- * mocking the course-structure + progress endpoints so the list has a deterministic state.
+ * Drives the real seeded theory lesson "Bids for Connection — The Hidden Language"
+ * (10 screens), while mocking the course-structure + progress endpoints so the list
+ * has a deterministic state.
  */
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
@@ -18,7 +19,7 @@ const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
 const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
 const TOPIC_ID = '11111111-1111-1111-1111-111111111111';
 // Real seeded lesson (has screens); LESSON_2 only needs to exist as the "next" lesson.
-const LESSON_1 = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
+const LESSON_1 = '13394d17-7c1a-5299-a837-861c3f7e209e';
 const LESSON_2 = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
 
 /** Screen plan for the seeded lesson: info paragraph counts, with MCQ correct options. */
@@ -27,11 +28,12 @@ const COMPLETION_PLAN: Array<{ type: 'info'; paragraphs: number } | { type: 'mcq
     { type: 'info', paragraphs: 2 },
     { type: 'info', paragraphs: 2 },
     { type: 'info', paragraphs: 3 },
-    { type: 'info', paragraphs: 3 },
     { type: 'mcq', correct: 'b' },
-    { type: 'info', paragraphs: 4 },
-    { type: 'mcq', correct: 'a' },
+    { type: 'info', paragraphs: 5 },
+    { type: 'mcq', correct: 'b' },
+    { type: 'info', paragraphs: 3 },
     { type: 'info', paragraphs: 2 },
+    { type: 'mcq', correct: 'b' },
     { type: 'info', paragraphs: 1 },
   ];
 
@@ -81,7 +83,7 @@ async function mockApis(page: Page, state: MockState) {
           id: LESSON_1,
           topic_id: TOPIC_ID,
           order: 1,
-          name: 'When Nothing Means Something',
+          name: 'Bids for Connection — The Hidden Language',
           lesson_type: 'theory',
           created_at: '2025-01-01T00:00:00.000Z',
         },
