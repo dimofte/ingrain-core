@@ -26,6 +26,44 @@ test('parseInfoYaml reads quoted strings and numbers', () => {
     { name: 'Co-Regulation — Calming Together', teaser: '' })
 })
 
+test('parseInfoYaml reads the optional nested lessons: block', () => {
+  const y = [
+    'name: "The Why and the How"',
+    'teaser: ""',
+    'lessons:',
+    '  01: { label: "Why", icon: "BadgeHelp", name: "Why Invest in Your Relationship" }',
+    '  02: { label: "How", icon: "Map", name: "How Insight Becomes Lasting Skill" }',
+    '',
+  ].join('\n')
+  assert.deepEqual(parseInfoYaml(y), {
+    name: 'The Why and the How',
+    teaser: '',
+    lessons: {
+      '01': { label: 'Why', icon: 'BadgeHelp', name: 'Why Invest in Your Relationship' },
+      '02': { label: 'How', icon: 'Map', name: 'How Insight Becomes Lasting Skill' },
+    },
+  })
+})
+
+test('parseInfoYaml: lessons entries may set any subset of fields', () => {
+  const y = 'name: "T"\nlessons:\n  01: { label: "Why" }\n  03: { icon: "Split" }\n'
+  assert.deepEqual(parseInfoYaml(y).lessons, { '01': { label: 'Why' }, '03': { icon: 'Split' } })
+})
+
+test('parseInfoYaml: a name containing a comma survives the flow parse', () => {
+  const y = 'name: "T"\nlessons:\n  01: { label: "Why", name: "Why, really" }\n'
+  assert.deepEqual(parseInfoYaml(y).lessons['01'], { label: 'Why', name: 'Why, really' })
+})
+
+test('parseInfoYaml: no lessons: block → no lessons key (byte-identical legacy path)', () => {
+  assert.deepEqual(parseInfoYaml('name: "T"\nteaser: "x"\n'), { name: 'T', teaser: 'x' })
+})
+
+test('parseInfoYaml: an unsupported line inside lessons: is a hard error, not silent data loss', () => {
+  const y = 'name: "T"\nlessons:\n  01:\n    label: "Why"\n'
+  assert.throws(() => parseInfoYaml(y), /unsupported line in `lessons:`/)
+})
+
 test('sqlQuote escapes single quotes', () => {
   assert.equal(sqlQuote("you'll"), "'you''ll'")
   assert.equal(sqlQuote(null), 'NULL')

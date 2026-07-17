@@ -25,11 +25,41 @@ export function uuidv5(name, namespace = CONTENT_NAMESPACE) {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
 
-// info.yaml files are flat key/value — a full YAML parser is not needed.
+// Parses an inline flow map body: `label: "Why", icon: "BadgeHelp", name: "Why, really"`.
+// Quoted values may contain commas; bare values may not.
+function parseFlowMap(inner) {
+  const out = {}
+  const re = /([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:"([^"]*)"|'([^']*)'|([^,}]*))/g
+  let m
+  while ((m = re.exec(inner)) !== null) {
+    const v = (m[2] ?? m[3] ?? m[4] ?? '').trim()
+    if (v !== '') out[m[1]] = v
+  }
+  return out
+}
+
+// info.yaml is flat key/value plus ONE optional nested block — `lessons:`, keyed by the
+// lesson NN prefix, authored as inline flow lines (see docs/specs/content-seeding/
+// content-source-contract.md). A full YAML parser would be a dependency for no gain, but
+// anything inside `lessons:` we cannot parse throws rather than silently dropping metadata.
 export function parseInfoYaml(text) {
   const out = {}
-  for (const line of text.split('\n')) {
-    const m = line.match(/^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$/)
+  const lines = text.split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(#|$)/.test(lines[i])) continue
+    if (/^lessons:\s*$/.test(lines[i])) {
+      const lessons = {}
+      while (i + 1 < lines.length && /^\s+\S/.test(lines[i + 1])) {
+        const entry = lines[++i]
+        if (/^\s*#/.test(entry)) continue
+        const e = entry.match(/^\s+(\d{2}):\s*\{(.*)\}\s*$/)
+        if (!e) throw new Error(`info.yaml: unsupported line in \`lessons:\` block: ${entry.trim()}`)
+        lessons[e[1]] = parseFlowMap(e[2])
+      }
+      out.lessons = lessons
+      continue
+    }
+    const m = lines[i].match(/^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$/)
     if (!m) continue
     let v = m[2].trim()
     if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
