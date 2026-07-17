@@ -16,6 +16,10 @@ export type LessonKind = 'discover' | 'anchor' | 'refresh' | 'reconnect';
  * available; if a dedicated practice-subtype column is ever added, switch this
  * to read it.
  *
+ * Caveat: a content-authored `name` override on a *practice* lesson defeats the suffix
+ * sniff and yields "anchor". Only theory lessons carry overrides today, and an explicit
+ * `label`/`icon` override supersedes the kind-derived display anyway.
+ *
  *   theory                → "discover"
  *   practice "— Review"   → "refresh"
  *   practice "— Recap"    → "reconnect"
@@ -36,13 +40,15 @@ const KIND_I18N: Record<LessonKind, { key: string; default: string }> = {
 };
 
 /**
- * Learner-facing label for a lesson within a topic card, derived from its kind.
- * Strings are routed through i18n; pass the `t` from `useTranslation()`.
+ * Learner-facing label for a lesson within a topic card. Uses the content-authored
+ * `label` override when present (already in the content's language, so not routed through
+ * i18n); otherwise derives it from the lesson's kind. Pass the `t` from `useTranslation()`.
  */
 export function lessonKindLabel(
-  lesson: Pick<LessonWithStatus, 'lesson_type' | 'name'>,
+  lesson: Pick<LessonWithStatus, 'lesson_type' | 'name' | 'label'>,
   t: TranslateFn
 ): string {
+  if (lesson.label) return lesson.label;
   const { key, default: defaultValue } = KIND_I18N[lessonKind(lesson)];
   return t(key, defaultValue);
 }
