@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "lessonId": "01-02-02-01",
+    "kind": "theory",
+    "sourcePath": "draft/01/02-staying-calm/02-multi-primer/01-theory.publish.md",
+    "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "formatVersion": 1
+  },
+  "screens": [
+    { "type": "info", "content": { "title": "Why It Matters", "paragraphs": ["Why body."] } }
+  ]
+}

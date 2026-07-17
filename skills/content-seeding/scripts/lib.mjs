@@ -95,7 +95,9 @@ function numberedSubdirsWithInfo(parent) {
 }
 
 // Returns [{id, name, format_version, sections:[{id, order, name, topics:[{id, order,
-// name, teaser, lessons:[{id, order, kind, path, screensPath}]}]}]}].
+// name, teaser, lessons:[{id, order, kind, path, screensPath, label, icon, name}]}]}]}].
+// label/icon/name are the topic info.yaml `lessons:` overrides (null when not authored);
+// `name` null means "derive from the topic name + kind" (see gen-hierarchy.mjs).
 // `path`/`screensPath` are relative to the content repo root (POSIX separators).
 // screensPath is the conversion artifact at <topic>/json/<NN>-<kind>.screens.json,
 // or null when it does not exist yet.
@@ -127,12 +129,16 @@ export function scanTree(contentRepo) {
           if (!m) continue
           // Conversion artifacts live in a `json/` subdir of the topic, not beside the source.
           const screensAbs = path.join(tpath, 'json', f.replace(/\.publish\.md$/, '.screens.json'))
+          const display = tinfo.lessons?.[m[1]] ?? {}
           topic.lessons.push({
             id: `${topic.id}-${m[1]}`,
             order: Number(m[1]),
             kind: m[2],
             path: rel(path.join(tpath, f)),
             screensPath: existsSync(screensAbs) ? rel(screensAbs) : null,
+            label: display.label ?? null,
+            icon: display.icon ?? null,
+            name: display.name ?? null,
           })
         }
         section.topics.push(topic)

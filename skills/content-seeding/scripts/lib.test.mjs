@@ -109,6 +109,25 @@ test('scanTree walks the draft tree, publish-only, noise-free, with screensPath'
   assert.equal(t.lessons[1].screensPath, null)
 })
 
+test('scanTree attaches per-lesson display overrides, null when absent', () => {
+  const [course] = scanTree(FIXTURE_REPO)
+  const topics = course.sections[0].topics
+  // Block-free topic → every override null (regression guard).
+  assert.deepEqual(
+    topics[0].lessons.map((l) => ({ label: l.label, icon: l.icon, name: l.name })),
+    [{ label: null, icon: null, name: null }, { label: null, icon: null, name: null }]
+  )
+  // Multi-primer topic → overrides attached by NN; omitted fields stay null.
+  const multi = topics.find((t) => t.id === '01-02-02')
+  assert.deepEqual(
+    multi.lessons.map((l) => ({ id: l.id, label: l.label, icon: l.icon, name: l.name })),
+    [
+      { id: '01-02-02-01', label: 'Why', icon: 'BadgeHelp', name: 'Why It Matters' },
+      { id: '01-02-02-02', label: 'How', icon: 'Map', name: null },
+    ]
+  )
+})
+
 test('resolveContentRepo prefers explicit arg and validates draft/ exists', () => {
   assert.equal(resolveContentRepo(FIXTURE_REPO), FIXTURE_REPO)
   assert.throws(() => resolveContentRepo('/nonexistent/path'), /draft/)
