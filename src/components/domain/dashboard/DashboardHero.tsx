@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 import Svg, { Polygon } from 'react-native-svg';
 import { Card, Text, YStack } from 'tamagui';
 import type { DashboardLesson } from '@/types/dashboard';
@@ -20,10 +21,18 @@ export function DashboardHero({
   isFirstTime = false,
   testID,
 }: DashboardHeroProps) {
+  const { t } = useTranslation();
+
   // Use topic info when available, show placeholder if topic is missing (per FR-020: never show lesson names)
-  const title = topic?.name ?? 'Continue Learning';
-  const description = topic?.description ?? 'Tap to continue your learning journey.';
-  const label = isFirstTime ? 'First Lesson' : 'Continue Learning';
+  const title = topic?.name ?? t('dashboard.hero.title.default', 'Continue Learning');
+  const description =
+    topic?.description ??
+    (isFirstTime
+      ? t('dashboard.hero.description.startJourney', 'Tap to start your learning journey.')
+      : t('dashboard.hero.description.continueJourney', 'Tap to continue your learning journey.'));
+  const label = isFirstTime
+    ? t('dashboard.hero.label.firstLesson', 'First Lesson')
+    : t('dashboard.hero.label.continueLearning', 'Continue Learning');
 
   return (
     <Card
@@ -37,7 +46,7 @@ export function DashboardHero({
       pressStyle={{ opacity: 0.92 }}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel="Continue Learning"
+      accessibilityLabel={t('dashboard.hero.accessibilityLabel', 'Continue Learning')}
       testID={testID}
       data-testid={testID}>
       <LinearGradient
