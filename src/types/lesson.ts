@@ -14,6 +14,10 @@ export type LessonWithStatus = {
   lesson_type: 'theory' | 'practice';
   order: number;
   status: LessonStatus;
+  /** Content override for the node's short word. NULL → app kind-default (see lessonLabel.ts). */
+  label: string | null;
+  /** Content override: a lucide icon name. NULL/unknown → app kind-default. */
+  icon: string | null;
 };
 
 // Legacy types for backward compatibility (will be removed after migration to topic hierarchy)

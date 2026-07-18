@@ -1,4 +1,7 @@
-import { advanceCourseStructureForCompletion } from '@/lib/utils/courseStructure';
+import {
+  advanceCourseStructureForCompletion,
+  computeCourseStructureStatuses,
+} from '@/lib/utils/courseStructure';
 import type { SectionWithTopics } from '@/types/section';
 
 /**
@@ -20,6 +23,8 @@ function buildStructure(): SectionWithTopics[] {
     lesson_type: 'theory' as const,
     order,
     status: 'locked' as const,
+    label: null,
+    icon: null,
   });
 
   return [
@@ -163,5 +168,68 @@ describe('advanceCourseStructureForCompletion', () => {
     const input = buildStructure();
     const result = advanceCourseStructureForCompletion(input, 'does-not-exist');
     expect(lessonStatuses(result)).toEqual(lessonStatuses(input));
+  });
+});
+
+describe('lesson display metadata threading', () => {
+  const sections = [
+    {
+      id: 's1',
+      course_id: 'c1',
+      name: 'S1',
+      description: null,
+      section_order: 1,
+      created_at: null,
+    },
+  ];
+  const topics = [
+    { id: 't1', section_id: 's1', name: 'T1', description: null, order: 1, created_at: null },
+  ];
+  const lessons = [
+    {
+      id: 'l1',
+      topic_id: 't1',
+      name: 'Why It Matters',
+      lesson_type: 'theory',
+      order: 1,
+      created_at: null,
+      label: 'Why',
+      icon: 'BadgeHelp',
+    },
+    {
+      id: 'l2',
+      topic_id: 't1',
+      name: 'T1',
+      lesson_type: 'theory',
+      order: 2,
+      created_at: null,
+      label: null,
+      icon: null,
+    },
+  ];
+  const progress = {
+    currentLessonId: 'l1',
+    currentTopicId: 't1',
+    currentSectionId: 's1',
+    completedAt: null,
+  };
+
+  it('carries label/icon onto the computed lessons', () => {
+    const result = computeCourseStructureStatuses(sections, topics, lessons, progress);
+    expect(result[0].topics[0].lessons.map((l) => ({ label: l.label, icon: l.icon }))).toEqual([
+      { label: 'Why', icon: 'BadgeHelp' },
+      { label: null, icon: null },
+    ]);
+  });
+
+  it('preserves label/icon across an optimistic completion', () => {
+    const computed = computeCourseStructureStatuses(sections, topics, lessons, progress);
+    const advanced = advanceCourseStructureForCompletion(computed, 'l1');
+    expect(advanced[0].topics[0].lessons[0]).toMatchObject({
+      label: 'Why',
+      icon: 'BadgeHelp',
+      status: 'complete',
+    });
+    expect(advanced[0].topics[0].lessons[1]).toMatchObject({ label: null, status: 'current' });
   });
 });

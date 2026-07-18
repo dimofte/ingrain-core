@@ -2,7 +2,16 @@ import { Fragment, useState } from 'react';
 import { Pressable, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View, XStack, YStack } from 'tamagui';
-import { Anchor, ChevronRight, Lightbulb, RotateCw, Waypoints } from '@tamagui/lucide-icons';
+import {
+  Anchor,
+  BadgeHelp,
+  ChevronRight,
+  Lightbulb,
+  Map,
+  RotateCw,
+  Split,
+  Waypoints,
+} from '@tamagui/lucide-icons';
 import { lessonKind, lessonKindLabel, type LessonKind } from '@/lib/utils/lessonLabel';
 import type { LessonStatus, LessonWithStatus } from '@/types';
 
@@ -18,6 +27,28 @@ const KIND_ICON: Record<LessonKind, typeof Anchor> = {
   refresh: RotateCw,
   reconnect: Waypoints,
 };
+
+/**
+ * Icons a lesson's content-authored `icon` may name (see the topic info.yaml `lessons:`
+ * block in docs/specs/content-seeding/content-source-contract.md). Deliberately an
+ * allowlist of named imports rather than a namespace import: `import * as` from
+ * @tamagui/lucide-icons defeats tree-shaking and drags the whole icon set into the bundle.
+ * Adding a new content icon = one line here; until then it falls back to the kind-default.
+ */
+const ICON_REGISTRY: Record<string, typeof Anchor> = {
+  Anchor,
+  BadgeHelp,
+  Lightbulb,
+  Map,
+  RotateCw,
+  Split,
+  Waypoints,
+};
+
+/** The lesson's authored icon if it resolves, else the kind-default. */
+function resolveLessonIcon(lesson: LessonWithStatus): typeof Anchor {
+  return (lesson.icon ? ICON_REGISTRY[lesson.icon] : undefined) ?? KIND_ICON[lessonKind(lesson)];
+}
 
 // Chip border/icon/background per lesson status (matches design.html .d1-chip states).
 const chipBorderColor: Record<LessonStatus, string> = {
@@ -78,7 +109,7 @@ export function LessonStepStrip({ lessons, onLessonPress, testID }: LessonStepSt
       data-testid={testID}>
       {lessons.map((lesson, index) => {
         const { status } = lesson;
-        const Icon = KIND_ICON[lessonKind(lesson)];
+        const Icon = resolveLessonIcon(lesson);
         const isCurrent = status === 'current';
         const isLocked = status === 'locked';
         const label = lessonKindLabel(lesson, t);

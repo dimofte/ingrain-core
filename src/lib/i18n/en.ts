@@ -45,6 +45,14 @@ export const en = {
     'dashboard.welcome.title': 'Your journey begins',
     'dashboard.welcome.subtitle': 'Start learning. Start practicing. Start connecting.',
 
+    // Dashboard - Hero Card
+    'dashboard.hero.label.firstLesson': 'First Lesson',
+    'dashboard.hero.label.continueLearning': 'Continue Learning',
+    'dashboard.hero.title.default': 'Continue Learning',
+    'dashboard.hero.description.startJourney': 'Tap to start your learning journey.',
+    'dashboard.hero.description.continueJourney': 'Tap to continue your learning journey.',
+    'dashboard.hero.accessibilityLabel': 'Continue Learning',
+
     // Dashboard - Quests (Daily Practice)
     'dashboard.quests.title': 'Daily Practice',
     'dashboard.quests.emptyTitle': 'Nothing in motion yet',

@@ -76,6 +76,8 @@ const LESSONS = [
     order: 1,
     topic_id: TOPIC_1,
     created_at: '2025-01-01T00:00:00.000Z',
+    label: 'Why',
+    icon: 'BadgeHelp',
   },
   {
     id: LESSON_2,
@@ -84,6 +86,8 @@ const LESSONS = [
     order: 2,
     topic_id: TOPIC_1,
     created_at: '2025-01-01T00:00:00.000Z',
+    label: null,
+    icon: null,
   },
   {
     id: LESSON_3,
@@ -338,6 +342,23 @@ test.describe('Lesson List with Topics', () => {
       const lesson4 = page.getByTestId(`lesson-${LESSON_4}`);
       await expect(lesson4).toBeVisible();
       await expect(lesson4).toContainText(/discover/i);
+    });
+
+    test('content-authored label overrides the kind label; unauthored lessons keep theirs', async ({
+      page,
+    }) => {
+      await page.goto('/lessons');
+
+      // TOPIC_1 is completed and collapsed by default — expand it.
+      await page.getByTestId(`topic-card-${TOPIC_1}-toggle`).click();
+
+      // LESSON_1 is theory: without an override it would read "Discover".
+      const lesson1 = page.getByTestId(`lesson-${LESSON_1}`);
+      await expect(lesson1).toContainText('Why');
+      await expect(lesson1).not.toContainText(/discover/i);
+
+      // LESSON_2 has no override → still the kind-default.
+      await expect(page.getByTestId(`lesson-${LESSON_2}`)).toContainText(/anchor/i);
     });
 
     test('lesson navigation buttons work correctly', async ({ page }) => {

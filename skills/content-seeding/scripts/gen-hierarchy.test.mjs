@@ -15,7 +15,7 @@ test('pruneUnconverted drops JSON-less lessons and empty containers', () => {
   assert.deepEqual(pruned.sections[0].topics[0].lessons.map((l) => l.id), ['01-02-01-01'])
   // a course where nothing is converted collapses to zero sections
   const none = structuredClone(course)
-  none.sections[0].topics[0].lessons.forEach((l) => { l.screensPath = null })
+  none.sections.flatMap((s) => s.topics).flatMap((t) => t.lessons).forEach((l) => { l.screensPath = null })
   assert.deepEqual(pruneUnconverted(none).sections, [])
 })
 
@@ -36,9 +36,22 @@ test('hierarchySql emits idempotent upserts for the pruned course', () => {
 test('hierarchySql for an all-pruned course emits only the course row', () => {
   const [course] = scanTree(FIXTURE_REPO)
   const none = structuredClone(course)
-  none.sections[0].topics[0].lessons.forEach((l) => { l.screensPath = null })
+  none.sections.flatMap((s) => s.topics).flatMap((t) => t.lessons).forEach((l) => { l.screensPath = null })
   const sql = hierarchySql(pruneUnconverted(none))
   assert.equal((sql.match(/ON CONFLICT \(id\) DO UPDATE/g) ?? []).length, 1)
+})
+
+test('hierarchySql uses the name override and emits label/icon; NULL when unauthored', () => {
+  const [course] = scanTree(FIXTURE_REPO)
+  const sql = hierarchySql(pruneUnconverted(course))
+  assert.ok(sql.includes('INSERT INTO public.lessons (id, topic_id, name, lesson_type, "order", label, icon) VALUES'))
+  // Block-free topic → derived name, NULL overrides.
+  assert.ok(sql.includes("'Noticing Early', 'theory', 1, NULL, NULL"))
+  // Override present → authored name + label + icon.
+  assert.ok(sql.includes("'Why It Matters', 'theory', 1, 'Why', 'BadgeHelp'"))
+  // name omitted → still derives from the topic name, but label/icon apply.
+  assert.ok(sql.includes("'Two Primers', 'theory', 2, 'How', 'Map'"))
+  assert.ok(sql.includes('label = EXCLUDED.label, icon = EXCLUDED.icon'))
 })
 
 test('hierarchySql refuses unknown format_version', () => {

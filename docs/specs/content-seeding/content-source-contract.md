@@ -18,7 +18,7 @@ Sibling checkout (default `../content`, configurable via `CONTENT_REPO_PATH`):
     draft/<CC>/<SS-slug>/<TT-slug>/json/<NN>-<kind>.screens.json ← its conversion (committed artifact)
     draft/<CC>/info.yaml                                      ← course: name, format_version, schema
     draft/<CC>/<SS-slug>/info.yaml                            ← section: name
-    draft/<CC>/<SS-slug>/<TT-slug>/info.yaml                  ← topic: name, teaser
+    draft/<CC>/<SS-slug>/<TT-slug>/info.yaml                  ← topic: name, teaser, lessons (optional)
 
 `<kind>` ∈ `theory|anchor|review|recap`. Only `*.publish.md` lessons exist for seeding
 purposes; drafts and noise dirs (`meta/`, `reviews/`, `bak/`) are ignored. The filesystem
@@ -54,12 +54,38 @@ never change it). Screen UUIDs: UUIDv5 over `<lesson-id>/screen-<NN>` (array pos
   (`../content/instructions/publish/assets/validate-screens.mjs`) and at consumption time
   (`skills/content-seeding/scripts/gen-lesson-sql.mjs`). Keep both in sync.
 
+## 3.5 Per-lesson display metadata (`info.yaml`, hierarchy-only)
+
+A topic's `info.yaml` may carry an **optional** `lessons:` block, keyed by the lesson `NN`
+prefix and authored as inline flow lines. It exists so one topic can hold several primers
+(`01-theory`, `02-theory`, …) that render as distinct nodes:
+
+    name: "The Why and the How"
+    teaser: ""
+    lessons:                       # OPTIONAL — omit and nothing changes
+      01: { label: "Why", icon: "BadgeHelp", name: "Why Invest in Your Relationship" }
+      02: { label: "How", icon: "Map" }
+
+- `label` — short word on the lesson node. Omitted → the app's kind-default.
+- `icon` — a lucide icon name, opaque to content. Omitted **or unresolvable** → the
+  kind-default. Resolution is an allowlist (`ICON_REGISTRY` in `LessonStepStrip.tsx`); a new
+  icon needs a one-line app change, and falls back harmlessly until then.
+- `name` — full lesson title. Omitted → the derived `LESSON_NAME[kind](topic.name)`.
+
+All three are **overrides**: the seeder writes them only when authored and `NULL` otherwise
+(`lessons.label` / `lessons.icon`), so the kind-defaults stay in the render layer and remain
+translatable. There is **no `type`/`kind` key** — kind stays filename-derived, the single
+source of truth. This is hierarchy metadata: it lives only in `info.yaml`, never in
+`screens.json._meta`, so neither structural validator (§3) is affected. `parseInfoYaml`
+throws on a line inside `lessons:` it cannot parse rather than silently dropping metadata.
+
 ## 4. App-side pipeline
 
 `node skills/content-seeding/scripts/gen-seeds.mjs` wipes and regenerates
 `supabase/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
-topics/lessons upserts; `lesson_type`: theory→theory, others→practice; lesson names
-derived from topic name + kind) and per lesson a `sql/<lesson-id>.sql` (screens upsert,
+topics/lessons upserts; `lesson_type`: theory→theory, others→practice; lesson names from the
+info.yaml override else derived from topic name + kind; label/icon written only when
+overridden) and per lesson a `sql/<lesson-id>.sql` (screens upsert,
 idempotent against a live DB). Lessons without a `.screens.json` are excluded, and
 emptied topics/sections pruned; stale conversions are seeded (last good version) and
 reported. Generation is deterministic → `git diff supabase/seeds/content/` is the change

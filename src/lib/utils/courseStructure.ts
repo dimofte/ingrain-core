@@ -74,6 +74,8 @@ export function computeCourseStructureStatuses(
     lesson_type: string | null;
     order: number;
     created_at: string | null;
+    label?: string | null;
+    icon?: string | null;
   }>,
   progress: CourseProgressExtended
 ): SectionWithTopics[] {
@@ -176,6 +178,8 @@ export function computeCourseStructureStatuses(
             lesson_type: (lesson.lesson_type ?? 'theory') as 'theory' | 'practice',
             order: lesson.order,
             status: lessonStatus,
+            label: lesson.label ?? null,
+            icon: lesson.icon ?? null,
           };
         });
 
@@ -248,6 +252,8 @@ export function advanceCourseStructureForCompletion(
         lesson_type: l.lesson_type,
         order: l.order,
         created_at: null as string | null,
+        label: l.label,
+        icon: l.icon,
       }))
     )
   );

@@ -64,7 +64,9 @@ export type Database = {
       lessons: {
         Row: {
           created_at: string | null
+          icon: string | null
           id: string
+          label: string | null
           lesson_type: string | null
           name: string
           order: number
@@ -73,7 +75,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
+          icon?: string | null
           id?: string
+          label?: string | null
           lesson_type?: string | null
           name: string
           order: number
@@ -82,7 +86,9 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          icon?: string | null
           id?: string
+          label?: string | null
           lesson_type?: string | null
           name?: string
           order?: number
@@ -678,6 +684,10 @@ export type Database = {
         Returns: undefined
       }
       repeat_quest: {
+        Args: { p_quest_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      unarchive_quest: {
         Args: { p_quest_id: string; p_user_id: string }
         Returns: undefined
       }

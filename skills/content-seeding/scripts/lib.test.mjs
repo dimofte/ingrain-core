@@ -26,6 +26,44 @@ test('parseInfoYaml reads quoted strings and numbers', () => {
     { name: 'Co-Regulation — Calming Together', teaser: '' })
 })
 
+test('parseInfoYaml reads the optional nested lessons: block', () => {
+  const y = [
+    'name: "The Why and the How"',
+    'teaser: ""',
+    'lessons:',
+    '  01: { label: "Why", icon: "BadgeHelp", name: "Why Invest in Your Relationship" }',
+    '  02: { label: "How", icon: "Map", name: "How Insight Becomes Lasting Skill" }',
+    '',
+  ].join('\n')
+  assert.deepEqual(parseInfoYaml(y), {
+    name: 'The Why and the How',
+    teaser: '',
+    lessons: {
+      '01': { label: 'Why', icon: 'BadgeHelp', name: 'Why Invest in Your Relationship' },
+      '02': { label: 'How', icon: 'Map', name: 'How Insight Becomes Lasting Skill' },
+    },
+  })
+})
+
+test('parseInfoYaml: lessons entries may set any subset of fields', () => {
+  const y = 'name: "T"\nlessons:\n  01: { label: "Why" }\n  03: { icon: "Split" }\n'
+  assert.deepEqual(parseInfoYaml(y).lessons, { '01': { label: 'Why' }, '03': { icon: 'Split' } })
+})
+
+test('parseInfoYaml: a name containing a comma survives the flow parse', () => {
+  const y = 'name: "T"\nlessons:\n  01: { label: "Why", name: "Why, really" }\n'
+  assert.deepEqual(parseInfoYaml(y).lessons['01'], { label: 'Why', name: 'Why, really' })
+})
+
+test('parseInfoYaml: no lessons: block → no lessons key (byte-identical legacy path)', () => {
+  assert.deepEqual(parseInfoYaml('name: "T"\nteaser: "x"\n'), { name: 'T', teaser: 'x' })
+})
+
+test('parseInfoYaml: an unsupported line inside lessons: is a hard error, not silent data loss', () => {
+  const y = 'name: "T"\nlessons:\n  01:\n    label: "Why"\n'
+  assert.throws(() => parseInfoYaml(y), /unsupported line in `lessons:`/)
+})
+
 test('sqlQuote escapes single quotes', () => {
   assert.equal(sqlQuote("you'll"), "'you''ll'")
   assert.equal(sqlQuote(null), 'NULL')
@@ -69,6 +107,25 @@ test('scanTree walks the draft tree, publish-only, noise-free, with screensPath'
   // theory has a json/ conversion artifact; anchor does not
   assert.equal(t.lessons[0].screensPath, 'draft/01/02-staying-calm/01-noticing/json/01-theory.screens.json')
   assert.equal(t.lessons[1].screensPath, null)
+})
+
+test('scanTree attaches per-lesson display overrides, null when absent', () => {
+  const [course] = scanTree(FIXTURE_REPO)
+  const topics = course.sections[0].topics
+  // Block-free topic → every override null (regression guard).
+  assert.deepEqual(
+    topics[0].lessons.map((l) => ({ label: l.label, icon: l.icon, name: l.name })),
+    [{ label: null, icon: null, name: null }, { label: null, icon: null, name: null }]
+  )
+  // Multi-primer topic → overrides attached by NN; omitted fields stay null.
+  const multi = topics.find((t) => t.id === '01-02-02')
+  assert.deepEqual(
+    multi.lessons.map((l) => ({ id: l.id, label: l.label, icon: l.icon, name: l.name })),
+    [
+      { id: '01-02-02-01', label: 'Why', icon: 'BadgeHelp', name: 'Why It Matters' },
+      { id: '01-02-02-02', label: 'How', icon: 'Map', name: null },
+    ]
+  )
 })
 
 test('resolveContentRepo prefers explicit arg and validates draft/ exists', () => {

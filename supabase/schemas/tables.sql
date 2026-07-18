@@ -80,6 +80,8 @@ CREATE TABLE public.lessons (
     name TEXT NOT NULL,
     lesson_type TEXT CHECK (lesson_type IN ('theory', 'practice')),
     "order" SMALLINT NOT NULL,
+    label TEXT,  -- content override for the node's short word; NULL = app kind-default
+    icon TEXT,   -- content override: a lucide icon name; NULL/unknown = app kind-default
     created_at TIMESTAMPTZ DEFAULT NOW(),
     seed_hash TEXT  -- set by content-seeding; gates no-op re-apply (NULL = never seeded)
 );

@@ -1,0 +1,5 @@
+name: "Two Primers"
+teaser: "A topic with two primers"
+lessons:
+  01: { label: "Why", icon: "BadgeHelp", name: "Why It Matters" }
+  02: { label: "How", icon: "Map" }

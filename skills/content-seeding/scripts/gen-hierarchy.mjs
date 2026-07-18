@@ -6,7 +6,9 @@ import { sqlQuote, uuidv5 } from './lib.mjs'
 // The seeder understands exactly this content format (course info.yaml format_version).
 export const SUPPORTED_FORMAT_VERSION = 1
 
-// Lesson display names are app-derived. Adjust here if product wants different copy.
+// Lesson display names are app-derived unless the content repo overrides them per-lesson
+// (topic info.yaml `lessons:` block → scanTree's l.name). Adjust here if product wants
+// different copy for the derived case.
 const LESSON_NAME = {
   theory: (topic) => topic,
   anchor: (topic) => `${topic} — Practice`,
@@ -53,8 +55,11 @@ export function hierarchySql(course) {
     for (const t of s.topics) {
       topics.push(`  (${sqlQuote(uuidv5(t.id))}, ${sqlQuote(uuidv5(s.id))}, ${sqlQuote(t.name)}, ${sqlQuote(t.teaser)}, ${t.order})`)
       for (const l of t.lessons) {
+        // label/icon are OVERRIDES ONLY — NULL means "use the app's kind-default", which lives
+        // in the render layer (KIND_I18N / KIND_ICON) so default labels stay translatable.
+        const name = l.name ?? LESSON_NAME[l.kind](t.name)
         lessons.push(
-          `  (${sqlQuote(uuidv5(l.id))}, ${sqlQuote(uuidv5(t.id))}, ${sqlQuote(LESSON_NAME[l.kind](t.name))}, ${sqlQuote(LESSON_TYPE[l.kind])}, ${l.order})`
+          `  (${sqlQuote(uuidv5(l.id))}, ${sqlQuote(uuidv5(t.id))}, ${sqlQuote(name)}, ${sqlQuote(LESSON_TYPE[l.kind])}, ${l.order}, ${sqlQuote(l.label)}, ${sqlQuote(l.icon)})`
         )
       }
     }
@@ -78,9 +83,9 @@ export function hierarchySql(course) {
   if (lessons.length) {
     lines.push(
       ``,
-      `INSERT INTO public.lessons (id, topic_id, name, lesson_type, "order") VALUES`,
+      `INSERT INTO public.lessons (id, topic_id, name, lesson_type, "order", label, icon) VALUES`,
       lessons.join(',\n'),
-      `ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, lesson_type = EXCLUDED.lesson_type, "order" = EXCLUDED."order";`
+      `ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, lesson_type = EXCLUDED.lesson_type, "order" = EXCLUDED."order", label = EXCLUDED.label, icon = EXCLUDED.icon;`
     )
   }
   lines.push(``, `COMMIT;`, ``)

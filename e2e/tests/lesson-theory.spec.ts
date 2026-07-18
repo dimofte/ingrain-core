@@ -3,25 +3,26 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
-// Couple Foundations › Section 1 (What Is Really Going On) › Topic 1 ›
-// "When Nothing Means Something" (theory). 9 screens: info×4, MCQ, info, MCQ, info×2.
-const THEORY_LESSON_ID = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
-const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
+// Couple Foundations › Section 3 (Where Friendship Lives) › Topic 1 ›
+// "Bids for Connection — The Hidden Language" (theory). 10 screens:
+// info×3, MCQ, info, MCQ, info×2, MCQ, info.
+const THEORY_LESSON_ID = '13394d17-7c1a-5299-a837-861c3f7e209e';
+const SECTION_ID = '58df2f8c-ad66-5c7e-946a-360440573eb7';
 const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
 
 const LESSONS = [
   {
     id: THEORY_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'When Nothing Means Something',
+    name: 'Bids for Connection — The Hidden Language',
     description: 'How small, everyday bids shape connection.',
     lesson_order: 1,
   },
 ];
 
-// Paragraph counts per info screen, in screen order (screens 5 and 7 are MCQs).
-// Screen: 1 info(2) · 2 info(2) · 3 info(3) · 4 info(3) · 5 MCQ · 6 info(4) · 7 MCQ · 8 info(2) · 9 info(1)
-const INFO_PARAGRAPHS_BEFORE_FIRST_MCQ = [2, 2, 3, 3];
+// Paragraph counts per info screen, in screen order.
+// Screen: 1 info(2) · 2 info(2) · 3 info(3) · 4 MCQ · 5 info(5) · 6 MCQ · 7 info(3) · 8 info(2) · 9 MCQ · 10 info(1)
+const INFO_PARAGRAPHS_BEFORE_FIRST_MCQ = [2, 2, 3];
 
 /**
  * Helper to set up lesson-related API mocks. Only the `screens` endpoint is left
@@ -32,7 +33,7 @@ async function mockLessonApis(page: Page) {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 3, course_id: COURSE_ID }]),
     });
   });
 
@@ -107,9 +108,9 @@ test.describe('Theory Lesson Flow', () => {
     // Should show lesson content container
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Should show progress dots (9 screens total for this theory lesson per seed)
+    // Should show progress dots (10 screens total for this theory lesson per seed)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(9);
+    await expect(progressDots).toHaveCount(10);
 
     // Current screen (first) should have primary color dot (pill shape)
     const currentDot = page.getByTestId('progress-dot-0');
@@ -193,11 +194,11 @@ test.describe('Theory Lesson Flow', () => {
     await expect(page.getByTestId('feedback-continue-button')).toBeVisible();
 
     // Verify correct-answer feedback content (from seed)
-    await expect(page.getByText(/Bids are tiny/i)).toBeVisible();
+    await expect(page.getByText(/already in the room/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
     await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
-    await expect(page.getByTestId('progress-dot-3')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-2')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
   });
 
   test('shows red dot for incorrect MCQ answer', async ({ page }) => {
@@ -216,11 +217,11 @@ test.describe('Theory Lesson Flow', () => {
     await expect(page.getByTestId('mcq-feedback')).toBeVisible();
 
     // Verify incorrect-answer feedback content (from seed)
-    await expect(page.getByText(/points the other way/i)).toBeVisible();
+    await expect(page.getByText(/where the research puts the weight/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
     await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
-    await expect(page.getByTestId('progress-dot-3')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-2')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
   });
 
   test('shows close button that triggers exit confirmation', async ({ page }) => {

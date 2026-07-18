@@ -3,19 +3,19 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
-// Couple Foundations › Section 1 › Topic 1 › practice lesson (8 screens; screen 0 is
-// mcq-single with correct option = b per seed).
-const PRACTICE_LESSON_ID = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
-const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
+// Couple Foundations › Section 2 › Topic 2 › practice lesson (8 screens; screen 0 is
+// mcq-single with correct option = a per seed).
+const PRACTICE_LESSON_ID = '3ac55202-b3ce-5d62-8628-5b89adad3eba';
+const SECTION_ID = '34f9b3cb-52b1-55c0-90ac-4d6b4f207123';
 const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
-const OTHER_LESSON_ID = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
+const OTHER_LESSON_ID = '13394d17-7c1a-5299-a837-861c3f7e209e';
 
 const LESSONS = [
   {
     id: PRACTICE_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'When Nothing Means Something — Practice',
-    description: 'Practice spotting and answering bids.',
+    name: 'The Hijacked Brain — Practice',
+    description: 'Practice spotting the hijacked brain in conflict.',
     lesson_order: 2,
   },
 ];
@@ -28,7 +28,7 @@ async function mockLessonApis(page: Page) {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 2, course_id: COURSE_ID }]),
     });
   });
 
@@ -157,8 +157,8 @@ test.describe('Mistake Repetition - Same-Lesson Retry (US1)', () => {
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
     await expect(progressDots).toHaveCount(8);
 
-    // Answer first MCQ incorrectly (screen 0 correct option is b, so a is wrong)
-    await page.getByTestId('option-a').click();
+    // Answer first MCQ incorrectly (screen 0 correct option is a, so b is wrong)
+    await page.getByTestId('option-b').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
