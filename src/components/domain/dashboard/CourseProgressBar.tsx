@@ -11,6 +11,8 @@ interface CourseProgressBarProps {
   sections: Array<{
     id: string;
     status: SectionStatus;
+    /** Relative segment width (lesson count). Defaults to equal widths if omitted. */
+    weight?: number;
   }>;
   /** Progress within current section (0-1) */
   currentSectionProgress: number;

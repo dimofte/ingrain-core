@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback, useState } from 'react';
+import { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 import { ScrollView, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, YStack } from 'tamagui';
@@ -10,6 +10,7 @@ import {
   calculateCourseProgress,
   calculateCurrentSectionProgress,
 } from '@/hooks/useCourseStructure';
+import { calculateSectionWeight } from '@/lib/utils/progressCalculations';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 import { CONTENT_MAX_WIDTH } from '@/constants/layout';
@@ -49,6 +50,11 @@ export default function LessonListScreen() {
   const progressPercent = sections ? calculateCourseProgress(sections) : 0;
   const currentSectionProgress = sections ? calculateCurrentSectionProgress(sections) : 0;
   const progressBlocks: SectionStatus[] = sections ? sections.map((s) => s.status) : [];
+  // Segment widths proportional to each section's lesson count (memoized: O(topics)).
+  const sectionWeights = useMemo(
+    () => (sections ? sections.map(calculateSectionWeight) : []),
+    [sections]
+  );
 
   // Auto-scroll to active topic on mount (FR-016, SC-004)
   useEffect(() => {
@@ -147,6 +153,7 @@ export default function LessonListScreen() {
         title={COURSE_TITLE}
         progressPercent={progressPercent}
         progressBlocks={progressBlocks}
+        sectionWeights={sectionWeights}
         currentSectionProgress={currentSectionProgress}
         isScrolled={isScrolled}
         onBack={handleBack}

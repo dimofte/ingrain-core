@@ -46,6 +46,23 @@ export function calculateSectionProgress(section: SectionWithTopics): number {
 }
 
 /**
+ * Count the total lessons in a section.
+ * Used as the section's weight in the progress bar so segment widths are
+ * proportional to real content size (matching the % calculation, which is
+ * also lesson-based). A minimum of 1 keeps empty sections visible.
+ *
+ * @param section - Section with topics
+ * @returns Total lesson count (>= 1)
+ */
+export function calculateSectionWeight(section: SectionWithTopics): number {
+  let total = 0;
+  for (const topic of section.topics) {
+    total += topic.lessons.length;
+  }
+  return total || 1;
+}
+
+/**
  * Calculate overall course progress percentage.
  * Counts all completed lessons across all sections and topics.
  *

@@ -10,6 +10,8 @@ interface LessonListHeaderProps {
   title: string;
   progressPercent: number;
   progressBlocks: SectionStatus[];
+  /** Relative segment widths (lesson counts), parallel to progressBlocks. Equal widths if omitted. */
+  sectionWeights?: number[];
   currentSectionProgress?: number; // 0-1, how much of current section is complete
   isScrolled?: boolean; // Show border and shadow when page is scrolled
   onBack: () => void;
@@ -24,6 +26,7 @@ export function LessonListHeader({
   title,
   progressPercent,
   progressBlocks,
+  sectionWeights,
   currentSectionProgress = 0.5, // Default to 50% visual fill
   isScrolled = false,
   onBack,
@@ -103,7 +106,11 @@ export function LessonListHeader({
 
           {/* Progress blocks - uses SectionProgressBar for consistency */}
           <SectionProgressBar
-            sections={progressBlocks.map((status, index) => ({ id: `section-${index}`, status }))}
+            sections={progressBlocks.map((status, index) => ({
+              id: `section-${index}`,
+              status,
+              weight: sectionWeights?.[index],
+            }))}
             currentSectionProgress={currentSectionProgress}
             testID="lesson-list-progress-bar"
           />

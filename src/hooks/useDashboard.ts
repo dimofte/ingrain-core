@@ -12,6 +12,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import {
   calculateCurrentSectionProgress,
   calculateCourseProgressPercent,
+  calculateSectionWeight,
 } from '@/lib/utils/progressCalculations';
 import type { DashboardData, SectionProgressData } from '@/types/dashboard';
 import type { Topic, SectionWithTopics } from '@/types';
@@ -97,7 +98,11 @@ export function useDashboard(courseId: string) {
 
   // Compute section progress data from course structure
   const sectionProgress: SectionProgressData[] = structureResult.data
-    ? structureResult.data.map((s) => ({ id: s.id, status: s.status }))
+    ? structureResult.data.map((s) => ({
+        id: s.id,
+        status: s.status,
+        weight: calculateSectionWeight(s),
+      }))
     : [];
   const currentSectionProgress = structureResult.data
     ? calculateCurrentSectionProgress(structureResult.data)

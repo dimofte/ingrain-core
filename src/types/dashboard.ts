@@ -8,6 +8,8 @@ export type DashboardLesson = Tables<'lessons'>;
 export type SectionProgressData = {
   id: string;
   status: SectionStatus;
+  /** Relative segment width for the progress bar (lesson count). */
+  weight: number;
 };
 
 export type DashboardStats = {
