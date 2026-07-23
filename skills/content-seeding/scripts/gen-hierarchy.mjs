@@ -51,7 +51,7 @@ export function hierarchySql(course) {
   const topics = []
   const lessons = []
   for (const s of course.sections) {
-    sections.push(`  (${sqlQuote(uuidv5(s.id))}, ${sqlQuote(uuidv5(course.id))}, ${sqlQuote(s.name)}, NULL, ${s.order})`)
+    sections.push(`  (${sqlQuote(uuidv5(s.id))}, ${sqlQuote(uuidv5(course.id))}, ${sqlQuote(s.name)}, ${sqlQuote(s.teaser)}, ${s.order})`)
     for (const t of s.topics) {
       topics.push(`  (${sqlQuote(uuidv5(t.id))}, ${sqlQuote(uuidv5(s.id))}, ${sqlQuote(t.name)}, ${sqlQuote(t.teaser)}, ${t.order})`)
       for (const l of t.lessons) {
@@ -69,7 +69,7 @@ export function hierarchySql(course) {
       ``,
       `INSERT INTO public.sections (id, course_id, name, description, section_order) VALUES`,
       sections.join(',\n'),
-      `ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, section_order = EXCLUDED.section_order;`
+      `ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, section_order = EXCLUDED.section_order;`
     )
   }
   if (topics.length) {

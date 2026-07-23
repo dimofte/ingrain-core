@@ -94,7 +94,7 @@ function numberedSubdirsWithInfo(parent) {
     .filter((p) => statSync(p).isDirectory() && existsSync(path.join(p, 'info.yaml')))
 }
 
-// Returns [{id, name, format_version, sections:[{id, order, name, topics:[{id, order,
+// Returns [{id, name, format_version, sections:[{id, order, name, teaser, topics:[{id, order,
 // name, teaser, lessons:[{id, order, kind, path, screensPath, label, icon, name}]}]}]}].
 // label/icon/name are the topic info.yaml `lessons:` overrides (null when not authored);
 // `name` null means "derive from the topic name + kind" (see gen-hierarchy.mjs).
@@ -113,7 +113,7 @@ export function scanTree(contentRepo) {
     for (const spath of numberedSubdirsWithInfo(cpath)) {
       const sNum = path.basename(spath).slice(0, 2)
       const sinfo = parseInfoYaml(readFileSync(path.join(spath, 'info.yaml'), 'utf8'))
-      const section = { id: `${cdir}-${sNum}`, order: Number(sNum), name: sinfo.name, topics: [], questsPath: null }
+      const section = { id: `${cdir}-${sNum}`, order: Number(sNum), name: sinfo.name, teaser: sinfo.teaser ?? '', topics: [], questsPath: null }
       const questsAbs = path.join(spath, 'section', 'quests.json')
       section.questsPath = existsSync(questsAbs) ? rel(questsAbs) : null
       for (const tpath of numberedSubdirsWithInfo(spath)) {

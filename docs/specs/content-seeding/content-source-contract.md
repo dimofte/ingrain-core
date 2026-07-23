@@ -17,7 +17,7 @@ Sibling checkout (default `../content`, configurable via `CONTENT_REPO_PATH`):
     draft/<CC>/<SS-slug>/<TT-slug>/<NN>-<kind>.publish.md       ← a published lesson (source)
     draft/<CC>/<SS-slug>/<TT-slug>/json/<NN>-<kind>.screens.json ← its conversion (committed artifact)
     draft/<CC>/info.yaml                                      ← course: name, format_version, schema
-    draft/<CC>/<SS-slug>/info.yaml                            ← section: name
+    draft/<CC>/<SS-slug>/info.yaml                            ← section: name, teaser (optional)
     draft/<CC>/<SS-slug>/<TT-slug>/info.yaml                  ← topic: name, teaser, lessons (optional)
 
 `<kind>` ∈ `theory|anchor|review|recap`. Only `*.publish.md` lessons exist for seeding

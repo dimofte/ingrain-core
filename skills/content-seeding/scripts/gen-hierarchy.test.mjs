@@ -27,7 +27,10 @@ test('hierarchySql emits idempotent upserts for the pruned course', () => {
   assert.ok(sql.includes(`'${uuidv5('01')}'`))          // course uuid
   assert.ok(sql.includes("'Test Course'"))
   assert.ok(sql.includes(`'${uuidv5('01-02')}'`))       // section uuid
+  assert.ok(sql.includes("'Find your calm before it slips'")) // section teaser → section description
   assert.ok(sql.includes("'Spot it before it spikes'")) // teaser → topic description
+  // both sections and topics now upsert their description from the teaser
+  assert.equal((sql.match(/description = EXCLUDED\.description/g) ?? []).length, 2)
   assert.ok(sql.includes("'Noticing Early', 'theory', 1"))
   assert.ok(!sql.includes('— Practice'))                // pruned anchor row absent
   assert.equal((sql.match(/ON CONFLICT \(id\) DO UPDATE/g) ?? []).length, 4)
