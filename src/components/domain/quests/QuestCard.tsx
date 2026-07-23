@@ -1,6 +1,7 @@
 import { Archive, Check, MoreHorizontal, Plus } from '@tamagui/lucide-icons';
 import { useTranslation } from 'react-i18next';
 import { Card, Text, XStack } from 'tamagui';
+import { ICON_BUTTON_PRESS_STYLE, SUBTLE_ICON_SHADOW } from '@/constants/shadows';
 import { QUEST_DOT_CAP } from '@/lib/utils/questDots';
 import { isQuestComplete, type UserQuestView } from '@/types/quest';
 import { QuestDots } from './QuestDots';
@@ -39,8 +40,9 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
       justifyContent="center"
       flexShrink={0}
       backgroundColor="rgba(78,138,150,0.13)"
+      {...SUBTLE_ICON_SHADOW}
       cursor="pointer"
-      pressStyle={{ backgroundColor: 'rgba(78,138,150,0.22)', scale: 0.92 }}
+      pressStyle={{ ...ICON_BUTTON_PRESS_STYLE, backgroundColor: 'rgba(78,138,150,0.22)' }}
       hoverStyle={{ backgroundColor: 'rgba(78,138,150,0.22)' }}
       onPress={() => onOpenDetail(quest)}
       accessibilityRole="button"
@@ -69,8 +71,9 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
       justifyContent="center"
       flexShrink={0}
       backgroundColor="rgba(122,106,95,0.12)"
+      {...SUBTLE_ICON_SHADOW}
       cursor="pointer"
-      pressStyle={{ backgroundColor: 'rgba(122,106,95,0.2)', scale: 0.92 }}
+      pressStyle={{ ...ICON_BUTTON_PRESS_STYLE, backgroundColor: 'rgba(122,106,95,0.2)' }}
       hoverStyle={{ backgroundColor: 'rgba(122,106,95,0.2)' }}
       onPress={() => onArchive(questId)}
       accessibilityRole="button"
@@ -110,9 +113,12 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
               justifyContent="center"
               flexShrink={0}
               backgroundColor="$success"
+              {...SUBTLE_ICON_SHADOW}
               opacity={oneTimeDone ? 0.38 : 1}
               cursor={oneTimeDone ? 'default' : 'pointer'}
-              pressStyle={oneTimeDone ? undefined : { backgroundColor: '$successDark' }}
+              pressStyle={
+                oneTimeDone ? undefined : { ...ICON_BUTTON_PRESS_STYLE, backgroundColor: '$successDark' }
+              }
               disabled={oneTimeDone}
               onPress={oneTimeDone ? undefined : () => onLog(questId)}
               accessibilityRole="button"
@@ -145,9 +151,10 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
               justifyContent="center"
               flexShrink={0}
               backgroundColor="$success"
+              {...SUBTLE_ICON_SHADOW}
               opacity={atCap ? 0.38 : 1}
               cursor={atCap ? 'default' : 'pointer'}
-              pressStyle={atCap ? undefined : { backgroundColor: '$successDark' }}
+              pressStyle={atCap ? undefined : { ...ICON_BUTTON_PRESS_STYLE, backgroundColor: '$successDark' }}
               disabled={atCap}
               onPress={atCap ? undefined : () => onLog(questId)}
               accessibilityRole="button"

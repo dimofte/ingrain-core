@@ -29,7 +29,7 @@ const COMPLETION_PLAN: Array<{ type: 'info'; paragraphs: number } | { type: 'mcq
     { type: 'info', paragraphs: 2 },
     { type: 'info', paragraphs: 3 },
     { type: 'mcq', correct: 'b' },
-    { type: 'info', paragraphs: 5 },
+    { type: 'info', paragraphs: 3 },
     { type: 'mcq', correct: 'b' },
     { type: 'info', paragraphs: 3 },
     { type: 'info', paragraphs: 2 },

@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "sectionId": "01-02",
+    "sourcePath": "draft/01/02-staying-calm/section/quests.publish.md",
+    "sourceSha256": "fixture",
+    "formatVersion": 1
+  },
+  "quests": [
+    {
+      "questId": "01-02-01-q01",
+      "lessonId": "01-02-01-01",
+      "title": "Notice one early sign",
+      "description": "Catch it before it spikes.",
+      "guidance": null,
+      "tips": ["Any tense moment counts.", "Naming is the whole job."],
+      "questType": "countable",
+      "targetReps": 3,
+      "displayOrder": 0
+    },
+    {
+      "questId": "01-02-01-q02",
+      "lessonId": "01-02-01-02",
+      "title": "Unlocks on the anchor",
+      "description": "The anchor has no screens.json in the fixture, so this is skipped.",
+      "guidance": "extra layer",
+      "tips": [],
+      "questType": "one_time",
+      "targetReps": 1,
+      "displayOrder": 1
+    }
+  ]
+}

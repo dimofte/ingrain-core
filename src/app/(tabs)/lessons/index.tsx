@@ -12,6 +12,7 @@ import {
 } from '@/hooks/useCourseStructure';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
+import { CONTENT_MAX_WIDTH } from '@/constants/layout';
 import type { SectionStatus } from '@/types';
 
 export default function LessonListScreen() {
@@ -88,7 +89,11 @@ export default function LessonListScreen() {
         gap="$4"
         testID="lesson-list-container"
         data-testid="lesson-list-container">
-        <EmptyState message="Unable to load lessons" description="Please try again." icon={TriangleAlert} />
+        <EmptyState
+          message="Unable to load lessons"
+          description="Please try again."
+          icon={TriangleAlert}
+        />
         <Button
           onPress={() => refetch()}
           backgroundColor="$primary"
@@ -117,7 +122,12 @@ export default function LessonListScreen() {
           testID="lesson-list-header"
         />
         <YStack flex={1} padding="$4" justifyContent="center">
-          <EmptyState message="No lessons found" description="Check back later for new lessons." icon={SearchX} compact />
+          <EmptyState
+            message="No lessons found"
+            description="Check back later for new lessons."
+            icon={SearchX}
+            compact
+          />
         </YStack>
       </YStack>
     );
@@ -152,7 +162,7 @@ export default function LessonListScreen() {
         scrollEventThrottle={16}
         testID="lesson-list-scroll"
         data-testid="lesson-list-scroll">
-        <YStack width="100%" maxWidth={768}>
+        <YStack width="100%" maxWidth={CONTENT_MAX_WIDTH}>
           {sections.map((section) => (
             <YStack key={section.id}>
               {/* Section Header */}

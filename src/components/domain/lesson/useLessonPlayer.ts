@@ -95,6 +95,8 @@ export interface UseLessonPlayerResult {
   handleGoToLessons: () => void;
   /** Completion sheet: open the Daily Practice catalog */
   handleGoToPractice: () => void;
+  /** Completion sheet: go to the dashboard (no quests unlocked) */
+  handleGoToDashboard: () => void;
 }
 
 export function useLessonPlayer({
@@ -205,6 +207,11 @@ export function useLessonPlayer({
   const handleGoToPractice = useCallback(() => {
     setShowCompleteSheet(false);
     router.replace('/quests');
+  }, [router]);
+
+  const handleGoToDashboard = useCallback(() => {
+    setShowCompleteSheet(false);
+    router.replace('/');
   }, [router]);
 
   // Helper to move to next screen or enter retry phase or complete
@@ -379,5 +386,6 @@ export function useLessonPlayer({
     handleLeave,
     handleGoToLessons,
     handleGoToPractice,
+    handleGoToDashboard,
   };
 }

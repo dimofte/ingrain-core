@@ -1,6 +1,7 @@
 import { Flag, X } from '@tamagui/lucide-icons';
 import { Stack, XStack } from 'tamagui';
 import { useTranslation } from 'react-i18next';
+import { ICON_BUTTON_PRESS_STYLE, SUBTLE_ICON_SHADOW } from '@/constants/shadows';
 import type { ScreenResult } from '@/types/lesson-player';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
@@ -66,8 +67,9 @@ export function LessonProgressHeader({
         cursor="pointer"
         borderRadius={999}
         backgroundColor="rgba(51,38,29,0.06)"
+        {...SUBTLE_ICON_SHADOW}
         hoverStyle={{ backgroundColor: 'rgba(51,38,29,0.10)' }}
-        pressStyle={{ scale: 0.92 }}
+        pressStyle={ICON_BUTTON_PRESS_STYLE}
         accessibilityLabel="Close lesson"
         accessibilityRole="button"
         data-testid="lesson-close-button">

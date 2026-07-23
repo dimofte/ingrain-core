@@ -4,15 +4,17 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
 // Couple Foundations › Section 2 (Why You Lose Your Mind in Fights) › Topic 2 ›
-// "The Hijacked Brain — Practice". 8 screens:
-// 0 mcq-single(✓a) · 1 mcq-single(✓a) · 2 mcq-single(✓a) · 3 mcq-multi(✓a,b,c) ·
-// 4 matching · 5 mcq-single(✓a) · 6 mcq-single(✓a) · 7 mcq-single(✓a).
+// "The Hijacked Brain — Practice". 9 screens (per seed):
+// 0 mcq-single(✓b) · 1 mcq-multi(✓a,c,d) · 2 mcq-multi(✓a,b,d) · 3 mcq-single(✓c) ·
+// 4 mcq-single(✓a) · 5 mcq-single(✓c) · 6 matching · 7 mcq-single(✓b) · 8 mcq-single(✓c).
 const PRACTICE_LESSON_ID = '3ac55202-b3ce-5d62-8628-5b89adad3eba';
 const SECTION_ID = '34f9b3cb-52b1-55c0-90ac-4d6b4f207123';
 const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
 
 // Screen index of the first multi-select exercise in this lesson.
-const MULTISELECT_INDEX = 3;
+const MULTISELECT_INDEX = 1;
+// Correct option for each single-choice MCQ that precedes the multi-select, in order.
+const LEADING_SINGLE_CORRECT = ['b'];
 
 const LESSONS = [
   {
@@ -78,11 +80,11 @@ async function mockLessonApis(page: Page) {
 }
 
 /**
- * Answer the current single-choice MCQ correctly (option-a per seed) and advance.
+ * Answer the current single-choice MCQ with the given correct option and advance.
  * Answering correctly avoids appending a same-lesson retry, keeping dot indices stable.
  */
-async function answerSingleCorrectAndContinue(page: Page) {
-  await page.getByTestId('option-a').click();
+async function answerSingleCorrectAndContinue(page: Page, correct: string) {
+  await page.getByTestId(`option-${correct}`).click();
   await page.getByTestId('mcq-check-button').click();
   await page.getByTestId('feedback-continue-button').click();
 }
@@ -93,7 +95,7 @@ async function answerSingleCorrectAndContinue(page: Page) {
  */
 async function advanceToMultiSelect(page: Page) {
   for (let i = 0; i < MULTISELECT_INDEX; i++) {
-    await answerSingleCorrectAndContinue(page);
+    await answerSingleCorrectAndContinue(page, LEADING_SINGLE_CORRECT[i]);
   }
 }
 
@@ -110,9 +112,9 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Practice lesson has 8 screens per seed
+    // Practice lesson has 9 screens per seed
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(8);
+    await expect(progressDots).toHaveCount(9);
   });
 
   test('displays MCQ screen (first exercise type)', async ({ page }) => {
@@ -130,8 +132,8 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Answer correctly (option-a is correct in seed)
-    await page.getByTestId('option-a').click();
+    // Answer correctly (option-b is correct for screen 0 in seed)
+    await page.getByTestId('option-b').click();
     await page.getByTestId('mcq-check-button').click();
 
     // Verify feedback shows
@@ -148,8 +150,8 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Answer incorrectly (option-b is incorrect in seed; correct is a)
-    await page.getByTestId('option-b').click();
+    // Answer incorrectly (option-a is incorrect in seed; correct is b)
+    await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
 
     // Verify error feedback shows
@@ -183,10 +185,10 @@ test.describe('Practice Lesson Flow', () => {
     // Navigate to the multi-select screen
     await advanceToMultiSelect(page);
 
-    // Select all correct options (a, b, c in seed)
+    // Select all correct options (a, c, d for the screen-1 multi-select in seed)
     await page.getByTestId('option-a').click();
-    await page.getByTestId('option-b').click();
     await page.getByTestId('option-c').click();
+    await page.getByTestId('option-d').click();
     await page.getByTestId('multiselect-check-button').click();
 
     // Should show success feedback
@@ -206,7 +208,7 @@ test.describe('Practice Lesson Flow', () => {
     // Navigate to the multi-select screen
     await advanceToMultiSelect(page);
 
-    // Select an incomplete set (only b; correct is a, b and c)
+    // Select an incomplete set (only b; correct is a, c and d)
     await page.getByTestId('option-b').click();
     await page.getByTestId('multiselect-check-button').click();
 
@@ -224,21 +226,23 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Answer the first MCQ correctly (option-a is correct per seed)
-    await page.getByTestId('option-a').click();
-    await page.getByTestId('mcq-check-button').click();
-    await page.getByTestId('feedback-continue-button').click();
-
-    // Answer the second MCQ (index 1) incorrectly (option-b; correct is a)
+    // Answer screen 0 (single-choice MCQ) correctly (option-b is correct per seed)
     await page.getByTestId('option-b').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
-    // First dot should be green (correct MCQ)
+    // Answer screen 1 (multi-select) incorrectly — pick an incomplete set
+    // (only b; correct is a, c, d). The same-lesson retry is appended at the end,
+    // so it does not shift the leading dot indices asserted below.
+    await page.getByTestId('option-b').click();
+    await page.getByTestId('multiselect-check-button').click();
+    await page.getByTestId('feedback-continue-button').click();
+
+    // First dot should be green (correct answer)
     const firstDot = page.getByTestId('progress-dot-0');
     await expect(firstDot).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
 
-    // Second dot should be red (incorrect MCQ)
+    // Second dot should be red (incorrect answer)
     const secondDot = page.getByTestId('progress-dot-1');
     await expect(secondDot).toHaveCSS('background-color', 'rgb(238, 138, 115)'); // $accentSoft
 

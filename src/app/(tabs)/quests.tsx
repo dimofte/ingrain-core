@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,7 @@ import { XStack, YStack, Stack, Text } from 'tamagui';
 import { ChevronLeft, ClipboardPenLine, Compass, Archive } from '@tamagui/lucide-icons';
 import { SegmentedControl, type SegmentOption, EmptyState, LoadingSkeleton } from '@/components/ui';
 import { QuestCatalogRow } from '@/components/domain';
+import { ICON_BUTTON_PRESS_STYLE, SUBTLE_ICON_SHADOW } from '@/constants/shadows';
 import {
   useQuestCatalog,
   useAddQuest,
@@ -38,24 +39,19 @@ export default function QuestsCatalogScreen() {
   const userId = useAuthStore((s) => s.user?.id);
   const { data: catalog, isPending } = useQuestCatalog();
   const markSeen = useSeenQuestsStore((s) => s.markSeen);
+  const seenIds = useSeenQuestsStore((s) => s.seenIds);
+  const seen = useMemo(() => new Set(seenIds), [seenIds]);
 
   const [tab, setTab] = useState<QuestTab>('available');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  // Rows whose NEW badge has been cleared by expanding them this session.
-  const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
 
-  // Snapshot the seen set on first load so NEW badges stay visible this visit,
-  // then mark everything currently unlocked as seen (clears the dashboard badge).
-  const seenSnapshot = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    if (!catalog || seenSnapshot.current !== null) return;
-    seenSnapshot.current = new Set(useSeenQuestsStore.getState().seenIds);
-    markSeen(catalog.map((q) => q.questId));
-  }, [catalog, markSeen]);
-
+  // Expanding a row acknowledges that quest: mark it seen (persisted), which
+  // clears its NEW badge here and decrements the dashboard unlock badge. The
+  // badge only clears once every new quest has been opened at least once.
   const toggleRow = (id: string) => {
-    setExpandedId((cur) => (cur === id ? null : id));
-    setOpenedIds((cur) => (cur.has(id) ? cur : new Set(cur).add(id)));
+    const willExpand = expandedId !== id;
+    setExpandedId(willExpand ? id : null);
+    if (willExpand) markSeen([id]);
   };
 
   const addQuest = useAddQuest();
@@ -78,12 +74,8 @@ export default function QuestsCatalogScreen() {
     { value: 'archived', label: t('quests.filter.archived', 'Archived') },
   ];
 
-  // NEW until the user opens (expands) the row.
-  const isNew = (q: UserQuestView) =>
-    tab === 'available' &&
-    seenSnapshot.current !== null &&
-    !seenSnapshot.current.has(q.questId) &&
-    !openedIds.has(q.questId);
+  // NEW until the user opens (expands) the row, which marks it seen.
+  const isNew = (q: UserQuestView) => tab === 'available' && !seen.has(q.questId);
 
   return (
     <YStack
@@ -103,8 +95,9 @@ export default function QuestsCatalogScreen() {
             backgroundColor="rgba(78,138,150,0.12)"
             alignItems="center"
             justifyContent="center"
+            {...SUBTLE_ICON_SHADOW}
             hoverStyle={{ backgroundColor: 'rgba(78,138,150,0.18)' }}
-            pressStyle={{ scale: 0.92 }}
+            pressStyle={ICON_BUTTON_PRESS_STYLE}
             accessibilityRole="button"
             accessibilityLabel="Go back"
             testID="quests-back-button"

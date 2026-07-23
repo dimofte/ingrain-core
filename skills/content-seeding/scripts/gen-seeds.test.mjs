@@ -41,6 +41,27 @@ test('generateSeeds: seeds converted lessons, reports missing ones', () => {
   assert.deepEqual(report.invalid, [])
 })
 
+test('generateSeeds: seeds quests, skips missing-lesson quests', () => {
+  const { root, topic, jsonDir } = makeRepo()
+  const md = '# Screens: T7\n\nBody.\n'
+  writeFileSync(join(topic, '01-theory.publish.md'), md)
+  writeFileSync(join(jsonDir, '01-theory.screens.json'), screensDoc(md, sha256(md)))
+  const secDir = join(root, 'draft/01/02-sec/section')
+  mkdirSync(secDir, { recursive: true })
+  writeFileSync(join(secDir, 'quests.json'), JSON.stringify({
+    _meta: { sectionId: '01-02' },
+    quests: [
+      { questId: '01-02-07-q01', lessonId: '01-02-07-01', title: 'Q', description: 'd', guidance: null, tips: ['a'], questType: 'countable', targetReps: 3, displayOrder: 0 },
+      { questId: '01-02-07-q02', lessonId: '01-02-07-09', title: 'X', description: 'd', guidance: null, tips: [], questType: 'one_time', targetReps: 1, displayOrder: 1 },
+    ],
+  }))
+  const { files, report } = generateSeeds(root)
+  assert.deepEqual(report.questsSeeded, ['01-02-07-q01'])
+  assert.deepEqual(report.questsMissingLesson, ['01-02-07-q02'])
+  assert.deepEqual(report.questsInvalid, [])
+  assert.ok(files.some((f) => f.rel === '01/quests.sql'))
+})
+
 test('generateSeeds: stale JSON is still seeded but reported', () => {
   const { root, topic, jsonDir } = makeRepo()
   const md = '# Screens: T7\n\nEdited after conversion.\n'

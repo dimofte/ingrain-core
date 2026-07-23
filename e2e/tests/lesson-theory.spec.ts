@@ -21,7 +21,7 @@ const LESSONS = [
 ];
 
 // Paragraph counts per info screen, in screen order.
-// Screen: 1 info(2) · 2 info(2) · 3 info(3) · 4 MCQ · 5 info(5) · 6 MCQ · 7 info(3) · 8 info(2) · 9 MCQ · 10 info(1)
+// Screen: 1 info(2) · 2 info(2) · 3 info(3) · 4 MCQ · 5 info(3) · 6 MCQ · 7 info(3) · 8 info(2) · 9 MCQ · 10 info(1)
 const INFO_PARAGRAPHS_BEFORE_FIRST_MCQ = [2, 2, 3];
 
 /**
@@ -193,8 +193,8 @@ test.describe('Theory Lesson Flow', () => {
     await expect(page.getByTestId('mcq-feedback')).toBeVisible();
     await expect(page.getByTestId('feedback-continue-button')).toBeVisible();
 
-    // Verify correct-answer feedback content (from seed)
-    await expect(page.getByText(/already in the room/i)).toBeVisible();
+    // Verify correct-answer feedback content (from seed: screen 4 correctFeedback)
+    await expect(page.getByText(/leverage sits on the receiving end/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
     await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
@@ -216,8 +216,8 @@ test.describe('Theory Lesson Flow', () => {
     // Should show error feedback
     await expect(page.getByTestId('mcq-feedback')).toBeVisible();
 
-    // Verify incorrect-answer feedback content (from seed)
-    await expect(page.getByText(/where the research puts the weight/i)).toBeVisible();
+    // Verify incorrect-answer feedback content (from seed: screen 4 option-a feedback)
+    await expect(page.getByText(/supply was never the problem/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
     await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight

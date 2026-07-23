@@ -216,6 +216,9 @@ const customThemes = {
     // Other
     error: warmBlendTokens.color.error,
 
+    // Shadows (opacity baked in; used for subtle icon-button / disc elevation)
+    shadowSubtle: 'rgba(51, 38, 29, 0.12)',
+
     // Accents
     placeholderColor: warmBlendTokens.color.textTertiary,
   },
@@ -270,6 +273,9 @@ const customThemes = {
 
     // Other
     error: warmBlendTokens.color.error,
+
+    // Shadows (stronger on dark surfaces so the elevation still reads)
+    shadowSubtle: 'rgba(0, 0, 0, 0.44)',
 
     // Accents
     placeholderColor: '#6d625b',

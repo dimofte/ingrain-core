@@ -12,6 +12,7 @@ import {
   Split,
   Waypoints,
 } from '@tamagui/lucide-icons';
+import { SUBTLE_ICON_SHADOW } from '@/constants/shadows';
 import { lessonKind, lessonKindLabel, type LessonKind } from '@/lib/utils/lessonLabel';
 import type { LessonStatus, LessonWithStatus } from '@/types';
 
@@ -116,8 +117,13 @@ export function LessonStepStrip({ lessons, onLessonPress, testID }: LessonStepSt
         const chipSize = isCurrent ? 46 : 34;
         const iconSize = isCurrent ? 22 : 17;
 
-        const step = (
-          <YStack alignItems="center" gap={labelGap} opacity={isLocked ? 0.5 : 1}>
+        // While pressed the chip shrinks and drops its shadow (see ICON_BUTTON_PRESS_STYLE).
+        const renderStep = (pressed: boolean) => (
+          <YStack
+            alignItems="center"
+            gap={labelGap}
+            opacity={isLocked ? 0.5 : 1}
+            scale={pressed ? 0.92 : 1}>
             <View
               width={chipSize}
               height={chipSize}
@@ -130,13 +136,19 @@ export function LessonStepStrip({ lessons, onLessonPress, testID }: LessonStepSt
               marginTop={isCurrent ? -6 : 0}
               {...(isCurrent
                 ? {
+                    // Do NOT add Tamagui's `elevation` prop: on web it overrides these
+                    // explicit shadow props with a near-invisible ~1% black shadow.
                     shadowColor: '#4e8a96',
                     shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.35,
+                    shadowOpacity: pressed ? 0 : 0.35,
                     shadowRadius: 12,
-                    elevation: 4,
                   }
-                : {})}>
+                : {
+                    // Subtle elevation so the chip reads as tappable (design `.d1-chip`).
+                    // Locked steps inherit the parent YStack's 0.5 opacity, dimming it.
+                    ...SUBTLE_ICON_SHADOW,
+                    shadowOpacity: pressed ? 0 : 1,
+                  })}>
               <Icon size={iconSize} color={chipIconColor[status]} strokeWidth={2} />
             </View>
             <Text
@@ -172,12 +184,11 @@ export function LessonStepStrip({ lessons, onLessonPress, testID }: LessonStepSt
                   })}
                   testID={`lesson-${lesson.id}-button`}
                   data-testid={`lesson-${lesson.id}-button`}
-                  style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
                   hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-                  {step}
+                  {({ pressed }) => renderStep(pressed)}
                 </Pressable>
               ) : (
-                step
+                renderStep(false)
               )}
             </View>
           </Fragment>

@@ -56,13 +56,19 @@ export const useUserProfile = () => {
           ].join(',')
         )
         .eq('id', userId)
-        .single();
+        .maybeSingle();
 
       if (error) {
         throw error;
       }
 
       if (!data) {
+        // We hold a valid session but the server has no profile row for this
+        // user — the account no longer exists server-side (e.g. deleted, or a
+        // local `db reset` wiped auth.users while the session persisted). The
+        // stale JWT stays valid until it expires, so proactively sign out to
+        // clear it and route back to auth instead of looping on 0-row fetches.
+        await supabase.auth.signOut();
         throw new Error('User profile not found');
       }
 

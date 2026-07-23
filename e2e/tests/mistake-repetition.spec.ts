@@ -3,8 +3,8 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 const hasStorageState = fs.existsSync('.auth/storageState.json');
 
-// Couple Foundations › Section 2 › Topic 2 › practice lesson (8 screens; screen 0 is
-// mcq-single with correct option = a per seed).
+// Couple Foundations › Section 2 › Topic 2 › practice lesson (9 screens; screen 0 is
+// mcq-single with correct option = b per seed).
 const PRACTICE_LESSON_ID = '3ac55202-b3ce-5d62-8628-5b89adad3eba';
 const SECTION_ID = '34f9b3cb-52b1-55c0-90ac-4d6b4f207123';
 const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
@@ -153,17 +153,17 @@ test.describe('Mistake Repetition - Same-Lesson Retry (US1)', () => {
     await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Initially should have 8 screens (per seed)
+    // Initially should have 9 screens (per seed)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(8);
+    await expect(progressDots).toHaveCount(9);
 
-    // Answer first MCQ incorrectly (screen 0 correct option is a, so b is wrong)
-    await page.getByTestId('option-b').click();
+    // Answer first MCQ incorrectly (screen 0 correct option is b, so a is wrong)
+    await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
-    // Progress dots should now show 9 screens (8 + 1 retry added)
-    await expect(progressDots).toHaveCount(9);
+    // Progress dots should now show 10 screens (9 + 1 retry added)
+    await expect(progressDots).toHaveCount(10);
   });
 });
 

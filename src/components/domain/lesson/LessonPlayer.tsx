@@ -15,6 +15,8 @@ import { useEffect } from 'react';
 import { Stack } from 'tamagui';
 import { X, TriangleAlert, FileX2 } from '@tamagui/lucide-icons';
 
+import { CONTENT_MAX_WIDTH } from '@/constants/layout';
+
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
@@ -70,6 +72,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
     handleLeave,
     handleGoToLessons,
     handleGoToPractice,
+    handleGoToDashboard,
   } = useLessonPlayer({ lessonId, courseId, isReviewMode });
 
   const setFeedbackScreenContext = useFeedbackSheetStore((s) => s.setScreenContext);
@@ -103,8 +106,10 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
   // Loading state
   if (isLoading) {
     return (
-      <Stack flex={1} backgroundColor="$background" padding="$5">
-        <LoadingSkeleton />
+      <Stack flex={1} backgroundColor="$background" alignItems="center">
+        <Stack flex={1} width="100%" maxWidth={CONTENT_MAX_WIDTH} padding="$5">
+          <LoadingSkeleton />
+        </Stack>
       </Stack>
     );
   }
@@ -125,23 +130,25 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
   // Empty screens edge case (T011a)
   if (!screensWithReviews || screensWithReviews.length === 0) {
     return (
-      <Stack flex={1} backgroundColor="$background" padding="$5" paddingTop="$8">
-        {/* Minimal header with just close button */}
-        <Stack
-          width={32}
-          height={32}
-          alignItems="center"
-          justifyContent="center"
-          onPress={handleLeave}
-          cursor="pointer"
-          borderRadius="$2"
-          hoverStyle={{ backgroundColor: '$surface' }}
-          pressStyle={{ backgroundColor: '$surface' }}
-          accessibilityLabel="Close lesson"
-          data-testid="lesson-close-button">
-          <X size={20} color="$textTertiary" />
+      <Stack flex={1} backgroundColor="$background" alignItems="center">
+        <Stack flex={1} width="100%" maxWidth={CONTENT_MAX_WIDTH} padding="$5" paddingTop="$8">
+          {/* Minimal header with just close button */}
+          <Stack
+            width={32}
+            height={32}
+            alignItems="center"
+            justifyContent="center"
+            onPress={handleLeave}
+            cursor="pointer"
+            borderRadius="$2"
+            hoverStyle={{ backgroundColor: '$surface' }}
+            pressStyle={{ backgroundColor: '$surface' }}
+            accessibilityLabel="Close lesson"
+            data-testid="lesson-close-button">
+            <X size={20} color="$textTertiary" />
+          </Stack>
+          <EmptyState message="No content available" icon={FileX2} />
         </Stack>
-        <EmptyState message="No content available" icon={FileX2} />
       </Stack>
     );
   }
@@ -151,30 +158,34 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
       flex={1}
       backgroundColor="$background"
       position="relative"
+      alignItems="center"
       data-testid="lesson-content-container">
-      {isRetryPhase && currentRetryItem
-        ? // Render same-lesson retry exercise
-          renderRetryScreen(
-            currentRetryItem,
-            totalScreens,
-            displayIndex,
-            screenResults,
-            handleScreenComplete,
-            handleClose,
-            'same-lesson',
-            retryAttempt
-          )
-        : currentScreenInfo
-          ? // Render regular screen or cross-lesson review
-            renderScreenWithReviewInfo(
-              currentScreenInfo,
+      {/* Screen content caps to the shared content column; overlays below stay full-screen */}
+      <Stack flex={1} width="100%" maxWidth={CONTENT_MAX_WIDTH}>
+        {isRetryPhase && currentRetryItem
+          ? // Render same-lesson retry exercise
+            renderRetryScreen(
+              currentRetryItem,
               totalScreens,
               displayIndex,
               screenResults,
               handleScreenComplete,
-              handleClose
+              handleClose,
+              'same-lesson',
+              retryAttempt
             )
-          : null}
+          : currentScreenInfo
+            ? // Render regular screen or cross-lesson review
+              renderScreenWithReviewInfo(
+                currentScreenInfo,
+                totalScreens,
+                displayIndex,
+                screenResults,
+                handleScreenComplete,
+                handleClose
+              )
+            : null}
+      </Stack>
 
       {/* Exit confirmation overlay */}
       {showExitSheet && (
@@ -187,6 +198,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
           questCount={unlockedQuestCount}
           onContinueLearning={handleGoToLessons}
           onSeePractice={handleGoToPractice}
+          onGoToDashboard={handleGoToDashboard}
         />
       )}
 

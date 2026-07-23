@@ -100,6 +100,7 @@ export const en = {
     'quests.lessonComplete.subtitleNone': 'Nice work — keep the momentum going.',
     'quests.lessonComplete.continue': 'Continue learning',
     'quests.lessonComplete.seePractice': 'See practice',
+    'quests.lessonComplete.dashboard': 'Back to dashboard',
 
     // Lesson - Screen Feedback ("Report a problem")
     'lesson.feedback.flagA11yLabel': 'Report a problem with this screen',

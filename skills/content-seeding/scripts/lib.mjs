@@ -113,7 +113,9 @@ export function scanTree(contentRepo) {
     for (const spath of numberedSubdirsWithInfo(cpath)) {
       const sNum = path.basename(spath).slice(0, 2)
       const sinfo = parseInfoYaml(readFileSync(path.join(spath, 'info.yaml'), 'utf8'))
-      const section = { id: `${cdir}-${sNum}`, order: Number(sNum), name: sinfo.name, topics: [] }
+      const section = { id: `${cdir}-${sNum}`, order: Number(sNum), name: sinfo.name, topics: [], questsPath: null }
+      const questsAbs = path.join(spath, 'section', 'quests.json')
+      section.questsPath = existsSync(questsAbs) ? rel(questsAbs) : null
       for (const tpath of numberedSubdirsWithInfo(spath)) {
         const tNum = path.basename(tpath).slice(0, 2)
         const tinfo = parseInfoYaml(readFileSync(path.join(tpath, 'info.yaml'), 'utf8'))

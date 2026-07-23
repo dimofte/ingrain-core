@@ -128,6 +128,11 @@ test('scanTree attaches per-lesson display overrides, null when absent', () => {
   )
 })
 
+test('scanTree attaches section.questsPath when section/quests.json exists', () => {
+  const [course] = scanTree(FIXTURE_REPO)
+  assert.equal(course.sections[0].questsPath, 'draft/01/02-staying-calm/section/quests.json')
+})
+
 test('resolveContentRepo prefers explicit arg and validates draft/ exists', () => {
   assert.equal(resolveContentRepo(FIXTURE_REPO), FIXTURE_REPO)
   assert.throws(() => resolveContentRepo('/nonexistent/path'), /draft/)

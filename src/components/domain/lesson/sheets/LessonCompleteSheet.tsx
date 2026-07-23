@@ -8,8 +8,10 @@ interface LessonCompleteSheetProps {
   questCount: number;
   /** Primary action — continue with lessons. */
   onContinueLearning: () => void;
-  /** Secondary action — open the Daily Practice catalog. */
+  /** Secondary action (quests unlocked) — open the Daily Practice catalog. */
   onSeePractice: () => void;
+  /** Secondary action (no quests unlocked) — go to the dashboard. */
+  onGoToDashboard: () => void;
 }
 
 /**
@@ -21,6 +23,7 @@ export function LessonCompleteSheet({
   questCount,
   onContinueLearning,
   onSeePractice,
+  onGoToDashboard,
 }: LessonCompleteSheetProps) {
   const { t } = useTranslation();
   const unlocked = questCount > 0;
@@ -47,20 +50,6 @@ export function LessonCompleteSheet({
       gap="$3"
       testID="lesson-complete-sheet"
       data-testid="lesson-complete-sheet">
-        {unlocked && (
-          <XStack alignItems="center" justifyContent="center">
-            <Stack
-              width={44}
-              height={44}
-              borderRadius={999}
-              alignItems="center"
-              justifyContent="center"
-              backgroundColor="$successBg">
-              <Sprout size={24} color="$success" />
-            </Stack>
-          </XStack>
-        )}
-
         <Text
           fontFamily="$heading"
           fontSize={20}
@@ -70,15 +59,28 @@ export function LessonCompleteSheet({
           data-testid="lesson-complete-title">
           {title}
         </Text>
-        <Text
-          fontFamily="$body"
-          fontSize={14}
-          color="$textMuted"
-          textAlign="center"
-          lineHeight={20}
+        {/* Subtitle. When quests were unlocked, the small plant icon (same as the
+            dashboard's Daily Practice) sits inline with the celebratory copy. */}
+        <XStack
+          alignItems="flex-start"
+          justifyContent="center"
+          gap="$2"
           marginBottom="$2">
-          {subtitle}
-        </Text>
+          {unlocked && (
+            <Stack marginTop={2}>
+              <Sprout size={18} color="$success" />
+            </Stack>
+          )}
+          <Text
+            fontFamily="$body"
+            fontSize={14}
+            color="$textMuted"
+            textAlign="center"
+            lineHeight={20}
+            flexShrink={1}>
+            {subtitle}
+          </Text>
+        </XStack>
 
         {/* Primary: continue learning */}
         <Button
@@ -97,7 +99,7 @@ export function LessonCompleteSheet({
           {t('quests.lessonComplete.continue', 'Continue learning')}
         </Button>
 
-        {/* Secondary: see practice */}
+        {/* Secondary: daily practice when quests unlocked, otherwise dashboard */}
         <Button
           backgroundColor="transparent"
           color="$primary"
@@ -108,12 +110,14 @@ export function LessonCompleteSheet({
           borderRadius="$3"
           borderWidth={1.5}
           borderColor="$primary"
-          onPress={onSeePractice}
+          onPress={unlocked ? onSeePractice : onGoToDashboard}
           hoverStyle={{ backgroundColor: '$primaryBg' }}
           pressStyle={{ backgroundColor: '$primaryBg' }}
-          testID="lesson-complete-practice"
-          data-testid="lesson-complete-practice">
-          {t('quests.lessonComplete.seePractice', 'See practice')}
+          testID={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}
+          data-testid={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}>
+          {unlocked
+            ? t('quests.lessonComplete.seePractice', 'See practice')
+            : t('quests.lessonComplete.dashboard', 'Back to dashboard')}
         </Button>
     </BottomSheet>
   );
