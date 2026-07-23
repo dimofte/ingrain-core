@@ -15,6 +15,10 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
  * After logout, user will be redirected to login by the AuthGuard.
  */
 export const logout = async (): Promise<void> => {
+  // Captured before sign-out: the auth listener clears the active user as soon
+  // as the session goes away, and we need the id to drop the right settings.
+  const userId = useAuthStore.getState().user?.id ?? null;
+
   try {
     // Sign out from Supabase
     const { error } = await supabase.auth.signOut();
@@ -29,7 +33,7 @@ export const logout = async (): Promise<void> => {
 
     // Reset in-memory stores
     useAuthStore.getState().clear();
-    useSettingsStore.getState().reset();
+    useSettingsStore.getState().reset(userId);
 
     // Clear React Query cache in memory
     queryClient.clear();
@@ -43,7 +47,7 @@ export const logout = async (): Promise<void> => {
     try {
       await clearAllLocalData();
       useAuthStore.getState().clear();
-      useSettingsStore.getState().reset();
+      useSettingsStore.getState().reset(userId);
       queryClient.clear();
     } catch (cleanupError) {
       console.error('Error during cleanup after logout failure:', cleanupError);

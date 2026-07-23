@@ -11,6 +11,11 @@ interface DashboardHeroProps {
   topic?: Topic | null;
   onPress: () => void;
   isFirstTime?: boolean;
+  /**
+   * Show the topic teaser instead of the generic prompt. Reserved for users who
+   * already know what tapping the card does (see `DashboardScreen`).
+   */
+  showTeaser?: boolean;
   testID?: string;
 }
 
@@ -19,6 +24,7 @@ export function DashboardHero({
   topic,
   onPress,
   isFirstTime = false,
+  showTeaser = false,
   testID,
 }: DashboardHeroProps) {
   const { t } = useTranslation();
@@ -26,7 +32,7 @@ export function DashboardHero({
   // Use topic info when available, show placeholder if topic is missing (per FR-020: never show lesson names)
   const title = topic?.name ?? t('dashboard.hero.title.default', 'Continue Learning');
   const description =
-    topic?.description ??
+    (showTeaser ? topic?.description : null) ??
     (isFirstTime
       ? t('dashboard.hero.description.startJourney', 'Tap to start your learning journey.')
       : t('dashboard.hero.description.continueJourney', 'Tap to continue your learning journey.'));

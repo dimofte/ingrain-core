@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, Stack, YStack } from 'tamagui';
@@ -24,6 +24,7 @@ import {
 } from '@/hooks/useQuests';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSeenQuestsStore, newQuestCount } from '@/stores/useSeenQuestsStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
 
@@ -49,6 +50,20 @@ export default function DashboardScreen() {
   // Detail sheet is rendered at the screen root (below) so its backdrop covers
   // the whole screen — not clipped inside the dashboard ScrollView.
   const [detailQuest, setDetailQuest] = useState<UserQuestView | null>(null);
+
+  // The hero shows the topic teaser only once the user knows what tapping it
+  // does; until then it keeps the "tap to start/continue" prompt. The tap flag
+  // is device-local, so a user arriving on a new device would lose it — having
+  // finished the first section counts as engagement too and latches the flag.
+  // That status is already in the dashboard's course-structure query, so this
+  // costs no extra request.
+  const hasEngagedWithHero = useSettingsStore((s) => s.hasEngagedWithHero);
+  const setHeroEngaged = useSettingsStore((s) => s.setHeroEngaged);
+  const firstSectionComplete = data?.sectionProgress[0]?.status === 'complete';
+
+  useEffect(() => {
+    if (firstSectionComplete && !hasEngagedWithHero) setHeroEngaged();
+  }, [firstSectionComplete, hasEngagedWithHero, setHeroEngaged]);
 
   if (isPending) {
     return (
@@ -120,8 +135,12 @@ export default function DashboardScreen() {
           <DashboardHero
             lesson={data.currentLesson}
             topic={data.currentTopic}
-            onPress={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
+            onPress={() => {
+              setHeroEngaged();
+              router.push(TAB_ROUTES.LESSON_LIST as Href);
+            }}
             isFirstTime={data.isFirstTimeUser}
+            showTeaser={hasEngagedWithHero}
             testID="dashboard-hero-card"
           />
 

@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
 
 export const useSupabaseAuthSync = () => {
   const setSession = useAuthStore((s) => s.setSession);
   const setUser = useAuthStore((s) => s.setUser);
   const setLoading = useAuthStore((s) => s.setLoading);
+  const setActiveUser = useSettingsStore((s) => s.setActiveUser);
 
   useEffect(() => {
     let isMounted = true;
@@ -19,6 +21,7 @@ export const useSupabaseAuthSync = () => {
         }
         setSession(session);
         setUser(session?.user ?? null);
+        setActiveUser(session?.user?.id ?? null);
         setLoading(false);
       })
       .catch((error) => {
@@ -26,6 +29,7 @@ export const useSupabaseAuthSync = () => {
         console.error('Failed to load session:', error);
         setSession(null);
         setUser(null);
+        setActiveUser(null);
         setLoading(false);
       });
 
@@ -34,11 +38,12 @@ export const useSupabaseAuthSync = () => {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
+      setActiveUser(session?.user?.id ?? null);
     });
 
     return () => {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, [setLoading, setSession, setUser]);
+  }, [setActiveUser, setLoading, setSession, setUser]);
 };
