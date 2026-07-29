@@ -127,7 +127,6 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
       overflow="hidden"
       maxHeight={expanded ? bodyHeight || 320 : 0}
       opacity={expanded ? 1 : 0}
-      marginTop={expanded ? 12 : 0}
       pointerEvents={expanded ? 'auto' : 'none'}>
       <YStack gap="$4" onLayout={onBodyLayout}>
         {!!topic.description && (
@@ -190,7 +189,7 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
             alignItems="center"
             justifyContent="space-between"
             animation={EXPAND_ANIMATION}
-            marginBottom={expanded ? 4 : -16}>
+            marginBottom={expanded ? 6 : -16}>
             {/* Tag collapses away on a collapsed completed row. */}
             <YStack
               overflow="hidden"
