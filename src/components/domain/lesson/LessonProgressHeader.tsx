@@ -11,12 +11,19 @@ interface LessonProgressHeaderProps {
   currentScreen: number;
   /** Results for each screen (null = not yet completed) */
   screenResults?: (ScreenResult | null)[];
+  /**
+   * Verdict the *current* screen has already earned, before it is completed. The
+   * matching exercise sets it on the mistake that costs the screen, so the cost
+   * is visible when it is incurred rather than at Continue time.
+   */
+  liveResult?: Extract<ScreenResult, 'incorrect'>;
   onClose?: () => void;
 }
 
 /**
  * Get the dot color based on screen state and result.
- * - Current screen: primary color (pill shape)
+ * - Current screen: primary color (pill shape), or the incorrect red once
+ *   `liveResult` says the screen has already been lost
  * - Completed correct/info: green ($successLight)
  * - Completed incorrect: red ($accentSoft)
  * - Upcoming: neutral ($border)
@@ -24,10 +31,11 @@ interface LessonProgressHeaderProps {
 function getDotColor(
   index: number,
   currentScreen: number,
-  result: ScreenResult | null | undefined
+  result: ScreenResult | null | undefined,
+  liveResult?: ScreenResult
 ): string {
   if (index === currentScreen) {
-    return '$primary';
+    return liveResult === 'incorrect' ? '$accentSoft' : '$primary';
   }
 
   if (result === 'incorrect') {
@@ -45,6 +53,7 @@ export function LessonProgressHeader({
   totalScreens,
   currentScreen,
   screenResults,
+  liveResult,
   onClose,
 }: LessonProgressHeaderProps) {
   const { t } = useTranslation();
@@ -81,7 +90,7 @@ export function LessonProgressHeader({
         {Array.from({ length: totalScreens }).map((_, index) => {
           const isCurrent = index === currentScreen;
           const result = screenResults?.[index];
-          const dotColor = getDotColor(index, currentScreen, result);
+          const dotColor = getDotColor(index, currentScreen, result, liveResult);
 
           return (
             <Stack
@@ -92,6 +101,7 @@ export function LessonProgressHeader({
               backgroundColor={dotColor}
               animation="quick"
               data-testid={`progress-dot-${index}`}
+              testID={`progress-dot-${index}`}
             />
           );
         })}

@@ -119,7 +119,7 @@ function renderExerciseScreen(
             {...commonProps}
             question={matchingContent.question}
             pairs={matchingContent.pairs}
-            onComplete={() => onComplete('correct')} // Matching always succeeds on completion
+            onComplete={(isCorrect: boolean) => onComplete(isCorrect ? 'correct' : 'incorrect')}
           />
         );
       }

@@ -7,12 +7,7 @@ import { InformationScreen } from '../InformationScreen';
 import { MCQScreen } from '../MCQScreen';
 import { MultiSelectScreen } from '../MultiSelectScreen';
 import { OrderingScreen } from '../ordering';
-
-// Note: MatchingScreen is intentionally not rendered here. Its MatchItem combines
-// `animation` + `hoverStyle` on one Stack, which crashes the jest-expo native
-// animation driver (`reading 'delay'`) regardless of children — a test-env
-// limitation, not a runtime one (web uses the CSS driver). Its option text uses
-// the same `<Markdown variant="inline">` swap as ExerciseOption, covered below.
+import { MatchingScreen } from '../matching';
 
 // Stub the Supabase client. Constructing the real one at import time kicks off
 // an async session load that does `await import('expo-secure-store')`, which
@@ -132,5 +127,27 @@ describe('lesson screens render markdown', () => {
     expect(getByText('strong')).toBeTruthy();
     expect(queryByText('a **strong** phrase')).toBeNull();
     expect(getByText('Drag the steps into the right order')).toBeTruthy();
+  });
+
+  it('MatchingScreen renders markdown in the question and the cards', () => {
+    const { getByText, queryByText } = render(
+      <Provider>
+        <MatchingScreen
+          question="Match each **behavior** with its impact:"
+          pairs={[
+            { leftId: 'l1', leftText: 'says *nothing*', rightId: 'r1', rightText: 'distance' },
+            { leftId: 'l2', leftText: 'asks a question', rightId: 'r2', rightText: '**trust**' },
+          ]}
+          totalScreens={1}
+          currentScreen={0}
+          onComplete={() => {}}
+        />
+      </Provider>
+    );
+    expect(getByText('behavior')).toBeTruthy();
+    expect(getByText('nothing')).toBeTruthy();
+    expect(getByText('trust')).toBeTruthy();
+    expect(queryByText('says *nothing*')).toBeNull();
+    expect(getByText('Tap an item, then tap its pair')).toBeTruthy();
   });
 });

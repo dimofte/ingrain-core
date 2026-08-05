@@ -5,7 +5,7 @@ export { InformationScreen } from './InformationScreen';
 export { MCQScreen } from './MCQScreen';
 export { MultiSelectScreen } from './MultiSelectScreen';
 export { OrderingScreen } from './ordering';
-export { MatchingScreen } from './MatchingScreen';
+export { MatchingScreen } from './matching';
 
 // Shared components used by screens
 export { ExerciseOption, type OptionState } from './ExerciseOption';

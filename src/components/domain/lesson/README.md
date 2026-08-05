@@ -16,7 +16,12 @@ lesson/
 │   │   ├── OrderingCard.tsx    # Card and drop-slot visuals
 │   │   ├── orderingLogic.ts    # Shuffle + evaluation (pure)
 │   │   └── index.ts
-│   ├── MatchingScreen.tsx      # Match pairs columns
+│   ├── matching/               # Match pairs: interleaved grid, reflow on solve
+│   │   ├── MatchingScreen.tsx  # Screen composition + interaction state
+│   │   ├── MatchingGrid.tsx    # Rows, measurement, reflow glide
+│   │   ├── MatchCard.tsx       # Card visuals: rail + four states
+│   │   ├── matchingLogic.ts    # Deal, rows, verdict (pure)
+│   │   └── index.ts
 │   ├── ExerciseOption.tsx      # Shared option button component
 │   └── index.ts
 │

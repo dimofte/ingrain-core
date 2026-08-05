@@ -64,7 +64,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     // Hidden dev/QA fixtures render standalone content and need no session.
     // 🚨 REMOVE BEFORE THE FIRST PRODUCTION DEPLOY, together with the routes it
     // exempts — see docs/core/project-context.md.
-    const isPublicFixture = segments[0] === 'ordering-test';
+    const isPublicFixture = segments[0] === 'test';
 
     if (!isAuthenticated && !inAuthGroup && !isPublicFixture) {
       // Redirect to unified auth screen if not authenticated

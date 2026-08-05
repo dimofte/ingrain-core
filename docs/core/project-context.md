@@ -16,7 +16,7 @@ do not ship with anything on it still present.
 
 | What | Where | Why it must go |
 |---|---|---|
-| `/ordering-test` route | [`src/app/ordering-test.tsx`](../../src/app/ordering-test.tsx) | Hidden manual-QA fixture for the ordering exercise, with hardcoded content. It is also **exempt from `AuthGuard`** ([`src/app/_layout.tsx`](../../src/app/_layout.tsx), the `isPublicFixture` branch) — publicly reachable with no session. Removing it means deleting the route file, that branch, and `e2e/tests/lesson-ordering.spec.ts`, which drives it. |
+| `/test/*` fixture routes | [`src/app/test/sort.tsx`](../../src/app/test/sort.tsx), [`src/app/test/match.tsx`](../../src/app/test/match.tsx) | Hidden manual-QA fixtures for the ordering and matching exercises, with hardcoded content. The whole namespace is also **exempt from `AuthGuard`** ([`src/app/_layout.tsx`](../../src/app/_layout.tsx), the `isPublicFixture` branch) — publicly reachable with no session. Removing it means deleting `src/app/test/`, that branch, and the two specs that drive it: `e2e/tests/lesson-ordering.spec.ts` and `e2e/tests/lesson-matching.spec.ts`. |
 
 ---
 ## Context7 (Required for Technical Work)

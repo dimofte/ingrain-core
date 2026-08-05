@@ -5,10 +5,11 @@ import type { OrderingPhrase } from '@/types/screen-content';
 /**
  * 🚨 REMOVE BEFORE THE FIRST PRODUCTION DEPLOY 🚨
  * Listed in `docs/core/project-context.md` → "REMOVE BEFORE THE FIRST PRODUCTION
- * DEPLOY". Deleting this file also means dropping the `isPublicFixture` branch
- * in `src/app/_layout.tsx` and `e2e/tests/lesson-ordering.spec.ts`.
+ * DEPLOY". Deleting the `/test` namespace also means dropping the
+ * `isPublicFixture` branch in `src/app/_layout.tsx`,
+ * `e2e/tests/lesson-ordering.spec.ts`, and `e2e/tests/lesson-matching.spec.ts`.
  *
- * Hidden manual-test route for the ordering exercise (`/ordering-test`), in the
+ * Hidden manual-test route for the ordering exercise (`/test/sort`), in the
  * spirit of `/email-login`: no navigation entry point, reachable by URL. It
  * carries a fully authored 5-item exercise — an error piece on every item from
  * the second onward, plus a completion line — so every feedback state can be
@@ -46,7 +47,7 @@ const PHRASES: OrderingPhrase[] = [
 const CORRECT_FEEDBACK =
   'The naming and the returning are what keep a break from reading as walking out.';
 
-export default function OrderingTestScreen() {
+export default function SortTestScreen() {
   // Remounting resets the shuffle so the screen can be replayed.
   const [round, setRound] = useState(0);
 

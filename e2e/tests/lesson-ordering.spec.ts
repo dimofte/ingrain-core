@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Drives the hidden `/ordering-test` fixture route: five steps of a self-soothing
+// Drives the hidden `/test/sort` fixture route: five steps of a self-soothing
 // break, fully authored (an error piece on every item from the second onward,
 // plus a completion line). Ids are p1..p5 in correct order.
 const CORRECT = ['p1', 'p2', 'p3', 'p4', 'p5'];
@@ -60,7 +60,7 @@ async function arrange(page: Page, wanted: string[]) {
 
 test.describe('Ordering exercise', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/ordering-test');
+    await page.goto('/test/sort');
     await expect(page.getByTestId('ordering-card-p1')).toBeVisible({ timeout: 15000 });
   });
 
