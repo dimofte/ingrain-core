@@ -1,7 +1,7 @@
 # eql-ui UX Design Specification
 
 _Created on 2025-11-12 by BD_
-_Updated on 2025-12-19 — Warm Blend V4 + Dark Mode Sync_
+_Updated on 2026-06-30 — Daily Practice dot-tracking, Course Progress bar, Lesson List v3_
 _Generated using BMad Method - Create UX Design Workflow v1.0_
 
 ---
@@ -73,53 +73,84 @@ _Generated using BMad Method - Create UX Design Workflow v1.0_
 - **Real-World Progress**: Practice frequency, consistency streaks, behavioral change tracking
 - **Integration**: Dashboard shows both dimensions equally, reinforcing that learning + practice = transformation
 
-**2. Practice Reflection System**
-- Users can add optional notes when marking practice as done
-- Notes capture context: "What happened? How did it feel? What would you do differently?"
-- Notes are private, lightweight, not required
-- Future lessons can reference past practice notes for personalized examples
+**2. Daily Practice Dot-Tracking**
+- Each daily-practice item ("quest" — real-world, out-of-app practice) is tracked with a row of dots representing a target number of repetitions.
+- Tapping the **`+`** button logs one rep and fills the next dot. As counts grow, filled/remaining runs collapse into a single **big dot** showing the number (e.g. a green `8` done-dot, a hollow `8` to-go dot).
+- When all required dots are filled, an extra hollow **"keep going"** dot appears (encouraging continued practice) and a **trash/remove** icon surfaces so the user can retire the practice.
+- A per-item **`•••`** menu exposes secondary actions.
 
-**3. Practice-Lesson Connection Map**
-- Each practice item shows which lesson unlocked it
-- Users can tap to review the lesson that introduced the practice
-- Creates clear line of sight from theory → practice → behavioral change
+**3. One-Time (IRL) Practices**
+- Some practices are single, non-countable real-world actions (e.g. "Tell Ana you were wrong about Saturday").
+- These render a single **green check** button instead of the `+`/dots, with an encouraging label ("Your move").
+- Pressing it completes and **locks** the button (dimmed/disabled), the label flips to a done state ("Nailed it"), and a trash icon appears so it can be removed.
 
 **4. Independent Practice Management**
-- Practice tracking is completely independent of lesson completion
-- Users can mark practice done multiple times per day (logs events, increments count)
-- Dashboard is central hub for both lessons AND practice
-- Practice replacement is one-tap easy
+- Practice tracking is completely independent of lesson completion.
+- The dashboard is the central hub for both lessons AND daily practice.
+- Adding a practice is one tap via **"Add a skill to practice"** (seedling affordance); the button is disabled until the first lesson unlocks practices.
+
+**Practice Reflection / Notes**: Deferred — optional context notes on completion are a post-MVP enhancement, not in the current design.
 
 **Adaptive Repetition Preview**: NOT INCLUDED in MVP - increases cognitive load during lesson flow
 
-### 2.3 Dashboard Layout (67%-33% Visual Weight)
+### 2.3 Dashboard Layout
 
-**Primary Element (67% visual weight): Lesson Card**
-- Large, prominent gradient card with warm blend gradient
+The dashboard stacks three regions top-to-bottom inside the phone content, with a persistent footer:
+
+**1. Lesson Card (hero)**
+- Large, prominent gradient card with the warm terracotta blend gradient
 - Concentric bookmark decoration (outer subtle, inner brighter)
 - Corner fold accent for depth
-- "Continue Learning →" label
-- Lesson title (Newsreader serif, 24px) and teaser phrase (one sentence describing the lesson's focus)
+- Label reads **"Start Here"** (first run) or **"Continue Learning"** (returning)
+- Lesson title (Newsreader serif, 24px) plus a **meta line**: a one-sentence teaser describing the lesson's focus (returning user), or a position label like "Foundations · Lesson 1" (first run)
 - One-tap to resume/start next lesson
+
+**2. Course Progress Bar** (directly below the card, grouped with it)
+- Header row: course title (e.g. "Foundations") + bold percentage in primary blue
+- A row of equal-width **blocks**, one per lesson/unit: complete (success green), current (primary blue, partially filled), and upcoming (border gray)
+- Replaces the old "overall progress %" that previously lived in the footer
 
 **Note on Completion Times:** We intentionally do not display estimated completion times (e.g., "5 min") on lesson cards or in the lesson list. Completion times are highly subjective and vary significantly between users. Before publicly showing time estimates, we need to collect sufficient user completion data to determine if times are consistent enough to be meaningful. Until then, teasers/descriptions provide more value than potentially misleading time estimates.
 
-**Secondary Element (33% visual weight, but substantial presence): Practice Section**
-- "Today's Practice" header with checkmark decoration
-- 1-2 active practice items (maximum capacity)
-- Each practice shows: description, weekly count, two action buttons
-- Action 1: Done (✓) - logs practice event, increments count
-- Action 2: Replace (↻) - opens modal with suggestions + "Browse All"
-- "+ Add Practice" button (visible when < 2 active practices)
-- Notebook-style left border accent on practice items
+**3. Daily Practice Section**
+- **"Daily Practice"** header with a 🌱 seedling icon
+- Active practice cards, each a clean elevated card (no notebook line). See §2.2 for the dot-tracking and one-time models. A card shows:
+  - Practice description
+  - `+` increment button, the **dot track** (filled / big-count / "keep going" dots), and a `•••` menu — OR, for one-time practices, a single green check button with a status label
+  - A trash/remove affordance once the required count is met (or once a one-time practice is done)
+- **"Add a skill to practice"** button (seedling disc icon + chevron) below the cards
 
-**Footer Stats:**
-- Streak indicator with fire emoji
-- Overall course progress percentage
+**Footer:**
+- **Day counter** with a sun icon (e.g. "Day 7") on the left
+- **Settings** entry with a gear icon on the right
+- (Streak and overall progress % are no longer in the footer — progress moved into the Course Progress Bar.)
 
-**Empty State:**
-- Practice section shows: "Complete a lesson to add your first practice"
-- "+ Add Practice" button is disabled with explanatory text
+**Empty State (first run):**
+- Daily Practice shows a centered card: title **"Nothing in motion yet"**, subtext "What you learn in lessons becomes skills to practice in real situations.", and a **"Start your first lesson"** CTA link (up-arrow icon)
+- The "Add a skill to practice" button is disabled until the first lesson unlocks a practice
+
+### 2.4 Lesson List Screen
+
+The course's lesson list (reached from the dashboard) is a single scrolling screen of grouped, stateful lesson cards.
+
+**Sticky Header**
+- Pinned below a small top spacer: back arrow, course title (Newsreader, 22px), and the same progress model as the dashboard (percentage + block bar).
+- On scroll it gains a bottom border + subtle shadow (`.scrolled`) to separate from the list.
+
+**Sections**
+- Lessons are grouped into numbered sections. Each section header shows a large display **number** ("01", "02", …), a title, and a one-line description.
+- The header tints by state: neutral by default, **green** when complete, **blue** when current.
+
+**Lesson Cards** — a single card type (`v2-card`) with three states:
+- **Completed** — collapsed to a single title row with a dots indicator and a chevron; tap to expand and reveal the description + step strip. The colored left rail and tag are green.
+- **Active / "Up Next"** — expanded by default; primary-blue left rail, "Up Next" tag, and dots showing screen progress within the lesson.
+- **Locked** — single muted title row with a lock icon; not interactive.
+
+**Within-Lesson Indicators**
+- **Dots row**: small dots per screen/step in the lesson — complete (green), current (blue), upcoming (gray).
+- **Step strip** (`d1-strip`): a horizontal sequence of the lesson's stages — **Discover · Anchor · Refresh · Reconnect** — each a labeled chip. Completed stages are green; the **current** stage is magnified into the primary "start" affordance; locked stages are dimmed. Tapping a step launches that stage (the rest of the card toggles expand/collapse).
+
+> Nomenclature: the **Discover** step corresponds to the **primer** (theory) screen; **Anchor / Refresh / Reconnect** are **drill** (practice) screens — anchor, recap/review, etc. The lesson list is the implementation of "lesson list v3".
 
 ---
 
@@ -369,54 +400,11 @@ A subtle triangular fold in the bottom-left corner adds depth and a paper-like q
 }
 ```
 
-#### Checkmark (Practice Section)
+#### Seedling Icon (Daily Practice Header)
 
-A subtle checkmark accent appears next to the "Today's Practice" header.
+The "Daily Practice" header is accompanied by a 🌱 seedling emoji (`.practice-header-icon`), reinforcing the "growth through practice" metaphor. This replaces the earlier border-drawn checkmark accent. The "Add a skill to practice" button reuses the same growth motif via a dotted-circle sprout disc icon.
 
-**Structure:**
-- Size: 10×16px (border-based)
-- Color: Primary pale (#f5b8a8) at 50% opacity
-- Position: Top-right of practice section header
-
-**Implementation:**
-```css
-.practice-section::before {
-    content: '';
-    position: absolute;
-    top: 6px;
-    right: 12px;
-    width: 10px;
-    height: 16px;
-    border-right: 3px solid var(--color-primary-pale);
-    border-bottom: 3px solid var(--color-primary-pale);
-    transform: rotate(45deg);
-    opacity: 0.5;
-}
-```
-
-#### Notebook Line (Practice Items)
-
-A vertical line on the left edge of practice items evokes a notebook aesthetic.
-
-**Structure:**
-- Width: 2px
-- Color: Primary pale (#f5b8a8) at 50% opacity
-- Position: 12px from left edge, 12px from top/bottom
-
-**Implementation:**
-```css
-.practice-item::before {
-    content: '';
-    position: absolute;
-    top: 12px;
-    bottom: 12px;
-    left: 12px;
-    width: 2px;
-    background: var(--color-primary-pale);
-    border-radius: 1px;
-    opacity: 0.5;
-}
-```
+> The notebook-line left accent used by the older practice items has been retired — current Daily Practice cards (`.dp-task`) are clean elevated cards with a subtle shadow and border, no left rail.
 
 ---
 
@@ -451,8 +439,8 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 - Aesthetic is distinctive without being trendy
 
 **Interactive Mockups:**
-- Final Design (Light): [design.html](design.html)
-- Final Design (Dark): [gpt-dark-mode.html](gpt-dark-mode.html)
+- Final Design (Light): [design.html](design.html) — dashboard (first run + returning), Daily Practice dot states, and the Lesson List screen
+- Dark Mode reference: [gpt-dark-mode.html](gpt-dark-mode.html)
 
 ---
 
@@ -461,28 +449,31 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 ### 5.1 Critical User Paths
 
 #### Dashboard → Lesson Flow
-1. User opens app → Dashboard loads with lesson card prominent
-2. User taps lesson card → Lesson screen opens
+1. User opens app → Dashboard loads with lesson card + course progress bar
+2. User taps lesson card → Lesson screen opens (or opens the Lesson List to pick a step)
 3. User completes lesson → Returns to dashboard with updated progress
-4. New practice option unlocked → Practice section updates
+4. New practice option unlocked → Daily Practice section updates
 
-#### Practice Marking Flow
-1. User views practice item on dashboard
-2. User taps "✓ Done" button
-3. Practice count increments, optional note modal appears
-4. User dismisses or adds note → Returns to dashboard
+#### Daily Practice — Countable Flow
+1. User views a practice card with its dot track
+2. User taps **`+`** → logs one rep, the next dot fills (large counts collapse into a numbered big dot)
+3. On reaching the required count, a "keep going" dot and a trash/remove icon appear
+4. User can keep incrementing, or use `•••` for secondary actions
 
-#### Practice Replacement Flow
-1. User taps "↻ Replace" on practice item
-2. Modal opens with 3-5 suggested practices + "Browse All"
-3. User selects new practice → Replaces current item
-4. Dashboard updates with new practice
+#### Daily Practice — One-Time Flow
+1. User views a one-time (IRL) practice card with a green check button ("Your move")
+2. User taps the check → practice completes, button locks/dims, label flips to done ("Nailed it")
+3. A trash icon appears so the completed practice can be removed
+
+#### Add / Remove Practice
+1. User taps **"Add a skill to practice"** → suggestion/browse flow → new card added
+2. Once a practice is complete (count met or one-time done), the trash icon removes it
 
 #### Empty State → First Lesson
-1. New user sees dashboard with empty practice section
-2. Message: "Complete a lesson to add your first practice"
-3. User taps lesson card → Completes first lesson
-4. Practice section activates with first practice option
+1. New user sees dashboard with the "Nothing in motion yet" practice card
+2. CTA: **"Start your first lesson"**
+3. User taps lesson card → completes first lesson
+4. Daily Practice section activates with the first practice option
 
 ---
 
@@ -492,30 +483,45 @@ A vertical line on the left edge of practice items evokes a notebook aesthetic.
 
 #### Core Components
 
-**LessonCard**
-- Props: `title`, `duration`, `exerciseCount`, `onPress`
+**LessonCard** (dashboard hero)
+- Props: `label` ("Start Here" | "Continue Learning"), `title`, `meta` (teaser or position), `onPress`
 - Features: Gradient background, bookmark decoration, corner fold
 - States: Default, pressed, loading
 
-**PracticeItem**
-- Props: `description`, `weeklyCount`, `onDone`, `onReplace`
-- Features: Notebook line, action buttons
-- States: Default, completing (animation), replaced
+**CourseProgressBar**
+- Props: `title`, `percent`, `blocks` (per-unit state: complete | current | upcoming)
+- Features: Header row (title + bold % in primary), equal-width block row
+- Used on both the dashboard (grouped under the hero) and the Lesson List sticky header
+
+**DailyPracticeCard**
+- Props: `description`, `mode` ("countable" | "oneTime"), `count`, `target`, `onIncrement`, `onComplete`, `onRemove`, `onMenu`
+- Features (countable): `+` button, dot track with collapsing numbered big dots + "keep going" overflow dot, `•••` menu
+- Features (oneTime): single green check button with status label ("Your move" → "Nailed it"), locks when done
+- States: In-progress, target-met (shows remove), one-time done (locked + remove)
+
+**AddPracticeButton** (`dp-add`)
+- Props: `onPress`, `disabled`
+- Features: Sprout/seedling disc icon, label "Add a skill to practice", trailing chevron
+- States: Default, pressed, disabled (until first practice unlocks)
+
+**Footer**
+- Props: `dayCount`, `onSettings`
+- Features: Day counter with sun icon (left), Settings with gear icon (right)
+
+**LessonListCard** (`v2-card`)
+- Props: `title`, `description`, `state` (completed | active | locked), `screens` (dot states), `steps` (step-strip states)
+- Features: Colored left rail, status tag, dots row, expand chevron (completed), Discover·Anchor·Refresh·Reconnect step strip, lock icon (locked)
+- States: Completed (collapsed/expanded), active ("Up Next"), locked
+
+**SectionHeader** (Lesson List)
+- Props: `number`, `title`, `description`, `state` (default | complete | current)
+- Features: Large display number, state-tinted background
 
 **ActionButton**
-- Variants: `primary`, `primarySoft`, `secondary`, `secondarySoft`, `ghost`, `success`, `neutral`, `destructive`
-- Props: `label`, `icon`, `onPress`, `disabled`, `size`
+- Variants: `primary`, `primarySoft`, `secondary`, `secondarySoft`, `ghost`, `accent`, `accentSoft`, `success`, `neutral`, `destructive`
+- Props: `label`, `icon`, `onPress`, `disabled`, `size` (`sm` | default | `lg` | `icon`)
 - States: Default, pressed, disabled
-- Note: `primarySoft` and `secondarySoft` use white text for contrast
-
-**AddPracticeButton**
-- Props: `onPress`, `disabled`
-- Features: Dashed border, + icon
-- States: Default, pressed, disabled (with tooltip)
-
-**FooterStats**
-- Props: `streakDays`, `courseProgress`
-- Features: Fire emoji for streak, percentage display
+- Note: soft variants use white text for contrast
 
 **Toggle**
 - Props: `active`, `onToggle`, `label`
@@ -735,9 +741,10 @@ export const fonts = {
 ### Core Interactive Deliverables
 
 - **Final Design Mockup (Light)**: [design.html](design.html)
-  - Complete dashboard with phone mockup
-  - Full button library on cream and white backgrounds
-  - Input fields, toggles, and badges
+  - Dashboard (first run + returning) with lesson card and Course Progress bar
+  - Daily Practice section with dot-tracking + one-time states
+  - Lesson List screen (numbered sections, expandable cards, Discover·Anchor·Refresh·Reconnect step strip)
+  - Full button/element library, input fields, toggles, and badges
 
 - **Final Design Mockup (Dark)**: [gpt-dark-mode.html](gpt-dark-mode.html)
   - Same component library as light mode, adapted to dark surfaces
@@ -765,6 +772,7 @@ export const fonts = {
 | 2025-12-18 | 3.1 | Updated to Warm Blend V4 palette (#d46349/#ee8a73), a design hybrid. Removed success soft button. Updated badges to use solid primary/success colors with white text. | BD + Claude |
 | 2025-12-19 | 3.2 | Added Warm Blend V4 dark mode palette + documented "Continue Learning" card requirements. Linked final light/dark mockups. | BD + GPT |
 | 2025-12-26 | 4.0 | Changed to Aegean Blue (#4e8a96) as primary color, Terracotta as accent. Lesson card keeps warm terracotta gradient. Card background changed to white. Added design-lesson.html for MCQ exercise screens. | BD + Claude |
+| 2026-06-30 | 5.0 | Synced spec to `design.html`: Daily Practice dot-tracking + one-time practice model (replaces Done/Replace items and notebook line); Course Progress block bar; footer is now Day counter + Settings; new Lesson List screen (numbered sections, expandable cards, dot indicators, Discover·Anchor·Refresh·Reconnect step strip); seedling header icon; updated empty state and component library. | BD + Claude |
 
 ---
 

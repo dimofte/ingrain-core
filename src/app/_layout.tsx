@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Platform, ActivityIndicator, View, StyleSheet } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { TamaguiProvider, Theme } from 'tamagui';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
@@ -42,6 +43,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#fffcf9',
   },
+  gestureRoot: {
+    flex: 1,
+  },
 });
 
 // Complete OAuth session on web (must be called at module level)
@@ -57,8 +61,12 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     if (isLoading || !hasHydratedSettings) return;
 
     const inAuthGroup = segments[0] === '(auth)';
+    // Hidden dev/QA fixtures render standalone content and need no session.
+    // 🚨 REMOVE BEFORE THE FIRST PRODUCTION DEPLOY, together with the routes it
+    // exempts — see docs/core/project-context.md.
+    const isPublicFixture = segments[0] === 'ordering-test';
 
-    if (!isAuthenticated && !inAuthGroup) {
+    if (!isAuthenticated && !inAuthGroup && !isPublicFixture) {
       // Redirect to unified auth screen if not authenticated
       router.replace('/(auth)');
       return;
@@ -112,15 +120,18 @@ export default function RootLayout() {
   }
 
   return (
-    <AppQueryProvider>
-      <TamaguiProvider config={tamaguiConfig}>
-        <Theme name={theme === 'system' ? 'dark' : theme}>
-          <AuthGuard>
-            <Stack screenOptions={{ headerShown: false }} />
-          </AuthGuard>
-          <StatusBar style={theme === 'light' ? 'dark' : 'light'} />
-        </Theme>
-      </TamaguiProvider>
-    </AppQueryProvider>
+    // Outermost so pan gestures (ordering exercise) work on native.
+    <GestureHandlerRootView style={styles.gestureRoot}>
+      <AppQueryProvider>
+        <TamaguiProvider config={tamaguiConfig}>
+          <Theme name={theme === 'system' ? 'dark' : theme}>
+            <AuthGuard>
+              <Stack screenOptions={{ headerShown: false }} />
+            </AuthGuard>
+            <StatusBar style={theme === 'light' ? 'dark' : 'light'} />
+          </Theme>
+        </TamaguiProvider>
+      </AppQueryProvider>
+    </GestureHandlerRootView>
   );
 }

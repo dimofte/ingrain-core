@@ -10,7 +10,12 @@ lesson/
 │   ├── InformationScreen.tsx   # Static info with tap-to-reveal paragraphs
 │   ├── MCQScreen.tsx           # Single-choice multiple choice
 │   ├── MultiSelectScreen.tsx   # Multi-select multiple choice
-│   ├── OrderingScreen.tsx      # Drag/tap-to-order phrases
+│   ├── ordering/               # Drag-to-order card stack
+│   │   ├── OrderingScreen.tsx  # Screen composition + feedback
+│   │   ├── SortableCardList.tsx # Drag gesture + row animation
+│   │   ├── OrderingCard.tsx    # Card and drop-slot visuals
+│   │   ├── orderingLogic.ts    # Shuffle + evaluation (pure)
+│   │   └── index.ts
 │   ├── MatchingScreen.tsx      # Match pairs columns
 │   ├── ExerciseOption.tsx      # Shared option button component
 │   └── index.ts
@@ -44,7 +49,9 @@ Past mistakes from other lessons are injected at ~1/3 and ~2/3 progress points. 
 - `info` - Static information, no right/wrong
 - `multiple_choice_single` - Pick one correct answer
 - `multiple_choice_multi` - Pick all correct answers
-- `ordering` - Arrange phrases in correct order
+- `ordering` - Drag steps into the correct order; ✓ for cards in their slot, ✗
+  for the ones whose feedback fired, neutral for the rest, and one authored note
+  per flipped seam in on-screen order (never the correct order)
 - `matching` - Match pairs from two columns
 
 ## Usage

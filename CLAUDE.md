@@ -62,6 +62,9 @@ When a user says "primer", "drill", or "quest", map it to the corresponding conc
 Added hidden email login page at `/email-login` for local agent testing (email/password only).
 Local test credentials for `/email-login`: user `test@eql.com`, password `test`
 
+## 🚨 Remove before the first production deploy
+`docs/core/project-context.md` opens with a **REMOVE BEFORE THE FIRST PRODUCTION DEPLOY** list of dev-only surfaces that currently ship in the bundle (today: the `/ordering-test` fixture route, which is also exempt from `AuthGuard`). When preparing a production build, deploy, or release checklist, work that list first and report what was removed — do not ship with anything on it still present.
+
 
 ## Active Technologies
 - TypeScript (tsc), React 19.1, Expo SDK 54 + Expo Router, Tamagui, `@supabase/supabase-js`, TanStack Query v5, Zustand v4 (002-2-auth)

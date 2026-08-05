@@ -106,6 +106,7 @@ function renderExerciseScreen(
             {...commonProps}
             question={orderingContent.question}
             phrases={orderingContent.phrases}
+            correctFeedback={orderingContent.correctFeedback}
             onComplete={(isCorrect: boolean) => onComplete(isCorrect ? 'correct' : 'incorrect')}
           />
         );

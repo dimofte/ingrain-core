@@ -54,6 +54,22 @@ never change it). Screen UUIDs: UUIDv5 over `<lesson-id>/screen-<NN>` (array pos
   (`../content/instructions/publish/assets/validate-screens.mjs`) and at consumption time
   (`skills/content-seeding/scripts/gen-lesson-sql.mjs`). Keep both in sync.
 
+### Ordering feedback
+
+`ordering` content carries feedback in two optional places, mirroring
+`../content/instructions/quiz/ordering.md`:
+
+- `correctFeedback` — the authored `- (complete) …` line; shown when the
+  sequence is right. Optional.
+- `phrases[].feedback` — the authored `- (n) …` line for item *n*; the **error
+  piece** for that item's relationship to its predecessor. It fires when the
+  learner places item *n* anywhere **before** item *n−1* (relative order, not
+  adjacency), so a wrong arrangement can fire fewer notes than it has misplaced
+  cards. Never authored on `correctOrder: 1`; both validators reject it there.
+
+The app never prints the correct order on a wrong answer — only the fired
+pieces, and a bare "Not quite" if none are authored.
+
 ## 3.5 Per-lesson display metadata (`info.yaml`, hierarchy-only)
 
 A topic's `info.yaml` may carry an **optional** `lessons:` block, keyed by the lesson `NN`

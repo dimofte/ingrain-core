@@ -7,6 +7,18 @@ architecture_doc: './architecture.md'
 # Project Context for AI Agents
 _This file contains critical rules and patterns that AI agents must follow when implementing code in this project. Focus on unobvious details that agents might otherwise miss._
 ---
+## 🚨 REMOVE BEFORE THE FIRST PRODUCTION DEPLOY
+
+Dev-only surfaces that ship in the bundle today. **Before any production
+release, delete them and tell BD what was removed.** If you are preparing a
+production build, deploy, or release checklist, treat this list as a blocker —
+do not ship with anything on it still present.
+
+| What | Where | Why it must go |
+|---|---|---|
+| `/ordering-test` route | [`src/app/ordering-test.tsx`](../../src/app/ordering-test.tsx) | Hidden manual-QA fixture for the ordering exercise, with hardcoded content. It is also **exempt from `AuthGuard`** ([`src/app/_layout.tsx`](../../src/app/_layout.tsx), the `isPublicFixture` branch) — publicly reachable with no session. Removing it means deleting the route file, that branch, and `e2e/tests/lesson-ordering.spec.ts`, which drives it. |
+
+---
 ## Context7 (Required for Technical Work)
 For any technical work that involves external libraries/frameworks (planning, implementation, debugging, or technical decisions), use **Context7** to consult up-to-date documentation instead of relying on memory or guesswork.
 

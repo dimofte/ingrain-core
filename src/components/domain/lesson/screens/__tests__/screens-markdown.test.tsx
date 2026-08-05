@@ -6,7 +6,7 @@ import tamaguiConfig from '../../../../../../tamagui.config';
 import { InformationScreen } from '../InformationScreen';
 import { MCQScreen } from '../MCQScreen';
 import { MultiSelectScreen } from '../MultiSelectScreen';
-import { OrderingScreen } from '../OrderingScreen';
+import { OrderingScreen } from '../ordering';
 
 // Note: MatchingScreen is intentionally not rendered here. Its MatchItem combines
 // `animation` + `hoverStyle` on one Stack, which crashes the jest-expo native
@@ -114,7 +114,7 @@ describe('lesson screens render markdown', () => {
     expect(queryByText('has **bold** here')).toBeNull();
   });
 
-  it('OrderingScreen renders markdown in a word-bank phrase', () => {
+  it('OrderingScreen renders markdown in a step card', () => {
     const { getByText, queryByText } = render(
       <Provider>
         <OrderingScreen
@@ -131,5 +131,6 @@ describe('lesson screens render markdown', () => {
     );
     expect(getByText('strong')).toBeTruthy();
     expect(queryByText('a **strong** phrase')).toBeNull();
+    expect(getByText('Drag the steps into the right order')).toBeTruthy();
   });
 });

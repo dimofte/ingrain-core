@@ -141,3 +141,65 @@ test('lessonSql guards shift/upsert/prune behind a seed_hash check', () => {
   assert.ok(sql.includes('ON CONFLICT (id) DO UPDATE'))
   assert.ok(sql.includes(`DELETE FROM public.screens WHERE lesson_id = '${lessonUuid}' AND id NOT IN`))
 })
+
+test('ordering: feedback is optional but must be non-empty when present', () => {
+  const ord = {
+    type: 'ordering',
+    content: {
+      question: 'Arrange:',
+      phrases: [
+        { id: 'p1', text: 'a', correctOrder: 1 },
+        { id: 'p2', text: 'b', correctOrder: 2, feedback: '   ' },
+      ],
+    },
+  }
+  assert.ok(validateLessonFile({ _meta: meta, screens: [ord] }).some((e) => /feedback/.test(e)))
+})
+
+test('ordering: the first phrase may not carry an error piece', () => {
+  const ord = {
+    type: 'ordering',
+    content: {
+      question: 'Arrange:',
+      phrases: [
+        { id: 'p1', text: 'a', correctOrder: 1, feedback: 'nope' },
+        { id: 'p2', text: 'b', correctOrder: 2 },
+      ],
+    },
+  }
+  assert.ok(
+    validateLessonFile({ _meta: meta, screens: [ord] }).some((e) => /correctOrder 1/.test(e))
+  )
+})
+
+test('ordering: correctFeedback must be non-empty when present', () => {
+  const ord = {
+    type: 'ordering',
+    content: {
+      question: 'Arrange:',
+      correctFeedback: '',
+      phrases: [
+        { id: 'p1', text: 'a', correctOrder: 1 },
+        { id: 'p2', text: 'b', correctOrder: 2 },
+      ],
+    },
+  }
+  assert.ok(
+    validateLessonFile({ _meta: meta, screens: [ord] }).some((e) => /correctFeedback/.test(e))
+  )
+})
+
+test('ordering: a fully authored screen validates', () => {
+  const ord = {
+    type: 'ordering',
+    content: {
+      question: 'Arrange:',
+      correctFeedback: 'That order is the point.',
+      phrases: [
+        { id: 'p1', text: 'a', correctOrder: 1 },
+        { id: 'p2', text: 'b', correctOrder: 2, feedback: 'b needs a first.' },
+      ],
+    },
+  }
+  assert.deepEqual(validateLessonFile({ _meta: meta, screens: [ord] }), [])
+})

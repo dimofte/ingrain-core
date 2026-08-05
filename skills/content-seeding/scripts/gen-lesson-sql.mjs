@@ -69,6 +69,15 @@ export function validateLessonFile(doc) {
       const orders = ph.map((p) => p.correctOrder).sort((a, b) => a - b)
       if (!orders.every((o, i) => o === i + 1))
         errors.push(`${at}: correctOrder values must be exactly 1..${ph.length} (got ${orders.join(',')})`)
+      if (c.correctFeedback !== undefined && !nonEmptyString(c.correctFeedback))
+        errors.push(`${at}: ordering.correctFeedback, when present, must be non-empty`)
+      ph.forEach((p) => {
+        if (p.feedback === undefined) return
+        if (!nonEmptyString(p.feedback))
+          errors.push(`${at}: phrase ${p.id ?? '?'}: feedback, when present, must be non-empty`)
+        if (p.correctOrder === 1)
+          errors.push(`${at}: phrase ${p.id ?? '?'}: correctOrder 1 carries no error piece`)
+      })
     } else if (s.type === 'matching') {
       if (!nonEmptyString(c.question)) errors.push(`${at}: question required`)
       const pairs = Array.isArray(c.pairs) ? c.pairs : []

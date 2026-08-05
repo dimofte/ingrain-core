@@ -111,6 +111,14 @@ export interface OrderingPhrase {
    * Values must be unique and consecutive starting from 1.
    */
   correctOrder: number;
+  /**
+   * Error piece — one short line about this phrase's relationship to its
+   * predecessor (the phrase with `correctOrder - 1`). Shown when the learner
+   * places this phrase anywhere BEFORE that predecessor (relative order, not
+   * adjacency). Never present on `correctOrder: 1`.
+   * Optional: older content carries none.
+   */
+  feedback?: string;
 }
 
 /**
@@ -122,6 +130,11 @@ export interface OrderingContent {
   question: string;
   /** Phrases to be arranged (displayed shuffled) */
   phrases: OrderingPhrase[];
+  /**
+   * Completion line shown once the sequence is right — what the order buys,
+   * never a restatement of the sequence. Optional.
+   */
+  correctFeedback?: string;
 }
 
 // =============================================================================
