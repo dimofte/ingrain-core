@@ -23,4 +23,12 @@ module.exports = defineConfig([
       },
     },
   },
+  {
+    // Flat config ignores `/* eslint-env jest */` comments, so declare the globals the
+    // Jest setup file needs.
+    files: ['jest.setup.js'],
+    languageOptions: {
+      globals: { jest: 'readonly', require: 'readonly' },
+    },
+  },
 ]);

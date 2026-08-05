@@ -102,9 +102,13 @@ async function globalSetup(config: FullConfig) {
   const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
   // Sign in with test credentials
+  // Captcha is enabled project-wide, so GoTrue rejects tokenless sign-ins. This runs outside
+  // a browser and cannot render a widget; local and CI point GoTrue at Turnstile's
+  // always-passing test secret, which validates any token.
   const { data, error } = await supabase.auth.signInWithPassword({
     email: testEmail,
     password: testPassword,
+    options: { captchaToken: 'e2e-bypass' },
   });
 
   if (error) {

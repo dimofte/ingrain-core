@@ -56,6 +56,8 @@ BEGIN
   );
 
   -- Insert user profile with auth_provider and last_login_at.
+  -- display_name is CLIENT-SUPPLIED and unvalidated (signInWithOtp options.data), so it is
+  -- length-capped rather than trusted.
   -- ON CONFLICT DO NOTHING keeps signup from ever failing if a profile row already
   -- exists (e.g. seeded users, or a re-fired trigger), which would otherwise abort
   -- auth user creation and leave the account unusable.
@@ -63,7 +65,7 @@ BEGIN
   VALUES (
     NEW.id,
     NEW.email,
-    NEW.raw_user_meta_data->>'display_name',
+    LEFT(NULLIF(NEW.raw_user_meta_data->>'display_name', ''), 80),
     v_provider,
     NOW()
   )

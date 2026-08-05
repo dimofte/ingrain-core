@@ -26,21 +26,16 @@ test.describe('Unified Auth Screen', () => {
     await expect(googleButton).toBeEnabled();
   });
 
-  test('no separate login/signup links visible', async ({ page }) => {
+  test('offers both email and Google entry points', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Verify no "Sign Up" link (old signup flow)
-    await expect(page.getByRole('link', { name: 'Sign Up' })).not.toBeVisible();
-
-    // Verify no "Sign In" link (old login flow)
-    await expect(page.getByRole('link', { name: 'Sign In' })).not.toBeVisible();
-
-    // Verify no "Don't have an account?" prompt
-    await expect(page.getByText("Don't have an account?")).not.toBeVisible();
-
-    // Verify no "Already have an account?" prompt
-    await expect(page.getByText('Already have an account?')).not.toBeVisible();
+    // Email OTP is the primary path; Google sits alongside it. This replaces an older
+    // assertion that the screen had NO signup affordance, which email registration adds.
+    await expect(page.getByTestId('email-input')).toBeVisible();
+    await expect(page.getByTestId('send-code-button')).toBeVisible();
+    await expect(page.getByTestId('google-auth-button')).toBeVisible();
+    await expect(page.getByTestId('register-link')).toBeVisible();
   });
 
   test('Google button initiates OAuth flow', async ({ page, context }) => {
@@ -91,21 +86,11 @@ test.describe('Unified Auth Screen', () => {
     }
   });
 
-  test('error message displays on OAuth failure', async ({ page }) => {
+  test('no error message is shown on a clean load', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Verify no error message initially
-    await expect(page.getByTestId('error-message')).toHaveCount(0);
-
-    // Navigate to auth with error param (simulating OAuth failure redirect)
-    // Use direct (auth) route since root / redirects and loses query params
-    await page.goto('/(auth)?error=provider_mismatch');
-    await page.waitForLoadState('networkidle');
-
-    // Verify error message is displayed
-    const errorMessage = page.getByTestId('error-message');
-    await expect(errorMessage).toBeVisible();
+    await expect(page.getByTestId('feedback-error')).toHaveCount(0);
   });
 });
 

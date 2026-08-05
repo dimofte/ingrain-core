@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
 
 const hasAuth = !!process.env.E2E_TEST_EMAIL && !!process.env.E2E_TEST_PASSWORD;
@@ -19,6 +19,48 @@ const SUPABASE_ANON_KEY =
   process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 /**
+ * Rewind the target quest to a pristine 'available' cycle (status 'available',
+ * progress_reps 0) so the test is idempotent — the run below adds and completes the
+ * quest, and without this a second run would find it already active/completed and
+ * therefore missing from the catalog.
+ *
+ * `user_quests` has no DELETE policy (see supabase/schemas/rls-policies.sql), so an
+ * authenticated delete is silently a no-op; we rewind through the same authenticated
+ * RPCs the app uses instead of adding a test-only SECURITY DEFINER function or a
+ * service-role key (neither local `.env.local` nor CI provides one).
+ */
+async function resetQuestCycle(supabase: SupabaseClient, userId: string): Promise<void> {
+  const rpc = async (fn: 'unarchive_quest' | 'add_quest' | 'undo_last_rep' | 'pause_quest') => {
+    const { error } = await supabase.rpc(fn, { p_user_id: userId, p_quest_id: QUEST_ID });
+    if (error) throw new Error(`Quest test setup: ${fn} RPC failed: ${error.message}`);
+  };
+  const readRow = async () => {
+    const { data, error } = await supabase
+      .from('user_quests')
+      .select('status, progress_reps')
+      .eq('user_id', userId)
+      .eq('quest_id', QUEST_ID)
+      .maybeSingle();
+    if (error) throw new Error(`Quest test setup: reading user_quests failed: ${error.message}`);
+    return data as { status: string; progress_reps: number } | null;
+  };
+
+  const row = await readRow();
+  // No row yet (fresh database) or already pristine — nothing to rewind.
+  if (!row || (row.status === 'available' && row.progress_reps === 0)) return;
+
+  if (row.status === 'archived') await rpc('unarchive_quest'); // -> available
+  if (row.status !== 'active') await rpc('add_quest'); // -> active
+
+  // Both RPCs above zero a *completed* cycle. A partial one keeps its reps, and
+  // `undo_last_rep` — the only way to clear those — requires an active quest.
+  const active = await readRow();
+  for (let reps = active?.progress_reps ?? 0; reps > 0; reps--) await rpc('undo_last_rep');
+
+  await rpc('pause_quest'); // active + 0 reps -> available
+}
+
+/**
  * Put the test user in the state the UI flow requires: the target quest must be
  * unlocked (status 'available') before it shows up in the catalog. We do that the
  * same way the app does — sign in with the real E2E credentials and call the
@@ -29,9 +71,12 @@ test.beforeAll(async () => {
   if (!hasAuth || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // Captcha is enabled project-wide; local/CI use Turnstile's always-passing test secret,
+  // which accepts any token. See e2e/global-setup.ts.
   const { data, error } = await supabase.auth.signInWithPassword({
     email: process.env.E2E_TEST_EMAIL as string,
     password: process.env.E2E_TEST_PASSWORD as string,
+    options: { captchaToken: 'e2e-bypass' },
   });
   if (error || !data.session) {
     throw new Error(`Quest test setup: sign-in failed: ${error?.message ?? 'no session'}`);
@@ -46,6 +91,10 @@ test.beforeAll(async () => {
   if (rpcError) {
     throw new Error(`Quest test setup: complete_lesson RPC failed: ${rpcError.message}`);
   }
+
+  // The trigger only inserts on a *first* completion, so on a re-run the quest is
+  // still left over from the previous run — rewind it explicitly.
+  await resetQuestCycle(supabase, data.session.user.id);
 });
 
 test.describe('Quests', () => {

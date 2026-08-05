@@ -33,12 +33,7 @@ export default function AuthCallback() {
         setError(result.message);
         return;
       }
-      const { destination } = result;
-      if (destination.pathname === '/(auth)') {
-        router.replace({ pathname: destination.pathname, params: destination.params });
-        return;
-      }
-      router.replace(destination.pathname);
+      router.replace(result.destination.pathname);
     };
 
     handleCallback();

@@ -59,8 +59,21 @@ When a user says "primer", "drill", or "quest", map it to the corresponding conc
 
 
 ## Local testing via browser
-Added hidden email login page at `/email-login` for local agent testing (email/password only).
-Local test credentials for `/email-login`: user `test@eql.com`, password `test`
+Hidden email+password login at `/email-login` for local agent testing.
+Local test credentials: user `test@eql.com`, password `test`.
+
+The real user-facing path is email OTP at `/`, which needs a code from the local mail catcher
+(**Mailpit**, http://127.0.0.1:54324 — the `[inbucket]` key in `config.toml` is legacy naming).
+`/email-login` stays faster for agents.
+
+Captcha is enabled project-wide, so every auth call needs a token. Locally, leave
+`EXPO_PUBLIC_TURNSTILE_SITE_KEY` unset — `TurnstileWidget` then renders nothing and emits
+`'dev-bypass'`, which GoTrue accepts because `SUPABASE_AUTH_CAPTCHA_SECRET` is Turnstile's
+always-passing test secret. That secret must be exported **before** `supabase start`.
+
+Gotcha: `supabase stop` can silently no-op, after which `supabase start` reuses the running
+containers and config changes appear to have no effect. Check the exit code, or verify with
+`docker exec supabase_auth_ui env | grep CAPTCHA`, before concluding a setting is unsupported.
 
 ## 🚨 Remove before the first production deploy
 `docs/core/project-context.md` opens with a **REMOVE BEFORE THE FIRST PRODUCTION DEPLOY** list of dev-only surfaces that currently ship in the bundle (today: the `/ordering-test` fixture route, which is also exempt from `AuthGuard`). When preparing a production build, deploy, or release checklist, work that list first and report what was removed — do not ship with anything on it still present.

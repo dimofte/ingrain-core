@@ -1,10 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { exchangeCodeForSession, type OAuthProvider } from '@/lib/auth/oauth';
-import {
-  normalizeProvider,
-  isMeaningfulProvider,
-  isProviderLinkedToUser,
-} from '@/lib/auth/providerMatching';
+import { normalizeProvider } from '@/lib/auth/providerMatching';
 
 type CallbackParams = {
   code?: string;
@@ -16,34 +12,7 @@ type CallbackParams = {
 
 export type CallbackResult =
   | { type: 'error'; message: string }
-  | {
-      type: 'redirect';
-      destination: { pathname: '/(tabs)' } | { pathname: '/(auth)'; params?: { error?: string } };
-    };
-
-const detectProviderMismatchByEmail = async (email: string, provider: OAuthProvider) => {
-  const { data, error } = await supabase
-    .from('users')
-    .select('id, auth_provider')
-    .eq('email', email);
-
-  if (error) {
-    throw error;
-  }
-
-  const providersForEmail = (data ?? [])
-    .map((row) => normalizeProvider(row.auth_provider))
-    .filter((p): p is string => isMeaningfulProvider(p));
-
-  const uniqueProviders = Array.from(new Set(providersForEmail));
-  const providerNormalized = normalizeProvider(provider);
-
-  return (
-    uniqueProviders.length > 0 &&
-    providerNormalized !== null &&
-    !uniqueProviders.includes(providerNormalized)
-  );
-};
+  | { type: 'redirect'; destination: { pathname: '/(tabs)' } };
 
 const ensureProfileHasProvider = async (userId: string, provider: OAuthProvider) => {
   const providerNormalized = normalizeProvider(provider);
@@ -120,25 +89,10 @@ export const handleAuthCallback = async (params: CallbackParams): Promise<Callba
       // Best-effort; do not block authentication on profile update failures.
     }
 
-    // Check for provider mismatch (user signed up with a different provider).
-    // Skip the check when this provider is already linked to the signed-in user:
-    // a legitimately linked account (e.g. email + google) may use either provider.
-    const email = user.email?.trim();
-    const providerAlreadyLinked = isProviderLinkedToUser(providerNormalized, user.identities);
-    if (email && !providerAlreadyLinked) {
-      try {
-        const mismatch = await detectProviderMismatchByEmail(email, provider);
-        if (mismatch) {
-          await supabase.auth.signOut();
-          return {
-            type: 'redirect',
-            destination: { pathname: '/(auth)', params: { error: 'provider_mismatch' } },
-          };
-        }
-      } catch {
-        // If mismatch detection fails, do not block authentication.
-      }
-    }
+    // No provider-mismatch guard: a verified email identifies one account regardless of
+    // which method verified it, and Supabase links the identities. `auth_provider` is now
+    // a record of which method created the account, not a constraint. The old guard signed
+    // out anyone who registered by email and later tapped Google, with no way to link.
 
     // Best-effort last_login_at update; do not block if it fails.
     // Uses RPC to ensure server-side NOW() timestamp (not client time).

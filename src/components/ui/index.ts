@@ -7,6 +7,7 @@ export { LoadingSkeleton, AnimatedSkeleton } from './LoadingSkeleton';
 export { Spinner } from './Spinner';
 export { EmptyState } from './EmptyState';
 export { SocialAuthButton } from './SocialAuthButton';
+export { TurnstileWidget } from './TurnstileWidget';
 export { BackButton } from './BackButton';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentOption } from './SegmentedControl';

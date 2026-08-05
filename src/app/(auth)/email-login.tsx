@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, H1, Input, Label, Text, YStack } from 'tamagui';
-import { Spinner } from '@/components/ui';
+import { Spinner, TurnstileWidget } from '@/components/ui';
 import { signInWithEmail } from '@/lib/auth/emailLogin';
 
 export default function EmailLoginScreen() {
@@ -10,6 +10,7 @@ export default function EmailLoginScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   const handleSubmit = async () => {
     const trimmedEmail = email.trim();
@@ -20,11 +21,15 @@ export default function EmailLoginScreen() {
       setError(t('auth.login.error.missingFields'));
       return;
     }
+    if (!captchaToken) {
+      setError(t('auth.otp.error.captcha'));
+      return;
+    }
 
     setIsLoading(true);
 
     try {
-      const result = await signInWithEmail({ email: trimmedEmail, password });
+      const result = await signInWithEmail({ email: trimmedEmail, password, captchaToken });
 
       if (!result.success) {
         setError(t('auth.login.error.invalidCredentials'));
@@ -92,11 +97,17 @@ export default function EmailLoginScreen() {
           />
         </YStack>
 
+        <TurnstileWidget onToken={setCaptchaToken} />
+
         <Button
           onPress={handleSubmit}
           disabled={isLoading}
           backgroundColor="$primary"
           color="$textInverse"
+          // Tamagui's default Button hover lightens the background to near-white, which
+          // erases a filled primary button. Pin both states explicitly.
+          hoverStyle={{ backgroundColor: '$primaryDark', borderColor: '$primaryDark' }}
+          pressStyle={{ backgroundColor: '$primaryDark', borderColor: '$primaryDark' }}
           testID="login-button"
           data-testid="login-button"
           accessibilityLabel={t('auth.login.button')}>

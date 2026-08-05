@@ -15,9 +15,16 @@ describe('i18n initialization', () => {
     expect(i18n.t('auth.login.button')).toBe('Log In');
   });
 
-  it('should resolve signup screen translations', () => {
-    expect(i18n.t('auth.signup.title')).toBe('Create Account');
-    expect(i18n.t('auth.signup.button')).toBe('Sign Up');
+  it('should resolve register screen translations', () => {
+    expect(i18n.t('auth.register.title')).toBe('Create your account');
+    expect(i18n.t('auth.register.signIn')).toBe('Sign in');
+  });
+
+  it('should interpolate values into OTP strings', () => {
+    expect(i18n.t('auth.otp.verify.subtitle', { email: 'a@b.com' })).toBe(
+      'We sent a 6-digit code to a@b.com.'
+    );
+    expect(i18n.t('auth.otp.resendIn', { seconds: 42 })).toBe('Resend in 42s');
   });
 
   it('should resolve UI component translations', () => {

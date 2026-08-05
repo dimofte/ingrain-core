@@ -3,6 +3,8 @@ import { supabase } from '@/lib/supabase';
 interface EmailLoginOptions {
   email: string;
   password: string;
+  /** Required whenever auth.captcha is enabled — GoTrue rejects tokenless sign-ins. */
+  captchaToken?: string;
 }
 
 interface EmailLoginResult {
@@ -13,9 +15,14 @@ interface EmailLoginResult {
 export const signInWithEmail = async ({
   email,
   password,
+  captchaToken,
 }: EmailLoginOptions): Promise<EmailLoginResult> => {
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    });
 
     if (error) {
       console.error('Email sign-in error:', error);

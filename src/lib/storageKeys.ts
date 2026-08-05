@@ -28,3 +28,11 @@ export const SETTINGS_STORAGE_KEY = 'eql-settings';
  * Used by `stores/useSeenQuestsStore.ts` to drive the client-only unlock badge.
  */
 export const SEEN_QUESTS_KEY = 'eql-seen-quests';
+
+/**
+ * Per-email OTP resend cooldown state.
+ * Keyed by lowercased email so a page reload cannot reset the ladder.
+ * Used by `lib/auth/otpCooldown.ts`.
+ */
+export const otpCooldownKey = (email: string): string =>
+  `eql-otp-cooldown:${email.trim().toLowerCase()}`;
