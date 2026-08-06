@@ -154,8 +154,22 @@ enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
 # in emails.
 site_url = "http://127.0.0.1:8081"
-# A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["http://127.0.0.1:3000", "http://localhost:54321", "http://127.0.0.1:8081"]
+# URLs auth providers are permitted to redirect to post-authentication. Matched as globs
+# where `.` and `/` are separators: `*` matches within one segment (a port, one host label),
+# `**` crosses them (any path). A redirect that matches nothing is NOT an error — GoTrue
+# silently falls back to bare site_url, dropping the path and query, so the OAuth code never
+# reaches /auth/callback and the user lands back on the login screen.
+#
+# `expo start --web` serves http://localhost:8081, but site_url is 127.0.0.1 — GoTrue treats
+# those as different hosts, so localhost needs its own entries. The `:*` port wildcard covers
+# Expo falling back to 8082+ when 8081 is taken, and subsumes the old :3000/:54321 entries.
+# Local only; the remote project's list lives in the dashboard under Auth > URL Configuration.
+additional_redirect_urls = [
+  "http://localhost:*",
+  "http://localhost:*/**",
+  "http://127.0.0.1:*",
+  "http://127.0.0.1:*/**",
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to the local API URL (http://127.0.0.1:<port>/auth/v1).
