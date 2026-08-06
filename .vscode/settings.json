@@ -3,6 +3,17 @@
         ".github/workflows/e2e-chromium.yml"
     ],
     "files.exclude": {
-        ".[!cv]*": true // hack to hide all dotfiles except .vscode and .claude
+        ".agent":true,
+        ".auth":true,
+        ".expo":true,
+        ".git":true,
+        ".github":true,
+        ".idea":true,
+        ".tamagui":true,
+        ".specify":true,
+        ".superpowers":true,
+        "expo-env.d.ts": true,
+        ".prettierignore": true,
+        "cesconfig.jsonc": true,
     }
 }
