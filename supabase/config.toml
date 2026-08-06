@@ -221,8 +221,8 @@ web3 = 30
 # missing from `docker exec supabase_auth_ui env`, the containers are stale — stop them and
 # check the exit code before concluding anything about captcha support.
 #
-# The remote project is configured separately, in the dashboard under Auth > Attack
-# Protection; this file does not drive it.
+# Production keeps captcha OFF for now — see [remotes.prod.auth.captcha] at the bottom of
+# this file, which pins it so a `config push` cannot enable it with the test secret below.
 [auth.captcha]
 enabled = true
 provider = "turnstile"
@@ -251,10 +251,20 @@ otp_expiry = 600
 
 # Email OTP shares its template with Magic Link. The stock template contains ONLY a
 # confirmation URL — without {{ .Token }} the email arrives with no code in it and the
-# whole email login flow is silently broken.
+# whole email login flow is silently broken. GoTrue picks the format from the template:
+# {{ .ConfirmationURL }} present -> magic link, {{ .Token }} present -> 6-digit code.
 [auth.email.template.magic_link]
 subject = "Your eql login code"
 content_path = "./supabase/templates/magic_link.html"
+
+# Only sent when enable_confirmations = true: GoTrue then routes a brand-new address
+# (registration, `shouldCreateUser: true`) through the signup-confirmation template instead
+# of magic_link. We keep confirmations off — the OTP itself proves ownership of the address —
+# but the template must carry {{ .Token }} anyway, otherwise flipping that flag on silently
+# turns every registration email back into a link with no code in it.
+[auth.email.template.confirmation]
+subject = "Your eql login code"
+content_path = "./supabase/templates/confirmation.html"
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -272,8 +282,11 @@ content_path = "./supabase/templates/magic_link.html"
 #      the block above with env() substitution for local parity.
 #   3. Supabase's built-in email service is TEST-ONLY (~2/hour, unreliable delivery to
 #      arbitrary addresses) and CANNOT carry a primary login method.
-#   4. config.toml drives LOCAL ONLY — mirror the rate_limit and captcha settings in
-#      the remote dashboard by hand.
+#
+# Everything else in [auth] reaches production through `supabase config push` (see the
+# [remotes.prod] block at the bottom of this file) — it is NOT local-only. Changing an auth
+# setting here without pushing leaves production on whatever the dashboard defaults were,
+# which is exactly how production ended up mailing stock magic links instead of OTP codes.
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
@@ -441,3 +454,58 @@ s3_region = "env(S3_REGION)"
 s3_access_key = "env(S3_ACCESS_KEY)"
 # Configures AWS_SECRET_ACCESS_KEY for S3 bucket
 s3_secret_key = "env(S3_SECRET_KEY)"
+
+# ---------------------------------------------------------------------------
+# Remote (production) overrides — project `eql`, https://example.pages.dev
+#
+# `supabase config push` uploads THIS FILE to the linked project, so every auth
+# setting above would otherwise be shoved onto production, localhost URLs and dev
+# OAuth credentials included. The block below pins the handful of values that must
+# stay production-specific; everything else is intentionally shared with local, so
+# a setting fixed here is fixed in both places.
+#
+# Requires SUPABASE_AUTH_GOOGLE_SECRET_PROD in the environment before pushing.
+# ---------------------------------------------------------------------------
+[remotes.prod]
+project_id = "msmgdvmppqhnzlhdynyt"
+
+[remotes.prod.auth]
+site_url = "https://example.pages.dev"
+additional_redirect_urls = ["https://example.pages.dev/**"]
+
+# Pinned to production's current state purely to keep this push scoped to the email/OTP
+# settings. The app ships no MFA UI, so neither value has any effect either way.
+[remotes.prod.auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Production captcha. Kept OFF until the two prerequisites below are both true, because
+# enabling it early locks everyone out: the widget emits the placeholder token 'dev-bypass'
+# whenever EXPO_PUBLIC_TURNSTILE_SITE_KEY is empty, and a real Turnstile secret rejects it.
+#
+# ORDER MATTERS — flipping `enabled` is the LAST step:
+#   1. Cloudflare > Turnstile: create a widget for hostname `example.pages.dev`. Keep the
+#      sitekey (public) and the secret (private).
+#   2. Cloudflare Pages > eql > Settings > Variables: set EXPO_PUBLIC_TURNSTILE_SITE_KEY,
+#      then redeploy. Expo inlines EXPO_PUBLIC_* at BUILD time, so an existing deploy will
+#      not pick it up. Confirm the challenge actually renders on https://example.pages.dev.
+#   3. Export SUPABASE_AUTH_CAPTCHA_SECRET_PROD (never commit it), set `enabled = true`
+#      below, and `supabase config push`.
+#
+# Do not push step 3 with the secret unset: an unset env() secret is omitted from the
+# payload, which would leave GoTrue with captcha ON and no secret — it then rejects every
+# auth request. The push diff showing `enabled` flip to true with no `secret` line is the
+# tell. Also note the CI consequence in e2e/global-setup.ts before enabling.
+[remotes.prod.auth.captcha]
+enabled = false
+provider = "turnstile"
+secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET_PROD)"
+
+# Separate OAuth client from the local one. `redirect_uri` is empty on purpose:
+# GoTrue then uses <project>/auth/v1/callback. The local override points at
+# localhost:54321 and must never reach production.
+[remotes.prod.auth.external.google]
+enabled = true
+client_id = "1063921690306-fem3oc90kncsvpqq3f0blhbentjpgld2.apps.googleusercontent.com"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET_PROD)"
+redirect_uri = ""

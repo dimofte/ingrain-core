@@ -105,6 +105,10 @@ async function globalSetup(config: FullConfig) {
   // Captcha is enabled project-wide, so GoTrue rejects tokenless sign-ins. This runs outside
   // a browser and cannot render a widget; local and CI point GoTrue at Turnstile's
   // always-passing test secret, which validates any token.
+  //
+  // ⚠️ This line breaks the day CI runs against a project with a REAL Turnstile secret:
+  // 'e2e-bypass' fails siteverify and no storageState is written, failing every authed spec.
+  // Options and the recommended fix: docs/specs/plans/2026-08-06-TODO-e2e-captcha-ci-fix.md
   const { data, error } = await supabase.auth.signInWithPassword({
     email: testEmail,
     password: testPassword,

@@ -79,7 +79,7 @@ export function TurnstileWidget({ onToken, testID = 'turnstile-widget' }: Turnst
           callback: (token) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(null),
           'error-callback': () => onTokenRef.current(null),
-          theme: 'dark',
+          theme: 'light',
         });
       })
       .catch(() => {

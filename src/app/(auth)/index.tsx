@@ -114,6 +114,8 @@ export default function UnifiedAuthScreen() {
       </Text>
 
       <YStack gap="$3" maxWidth={420} width="100%" alignSelf="center">
+        <TurnstileWidget onToken={setCaptchaToken} />
+
         <YStack gap="$2">
           <Label htmlFor="email-input" color="$color">
             {t('auth.otp.email.label')}
@@ -135,8 +137,6 @@ export default function UnifiedAuthScreen() {
             accessibilityLabel={t('auth.otp.email.label')}
           />
         </YStack>
-
-        <TurnstileWidget onToken={setCaptchaToken} />
 
         <Button
           onPress={handleSendCode}
