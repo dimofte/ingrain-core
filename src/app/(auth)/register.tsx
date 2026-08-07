@@ -5,6 +5,7 @@ import { Button, H1, Input, Label, Text, XStack, YStack } from 'tamagui';
 import { Spinner, TurnstileWidget } from '@/components/ui';
 import { sendRegisterCode, type OtpErrorCode } from '@/lib/auth/emailOtp';
 import { evaluateCooldown, readCooldown, recordSend, writeCooldown } from '@/lib/auth/otpCooldown';
+import { useCaptcha } from '@/hooks/useCaptcha';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,7 +33,7 @@ export default function RegisterScreen() {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [isSending, setIsSending] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useCaptcha();
 
   const handleSubmit = async () => {
     const trimmedEmail = email.trim();
@@ -53,8 +54,8 @@ export default function RegisterScreen() {
 
     // Checked last: the user can fix their own fields, but an unsolved challenge is not
     // something they can act on, so it should not mask a real validation error.
-    if (!captchaToken) {
-      setError(t('auth.otp.error.captcha'));
+    if (!captcha.token) {
+      setError(captcha.errorMessage());
       return;
     }
 
@@ -72,7 +73,7 @@ export default function RegisterScreen() {
       const result = await sendRegisterCode({
         email: trimmedEmail,
         profile: { displayName: name },
-        captchaToken,
+        captchaToken: captcha.token,
       });
 
       if (!result.success) {
@@ -145,7 +146,7 @@ export default function RegisterScreen() {
           />
         </YStack>
 
-        <TurnstileWidget onToken={setCaptchaToken} />
+        <TurnstileWidget onToken={captcha.onToken} onError={captcha.onError} />
 
         <Button
           onPress={handleSubmit}

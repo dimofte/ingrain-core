@@ -36,6 +36,12 @@ describe('Cloudflare Pages configuration', () => {
 
     expect(directive('script-src')).toContain('https://challenges.cloudflare.com');
     expect(directive('frame-src')).toContain('https://challenges.cloudflare.com');
+    // The interactive challenge — the one a visitor has to click — calls back to
+    // challenges.cloudflare.com from api.js in the PARENT page, not from the iframe.
+    // Without this the widget still auto-passes for visitors Cloudflare clears silently,
+    // so the breakage looks random: same browser, one page fine, the next stuck on
+    // Turnstile error 600010.
+    expect(directive('connect-src')).toContain('https://challenges.cloudflare.com');
   });
 
   it('configures SPA fallback redirects', () => {

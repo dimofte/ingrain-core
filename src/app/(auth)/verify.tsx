@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button, H1, Input, Label, Text, YStack } from 'tamagui';
 import { Spinner, TurnstileWidget } from '@/components/ui';
+import { useCaptcha } from '@/hooks/useCaptcha';
 import { sendLoginCode, verifyCode, type OtpErrorCode } from '@/lib/auth/emailOtp';
 import {
   clearCooldown,
@@ -38,7 +39,7 @@ export default function VerifyScreen() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [waitSeconds, setWaitSeconds] = useState(0);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useCaptcha();
 
   // Poll the persisted ladder once a second so the countdown survives a reload.
   const refreshCooldown = useCallback(async () => {
@@ -82,8 +83,8 @@ export default function VerifyScreen() {
 
     // Only resend needs a token: it hits /otp, which captcha covers. handleVerify calls
     // verifyOtp, which it does not.
-    if (!captchaToken) {
-      setError(t('auth.otp.error.captcha'));
+    if (!captcha.token) {
+      setError(captcha.errorMessage());
       return;
     }
 
@@ -99,7 +100,7 @@ export default function VerifyScreen() {
 
     setIsResending(true);
     try {
-      const result = await sendLoginCode({ email, captchaToken });
+      const result = await sendLoginCode({ email, captchaToken: captcha.token });
       if (!result.success) {
         setError(t(ERROR_KEYS[result.code ?? 'unknown']));
         return;
@@ -168,7 +169,7 @@ export default function VerifyScreen() {
 
         {isVerifying ? <Spinner size="small" message={t('auth.otp.verifying')} /> : null}
 
-        <TurnstileWidget onToken={setCaptchaToken} />
+        <TurnstileWidget onToken={captcha.onToken} onError={captcha.onError} />
 
         <Button
           chromeless

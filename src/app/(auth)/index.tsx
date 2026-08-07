@@ -6,6 +6,7 @@ import { SocialAuthButton, Spinner, TurnstileWidget } from '@/components/ui';
 import { sendLoginCode, type OtpErrorCode } from '@/lib/auth/emailOtp';
 import { evaluateCooldown, readCooldown, recordSend, writeCooldown } from '@/lib/auth/otpCooldown';
 import { startOAuthFlow } from '@/lib/auth/oauth';
+import { useCaptcha } from '@/hooks/useCaptcha';
 import { features } from '@/lib/config/features';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,7 +34,7 @@ export default function UnifiedAuthScreen() {
   const [error, setError] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isOAuthLoading, setIsOAuthLoading] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useCaptcha();
 
   const handleSendCode = async () => {
     const trimmed = email.trim();
@@ -47,8 +48,8 @@ export default function UnifiedAuthScreen() {
       setError(t('auth.otp.error.invalidEmail'));
       return;
     }
-    if (!captchaToken) {
-      setError(t('auth.otp.error.captcha'));
+    if (!captcha.token) {
+      setError(captcha.errorMessage());
       return;
     }
 
@@ -63,7 +64,7 @@ export default function UnifiedAuthScreen() {
 
     setIsSending(true);
     try {
-      const result = await sendLoginCode({ email: trimmed, captchaToken });
+      const result = await sendLoginCode({ email: trimmed, captchaToken: captcha.token });
 
       if (!result.success) {
         // No inline "create an account" link here — the permanent prompt sits just below.
@@ -114,7 +115,7 @@ export default function UnifiedAuthScreen() {
       </Text>
 
       <YStack gap="$3" maxWidth={420} width="100%" alignSelf="center">
-        <TurnstileWidget onToken={setCaptchaToken} />
+        <TurnstileWidget onToken={captcha.onToken} onError={captcha.onError} />
 
         <YStack gap="$2">
           <Label htmlFor="email-input" color="$color">

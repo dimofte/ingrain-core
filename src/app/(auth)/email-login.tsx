@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, H1, Input, Label, Text, YStack } from 'tamagui';
 import { Spinner, TurnstileWidget } from '@/components/ui';
 import { signInWithEmail } from '@/lib/auth/emailLogin';
+import { useCaptcha } from '@/hooks/useCaptcha';
 
 export default function EmailLoginScreen() {
   const { t } = useTranslation();
@@ -10,7 +11,7 @@ export default function EmailLoginScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useCaptcha();
 
   const handleSubmit = async () => {
     const trimmedEmail = email.trim();
@@ -21,15 +22,19 @@ export default function EmailLoginScreen() {
       setError(t('auth.login.error.missingFields'));
       return;
     }
-    if (!captchaToken) {
-      setError(t('auth.otp.error.captcha'));
+    if (!captcha.token) {
+      setError(captcha.errorMessage());
       return;
     }
 
     setIsLoading(true);
 
     try {
-      const result = await signInWithEmail({ email: trimmedEmail, password, captchaToken });
+      const result = await signInWithEmail({
+        email: trimmedEmail,
+        password,
+        captchaToken: captcha.token,
+      });
 
       if (!result.success) {
         setError(t('auth.login.error.invalidCredentials'));
@@ -97,7 +102,7 @@ export default function EmailLoginScreen() {
           />
         </YStack>
 
-        <TurnstileWidget onToken={setCaptchaToken} />
+        <TurnstileWidget onToken={captcha.onToken} onError={captcha.onError} />
 
         <Button
           onPress={handleSubmit}

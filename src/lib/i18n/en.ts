@@ -33,6 +33,10 @@ export const en = {
     'auth.otp.error.rateLimited': 'Too many attempts. Wait a moment and try again.',
     'auth.otp.error.hardStopped': 'Too many attempts for this email. Try again in an hour.',
     'auth.otp.error.captcha': 'Verification failed. Reload the page and try again.',
+    // The code is Cloudflare's (e.g. 600010) and is the difference between a diagnosable
+    // report and "the captcha is broken".
+    'auth.otp.error.captchaCode':
+      'Verification failed (error {{code}}). Reload the page and try again.',
     'auth.otp.error.generic': 'Something went wrong. Please try again.',
 
     // Auth - Register

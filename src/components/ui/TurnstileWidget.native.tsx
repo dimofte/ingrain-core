@@ -1,5 +1,6 @@
 interface TurnstileWidgetProps {
   onToken: (token: string | null) => void;
+  onError?: (code: string) => void;
   testID?: string;
 }
 
