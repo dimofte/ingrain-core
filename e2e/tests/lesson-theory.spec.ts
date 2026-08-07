@@ -197,8 +197,14 @@ test.describe('Theory Lesson Flow', () => {
     await expect(page.getByText(/leverage sits on the receiving end/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
-    await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
-    await expect(page.getByTestId('progress-dot-2')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-0')).toHaveCSS(
+      'background-color',
+      'rgb(163, 184, 153)'
+    ); // $successLight
+    await expect(page.getByTestId('progress-dot-2')).toHaveCSS(
+      'background-color',
+      'rgb(163, 184, 153)'
+    ); // $successLight
   });
 
   test('shows red dot for incorrect MCQ answer', async ({ page }) => {
@@ -220,8 +226,14 @@ test.describe('Theory Lesson Flow', () => {
     await expect(page.getByText(/supply was never the problem/i)).toBeVisible();
 
     // Previous info screens should already be green (completed)
-    await expect(page.getByTestId('progress-dot-0')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
-    await expect(page.getByTestId('progress-dot-2')).toHaveCSS('background-color', 'rgb(163, 184, 153)'); // $successLight
+    await expect(page.getByTestId('progress-dot-0')).toHaveCSS(
+      'background-color',
+      'rgb(163, 184, 153)'
+    ); // $successLight
+    await expect(page.getByTestId('progress-dot-2')).toHaveCSS(
+      'background-color',
+      'rgb(163, 184, 153)'
+    ); // $successLight
   });
 
   test('shows close button that triggers exit confirmation', async ({ page }) => {

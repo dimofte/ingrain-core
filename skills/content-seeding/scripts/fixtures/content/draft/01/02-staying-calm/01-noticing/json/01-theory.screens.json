@@ -7,6 +7,9 @@
     "formatVersion": 1
   },
   "screens": [
-    { "type": "info", "content": { "title": "Noticing Early", "paragraphs": ["Body one.", "Body two."] } }
+    {
+      "type": "info",
+      "content": { "title": "Noticing Early", "paragraphs": ["Body one.", "Body two."] }
+    }
   ]
 }

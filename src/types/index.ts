@@ -46,12 +46,7 @@ export type { Quest, UserQuest, QuestType, QuestStatus, UserQuestView } from './
 export { isQuestComplete } from './quest';
 
 // Dashboard and lesson list types
-export type {
-  Dashboard,
-  DashboardData,
-  DashboardLesson,
-  DashboardStats,
-} from './dashboard';
+export type { Dashboard, DashboardData, DashboardLesson, DashboardStats } from './dashboard';
 
 export type {
   LessonListData,

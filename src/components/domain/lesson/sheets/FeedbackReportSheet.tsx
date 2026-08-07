@@ -60,109 +60,109 @@ export function FeedbackReportSheet() {
       paddingBottom="$6"
       gap="$3"
       data-testid="feedback-report-sheet">
-        {submitted ? (
-          <XStack gap="$3" alignItems="center" paddingVertical="$3" data-testid="feedback-thanks">
-            <Check size={20} color="$success" strokeWidth={2.5} />
-            <Text fontFamily="$body" fontSize={15} color="$textPrimary">
-              {t('lesson.feedback.thanks')}
-            </Text>
-          </XStack>
-        ) : (
-          <>
-            {/* Title + close */}
-            <XStack alignItems="flex-start" justifyContent="space-between">
-              <Text
-                fontFamily="$heading"
-                fontSize={18}
-                fontWeight="600"
-                color="$textPrimary"
-                data-testid="feedback-sheet-title">
-                {t('lesson.feedback.title')}
-              </Text>
-              <Stack
-                width={28}
-                height={28}
-                alignItems="center"
-                justifyContent="center"
-                onPress={close}
-                cursor="pointer"
-                borderRadius="$2"
-                hoverStyle={{ backgroundColor: '$background' }}
-                pressStyle={{ backgroundColor: '$background' }}
-                accessibilityLabel={t('lesson.feedback.closeA11yLabel')}
-                accessibilityRole="button"
-                data-testid="feedback-close-button">
-                <X size={18} color="$textTertiary" />
-              </Stack>
-            </XStack>
-
-            <Text fontFamily="$body" fontSize={13} color="$textSecondary">
-              {t('lesson.feedback.subtitle')}
-            </Text>
-
-            {/* Single-select category chips */}
-            <XStack flexWrap="wrap" gap="$2">
-              {FEEDBACK_CATEGORIES.map((c) => {
-                const selected = category === c.id;
-                return (
-                  <Stack
-                    key={c.id}
-                    onPress={() => setCategory(c.id)}
-                    cursor="pointer"
-                    paddingVertical="$2"
-                    paddingHorizontal="$3"
-                    borderRadius={999}
-                    borderWidth={1.5}
-                    borderColor={selected ? '$primary' : '$border'}
-                    backgroundColor={selected ? '$primaryBg' : '$surface'}
-                    accessibilityRole="button"
-                    data-testid={`feedback-category-${c.id}`}
-                    data-selected={selected ? 'true' : 'false'}>
-                    <Text
-                      fontFamily="$body"
-                      fontSize={13}
-                      fontWeight={selected ? '600' : '400'}
-                      color={selected ? '$primaryDark' : '$textSecondary'}>
-                      {t(c.labelKey)}
-                    </Text>
-                  </Stack>
-                );
-              })}
-            </XStack>
-
-            {/* Optional comment */}
-            <TextArea
-              value={comment}
-              onChangeText={setComment}
-              placeholder={t('lesson.feedback.commentPlaceholder')}
-              backgroundColor="$background"
-              borderColor="$border"
-              color="$textPrimary"
-              placeholderTextColor="$textTertiary"
-              fontFamily="$body"
-              fontSize={14}
-              minHeight={72}
-              data-testid="feedback-comment-input"
-            />
-
-            {/* Send */}
-            <Button
-              backgroundColor={valid ? '$primary' : '$border'}
-              color={valid ? 'white' : '$textTertiary'}
-              fontSize={15}
+      {submitted ? (
+        <XStack gap="$3" alignItems="center" paddingVertical="$3" data-testid="feedback-thanks">
+          <Check size={20} color="$success" strokeWidth={2.5} />
+          <Text fontFamily="$body" fontSize={15} color="$textPrimary">
+            {t('lesson.feedback.thanks')}
+          </Text>
+        </XStack>
+      ) : (
+        <>
+          {/* Title + close */}
+          <XStack alignItems="flex-start" justifyContent="space-between">
+            <Text
+              fontFamily="$heading"
+              fontSize={18}
               fontWeight="600"
-              fontFamily="$body"
-              paddingVertical="$4"
-              borderRadius="$3"
-              disabled={!valid || isPending}
-              onPress={handleSend}
-              hoverStyle={{ backgroundColor: valid ? '$primaryDark' : '$border' }}
-              pressStyle={{ backgroundColor: valid ? '$primaryDark' : '$border' }}
-              data-testid="feedback-send-button">
-              {t('lesson.feedback.submit')}
-            </Button>
-          </>
-        )}
+              color="$textPrimary"
+              data-testid="feedback-sheet-title">
+              {t('lesson.feedback.title')}
+            </Text>
+            <Stack
+              width={28}
+              height={28}
+              alignItems="center"
+              justifyContent="center"
+              onPress={close}
+              cursor="pointer"
+              borderRadius="$2"
+              hoverStyle={{ backgroundColor: '$background' }}
+              pressStyle={{ backgroundColor: '$background' }}
+              accessibilityLabel={t('lesson.feedback.closeA11yLabel')}
+              accessibilityRole="button"
+              data-testid="feedback-close-button">
+              <X size={18} color="$textTertiary" />
+            </Stack>
+          </XStack>
+
+          <Text fontFamily="$body" fontSize={13} color="$textSecondary">
+            {t('lesson.feedback.subtitle')}
+          </Text>
+
+          {/* Single-select category chips */}
+          <XStack flexWrap="wrap" gap="$2">
+            {FEEDBACK_CATEGORIES.map((c) => {
+              const selected = category === c.id;
+              return (
+                <Stack
+                  key={c.id}
+                  onPress={() => setCategory(c.id)}
+                  cursor="pointer"
+                  paddingVertical="$2"
+                  paddingHorizontal="$3"
+                  borderRadius={999}
+                  borderWidth={1.5}
+                  borderColor={selected ? '$primary' : '$border'}
+                  backgroundColor={selected ? '$primaryBg' : '$surface'}
+                  accessibilityRole="button"
+                  data-testid={`feedback-category-${c.id}`}
+                  data-selected={selected ? 'true' : 'false'}>
+                  <Text
+                    fontFamily="$body"
+                    fontSize={13}
+                    fontWeight={selected ? '600' : '400'}
+                    color={selected ? '$primaryDark' : '$textSecondary'}>
+                    {t(c.labelKey)}
+                  </Text>
+                </Stack>
+              );
+            })}
+          </XStack>
+
+          {/* Optional comment */}
+          <TextArea
+            value={comment}
+            onChangeText={setComment}
+            placeholder={t('lesson.feedback.commentPlaceholder')}
+            backgroundColor="$background"
+            borderColor="$border"
+            color="$textPrimary"
+            placeholderTextColor="$textTertiary"
+            fontFamily="$body"
+            fontSize={14}
+            minHeight={72}
+            data-testid="feedback-comment-input"
+          />
+
+          {/* Send */}
+          <Button
+            backgroundColor={valid ? '$primary' : '$border'}
+            color={valid ? 'white' : '$textTertiary'}
+            fontSize={15}
+            fontWeight="600"
+            fontFamily="$body"
+            paddingVertical="$4"
+            borderRadius="$3"
+            disabled={!valid || isPending}
+            onPress={handleSend}
+            hoverStyle={{ backgroundColor: valid ? '$primaryDark' : '$border' }}
+            pressStyle={{ backgroundColor: valid ? '$primaryDark' : '$border' }}
+            data-testid="feedback-send-button">
+            {t('lesson.feedback.submit')}
+          </Button>
+        </>
+      )}
     </BottomSheet>
   );
 }

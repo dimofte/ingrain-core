@@ -57,12 +57,7 @@ export function DashboardQuestsSection({
           alignItems="center"
           testID="dashboard-quests-empty"
           {...{ 'data-testid': 'dashboard-quests-empty' }}>
-          <Text
-            fontFamily="$body"
-            fontSize={15}
-            fontWeight="600"
-            color="$color"
-            textAlign="center">
+          <Text fontFamily="$body" fontSize={15} fontWeight="600" color="$color" textAlign="center">
             {t('dashboard.quests.emptyTitle', 'Nothing in motion yet')}
           </Text>
           <Text
@@ -123,7 +118,10 @@ export function DashboardQuestsSection({
         pressStyle={canAdd ? { borderColor: '$textTertiary' } : undefined}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canAdd }}
-        accessibilityLabel={t('dashboard.quests.openAccessibility', 'Open your practice collection')}
+        accessibilityLabel={t(
+          'dashboard.quests.openAccessibility',
+          'Open your practice collection'
+        )}
         testID="add-quest-button"
         {...{ 'data-testid': 'add-quest-button' }}>
         <Stack

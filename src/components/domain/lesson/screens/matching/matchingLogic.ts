@@ -37,11 +37,7 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 }
 
 /** True when every row of the deal would already be a correct pair. */
-function fullyAligned(
-  pairs: MatchingPair[],
-  left: MatchingItem[],
-  right: MatchingItem[]
-): boolean {
+function fullyAligned(pairs: MatchingPair[], left: MatchingItem[], right: MatchingItem[]): boolean {
   return left.every((item, index) => isCorrectPair(pairs, item.id, right[index].id));
 }
 

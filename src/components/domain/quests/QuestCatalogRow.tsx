@@ -2,7 +2,15 @@ import { useState } from 'react';
 import { Pressable, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Stack, Text, View, XStack, YStack } from 'tamagui';
-import { Archive, ArchiveRestore, ChevronDown, Lightbulb, Pause, Plus, RotateCcw } from '@tamagui/lucide-icons';
+import {
+  Archive,
+  ArchiveRestore,
+  ChevronDown,
+  Lightbulb,
+  Pause,
+  Plus,
+  RotateCcw,
+} from '@tamagui/lucide-icons';
 import { QuestDots } from './QuestDots';
 import { isQuestComplete, type UserQuestView } from '@/types/quest';
 
@@ -83,14 +91,25 @@ export function QuestCatalogRow({
         borderBottomWidth={isLast ? 0 : 1}
         borderBottomColor="$borderLight">
         {/* Left accent rail */}
-        <View width={3} borderRadius={2} alignSelf="stretch" backgroundColor={railColor(tab, complete)} />
+        <View
+          width={3}
+          borderRadius={2}
+          alignSelf="stretch"
+          backgroundColor={railColor(tab, complete)}
+        />
 
         <YStack flex={1} gap={0} alignItems="flex-start">
           {/* Header: eyebrow + title on the left, chevron on the right */}
           <XStack gap="$2" alignItems="flex-start" width="100%">
             <YStack flex={1} gap={2}>
               {!!quest.lessonName && (
-                <Text fontFamily="$body" fontSize={12} fontWeight="400" color="$textTertiary" lineHeight={16} textAlign="left">
+                <Text
+                  fontFamily="$body"
+                  fontSize={12}
+                  fontWeight="400"
+                  color="$textTertiary"
+                  lineHeight={16}
+                  textAlign="left">
                   {quest.lessonName}
                 </Text>
               )}
@@ -106,7 +125,11 @@ export function QuestCatalogRow({
                   {quest.title}
                 </Text>
                 {isNew && (
-                  <Stack paddingHorizontal={6} paddingVertical={2} borderRadius={4} backgroundColor="$primaryBg">
+                  <Stack
+                    paddingHorizontal={6}
+                    paddingVertical={2}
+                    borderRadius={4}
+                    backgroundColor="$primaryBg">
                     <Text
                       fontFamily="$body"
                       fontSize={9}
@@ -140,13 +163,25 @@ export function QuestCatalogRow({
             pointerEvents={expanded ? 'auto' : 'none'}>
             <YStack gap="$4" alignItems="flex-start" onLayout={onBodyLayout}>
               {quest.timesCompleted > 0 && (
-                <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$success" textAlign="left">
-                  {t('quests.completedCount', 'Completed {{count}} times', { count: quest.timesCompleted })}
+                <Text
+                  fontFamily="$body"
+                  fontSize={13}
+                  fontWeight="600"
+                  color="$success"
+                  textAlign="left">
+                  {t('quests.completedCount', 'Completed {{count}} times', {
+                    count: quest.timesCompleted,
+                  })}
                 </Text>
               )}
 
               {!!quest.description && (
-                <Text fontFamily="$body" fontSize={14} color="$textMuted" lineHeight={22} textAlign="left">
+                <Text
+                  fontFamily="$body"
+                  fontSize={14}
+                  color="$textMuted"
+                  lineHeight={22}
+                  textAlign="left">
                   {quest.description}
                 </Text>
               )}
@@ -161,7 +196,13 @@ export function QuestCatalogRow({
                   borderRadius="$3"
                   padding={12}>
                   <Lightbulb size={16} color="$accent" strokeWidth={2} />
-                  <Text flex={1} fontFamily="$body" fontSize={14} color="$textMuted" lineHeight={20} textAlign="left">
+                  <Text
+                    flex={1}
+                    fontFamily="$body"
+                    fontSize={14}
+                    color="$textMuted"
+                    lineHeight={20}
+                    textAlign="left">
                     {tip}
                   </Text>
                 </XStack>

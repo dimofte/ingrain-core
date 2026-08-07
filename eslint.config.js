@@ -5,7 +5,19 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['build/*', 'coverage/*', 'dist/*', 'node_modules/*', '*.min.js'],
+    ignores: [
+      'build/*',
+      'coverage/*',
+      'dist/*',
+      'node_modules/*',
+      '*.min.js',
+      // `.claude/worktrees/` holds full checkouts of this repo for agent sessions.
+      // Without this, every file is linted twice and each problem is reported once
+      // per copy. Same reasoning as `testPathIgnorePatterns` in jest.config.js.
+      // Flat-config ignores are relative to this file, so a worktree linting itself
+      // is unaffected.
+      '.claude/worktrees/**',
+    ],
   },
   {
     // The `import` plugin is already registered by eslint-config-expo/flat;
@@ -29,6 +41,25 @@ module.exports = defineConfig([
     files: ['jest.setup.js'],
     languageOptions: {
       globals: { jest: 'readonly', require: 'readonly' },
+    },
+  },
+  {
+    // Agent skills under `skills/` are plain Node ESM scripts (run via `node --test`
+    // and the content-seeding skill), not app code — declare the Node globals they
+    // use. Listed by hand because `globals` is not a direct dependency.
+    files: ['skills/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        Buffer: 'readonly',
+        console: 'readonly',
+        process: 'readonly',
+        structuredClone: 'readonly',
+        URL: 'readonly',
+        TextEncoder: 'readonly',
+        TextDecoder: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+      },
     },
   },
 ]);

@@ -32,8 +32,17 @@ export function QuestDetailSheet({
 
   if (quest === null) return null;
 
-  const { questId, lessonName, title, description, guidance, tips, questType, progressReps, targetReps } =
-    quest;
+  const {
+    questId,
+    lessonName,
+    title,
+    description,
+    guidance,
+    tips,
+    questType,
+    progressReps,
+    targetReps,
+  } = quest;
   const complete = isQuestComplete(quest);
   const isOneTime = questType === 'one_time';
   const oneTimeDone = isOneTime && progressReps > 0;
@@ -55,73 +64,149 @@ export function QuestDetailSheet({
       gap="$4"
       testID="quest-detail-sheet"
       {...{ 'data-testid': 'quest-detail-sheet' }}>
-        {/* Header: accent rail + lesson eyebrow + title. */}
-        <XStack gap="$3">
-          <Stack width={3} borderRadius={2} backgroundColor="$accentPale" alignSelf="stretch" />
-          <YStack flex={1} gap={2}>
-            {!!lessonName && (
-              <Text fontFamily="$body" fontSize={12} fontWeight="400" color="$textTertiary" lineHeight={16}>
-                {lessonName}
-              </Text>
-            )}
-            <Text fontFamily="$body" fontSize={17} fontWeight="700" lineHeight={22} color="$color">
-              {title}
+      {/* Header: accent rail + lesson eyebrow + title. */}
+      <XStack gap="$3">
+        <Stack width={3} borderRadius={2} backgroundColor="$accentPale" alignSelf="stretch" />
+        <YStack flex={1} gap={2}>
+          {!!lessonName && (
+            <Text
+              fontFamily="$body"
+              fontSize={12}
+              fontWeight="400"
+              color="$textTertiary"
+              lineHeight={16}>
+              {lessonName}
             </Text>
-          </YStack>
+          )}
+          <Text fontFamily="$body" fontSize={17} fontWeight="700" lineHeight={22} color="$color">
+            {title}
+          </Text>
+        </YStack>
+      </XStack>
+
+      {description ? (
+        <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$textMuted">
+          {description}
+        </Text>
+      ) : null}
+
+      {guidance ? (
+        <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$textMuted">
+          {guidance}
+        </Text>
+      ) : null}
+
+      {tips.map((tip, i) => (
+        <XStack
+          key={i}
+          gap={10}
+          backgroundColor="$surface"
+          borderWidth={1}
+          borderColor="$border"
+          borderRadius="$4"
+          padding={12}>
+          <Lightbulb size={16} color="$accent" marginTop={1} flexShrink={0} />
+          <Text flex={1} fontFamily="$body" fontSize={13} lineHeight={20} color="$textMuted">
+            {tip}
+          </Text>
         </XStack>
+      ))}
 
-        {description ? (
-          <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$textMuted">
-            {description}
-          </Text>
-        ) : null}
-
-        {guidance ? (
-          <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$textMuted">
-            {guidance}
-          </Text>
-        ) : null}
-
-        {tips.map((tip, i) => (
-          <XStack
-            key={i}
-            gap={10}
-            backgroundColor="$surface"
-            borderWidth={1}
-            borderColor="$border"
-            borderRadius="$4"
-            padding={12}>
-            <Lightbulb size={16} color="$accent" marginTop={1} flexShrink={0} />
-            <Text flex={1} fontFamily="$body" fontSize={13} lineHeight={20} color="$textMuted">
-              {tip}
-            </Text>
-          </XStack>
-        ))}
-
-        {/* Footer — always two action buttons, mirroring the catalog's active row. */}
-        {isOneTime ? (
-          <YStack gap="$3" marginTop="$2">
+      {/* Footer — always two action buttons, mirroring the catalog's active row. */}
+      {isOneTime ? (
+        <YStack gap="$3" marginTop="$2">
+          {oneTimeDone ? (
+            <XStack alignItems="center" gap={6}>
+              <Check size={15} color="$success" />
+              <Text fontFamily="$body" fontSize={13} color="$textTertiary">
+                {t('quests.detail.markedDone', 'Marked done')}
+              </Text>
+            </XStack>
+          ) : null}
+          <XStack gap={10}>
+            {/* Done → Undo (reverse the mark); not done → Pause (back to available). */}
             {oneTimeDone ? (
-              <XStack alignItems="center" gap={6}>
-                <Check size={15} color="$success" />
-                <Text fontFamily="$body" fontSize={13} color="$textTertiary">
-                  {t('quests.detail.markedDone', 'Marked done')}
-                </Text>
-              </XStack>
-            ) : null}
-            <XStack gap={10}>
-              {/* Done → Undo (reverse the mark); not done → Pause (back to available). */}
-              {oneTimeDone ? (
+              <FooterButton
+                icon={<Undo2 size={19} color="$primary" />}
+                label={t('quests.action.undo', 'Undo')}
+                color="$primary"
+                borderColor="$primary"
+                onPress={handle(onUndo)}
+                testID="quest-detail-undo"
+                accessibilityLabel={t('quests.action.undo', 'Undo')}
+              />
+            ) : (
+              <FooterButton
+                icon={<Pause size={19} color="$textMuted" />}
+                label={t('quests.action.pause', 'Pause')}
+                color="$textMuted"
+                borderColor="$border"
+                onPress={handle(onPause)}
+                testID="quest-detail-pause"
+                accessibilityLabel={t('quests.action.pause', 'Pause')}
+              />
+            )}
+            <FooterButton
+              icon={<Archive size={19} color="$textMuted" />}
+              label={t('quests.action.archive', 'Archive')}
+              color="$textMuted"
+              borderColor="$border"
+              onPress={handle(onArchive)}
+              testID="quest-detail-archive"
+              accessibilityLabel={t('quests.action.archive', 'Archive')}
+            />
+          </XStack>
+        </YStack>
+      ) : (
+        <YStack gap="$3" marginTop="$2">
+          <XStack alignItems="center" justifyContent="space-between">
+            <QuestDots progress={progressReps} target={targetReps} />
+            <XStack
+              alignItems="center"
+              gap={6}
+              paddingVertical={6}
+              paddingHorizontal={8}
+              borderRadius="$2"
+              opacity={progressReps === 0 ? 0.38 : 1}
+              cursor={progressReps === 0 ? 'default' : 'pointer'}
+              disabled={progressReps === 0}
+              onPress={progressReps === 0 ? undefined : handle(onUndo)}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: progressReps === 0 }}
+              accessibilityLabel={t('quests.action.undoLast', 'Undo last')}
+              testID="quest-detail-undo"
+              {...{ 'data-testid': 'quest-detail-undo' }}>
+              <Undo2 size={17} color="$primary" />
+              <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$primary">
+                {t('quests.action.undoLast', 'Undo last')}
+              </Text>
+            </XStack>
+          </XStack>
+          {/* Complete → Archive + Repeat; in progress → Pause + Archive. */}
+          <XStack gap={10}>
+            {complete ? (
+              <>
                 <FooterButton
-                  icon={<Undo2 size={19} color="$primary" />}
-                  label={t('quests.action.undo', 'Undo')}
+                  icon={<Archive size={19} color="$textMuted" />}
+                  label={t('quests.action.archive', 'Archive')}
+                  color="$textMuted"
+                  borderColor="$border"
+                  onPress={handle(onArchive)}
+                  testID="quest-detail-archive"
+                  accessibilityLabel={t('quests.action.archive', 'Archive')}
+                />
+                <FooterButton
+                  icon={<RotateCcw size={19} color="$primary" />}
+                  label={t('quests.action.repeat', 'Repeat')}
                   color="$primary"
                   borderColor="$primary"
-                  onPress={handle(onUndo)}
-                  testID="quest-detail-undo"
-                  accessibilityLabel={t('quests.action.undo', 'Undo')}
+                  onPress={handle(onRepeat)}
+                  testID="quest-detail-repeat"
+                  accessibilityLabel={t('quests.action.repeat', 'Repeat')}
                 />
-              ) : (
+              </>
+            ) : (
+              <>
                 <FooterButton
                   icon={<Pause size={19} color="$textMuted" />}
                   label={t('quests.action.pause', 'Pause')}
@@ -131,91 +216,20 @@ export function QuestDetailSheet({
                   testID="quest-detail-pause"
                   accessibilityLabel={t('quests.action.pause', 'Pause')}
                 />
-              )}
-              <FooterButton
-                icon={<Archive size={19} color="$textMuted" />}
-                label={t('quests.action.archive', 'Archive')}
-                color="$textMuted"
-                borderColor="$border"
-                onPress={handle(onArchive)}
-                testID="quest-detail-archive"
-                accessibilityLabel={t('quests.action.archive', 'Archive')}
-              />
-            </XStack>
-          </YStack>
-        ) : (
-          <YStack gap="$3" marginTop="$2">
-            <XStack alignItems="center" justifyContent="space-between">
-              <QuestDots progress={progressReps} target={targetReps} />
-              <XStack
-                alignItems="center"
-                gap={6}
-                paddingVertical={6}
-                paddingHorizontal={8}
-                borderRadius="$2"
-                opacity={progressReps === 0 ? 0.38 : 1}
-                cursor={progressReps === 0 ? 'default' : 'pointer'}
-                disabled={progressReps === 0}
-                onPress={progressReps === 0 ? undefined : handle(onUndo)}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: progressReps === 0 }}
-                accessibilityLabel={t('quests.action.undoLast', 'Undo last')}
-                testID="quest-detail-undo"
-                {...{ 'data-testid': 'quest-detail-undo' }}>
-                <Undo2 size={17} color="$primary" />
-                <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$primary">
-                  {t('quests.action.undoLast', 'Undo last')}
-                </Text>
-              </XStack>
-            </XStack>
-            {/* Complete → Archive + Repeat; in progress → Pause + Archive. */}
-            <XStack gap={10}>
-              {complete ? (
-                <>
-                  <FooterButton
-                    icon={<Archive size={19} color="$textMuted" />}
-                    label={t('quests.action.archive', 'Archive')}
-                    color="$textMuted"
-                    borderColor="$border"
-                    onPress={handle(onArchive)}
-                    testID="quest-detail-archive"
-                    accessibilityLabel={t('quests.action.archive', 'Archive')}
-                  />
-                  <FooterButton
-                    icon={<RotateCcw size={19} color="$primary" />}
-                    label={t('quests.action.repeat', 'Repeat')}
-                    color="$primary"
-                    borderColor="$primary"
-                    onPress={handle(onRepeat)}
-                    testID="quest-detail-repeat"
-                    accessibilityLabel={t('quests.action.repeat', 'Repeat')}
-                  />
-                </>
-              ) : (
-                <>
-                  <FooterButton
-                    icon={<Pause size={19} color="$textMuted" />}
-                    label={t('quests.action.pause', 'Pause')}
-                    color="$textMuted"
-                    borderColor="$border"
-                    onPress={handle(onPause)}
-                    testID="quest-detail-pause"
-                    accessibilityLabel={t('quests.action.pause', 'Pause')}
-                  />
-                  <FooterButton
-                    icon={<Archive size={19} color="$textMuted" />}
-                    label={t('quests.action.archive', 'Archive')}
-                    color="$textMuted"
-                    borderColor="$border"
-                    onPress={handle(onArchive)}
-                    testID="quest-detail-archive"
-                    accessibilityLabel={t('quests.action.archive', 'Archive')}
-                  />
-                </>
-              )}
-            </XStack>
-          </YStack>
-        )}
+                <FooterButton
+                  icon={<Archive size={19} color="$textMuted" />}
+                  label={t('quests.action.archive', 'Archive')}
+                  color="$textMuted"
+                  borderColor="$border"
+                  onPress={handle(onArchive)}
+                  testID="quest-detail-archive"
+                  accessibilityLabel={t('quests.action.archive', 'Archive')}
+                />
+              </>
+            )}
+          </XStack>
+        </YStack>
+      )}
     </BottomSheet>
   );
 }

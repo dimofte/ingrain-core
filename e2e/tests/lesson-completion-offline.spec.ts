@@ -23,19 +23,20 @@ const LESSON_1 = '13394d17-7c1a-5299-a837-861c3f7e209e';
 const LESSON_2 = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
 
 /** Screen plan for the seeded lesson: info paragraph counts, with MCQ correct options. */
-const COMPLETION_PLAN: Array<{ type: 'info'; paragraphs: number } | { type: 'mcq'; correct: string }> =
-  [
-    { type: 'info', paragraphs: 2 },
-    { type: 'info', paragraphs: 2 },
-    { type: 'info', paragraphs: 3 },
-    { type: 'mcq', correct: 'b' },
-    { type: 'info', paragraphs: 3 },
-    { type: 'mcq', correct: 'b' },
-    { type: 'info', paragraphs: 3 },
-    { type: 'info', paragraphs: 2 },
-    { type: 'mcq', correct: 'b' },
-    { type: 'info', paragraphs: 1 },
-  ];
+const COMPLETION_PLAN: Array<
+  { type: 'info'; paragraphs: number } | { type: 'mcq'; correct: string }
+> = [
+  { type: 'info', paragraphs: 2 },
+  { type: 'info', paragraphs: 2 },
+  { type: 'info', paragraphs: 3 },
+  { type: 'mcq', correct: 'b' },
+  { type: 'info', paragraphs: 3 },
+  { type: 'mcq', correct: 'b' },
+  { type: 'info', paragraphs: 3 },
+  { type: 'info', paragraphs: 2 },
+  { type: 'mcq', correct: 'b' },
+  { type: 'info', paragraphs: 1 },
+];
 
 type MockState = { completed: boolean; rpcCount: number };
 

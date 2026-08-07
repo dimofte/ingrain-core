@@ -48,10 +48,7 @@ export function applyStatusChange(
 }
 
 /** Reset a completed active quest's cycle in place (repeat). */
-export function applyRepeat(
-  list: UserQuestView[] | undefined,
-  questId: string
-): UserQuestView[] {
+export function applyRepeat(list: UserQuestView[] | undefined, questId: string): UserQuestView[] {
   if (!list) return [];
   return list.map((q) =>
     q.questId === questId ? { ...q, progressReps: 0, completedAt: null } : q

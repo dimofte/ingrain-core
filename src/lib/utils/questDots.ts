@@ -13,13 +13,7 @@ const MAX_DOTS = 18;
  * - once complete but below the 18 cap: append one pale `next` ring (keep-going)
  * - at the 18 cap: no `next` ring
  */
-export function questDots({
-  progress,
-  target,
-}: {
-  progress: number;
-  target: number;
-}): QuestDot[] {
+export function questDots({ progress, target }: { progress: number; target: number }): QuestDot[] {
   const filled = Math.min(Math.max(progress, 0), MAX_DOTS);
   const dots: QuestDot[] = Array.from({ length: filled }, () => ({ kind: 'filled' as const }));
 

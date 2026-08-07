@@ -71,7 +71,10 @@ function loadFetchHandler() {
       waitUntil: () => undefined,
     };
     handlers.fetch(event);
-    return { responded: responded as Promise<InstanceType<typeof FakeResponse>>, respondWithCalled };
+    return {
+      responded: responded as Promise<InstanceType<typeof FakeResponse>>,
+      respondWithCalled,
+    };
   }
 
   return { dispatch, cacheStore, fetchMock, FakeResponse };

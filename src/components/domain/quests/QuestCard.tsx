@@ -117,7 +117,9 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
               opacity={oneTimeDone ? 0.38 : 1}
               cursor={oneTimeDone ? 'default' : 'pointer'}
               pressStyle={
-                oneTimeDone ? undefined : { ...ICON_BUTTON_PRESS_STYLE, backgroundColor: '$successDark' }
+                oneTimeDone
+                  ? undefined
+                  : { ...ICON_BUTTON_PRESS_STYLE, backgroundColor: '$successDark' }
               }
               disabled={oneTimeDone}
               onPress={oneTimeDone ? undefined : () => onLog(questId)}
@@ -154,7 +156,9 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
               {...SUBTLE_ICON_SHADOW}
               opacity={atCap ? 0.38 : 1}
               cursor={atCap ? 'default' : 'pointer'}
-              pressStyle={atCap ? undefined : { ...ICON_BUTTON_PRESS_STYLE, backgroundColor: '$successDark' }}
+              pressStyle={
+                atCap ? undefined : { ...ICON_BUTTON_PRESS_STYLE, backgroundColor: '$successDark' }
+              }
               disabled={atCap}
               onPress={atCap ? undefined : () => onLog(questId)}
               accessibilityRole="button"

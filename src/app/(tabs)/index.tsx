@@ -94,7 +94,11 @@ export default function DashboardScreen() {
         gap="$4"
         testID="dashboard-container"
         data-testid="dashboard-container">
-        <EmptyState message="Unable to load dashboard" description="Please try again." icon={TriangleAlert} />
+        <EmptyState
+          message="Unable to load dashboard"
+          description="Please try again."
+          icon={TriangleAlert}
+        />
         <Button
           onPress={refetch}
           backgroundColor="$primary"
@@ -116,63 +120,63 @@ export default function DashboardScreen() {
         showsHorizontalScrollIndicator={false}
         testID="dashboard-scroll"
         data-testid="dashboard-scroll">
-      <YStack
-        flex={1}
-        backgroundColor="$background"
-        padding="$5"
-        paddingTop="$8"
-        paddingBottom="$6"
-        gap="$6"
-        width="100%"
-        maxWidth={768}
-        testID="dashboard-container"
-        data-testid="dashboard-container">
-        {/* For now, hidding away the welcome section */}
-        {/* {data.isFirstTimeUser && <WelcomeSection testID="welcome-section" />} */}
+        <YStack
+          flex={1}
+          backgroundColor="$background"
+          padding="$5"
+          paddingTop="$8"
+          paddingBottom="$6"
+          gap="$6"
+          width="100%"
+          maxWidth={768}
+          testID="dashboard-container"
+          data-testid="dashboard-container">
+          {/* For now, hidding away the welcome section */}
+          {/* {data.isFirstTimeUser && <WelcomeSection testID="welcome-section" />} */}
 
-        {/* Hero and progress grouped with tighter spacing */}
-        <YStack gap="$3">
-          <DashboardHero
-            lesson={data.currentLesson}
-            topic={data.currentTopic}
-            onPress={() => {
-              setHeroEngaged();
-              router.push(TAB_ROUTES.LESSON_LIST as Href);
-            }}
-            isFirstTime={data.isFirstTimeUser}
-            showTeaser={hasEngagedWithHero}
-            testID="dashboard-hero-card"
+          {/* Hero and progress grouped with tighter spacing */}
+          <YStack gap="$3">
+            <DashboardHero
+              lesson={data.currentLesson}
+              topic={data.currentTopic}
+              onPress={() => {
+                setHeroEngaged();
+                router.push(TAB_ROUTES.LESSON_LIST as Href);
+              }}
+              isFirstTime={data.isFirstTimeUser}
+              showTeaser={hasEngagedWithHero}
+              testID="dashboard-hero-card"
+            />
+
+            {data.sectionProgress.length > 0 && (
+              <CourseProgressBar
+                courseName={COURSE_TITLE}
+                progressPercent={data.stats.completionPercentage}
+                sections={data.sectionProgress}
+                currentSectionProgress={data.currentSectionProgress}
+                testID="dashboard-progress-bar"
+              />
+            )}
+          </YStack>
+
+          <DashboardQuestsSection
+            quests={data.activeQuests}
+            newCount={newCount}
+            canAdd={unlockedIds.length > 0}
+            onAddPress={() => router.push(TAB_ROUTES.QUESTS as Href)}
+            onStartLesson={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
+            onLog={run(logRep.mutate)}
+            onArchive={run(archive.mutate)}
+            onOpenDetail={setDetailQuest}
+            testID="dashboard-quests"
           />
 
-          {data.sectionProgress.length > 0 && (
-            <CourseProgressBar
-              courseName={COURSE_TITLE}
-              progressPercent={data.stats.completionPercentage}
-              sections={data.sectionProgress}
-              currentSectionProgress={data.currentSectionProgress}
-              testID="dashboard-progress-bar"
-            />
-          )}
+          <DashboardFooter
+            activeDays={data.activeDays}
+            onSettingsPress={() => router.push('/settings' as Href)}
+            testID="dashboard-footer"
+          />
         </YStack>
-
-        <DashboardQuestsSection
-          quests={data.activeQuests}
-          newCount={newCount}
-          canAdd={unlockedIds.length > 0}
-          onAddPress={() => router.push(TAB_ROUTES.QUESTS as Href)}
-          onStartLesson={() => router.push(TAB_ROUTES.LESSON_LIST as Href)}
-          onLog={run(logRep.mutate)}
-          onArchive={run(archive.mutate)}
-          onOpenDetail={setDetailQuest}
-          testID="dashboard-quests"
-        />
-
-        <DashboardFooter
-          activeDays={data.activeDays}
-          onSettingsPress={() => router.push('/settings' as Href)}
-          testID="dashboard-footer"
-        />
-      </YStack>
       </ScrollView>
 
       <QuestDetailSheet

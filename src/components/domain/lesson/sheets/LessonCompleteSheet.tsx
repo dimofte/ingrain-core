@@ -34,8 +34,7 @@ export function LessonCompleteSheet({
   const subtitle = unlocked
     ? t('quests.lessonComplete.subtitleUnlocked', {
         count: questCount,
-        defaultValue:
-          'You just unlocked {{count}} real-world practices. Small reps, real change.',
+        defaultValue: 'You just unlocked {{count}} real-world practices. Small reps, real change.',
       })
     : t('quests.lessonComplete.subtitleNone', 'Nice work — keep the momentum going.');
 
@@ -50,75 +49,71 @@ export function LessonCompleteSheet({
       gap="$3"
       testID="lesson-complete-sheet"
       data-testid="lesson-complete-sheet">
-        <Text
-          fontFamily="$heading"
-          fontSize={20}
-          fontWeight="600"
-          color="$textPrimary"
-          textAlign="center"
-          data-testid="lesson-complete-title">
-          {title}
-        </Text>
-        {/* Subtitle. When quests were unlocked, the small plant icon (same as the
+      <Text
+        fontFamily="$heading"
+        fontSize={20}
+        fontWeight="600"
+        color="$textPrimary"
+        textAlign="center"
+        data-testid="lesson-complete-title">
+        {title}
+      </Text>
+      {/* Subtitle. When quests were unlocked, the small plant icon (same as the
             dashboard's Daily Practice) sits inline with the celebratory copy. */}
-        <XStack
-          alignItems="flex-start"
-          justifyContent="center"
-          gap="$2"
-          marginBottom="$2">
-          {unlocked && (
-            <Stack marginTop={2}>
-              <Sprout size={18} color="$success" />
-            </Stack>
-          )}
-          <Text
-            fontFamily="$body"
-            fontSize={14}
-            color="$textMuted"
-            textAlign="center"
-            lineHeight={20}
-            flexShrink={1}>
-            {subtitle}
-          </Text>
-        </XStack>
-
-        {/* Primary: continue learning */}
-        <Button
-          backgroundColor="$primary"
-          color="white"
-          fontSize={15}
-          fontWeight="600"
+      <XStack alignItems="flex-start" justifyContent="center" gap="$2" marginBottom="$2">
+        {unlocked && (
+          <Stack marginTop={2}>
+            <Sprout size={18} color="$success" />
+          </Stack>
+        )}
+        <Text
           fontFamily="$body"
-          paddingVertical="$4"
-          borderRadius="$3"
-          onPress={onContinueLearning}
-          hoverStyle={{ backgroundColor: '$primaryDark' }}
-          pressStyle={{ backgroundColor: '$primaryDark' }}
-          testID="lesson-complete-continue"
-          data-testid="lesson-complete-continue">
-          {t('quests.lessonComplete.continue', 'Continue learning')}
-        </Button>
+          fontSize={14}
+          color="$textMuted"
+          textAlign="center"
+          lineHeight={20}
+          flexShrink={1}>
+          {subtitle}
+        </Text>
+      </XStack>
 
-        {/* Secondary: daily practice when quests unlocked, otherwise dashboard */}
-        <Button
-          backgroundColor="transparent"
-          color="$primary"
-          fontSize={15}
-          fontWeight="600"
-          fontFamily="$body"
-          paddingVertical="$4"
-          borderRadius="$3"
-          borderWidth={1.5}
-          borderColor="$primary"
-          onPress={unlocked ? onSeePractice : onGoToDashboard}
-          hoverStyle={{ backgroundColor: '$primaryBg' }}
-          pressStyle={{ backgroundColor: '$primaryBg' }}
-          testID={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}
-          data-testid={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}>
-          {unlocked
-            ? t('quests.lessonComplete.seePractice', 'See practice')
-            : t('quests.lessonComplete.dashboard', 'Back to dashboard')}
-        </Button>
+      {/* Primary: continue learning */}
+      <Button
+        backgroundColor="$primary"
+        color="white"
+        fontSize={15}
+        fontWeight="600"
+        fontFamily="$body"
+        paddingVertical="$4"
+        borderRadius="$3"
+        onPress={onContinueLearning}
+        hoverStyle={{ backgroundColor: '$primaryDark' }}
+        pressStyle={{ backgroundColor: '$primaryDark' }}
+        testID="lesson-complete-continue"
+        data-testid="lesson-complete-continue">
+        {t('quests.lessonComplete.continue', 'Continue learning')}
+      </Button>
+
+      {/* Secondary: daily practice when quests unlocked, otherwise dashboard */}
+      <Button
+        backgroundColor="transparent"
+        color="$primary"
+        fontSize={15}
+        fontWeight="600"
+        fontFamily="$body"
+        paddingVertical="$4"
+        borderRadius="$3"
+        borderWidth={1.5}
+        borderColor="$primary"
+        onPress={unlocked ? onSeePractice : onGoToDashboard}
+        hoverStyle={{ backgroundColor: '$primaryBg' }}
+        pressStyle={{ backgroundColor: '$primaryBg' }}
+        testID={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}
+        data-testid={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}>
+        {unlocked
+          ? t('quests.lessonComplete.seePractice', 'See practice')
+          : t('quests.lessonComplete.dashboard', 'Back to dashboard')}
+      </Button>
     </BottomSheet>
   );
 }

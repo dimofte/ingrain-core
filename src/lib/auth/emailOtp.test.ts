@@ -43,4 +43,3 @@ describe('classifyOtpError', () => {
     expect(classifyOtpError({ message: 'SIGNUPS NOT ALLOWED FOR OTP' })).toBe('no_account');
   });
 });
-

@@ -179,7 +179,9 @@ export default function VerifyScreen() {
           testID="resend-button"
           data-testid="resend-button"
           accessibilityLabel={t('auth.otp.resend')}>
-          {waitSeconds > 0 ? t('auth.otp.resendIn', { seconds: waitSeconds }) : t('auth.otp.resend')}
+          {waitSeconds > 0
+            ? t('auth.otp.resendIn', { seconds: waitSeconds })
+            : t('auth.otp.resend')}
         </Button>
 
         <Text

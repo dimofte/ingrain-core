@@ -1,11 +1,5 @@
 import type { MatchingPair } from '@/types/screen-content';
-import {
-  MISTAKE_LIMIT,
-  buildRows,
-  dealMatching,
-  isCorrect,
-  isCorrectPair,
-} from '../matchingLogic';
+import { MISTAKE_LIMIT, buildRows, dealMatching, isCorrect, isCorrectPair } from '../matchingLogic';
 
 const PAIRS: MatchingPair[] = [
   { leftId: 'l1', leftText: 'one', rightId: 'r1', rightText: 'ONE' },

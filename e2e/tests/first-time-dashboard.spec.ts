@@ -260,7 +260,9 @@ test.describe('Returning User Without Practice', () => {
     await expect(heroCard).toContainText('Continue Learning');
   });
 
-  test('displays quests empty state for returning users without active quests', async ({ page }) => {
+  test('displays quests empty state for returning users without active quests', async ({
+    page,
+  }) => {
     await mockReturningUserNoPractice(page);
     await page.route('**/rest/v1/user_quests**', async (route) => {
       await route.fulfill({

@@ -25,6 +25,5 @@ export interface UserQuestView {
   completedAt: string | null;
 }
 
-export const isQuestComplete = (
-  q: Pick<UserQuestView, 'progressReps' | 'targetReps'>
-): boolean => q.progressReps >= q.targetReps;
+export const isQuestComplete = (q: Pick<UserQuestView, 'progressReps' | 'targetReps'>): boolean =>
+  q.progressReps >= q.targetReps;
