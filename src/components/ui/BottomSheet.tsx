@@ -40,6 +40,7 @@ export function BottomSheet({
           left={0}
           right={0}
           bottom={0}
+          zIndex={20}
           backgroundColor="rgba(0, 0, 0, 0.4)"
           cursor="pointer"
           onPress={onDismiss}
@@ -50,12 +51,14 @@ export function BottomSheet({
       ) : null}
 
       {/* Centering wrapper — box-none so taps beside a capped sheet still reach
-          the backdrop below. */}
+          the backdrop below. zIndex keeps every sheet above sibling overlays
+          anchored to the same bottom edge. */}
       <Stack
         position="absolute"
         bottom={0}
         left={0}
         right={0}
+        zIndex={20}
         alignItems="center"
         pointerEvents="box-none">
         <Stack

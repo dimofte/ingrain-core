@@ -18,6 +18,14 @@ do not ship with anything on it still present.
 |---|---|---|
 | `/test/*` fixture routes | [`src/app/test/sort.tsx`](../../src/app/test/sort.tsx), [`src/app/test/match.tsx`](../../src/app/test/match.tsx) | Hidden manual-QA fixtures for the ordering and matching exercises, with hardcoded content. The whole namespace is also **exempt from `AuthGuard`** ([`src/app/_layout.tsx`](../../src/app/_layout.tsx), the `isPublicFixture` branch) — publicly reachable with no session. Removing it means deleting `src/app/test/`, that branch, and the two specs that drive it: `e2e/tests/lesson-ordering.spec.ts` and `e2e/tests/lesson-matching.spec.ts`. |
 
+**Not on this list, deliberately:** the QA affordances gated on `users.qa_mode`
+(today: the skip-lesson control in the lesson player). Unlike the fixture routes,
+they are inert for real users — the flag defaults to `false` and is not
+client-writable, so only an admin-granted account sees anything. They ship on
+purpose. See [`docs/qa/setup.md`](../qa/setup.md) for the admin side and
+[`docs/qa/dev_notes.md`](../qa/dev_notes.md) for how to remove the skip-lesson
+feature if it outlives its usefulness (the flag itself stays).
+
 ---
 ## Context7 (Required for Technical Work)
 For any technical work that involves external libraries/frameworks (planning, implementation, debugging, or technical decisions), use **Context7** to consult up-to-date documentation instead of relying on memory or guesswork.

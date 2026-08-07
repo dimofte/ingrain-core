@@ -17,6 +17,8 @@ export interface UserProfile {
   notification_types: string[] | null;
   last_notification_at: string | null;
   can_report: boolean;
+  /** QA-only affordances (e.g. skip-lesson). Server-controlled; default false. */
+  qa_mode: boolean;
 }
 
 /**
@@ -53,6 +55,7 @@ export const useUserProfile = () => {
             'last_login_at',
             'auth_provider',
             'can_report',
+            'qa_mode',
           ].join(',')
         )
         .eq('id', userId)

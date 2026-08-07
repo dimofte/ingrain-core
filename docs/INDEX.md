@@ -16,6 +16,7 @@ Map of the `docs/` folder. Start here to find a document. Documented two levels 
 | [design/](#design) | UX and visual design documentation. |
 | [specs/](#specs) | Per-feature specifications & implementation plans. |
 | [prompts/](#prompts) | Reusable prompt templates for agent workflows. |
+| [qa/](#qa) | QA tooling: the `qa_mode` flag, admin progress scripts, and internals. |
 | [var/](#var) | Miscellaneous / scratch notes. |
 | [archive/](#archive) | Superseded and point-in-time documents (historical). |
 
@@ -56,6 +57,11 @@ Feature specifications and plans. **See [specs/INDEX.md](specs/INDEX.md) for the
 
 - **[prompts/cmd-code-review.md](prompts/cmd-code-review.md)** — Adversarial senior-dev code-review prompt.
 - **[prompts/design-variations.md](prompts/design-variations.md)** — Prompt for generating UI/UX design variations.
+
+## qa/
+
+- **[qa/setup.md](qa/setup.md)** — Admin runbook: granting the `users.qa_mode` flag, and the SQL scripts that set a tester to 100% progress or reset them to zero.
+- **[qa/dev_notes.md](qa/dev_notes.md)** — Developer internals: how the QA skip-lesson control is wired and exactly how to remove it (the `qa_mode` flag itself stays).
 
 ## var/
 

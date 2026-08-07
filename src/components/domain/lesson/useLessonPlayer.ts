@@ -87,6 +87,13 @@ export interface UseLessonPlayerResult {
   handleScreenComplete: (result: ScreenResult, selectedAnswer?: unknown) => void;
   /** Called when user taps close button */
   handleClose: () => void;
+  /**
+   * QA-only (gated on `users.qa_mode`): completes the lesson immediately,
+   * treating every screen as answered correctly. Runs the normal completion
+   * path — no mistakes recorded, no mastery changes.
+   * REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+   */
+  skipLesson: () => void;
   /** Called when user taps "Continue learning" in exit sheet */
   handleContinueLearning: () => void;
   /** Called when user confirms leaving lesson */
@@ -336,6 +343,18 @@ export function useLessonPlayer({
     setShowExitSheet(true);
   }, []);
 
+  // QA-only (gated on `users.qa_mode`): mark every screen correct, drop any
+  // pending retries, and run the normal completion path.
+  // REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+  const skipLesson = useCallback(() => {
+    setScreenResults(new Array(screensWithReviews?.length ?? 0).fill('correct'));
+    setRetryQueue([]);
+    setIsRetryPhase(false);
+    setCurrentRetryIndex(0);
+    setRetryAttempt(0);
+    finishLesson();
+  }, [screensWithReviews, finishLesson]);
+
   const handleContinueLearning = useCallback(() => {
     setShowExitSheet(false);
   }, []);
@@ -382,6 +401,7 @@ export function useLessonPlayer({
     // Handlers
     handleScreenComplete,
     handleClose,
+    skipLesson,
     handleContinueLearning,
     handleLeave,
     handleGoToLessons,

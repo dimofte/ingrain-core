@@ -619,6 +619,7 @@ export type Database = {
           notification_types: string[] | null
           notifications_enabled: boolean | null
           onboarding_completed: boolean | null
+          qa_mode: boolean
           timezone: string | null
         }
         Insert: {
@@ -634,6 +635,7 @@ export type Database = {
           notification_types?: string[] | null
           notifications_enabled?: boolean | null
           onboarding_completed?: boolean | null
+          qa_mode?: boolean
           timezone?: string | null
         }
         Update: {
@@ -649,6 +651,7 @@ export type Database = {
           notification_types?: string[] | null
           notifications_enabled?: boolean | null
           onboarding_completed?: boolean | null
+          qa_mode?: boolean
           timezone?: string | null
         }
         Relationships: []

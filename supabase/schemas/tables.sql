@@ -20,7 +20,8 @@ CREATE TABLE public.users (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     last_login_at TIMESTAMPTZ,
     auth_provider TEXT,
-    can_report BOOLEAN NOT NULL DEFAULT true
+    can_report BOOLEAN NOT NULL DEFAULT true,
+    qa_mode BOOLEAN NOT NULL DEFAULT false
 );
 
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;

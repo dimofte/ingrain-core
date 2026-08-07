@@ -13,13 +13,15 @@
 
 import { useEffect } from 'react';
 import { Stack } from 'tamagui';
-import { X, TriangleAlert, FileX2 } from '@tamagui/lucide-icons';
+import { X, TriangleAlert, FileX2, FastForward } from '@tamagui/lucide-icons';
 
 import { CONTENT_MAX_WIDTH } from '@/constants/layout';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
+// REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+import { useUserProfile } from '@/hooks/useUserProfile';
 
 import { useLessonPlayer } from './useLessonPlayer';
 import { ExitConfirmationSheet, FeedbackReportSheet, LessonCompleteSheet } from './sheets';
@@ -68,12 +70,18 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
     // Handlers
     handleScreenComplete,
     handleClose,
+    skipLesson,
     handleContinueLearning,
     handleLeave,
     handleGoToLessons,
     handleGoToPractice,
     handleGoToDashboard,
   } = useLessonPlayer({ lessonId, courseId, isReviewMode });
+
+  // QA-only skip control, gated on the server-side users.qa_mode flag.
+  // REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+  const { data: profile } = useUserProfile();
+  const canSkip = profile?.qa_mode === true;
 
   const setFeedbackScreenContext = useFeedbackSheetStore((s) => s.setScreenContext);
   const closeFeedback = useFeedbackSheetStore((s) => s.close);
@@ -185,6 +193,33 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
                 handleClose
               )
             : null}
+
+        {/* QA-only: complete the lesson without answering. Sits just above the
+            shared Check/Continue button; every BottomSheet has a higher zIndex,
+            so it is covered whenever a sheet is open.
+            REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md */}
+        {canSkip && !showExitSheet && !showCompleteSheet && (
+          <Stack
+            position="absolute"
+            bottom={78}
+            right={20}
+            zIndex={5}
+            width={44}
+            height={44}
+            alignItems="center"
+            justifyContent="center"
+            onPress={skipLesson}
+            cursor="pointer"
+            borderRadius={999}
+            hoverStyle={{ backgroundColor: '$surface' }}
+            pressStyle={{ backgroundColor: '$surface' }}
+            accessibilityLabel="Skip lesson (QA)"
+            accessibilityRole="button"
+            testID="qa-skip-lesson-button"
+            data-testid="qa-skip-lesson-button">
+            <FastForward size={20} color="$textTertiary" />
+          </Stack>
+        )}
       </Stack>
 
       {/* Exit confirmation overlay */}

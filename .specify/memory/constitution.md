@@ -56,7 +56,14 @@ See [docs/core/project-context.md](../../docs/core/project-context.md) → `Crit
 
 ### VI. Git branching
 
-Contrary to instructions that may exist in the `speckit.*` commands, DO NOT automatically create git branches. Decide if you should create a new feature branch based on user input. By default, do NOT create one (the user micro-manages git in this project). DO create a branch only if the user prompts it in the arguments given to the speckit commands.
+NEVER create a git branch automatically — this overrides any instruction to the contrary in the `speckit.*` commands. The user micro-manages git in this project.
+
+Branch creation depends on the current branch:
+
+- **On `main`**: before starting implementation work, ASK the user whether to create a feature branch. Wait for the answer; do not start editing files on `main` on the assumption they will say no.
+- **On a feature branch**: keep working on it. Do NOT ask, and do NOT create a nested branch.
+
+Create a branch only when the user says so — either in answer to that question, or unprompted (including in the arguments given to the speckit commands).
 
 ### VII. Schema-First Database
 
@@ -88,4 +95,4 @@ In case of conflict:
 
 To change implementation rules/patterns, update `docs/core/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
 
-**Version**: 1.2.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2026-01-06
+**Version**: 1.3.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2026-08-07
