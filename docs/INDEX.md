@@ -41,6 +41,7 @@ The authoritative source-of-truth docs. See the documentation priority in `CLAUD
 
 - **[design/ux-design-specification.md](design/ux-design-specification.md)** — Complete UX design specification and final direction.
 - **[design/design.html](design/design.html)** / **[design-dark.html](design/design-dark.html)** / **[design-lesson.html](design/design-lesson.html)** — Approved HTML design mockups (light / dark / lesson).
+- **[design/pacing-design.html](design/pacing-design.html)** — Pacing limits (max primers/day): new step-chip states, lesson-list notes, hero alternatives, adapted complete sheet. **In review.**
 - **[design/README.md](design/README.md)** — Orientation for the design folder.
 - **design/variations/** — Archive of exploratory design variations (folder).
 

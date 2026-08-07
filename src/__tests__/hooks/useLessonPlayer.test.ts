@@ -45,6 +45,12 @@ jest.mock('@/hooks/useLessonProgress', () => ({
   getLocalDateString: () => '2026-01-01',
 }));
 
+// Daily pacing only drives the completion sheet's action set; stub it out so this
+// suite doesn't pull in the Supabase client.
+jest.mock('@/hooks/usePacing', () => ({
+  usePacedCourseStructure: () => ({ data: undefined }),
+}));
+
 // Import after mocks (required for Jest mock hoisting)
 // eslint-disable-next-line import/first
 import {

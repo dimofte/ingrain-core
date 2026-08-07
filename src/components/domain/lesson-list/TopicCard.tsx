@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View, XStack, YStack } from 'tamagui';
 import { ChevronDown, Lock } from '@tamagui/lucide-icons';
 import { StatusDots } from './StatusDots';
 import { LessonStepStrip } from './LessonStepStrip';
+import { PacingNote } from './PacingNote';
 import type { TopicWithLessons, TopicStatus } from '@/types';
 
 // Expand/collapse timing for the lesson rows. Uses the built-in `quicker` key (300ms smooth
@@ -17,6 +18,12 @@ interface TopicCardProps {
   onLessonPress?: (lessonId: string) => void;
   /** Suppresses the bottom divider on the last row of a section. */
   isLast?: boolean;
+  /**
+   * Open this row on arrival without waiting for a tap — used for the topic the
+   * pacing note points back at. Only ever opens: once the user collapses the row it
+   * stays closed, and the row is otherwise an ordinary collapsible one.
+   */
+  autoExpand?: boolean;
   testID?: string;
 }
 
@@ -61,15 +68,39 @@ const titleColors: Record<TopicStatus, string> = {
  *    size and the body all animate together (320ms) so the dots+chevron glide into
  *    place rather than jumping — matching the design's expand/collapse feel.
  */
-export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardProps) {
+export function TopicCard({
+  topic,
+  onLessonPress,
+  isLast,
+  autoExpand = false,
+  testID,
+}: TopicCardProps) {
   const { t } = useTranslation();
   const isActive = topic.status === 'active';
   const isLocked = topic.status === 'locked';
   const isCompleted = topic.status === 'completed';
 
-  const [isExpanded, setIsExpanded] = useState(false);
-  // Active rows are always open; completed rows toggle; locked rows never open.
-  const expanded = isActive || (isCompleted && isExpanded);
+  // The topic's next primer, when the daily pacing limit applies to it. At most one
+  // lesson in the whole course can be in this state (see @/lib/utils/pacing).
+  const limitedLesson = topic.lessons.find((l) => l.status === 'current' && l.pacing !== 'none');
+  const pacing = limitedLesson?.pacing ?? 'none';
+
+  const [isExpanded, setIsExpanded] = useState(autoExpand);
+  // Soft-limited chip the user tapped: its note + actions are expanded.
+  const [isNoteOpen, setIsNoteOpen] = useState(false);
+
+  // The pacing query resolves after the structure does, so `autoExpand` can arrive a
+  // frame or two after mount. Opening on the transition (rather than only from the
+  // initial state) covers that without re-opening a row the user has since collapsed.
+  useEffect(() => {
+    if (autoExpand) setIsExpanded(true);
+  }, [autoExpand]);
+
+  // Active rows are normally always open — but a pacing-limited one starts collapsed
+  // so the day's held lesson isn't the first thing shouting on screen. It stays
+  // expandable. Completed rows toggle; locked rows never open.
+  const isCollapsible = isCompleted || (isActive && pacing !== 'none');
+  const expanded = isCollapsible ? isExpanded : isActive;
 
   // Measured natural height of the body, so the collapse animates exactly to/from
   // the real content height (no dead-zone from an over-sized fixed max-height).
@@ -80,7 +111,17 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
   };
 
   const handlePress = () => {
-    if (isCompleted) setIsExpanded((prev) => !prev);
+    if (isCollapsible) setIsExpanded((prev) => !prev);
+  };
+
+  // Tapping a soft-limited chip expands its explanation in place instead of opening
+  // the lesson; "Continue now" inside the note is what actually navigates.
+  const handleLessonPress = (lessonId: string) => {
+    if (pacing === 'soft' && lessonId === limitedLesson?.id) {
+      setIsNoteOpen((prev) => !prev);
+      return;
+    }
+    onLessonPress?.(lessonId);
   };
 
   const lessonStatuses = topic.lessons.map((l) => l.status);
@@ -116,7 +157,7 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
       // reserve space on the right and nudge the title down to centre against them.
       paddingTop={!expanded ? 5 : 0}
       paddingBottom={!expanded ? 2 : 0}
-      paddingRight={isCompleted && !expanded ? 84 : isLocked ? 34 : 0}>
+      paddingRight={isCollapsible && !expanded ? 84 : isLocked ? 34 : 0}>
       {topic.name}
     </Text>
   );
@@ -139,11 +180,21 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
             {topic.description}
           </Text>
         )}
-        <LessonStepStrip
-          lessons={topic.lessons}
-          onLessonPress={onLessonPress}
-          testID={testID ? `${testID}-steps` : undefined}
-        />
+        <YStack>
+          <LessonStepStrip
+            lessons={topic.lessons}
+            onLessonPress={handleLessonPress}
+            openPacingLessonId={isNoteOpen ? limitedLesson?.id : null}
+            testID={testID ? `${testID}-steps` : undefined}
+          />
+          <PacingNote
+            pacing={pacing}
+            isOpen={isNoteOpen}
+            onContinueNow={() => limitedLesson && onLessonPress?.(limitedLesson.id)}
+            onContinueTomorrow={() => setIsNoteOpen(false)}
+            testID={testID ? `${testID}-pacing` : undefined}
+          />
+        </YStack>
       </YStack>
     </YStack>
   );
@@ -214,9 +265,9 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
               alignItems="center"
               gap="$3"
               animation={EXPAND_ANIMATION}
-              y={isCompleted && !expanded ? 5 : 0}>
+              y={isCollapsible && !expanded ? 5 : 0}>
               <StatusDots statuses={lessonStatuses} />
-              {isCompleted && (
+              {isCollapsible && (
                 <View animation={EXPAND_ANIMATION} rotate={expanded ? '180deg' : '0deg'}>
                   <ChevronDown size={16} color="$textMuted" strokeWidth={2.5} />
                 </View>
@@ -231,9 +282,9 @@ export function TopicCard({ topic, onLessonPress, isLast, testID }: TopicCardPro
     </YStack>
   );
 
-  // Completed rows toggle on press; the nested step-strip buttons capture their own
+  // Collapsible rows toggle on press; the nested step-strip buttons capture their own
   // taps (RN responder), so opening a lesson never also collapses the row.
-  if (isCompleted) {
+  if (isCollapsible) {
     return (
       <Pressable
         onPress={handlePress}

@@ -1,4 +1,5 @@
 import type { Tables } from './database';
+import type { PacingState } from '@/lib/utils/pacing';
 
 export type Lesson = Tables<'lessons'>;
 
@@ -18,6 +19,11 @@ export type LessonWithStatus = {
   label: string | null;
   /** Content override: a lucide icon name. NULL/unknown → app kind-default. */
   icon: string | null;
+  /**
+   * Daily-pacing state. Derived (never persisted) and only ever non-`'none'` on the
+   * single `current` lesson — see `@/lib/utils/pacing`.
+   */
+  pacing: PacingState;
 };
 
 // Legacy types for backward compatibility (will be removed after migration to topic hierarchy)

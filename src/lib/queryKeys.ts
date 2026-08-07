@@ -29,6 +29,9 @@ export const queryKeys = {
     stats: (courseId: string, userId: string | undefined) =>
       ['progress', 'stats', courseId, userId] as const,
     isFirstTime: (userId: string | undefined) => ['progress', 'isFirstTime', userId] as const,
+    /** Lessons completed on the user's local `date` (YYYY-MM-DD) — drives primer pacing. */
+    completedToday: (userId: string | undefined, date: string) =>
+      ['progress', 'completedToday', userId, date] as const,
     activeDays: (userId: string | undefined) => ['progress', 'activeDays', userId] as const,
   },
   user: {

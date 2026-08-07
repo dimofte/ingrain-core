@@ -44,12 +44,17 @@ export const queryClient = new QueryClient({
 type CompleteLessonContext = {
   structureKey: ReturnType<typeof queryKeys.courses.structure>;
   previousStructure: SectionWithTopics[] | undefined;
+  todayKey: ReturnType<typeof queryKeys.progress.completedToday>;
+  previousToday: string[] | undefined;
 };
 
-function invalidateAfterCompletion({ userId, courseId }: CompleteLessonParams) {
+function invalidateAfterCompletion({ userId, courseId, localDate }: CompleteLessonParams) {
   queryClient.invalidateQueries({ queryKey: queryKeys.progress.user(userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.progress.isFirstTime(userId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.progress.activeDays(userId) });
+  queryClient.invalidateQueries({
+    queryKey: queryKeys.progress.completedToday(userId, localDate),
+  });
   queryClient.invalidateQueries({
     queryKey: queryKeys.lessons.listWithProgress(courseId, userId),
   });
@@ -68,10 +73,12 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     completeLesson(variables.userId, variables.lessonId, variables.localDate),
 
   onMutate: async (variables: CompleteLessonParams): Promise<CompleteLessonContext> => {
-    const { userId, courseId, lessonId } = variables;
+    const { userId, courseId, lessonId, localDate } = variables;
     const structureKey = queryKeys.courses.structure(courseId, userId);
+    const todayKey = queryKeys.progress.completedToday(userId, localDate);
     // Prevent an in-flight refetch from clobbering the optimistic update.
     await queryClient.cancelQueries({ queryKey: structureKey });
+    await queryClient.cancelQueries({ queryKey: todayKey });
 
     const previousStructure = queryClient.getQueryData<SectionWithTopics[]>(structureKey);
     if (previousStructure) {
@@ -80,7 +87,16 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
         advanceCourseStructureForCompletion(previousStructure, lessonId)
       );
     }
-    return { structureKey, previousStructure };
+
+    // Daily pacing engages immediately, offline included. Only patch a list we
+    // already have: seeding `[lessonId]` from nothing would hide the rest of the
+    // day's completions until the query refetches.
+    const previousToday = queryClient.getQueryData<string[]>(todayKey);
+    if (previousToday && !previousToday.includes(lessonId)) {
+      queryClient.setQueryData<string[]>(todayKey, [...previousToday, lessonId]);
+    }
+
+    return { structureKey, previousStructure, todayKey, previousToday };
   },
 
   onError: (error, _variables, onMutateResult) => {
@@ -92,6 +108,11 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
       // Mutation was resumed after a reload (no in-memory snapshot) and then failed —
       // reconcile with server truth instead of leaving stale optimistic data.
       queryClient.invalidateQueries({ queryKey: ctx.structureKey });
+    }
+    if (ctx?.previousToday) {
+      queryClient.setQueryData(ctx.todayKey, ctx.previousToday);
+    } else if (ctx?.todayKey) {
+      queryClient.invalidateQueries({ queryKey: ctx.todayKey });
     }
     if (__DEV__) {
       console.error('complete_lesson mutation failed', error);

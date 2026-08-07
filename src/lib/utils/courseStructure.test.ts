@@ -25,6 +25,7 @@ function buildStructure(): SectionWithTopics[] {
     status: 'locked' as const,
     label: null,
     icon: null,
+    pacing: 'none' as const,
   });
 
   return [

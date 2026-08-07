@@ -140,6 +140,37 @@ export async function fetchIsFirstTimeUser(userId: string): Promise<boolean> {
   return !data || data.length === 0;
 }
 
+/**
+ * Ids of the lessons the user first completed on `localDate` (their own YYYY-MM-DD).
+ *
+ * `complete_lesson` only writes `completed_at` on the *first* completion, so replaying
+ * an old lesson never lands here — re-reading a primer costs the user nothing against
+ * the daily pacing budget. Lesson type and topic are resolved client-side against the
+ * cached course structure (see `@/lib/utils/pacing`), so this needs no join.
+ */
+export async function fetchLessonsCompletedToday(
+  userId: string,
+  localDate: string
+): Promise<string[]> {
+  const dayStart = new Date(`${localDate}T00:00:00`);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+
+  const { data, error } = await supabase
+    .from('user_lesson_progress')
+    .select('lesson_id')
+    .eq('user_id', userId)
+    .eq('is_completed', true)
+    .gte('completed_at', dayStart.toISOString())
+    .lt('completed_at', dayEnd.toISOString());
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []).map((row) => row.lesson_id).filter((id): id is string => !!id);
+}
+
 export async function fetchActiveDaysCount(userId: string): Promise<number> {
   const { data, error } = await supabase
     .from('user_streaks')

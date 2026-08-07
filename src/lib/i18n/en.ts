@@ -86,6 +86,9 @@ export const en = {
     'dashboard.hero.description.startJourney': 'Tap to start your learning journey.',
     'dashboard.hero.description.continueJourney': 'Tap to continue your learning journey.',
     'dashboard.hero.accessibilityLabel': 'Continue Learning',
+    'dashboard.hero.label.latestTopic': 'Latest topic',
+    'dashboard.hero.description.letItSettle': 'Let it settle.',
+    'dashboard.hero.accessibilityLabelLatestTopic': 'Latest topic: {{name}}',
 
     // Dashboard - Quests (Daily Practice)
     'dashboard.quests.title': 'Daily Practice',
@@ -160,6 +163,14 @@ export const en = {
     'topicCard.kind.anchor': 'Anchor',
     'topicCard.kind.refresh': 'Refresh',
     'topicCard.kind.reconnect': 'Reconnect',
+    'topicCard.pacing.tomorrow': 'Tomorrow',
+    'topicCard.pacing.hardNote':
+      'Give today’s learning time to stick. The next topic unlocks tomorrow.',
+    'topicCard.pacing.softNote':
+      'Keep going if it feels right. Still, you may get more from practicing what you’ve learned.',
+    'topicCard.pacing.continueNow': 'Continue now',
+    'topicCard.pacing.continueTomorrow': 'Continue tomorrow',
+    'topicCard.pacing.softStepA11y': 'Lesson {{name}} — tap for a note about pacing',
     'topicCard.openStepA11y': 'Open lesson {{name}}',
     'topicCard.expandA11y': 'Expand topic {{name}}',
     'topicCard.collapseA11y': 'Collapse topic {{name}}',

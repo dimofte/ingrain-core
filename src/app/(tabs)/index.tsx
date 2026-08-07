@@ -112,6 +112,11 @@ export default function DashboardScreen() {
     );
   }
 
+  // The hero looks backwards ('Latest topic') once the day's primer is anchored — not
+  // the moment the primer itself ends, while its anchor is still the obvious next step.
+  // The exempt opening arc never counts, so finishing 1.1 leaves the forward card too.
+  const showLatestTopic = data.primersToday > 0 && !data.anchorPending && !!data.lastCompletedTopic;
+
   return (
     <Stack flex={1}>
       <ScrollView
@@ -138,7 +143,9 @@ export default function DashboardScreen() {
           <YStack gap="$3">
             <DashboardHero
               lesson={data.currentLesson}
-              topic={data.currentTopic}
+              topic={showLatestTopic ? data.lastCompletedTopic : data.currentTopic}
+              variant={showLatestTopic ? 'latestTopic' : 'next'}
+              atHardLimit={data.atHardLimit}
               onPress={() => {
                 setHeroEngaged();
                 router.push(TAB_ROUTES.LESSON_LIST as Href);

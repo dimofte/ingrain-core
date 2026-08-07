@@ -8,10 +8,11 @@
  * - Mistake recording and mastery tracking
  */
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
 
 import { useLessonScreensWithReviews } from '@/hooks/useLessonScreens';
+import { usePacedCourseStructure } from '@/hooks/usePacing';
 import {
   useRecordMistake,
   useMarkMastered,
@@ -81,6 +82,8 @@ export interface UseLessonPlayerResult {
   showCompleteSheet: boolean;
   /** Number of quests the just-completed lesson unlocked (drives the sheet copy) */
   unlockedQuestCount: number;
+  /** The next lesson is a primer held by the daily pacing limit — hide "Continue learning" */
+  hideContinueOnComplete: boolean;
 
   // Handlers
   /** Called when user completes a screen (correct/incorrect/info) */
@@ -124,6 +127,20 @@ export function useLessonPlayer({
 
   // Mutation for persisting lesson completion
   const completeLessonMutation = useCompleteLesson();
+
+  // Pacing for the *next* lesson. Both inputs are optimistically updated by the
+  // completion mutation, so by the time the sheet opens this already reflects the
+  // lesson that was just finished — offline included.
+  const { data: pacedSections } = usePacedCourseStructure(courseId);
+  const hideContinueOnComplete = useMemo(
+    () =>
+      (pacedSections ?? []).some((section) =>
+        section.topics.some((topic) =>
+          topic.lessons.some((lesson) => lesson.status === 'current' && lesson.pacing !== 'none')
+        )
+      ),
+    [pacedSections]
+  );
 
   // Mutations for mistake tracking
   const recordMistake = useRecordMistake();
@@ -397,6 +414,7 @@ export function useLessonPlayer({
     showExitSheet,
     showCompleteSheet,
     unlockedQuestCount,
+    hideContinueOnComplete,
 
     // Handlers
     handleScreenComplete,

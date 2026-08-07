@@ -180,6 +180,9 @@ export function computeCourseStructureStatuses(
             status: lessonStatus,
             label: lesson.label ?? null,
             icon: lesson.icon ?? null,
+            // Pacing is layered on afterwards by `applyPacingToStructure` (it depends
+            // on what was completed *today*, which isn't part of course progress).
+            pacing: 'none' as const,
           };
         });
 
@@ -207,6 +210,30 @@ export function computeCourseStructureStatuses(
       topics: topicsWithLessons,
     };
   });
+}
+
+/**
+ * The last topic the user has actually opened — the latest one in course order with at
+ * least one completed lesson.
+ *
+ * Subject of the dashboard's 'Latest topic' hero, and the topic the lesson list expands
+ * on arrival while a pacing limit is in effect, so the card the hero names is the one
+ * already open when the list loads.
+ */
+export function findLastOpenedTopic(
+  sections: readonly SectionWithTopics[]
+): TopicWithLessons | null {
+  let last: TopicWithLessons | null = null;
+
+  for (const section of sections) {
+    for (const topic of section.topics) {
+      if (topic.lessons.some((lesson) => lesson.status === 'complete')) {
+        last = topic;
+      }
+    }
+  }
+
+  return last;
 }
 
 /**

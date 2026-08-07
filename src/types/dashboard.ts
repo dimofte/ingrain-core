@@ -29,6 +29,20 @@ export type DashboardData = {
   currentSectionProgress: number;
   /** Current active topic for hero card */
   currentTopic: Topic | null;
+  /** Last topic the user actually opened — the 'Latest topic' hero's subject. */
+  lastCompletedTopic: Topic | null;
+  /**
+   * Primers completed today that count toward pacing (drills and the exempt opening
+   * arc excluded). Non-zero is exactly when the soft limit starts to bite.
+   */
+  primersToday: number;
+  /**
+   * The anchor drill after today's last counting primer is still unfinished, so the
+   * hero keeps pointing forward at it instead of switching to 'Latest topic'.
+   */
+  anchorPending: boolean;
+  /** The day's two-topic primer budget is spent — changes the hero's fallback copy. */
+  atHardLimit: boolean;
 };
 
 export type Dashboard = DashboardData;

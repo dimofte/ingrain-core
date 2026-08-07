@@ -1,5 +1,6 @@
 export { TopicCard } from './TopicCard';
 export { LessonStepStrip } from './LessonStepStrip';
+export { PacingNote } from './PacingNote';
 export { LessonListHeader } from './LessonListHeader';
 export { SectionHeader } from './SectionHeader';
 export { StatusDots } from './StatusDots';

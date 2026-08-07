@@ -11,6 +11,9 @@ This folder contains all UX and visual design documentation for the eql microlea
 - **[design.html](design.html)** - **FINAL APPROVED DESIGN (Light)** - Warm Blend (V4) theme with complete specifications
 - **[design-dark.html](design-dark.html)** - **FINAL APPROVED DESIGN (Dark)** - Warm Blend (V4) adapted for dark mode
 
+### Feature Mockups
+- **[pacing-design.html](pacing-design.html)** — **IN REVIEW** — Pacing limits (max primers per day): two new step-chip states (soft / hard), the explanation line under the step strip, three dashboard-hero alternatives, and the adapted lesson-complete sheet.
+
 ### Exploration Archive
 All exploratory design variations are in the `variations/` folder for reference.
 

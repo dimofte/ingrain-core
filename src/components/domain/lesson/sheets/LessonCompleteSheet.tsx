@@ -12,6 +12,13 @@ interface LessonCompleteSheetProps {
   onSeePractice: () => void;
   /** Secondary action (no quests unlocked) — go to the dashboard. */
   onGoToDashboard: () => void;
+  /**
+   * Drop the "Continue learning" primary — the next lesson is a primer the user has
+   * reached their daily limit on. The secondary is promoted to the only action, so
+   * the sheet still points somewhere. Copy is deliberately unchanged: the lesson list
+   * explains the pacing, this sheet just stops offering the thing that's held.
+   */
+  hideContinue?: boolean;
 }
 
 /**
@@ -24,6 +31,7 @@ export function LessonCompleteSheet({
   onContinueLearning,
   onSeePractice,
   onGoToDashboard,
+  hideContinue = false,
 }: LessonCompleteSheetProps) {
   const { t } = useTranslation();
   const unlocked = questCount > 0;
@@ -77,37 +85,40 @@ export function LessonCompleteSheet({
         </Text>
       </XStack>
 
-      {/* Primary: continue learning */}
-      <Button
-        backgroundColor="$primary"
-        color="white"
-        fontSize={15}
-        fontWeight="600"
-        fontFamily="$body"
-        paddingVertical="$4"
-        borderRadius="$3"
-        onPress={onContinueLearning}
-        hoverStyle={{ backgroundColor: '$primaryDark' }}
-        pressStyle={{ backgroundColor: '$primaryDark' }}
-        testID="lesson-complete-continue"
-        data-testid="lesson-complete-continue">
-        {t('quests.lessonComplete.continue', 'Continue learning')}
-      </Button>
+      {/* Primary: continue learning — absent when the day's primer budget is spent */}
+      {!hideContinue && (
+        <Button
+          backgroundColor="$primary"
+          color="white"
+          fontSize={15}
+          fontWeight="600"
+          fontFamily="$body"
+          paddingVertical="$4"
+          borderRadius="$3"
+          onPress={onContinueLearning}
+          hoverStyle={{ backgroundColor: '$primaryDark' }}
+          pressStyle={{ backgroundColor: '$primaryDark' }}
+          testID="lesson-complete-continue"
+          data-testid="lesson-complete-continue">
+          {t('quests.lessonComplete.continue', 'Continue learning')}
+        </Button>
+      )}
 
-      {/* Secondary: daily practice when quests unlocked, otherwise dashboard */}
+      {/* Daily practice when quests unlocked, otherwise dashboard. Takes the primary
+          styling when it is the only action left. */}
       <Button
-        backgroundColor="transparent"
-        color="$primary"
+        backgroundColor={hideContinue ? '$primary' : 'transparent'}
+        color={hideContinue ? 'white' : '$primary'}
         fontSize={15}
         fontWeight="600"
         fontFamily="$body"
         paddingVertical="$4"
         borderRadius="$3"
-        borderWidth={1.5}
+        borderWidth={hideContinue ? 0 : 1.5}
         borderColor="$primary"
         onPress={unlocked ? onSeePractice : onGoToDashboard}
-        hoverStyle={{ backgroundColor: '$primaryBg' }}
-        pressStyle={{ backgroundColor: '$primaryBg' }}
+        hoverStyle={{ backgroundColor: hideContinue ? '$primaryDark' : '$primaryBg' }}
+        pressStyle={{ backgroundColor: hideContinue ? '$primaryDark' : '$primaryBg' }}
         testID={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}
         data-testid={unlocked ? 'lesson-complete-practice' : 'lesson-complete-dashboard'}>
         {unlocked

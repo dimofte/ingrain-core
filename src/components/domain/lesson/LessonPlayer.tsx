@@ -66,6 +66,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
     showExitSheet,
     showCompleteSheet,
     unlockedQuestCount,
+    hideContinueOnComplete,
 
     // Handlers
     handleScreenComplete,
@@ -234,6 +235,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
           onContinueLearning={handleGoToLessons}
           onSeePractice={handleGoToPractice}
           onGoToDashboard={handleGoToDashboard}
+          hideContinue={hideContinueOnComplete}
         />
       )}
 

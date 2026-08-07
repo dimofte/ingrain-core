@@ -9,6 +9,14 @@ import {
 import { fetchActiveQuests } from '@/lib/api/quests';
 import { fetchCourseStructure } from '@/lib/api/topics';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useLessonsCompletedToday } from '@/hooks/usePacing';
+import {
+  isAnchorPending,
+  isAtHardLimit,
+  summarizeToday,
+  NO_PRIMERS_TODAY,
+} from '@/lib/utils/pacing';
+import { findLastOpenedTopic } from '@/lib/utils/courseStructure';
 import {
   calculateCurrentSectionProgress,
   calculateCourseProgressPercent,
@@ -16,6 +24,18 @@ import {
 } from '@/lib/utils/progressCalculations';
 import type { DashboardData, SectionProgressData } from '@/types/dashboard';
 import type { Topic, SectionWithTopics } from '@/types';
+
+/** Base `Topic` fields, dropping the computed `status` / `lessons`. */
+function toTopic(topic: SectionWithTopics['topics'][number]): Topic {
+  return {
+    id: topic.id,
+    section_id: topic.section_id,
+    name: topic.name,
+    description: topic.description,
+    order: topic.order,
+    created_at: topic.created_at,
+  };
+}
 
 /**
  * Find the active topic from the course structure.
@@ -26,14 +46,7 @@ function findActiveTopic(sections: SectionWithTopics[]): Topic | null {
     for (const topic of section.topics) {
       if (topic.status === 'active') {
         // Return just the base Topic fields (without lessons array)
-        return {
-          id: topic.id,
-          section_id: topic.section_id,
-          name: topic.name,
-          description: topic.description,
-          order: topic.order,
-          created_at: topic.created_at,
-        };
+        return toTopic(topic);
       }
     }
   }
@@ -42,6 +55,8 @@ function findActiveTopic(sections: SectionWithTopics[]): Topic | null {
 
 export function useDashboard(courseId: string) {
   const userId = useAuthStore((s) => s.user?.id);
+  // Shared query key with the lesson list — one request, two consumers.
+  const { data: completedToday } = useLessonsCompletedToday();
 
   const results = useQueries({
     queries: [
@@ -111,6 +126,17 @@ export function useDashboard(courseId: string) {
   // Find the active topic for the hero card
   const currentTopic = structureResult.data ? findActiveTopic(structureResult.data) : null;
 
+  // 'Latest topic' hero: the last topic opened, plus today's pacing tally — which
+  // decides both whether the hero switches at all and its no-teaser fallback copy.
+  const lastOpenedTopic = structureResult.data ? findLastOpenedTopic(structureResult.data) : null;
+  const lastCompletedTopic = lastOpenedTopic ? toTopic(lastOpenedTopic) : null;
+  const todaysPrimers = structureResult.data
+    ? summarizeToday(completedToday ?? [], structureResult.data)
+    : NO_PRIMERS_TODAY;
+  const anchorPending = structureResult.data
+    ? isAnchorPending(structureResult.data, completedToday ?? [])
+    : false;
+
   // Calculate completion percentage from structure (more accurate than lesson index)
   const completionPercentage = structureResult.data
     ? calculateCourseProgressPercent(structureResult.data)
@@ -135,6 +161,10 @@ export function useDashboard(courseId: string) {
           sectionProgress,
           currentSectionProgress,
           currentTopic,
+          lastCompletedTopic,
+          primersToday: todaysPrimers.primerCount,
+          anchorPending,
+          atHardLimit: isAtHardLimit(todaysPrimers),
         }
       : undefined;
 

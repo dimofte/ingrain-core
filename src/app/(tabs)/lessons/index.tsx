@@ -6,10 +6,11 @@ import { TopicCard, SectionHeader, LessonListHeader } from '@/components/domain/
 import { EmptyState, LoadingSkeleton } from '@/components/ui';
 import { TriangleAlert, SearchX } from '@tamagui/lucide-icons';
 import {
-  useCourseStructure,
   calculateCourseProgress,
   calculateCurrentSectionProgress,
 } from '@/hooks/useCourseStructure';
+import { usePacedCourseStructure } from '@/hooks/usePacing';
+import { findLastOpenedTopic } from '@/lib/utils/courseStructure';
 import { calculateSectionWeight } from '@/lib/utils/progressCalculations';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
 import { TAB_ROUTES } from '@/constants/routes';
@@ -19,7 +20,7 @@ import type { SectionStatus } from '@/types';
 export default function LessonListScreen() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
-  const { data: sections, isPending, isError, refetch } = useCourseStructure(COURSE_ID);
+  const { data: sections, isPending, isError, refetch } = usePacedCourseStructure(COURSE_ID);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeTopicY, setActiveTopicY] = useState<number | null>(null);
   const hasScrolledToActive = useRef(false);
@@ -55,6 +56,20 @@ export default function LessonListScreen() {
     () => (sections ? sections.map(calculateSectionWeight) : []),
     [sections]
   );
+
+  // Under a pacing limit every row is collapsed — the held topic by design, everything
+  // before it because it's finished — so the list opens on nothing. Expand the topic the
+  // dashboard's 'Latest topic' card names, which is the one the note talks about. Never
+  // the limited topic itself, in the edge case where it is also the last one opened.
+  const autoExpandTopicId = useMemo(() => {
+    if (!sections) return null;
+    const limited = sections
+      .flatMap((s) => s.topics)
+      .find((t) => t.lessons.some((l) => l.pacing !== 'none'));
+    if (!limited) return null;
+    const lastOpened = findLastOpenedTopic(sections);
+    return lastOpened && lastOpened.id !== limited.id ? lastOpened.id : null;
+  }, [sections]);
 
   // Auto-scroll to active topic on mount (FR-016, SC-004)
   useEffect(() => {
@@ -200,6 +215,7 @@ export default function LessonListScreen() {
                       topic={topic}
                       onLessonPress={handleLessonPress}
                       isLast={index === section.topics.length - 1}
+                      autoExpand={topic.id === autoExpandTopicId}
                       testID={`topic-card-${topic.id}`}
                     />
                   </YStack>
