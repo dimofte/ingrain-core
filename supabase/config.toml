@@ -485,7 +485,10 @@ project_id = "msmgdvmppqhnzlhdynyt"
 
 [remotes.prod.auth]
 site_url = "https://example.pages.dev"
-additional_redirect_urls = ["https://example.pages.dev/**"]
+# The wildcard covers Cloudflare Pages preview deployments (<hash>.example.pages.dev). It exists
+# on the remote; listing it here stops an unrelated `config push` from silently deleting it
+# and breaking OAuth redirects on every preview build.
+additional_redirect_urls = ["https://example.pages.dev/**", "https://*.example.pages.dev/**"]
 
 # Pinned to production's current state purely to keep this push scoped to the email/OTP
 # settings. The app ships no MFA UI, so neither value has any effect either way.
@@ -493,25 +496,33 @@ additional_redirect_urls = ["https://example.pages.dev/**"]
 enroll_enabled = true
 verify_enabled = true
 
-# Production captcha. Kept OFF until the two prerequisites below are both true, because
-# enabling it early locks everyone out: the widget emits the placeholder token 'dev-bypass'
-# whenever EXPO_PUBLIC_TURNSTILE_SITE_KEY is empty, and a real Turnstile secret rejects it.
+# Production captcha — ENABLED 2026-08-07. The rollout below is done; it is kept as the
+# record of what has to be true, because turning this on while any step is unmet locks
+# everyone out (the widget emits the placeholder token 'dev-bypass' whenever
+# EXPO_PUBLIC_TURNSTILE_SITE_KEY is empty, and a real Turnstile secret rejects it).
 #
 # ORDER MATTERS — flipping `enabled` is the LAST step:
-#   1. Cloudflare > Turnstile: create a widget for hostname `example.pages.dev`. Keep the
+#   1. [done] Cloudflare > Turnstile: widget for hostname `example.pages.dev`. Keep the
 #      sitekey (public) and the secret (private).
-#   2. Cloudflare Pages > eql > Settings > Variables: set EXPO_PUBLIC_TURNSTILE_SITE_KEY,
-#      then redeploy. Expo inlines EXPO_PUBLIC_* at BUILD time, so an existing deploy will
-#      not pick it up. Confirm the challenge actually renders on https://example.pages.dev.
-#   3. Export SUPABASE_AUTH_CAPTCHA_SECRET_PROD (never commit it), set `enabled = true`
-#      below, and `supabase config push`.
+#   2. [done] Cloudflare Pages > eql > Settings > Variables: set
+#      EXPO_PUBLIC_TURNSTILE_SITE_KEY, then redeploy. Expo inlines EXPO_PUBLIC_* at BUILD
+#      time, so an existing deploy will not pick it up. Confirm the challenge actually
+#      renders on https://example.pages.dev.
+#   3. [done] Export SUPABASE_AUTH_CAPTCHA_SECRET_PROD (never commit it), set
+#      `enabled = true` below, and `supabase config push`.
 #
 # Do not push step 3 with the secret unset: an unset env() secret is omitted from the
 # payload, which would leave GoTrue with captcha ON and no secret — it then rejects every
 # auth request. The push diff showing `enabled` flip to true with no `secret` line is the
-# tell. Also note the CI consequence in e2e/global-setup.ts before enabling.
+# tell.
+#
+# To roll back: set `enabled = false` and `config push` — login is restored immediately.
+#
+# Now live: e2e/global-setup.ts sends 'e2e-bypass', which a real secret rejects, so any
+# manually-triggered E2E run fails every authenticated spec until
+# docs/specs/plans/2026-08-06-TODO-e2e-captcha-ci-fix.md is actioned.
 [remotes.prod.auth.captcha]
-enabled = false
+enabled = true
 provider = "turnstile"
 secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET_PROD)"
 

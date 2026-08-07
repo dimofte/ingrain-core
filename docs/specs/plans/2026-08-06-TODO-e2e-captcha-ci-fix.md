@@ -2,6 +2,16 @@
 
 **Status:** open issue, not yet fixed. Written 2026-08-06.
 
+> **Update 2026-08-07 — this is now live, but not urgent.** Production captcha was switched
+> on (see `[remotes.prod.auth.captcha]`), so the failure described below is no longer
+> hypothetical: `global-setup.ts` sends `'e2e-bypass'` and a real Turnstile secret rejects it.
+>
+> Severity is lower than this document assumed, because neither E2E workflow runs on its own:
+> `e2e-chromium.yml` and `e2e-full.yml` are `workflow_dispatch` plus the `run-e2e` PR label,
+> and `ci.yml` has autorun commented out. So nothing goes red until somebody asks for a run —
+> at which point every authenticated spec fails. Option B below is the only one available
+> until a QA project exists.
+
 **One-line summary:** the automated test suite signs in without a browser, so the moment we
 require a captcha it gets refused and every logged-in test fails.
 
@@ -162,5 +172,9 @@ No work. Every authenticated spec fails from the moment production captcha is en
   checklist and the "do not enable without the secret" warning.
 - `public/_headers` → the CSP entries Turnstile needs; guarded by
   `src/__tests__/cloudflare-config.test.ts`. Missing these was the 2026-08-06 production outage.
+  A second, subtler round followed on 2026-08-07: `connect-src` was still missing, which breaks
+  **only** the interactive "click to verify" challenge (error 600010) while visitors Cloudflare
+  clears silently keep working — so it presented as the captcha failing at random. All three
+  directives are now asserted by that test.
 - `src/components/ui/TurnstileWidget.tsx` → emits the literal token `'dev-bypass'` when no
   sitekey is configured, which is why an empty sitekey plus a real secret locks users out.
