@@ -1,7 +1,7 @@
 import { Archive, Check, Lightbulb, Pause, RotateCcw, Undo2 } from '@tamagui/lucide-icons';
 import { useTranslation } from 'react-i18next';
 import { Stack, Text, XStack, YStack } from 'tamagui';
-import { BottomSheet } from '@/components/ui';
+import { BottomSheet, Markdown } from '@/components/ui';
 import { isQuestComplete, type UserQuestView } from '@/types/quest';
 import { QuestDots } from './QuestDots';
 
@@ -78,22 +78,40 @@ export function QuestDetailSheet({
               {lessonName}
             </Text>
           )}
-          <Text fontFamily="$body" fontSize={17} fontWeight="700" lineHeight={22} color="$color">
+          <Markdown
+            variant="inline"
+            fontFamily="$body"
+            fontSize={17}
+            fontWeight="700"
+            lineHeight={22}
+            color="$color">
             {title}
-          </Text>
+          </Markdown>
         </YStack>
       </XStack>
 
+      {/* Description and guidance are multi-paragraph markdown — `block` stacks
+          their paragraphs with real spacing instead of a literal blank line. */}
       {description ? (
-        <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$textMuted">
+        <Markdown
+          variant="block"
+          fontFamily="$body"
+          fontSize={13}
+          lineHeight={21}
+          color="$textMuted">
           {description}
-        </Text>
+        </Markdown>
       ) : null}
 
       {guidance ? (
-        <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$textMuted">
+        <Markdown
+          variant="block"
+          fontFamily="$body"
+          fontSize={13}
+          lineHeight={21}
+          color="$textMuted">
           {guidance}
-        </Text>
+        </Markdown>
       ) : null}
 
       {tips.map((tip, i) => (
@@ -106,9 +124,15 @@ export function QuestDetailSheet({
           borderRadius="$4"
           padding={12}>
           <Lightbulb size={16} color="$accent" marginTop={1} flexShrink={0} />
-          <Text flex={1} fontFamily="$body" fontSize={13} lineHeight={20} color="$textMuted">
+          <Markdown
+            variant="inline"
+            flex={1}
+            fontFamily="$body"
+            fontSize={13}
+            lineHeight={20}
+            color="$textMuted">
             {tip}
-          </Text>
+          </Markdown>
         </XStack>
       ))}
 

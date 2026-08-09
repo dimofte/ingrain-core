@@ -1,6 +1,7 @@
 import { Archive, Check, MoreHorizontal, Plus } from '@tamagui/lucide-icons';
 import { useTranslation } from 'react-i18next';
 import { Card, Text, XStack } from 'tamagui';
+import { Markdown } from '@/components/ui';
 import { ICON_BUTTON_PRESS_STYLE, SUBTLE_ICON_SHADOW } from '@/constants/shadows';
 import { QUEST_DOT_CAP } from '@/lib/utils/questDots';
 import { isQuestComplete, type UserQuestView } from '@/types/quest';
@@ -98,9 +99,15 @@ export function QuestCard({ quest, onLog, onArchive, onOpenDetail }: QuestCardPr
       shadowOffset={{ width: 0, height: 2 }}
       testID={`quest-card-${questId}`}
       {...{ 'data-testid': `quest-card-${questId}` }}>
-      <Text color="$color" fontSize={13} fontWeight="500" fontFamily="$body" lineHeight={20}>
+      <Markdown
+        variant="inline"
+        color="$color"
+        fontSize={13}
+        fontWeight="500"
+        fontFamily="$body"
+        lineHeight={20}>
         {title}
-      </Text>
+      </Markdown>
 
       <XStack alignItems="center" gap="$3" marginTop="$3">
         {isOneTime ? (

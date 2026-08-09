@@ -6,6 +6,7 @@ import { XStack, YStack, Stack, Text } from 'tamagui';
 import { ChevronLeft, ClipboardPenLine, Compass, Archive } from '@tamagui/lucide-icons';
 import { SegmentedControl, type SegmentOption, EmptyState, LoadingSkeleton } from '@/components/ui';
 import { QuestCatalogRow } from '@/components/domain';
+import { CONTENT_MAX_WIDTH } from '@/constants/layout';
 import { ICON_BUTTON_PRESS_STYLE, SUBTLE_ICON_SHADOW } from '@/constants/shadows';
 import {
   useQuestCatalog,
@@ -83,7 +84,15 @@ export default function QuestsCatalogScreen() {
       backgroundColor="$background"
       testID="quests-catalog-container"
       {...{ 'data-testid': 'quests-catalog-container' }}>
-      <YStack paddingTop="$8" paddingHorizontal="$5" paddingBottom="$3" gap="$4">
+      {/* Header caps to the content width so it stays aligned with the list below. */}
+      <YStack
+        width="100%"
+        maxWidth={CONTENT_MAX_WIDTH}
+        alignSelf="center"
+        paddingTop="$8"
+        paddingHorizontal="$5"
+        paddingBottom="$3"
+        gap="$4">
         <XStack alignItems="center" gap="$3">
           <Stack
             onPress={() => router.back()}
@@ -113,38 +122,42 @@ export default function QuestsCatalogScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
+        contentContainerStyle={{ alignItems: 'center', paddingBottom: 32 }}
         testID="quests-list"
         data-testid="quests-list">
-        {isPending ? (
-          <YStack gap="$3" paddingTop="$3">
-            <LoadingSkeleton size="card" />
-            <LoadingSkeleton size="card" />
-          </YStack>
-        ) : rows.length === 0 ? (
-          <EmptyState
-            message={t(`quests.empty.${tab}`, 'Nothing here yet.')}
-            icon={EMPTY_ICON[tab]}
-            compact
-          />
-        ) : (
-          rows.map((q, i) => (
-            <QuestCatalogRow
-              key={q.questId}
-              quest={q}
-              tab={tab}
-              expanded={expandedId === q.questId}
-              onToggle={toggleRow}
-              isNew={isNew(q)}
-              isLast={i === rows.length - 1}
-              onAdd={run(addQuest.mutate)}
-              onPause={run(pauseQuest.mutate)}
-              onArchive={run(archiveQuest.mutate)}
-              onUnarchive={run(unarchiveQuest.mutate)}
-              onRepeat={run(repeatQuest.mutate)}
+        {/* Padding sits inside the cap so the rows line up with the header above,
+            which insets its own content by the same $5 within its 768 box. */}
+        <YStack width="100%" maxWidth={CONTENT_MAX_WIDTH} paddingHorizontal="$5">
+          {isPending ? (
+            <YStack gap="$3" paddingTop="$3">
+              <LoadingSkeleton size="card" />
+              <LoadingSkeleton size="card" />
+            </YStack>
+          ) : rows.length === 0 ? (
+            <EmptyState
+              message={t(`quests.empty.${tab}`, 'Nothing here yet.')}
+              icon={EMPTY_ICON[tab]}
+              compact
             />
-          ))
-        )}
+          ) : (
+            rows.map((q, i) => (
+              <QuestCatalogRow
+                key={q.questId}
+                quest={q}
+                tab={tab}
+                expanded={expandedId === q.questId}
+                onToggle={toggleRow}
+                isNew={isNew(q)}
+                isLast={i === rows.length - 1}
+                onAdd={run(addQuest.mutate)}
+                onPause={run(pauseQuest.mutate)}
+                onArchive={run(archiveQuest.mutate)}
+                onUnarchive={run(unarchiveQuest.mutate)}
+                onRepeat={run(repeatQuest.mutate)}
+              />
+            ))
+          )}
+        </YStack>
       </ScrollView>
     </YStack>
   );

@@ -11,6 +11,7 @@ import {
   Plus,
   RotateCcw,
 } from '@tamagui/lucide-icons';
+import { Markdown } from '@/components/ui';
 import { QuestDots } from './QuestDots';
 import { isQuestComplete, type UserQuestView } from '@/types/quest';
 
@@ -114,7 +115,8 @@ export function QuestCatalogRow({
                 </Text>
               )}
               <XStack alignItems="center" gap="$2" flexWrap="wrap">
-                <Text
+                <Markdown
+                  variant="inline"
                   fontFamily="$body"
                   fontWeight="500"
                   fontSize={expanded ? 16 : 15}
@@ -123,7 +125,7 @@ export function QuestCatalogRow({
                   textAlign="left"
                   animation={EXPAND_ANIMATION}>
                   {quest.title}
-                </Text>
+                </Markdown>
                 {isNew && (
                   <Stack
                     paddingHorizontal={6}
@@ -176,14 +178,19 @@ export function QuestCatalogRow({
               )}
 
               {!!quest.description && (
-                <Text
-                  fontFamily="$body"
-                  fontSize={14}
-                  color="$textMuted"
-                  lineHeight={22}
-                  textAlign="left">
-                  {quest.description}
-                </Text>
+                // Descriptions are multi-paragraph markdown — `block` stacks them
+                // with real spacing instead of a literal blank line.
+                <YStack width="100%">
+                  <Markdown
+                    variant="block"
+                    fontFamily="$body"
+                    fontSize={14}
+                    color="$textMuted"
+                    lineHeight={22}
+                    textAlign="left">
+                    {quest.description}
+                  </Markdown>
+                </YStack>
               )}
 
               {!!tip && (
@@ -196,7 +203,8 @@ export function QuestCatalogRow({
                   borderRadius="$3"
                   padding={12}>
                   <Lightbulb size={16} color="$accent" strokeWidth={2} />
-                  <Text
+                  <Markdown
+                    variant="inline"
                     flex={1}
                     fontFamily="$body"
                     fontSize={14}
@@ -204,7 +212,7 @@ export function QuestCatalogRow({
                     lineHeight={20}
                     textAlign="left">
                     {tip}
-                  </Text>
+                  </Markdown>
                 </XStack>
               )}
 
