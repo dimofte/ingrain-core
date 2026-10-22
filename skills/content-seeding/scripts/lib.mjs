@@ -83,7 +83,7 @@ export function sha256(text) {
 
 // --- content tree -----------------------------------------------------------
 
-const LESSON_FILE_RE = /^(\d{2})-(theory|anchor|review|recap)\.publish\.md$/
+const LESSON_FILE_RE = /^(\d{2})-(primer|anchor|review|recap)\.publish\.md$/
 const NUMBERED_DIR_RE = /^(\d{2})-/
 
 function numberedSubdirsWithInfo(parent) {
@@ -99,7 +99,7 @@ function numberedSubdirsWithInfo(parent) {
 // label/icon/name are the topic info.yaml `lessons:` overrides (null when not authored);
 // `name` null means "derive from the topic name + kind" (see gen-hierarchy.mjs).
 // `path`/`screensPath` are relative to the content repo root (POSIX separators).
-// screensPath is the conversion artifact at <topic>/json/<NN>-<kind>.screens.json,
+// screensPath is the conversion artifact at <topic>/meta/json/<NN>-<kind>.screens.json,
 // or null when it does not exist yet.
 export function scanTree(contentRepo) {
   const rel = (abs) => path.relative(contentRepo, abs).split(path.sep).join('/')
@@ -129,8 +129,8 @@ export function scanTree(contentRepo) {
         for (const f of readdirSync(tpath).sort()) {
           const m = f.match(LESSON_FILE_RE)
           if (!m) continue
-          // Conversion artifacts live in a `json/` subdir of the topic, not beside the source.
-          const screensAbs = path.join(tpath, 'json', f.replace(/\.publish\.md$/, '.screens.json'))
+          // Conversion artifacts live in the topic's `meta/json/` subdir, not beside the source.
+          const screensAbs = path.join(tpath, 'meta', 'json', f.replace(/\.publish\.md$/, '.screens.json'))
           const display = tinfo.lessons?.[m[1]] ?? {}
           topic.lessons.push({
             id: `${topic.id}-${m[1]}`,

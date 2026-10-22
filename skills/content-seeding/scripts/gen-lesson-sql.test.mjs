@@ -5,8 +5,8 @@ import { validateLessonFile } from './gen-lesson-sql.mjs'
 
 const meta = {
   lessonId: '01-02-01-01',
-  kind: 'theory',
-  sourcePath: 'draft/01/02-staying-calm/01-noticing/01-theory.publish.md',
+  kind: 'primer',
+  sourcePath: 'draft/01/02-staying-calm/01-noticing/01-primer.publish.md',
   sourceSha256: 'a'.repeat(64),
   formatVersion: 1,
 }
@@ -27,6 +27,10 @@ const valid = { _meta: meta, screens: [info, mcqSingle] }
 
 test('accepts a valid lesson file', () => {
   assert.deepEqual(validateLessonFile(valid), [])
+})
+
+test('rejects the retired theory kind', () => {
+  assert.ok(validateLessonFile({ ...valid, _meta: { ...meta, kind: 'theory' } }).includes('_meta.kind invalid'))
 })
 
 test('rejects bad _meta and unknown screen types', () => {

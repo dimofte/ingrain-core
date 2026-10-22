@@ -15,13 +15,16 @@ How this app (`eql/ui`) consumes couple-course content from the sibling **conten
 Sibling checkout (default `../content`, configurable via `CONTENT_REPO_PATH`):
 
     draft/<CC>/<SS-slug>/<TT-slug>/<NN>-<kind>.publish.md       ← a published lesson (source)
-    draft/<CC>/<SS-slug>/<TT-slug>/json/<NN>-<kind>.screens.json ← its conversion (committed artifact)
+    draft/<CC>/<SS-slug>/<TT-slug>/meta/json/<NN>-<kind>.screens.json ← its conversion (committed artifact)
     draft/<CC>/info.yaml                                      ← course: name, format_version, schema
     draft/<CC>/<SS-slug>/info.yaml                            ← section: name, teaser (optional)
     draft/<CC>/<SS-slug>/<TT-slug>/info.yaml                  ← topic: name, teaser, lessons (optional)
 
-`<kind>` ∈ `theory|anchor|review|recap`. Only `*.publish.md` lessons exist for seeding
-purposes; drafts and noise dirs (`meta/`, `reviews/`, `bak/`) are ignored. The filesystem
+`<kind>` ∈ `primer|anchor|review|recap`. A `primer` is the topic's teaching lesson (it
+replaced the retired `theory` kind, which the seeder now rejects); it seeds as
+`lesson_type 'theory'`. Only `*.publish.md` lessons exist for seeding purposes; drafts and
+noise dirs (`reviews/`, `bak/`, and everything under `meta/` except the `meta/json/`
+conversions) are ignored. The filesystem
 is the source of truth — no manifest, no git-history dependency.
 
 ## 2. Identity
@@ -37,8 +40,8 @@ never change it). Screen UUIDs: UUIDv5 over `<lesson-id>/screen-<NN>` (array pos
     {
       "_meta": {
         "lessonId": "01-02-07-01",
-        "kind": "theory",
-        "sourcePath": "draft/01/.../01-theory.publish.md",
+        "kind": "primer",
+        "sourcePath": "draft/01/.../01-primer.publish.md",
         "sourceSha256": "<sha256 of the source md bytes at conversion time>",
         "formatVersion": 1
       },
@@ -74,7 +77,7 @@ pieces, and a bare "Not quite" if none are authored.
 
 A topic's `info.yaml` may carry an **optional** `lessons:` block, keyed by the lesson `NN`
 prefix and authored as inline flow lines. It exists so one topic can hold several primers
-(`01-theory`, `02-theory`, …) that render as distinct nodes:
+(`01-primer`, `02-primer`, …) that render as distinct nodes:
 
     name: "The Why and the How"
     teaser: ""
@@ -99,7 +102,7 @@ throws on a line inside `lessons:` it cannot parse rather than silently dropping
 
 `node skills/content-seeding/scripts/gen-seeds.mjs` wipes and regenerates
 `supabase/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
-topics/lessons upserts; `lesson_type`: theory→theory, others→practice; lesson names from the
+topics/lessons upserts; `lesson_type`: primer→theory, others→practice; lesson names from the
 info.yaml override else derived from topic name + kind; label/icon written only when
 overridden) and per lesson a `sql/<lesson-id>.sql` (screens upsert,
 idempotent against a live DB). Lessons without a `.screens.json` are excluded, and

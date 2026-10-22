@@ -11,7 +11,7 @@ const FIXTURE_REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fi
 test('pruneUnconverted drops JSON-less lessons and empty containers', () => {
   const [course] = scanTree(FIXTURE_REPO)
   const pruned = pruneUnconverted(course)
-  // anchor (no screens.json) dropped; theory kept
+  // anchor (no screens.json) dropped; primer kept
   assert.deepEqual(pruned.sections[0].topics[0].lessons.map((l) => l.id), ['01-02-01-01'])
   // a course where nothing is converted collapses to zero sections
   const none = structuredClone(course)

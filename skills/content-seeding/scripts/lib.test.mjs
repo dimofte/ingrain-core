@@ -101,11 +101,11 @@ test('scanTree walks the draft tree, publish-only, noise-free, with screensPath'
   )
   // 03-review.md (draft), meta/, bak/ are excluded; only the two .publish.md files count
   assert.deepEqual(t.lessons.map((l) => [l.id, l.kind, l.order]), [
-    ['01-02-01-01', 'theory', 1],
+    ['01-02-01-01', 'primer', 1],
     ['01-02-01-02', 'anchor', 2],
   ])
-  // theory has a json/ conversion artifact; anchor does not
-  assert.equal(t.lessons[0].screensPath, 'draft/01/02-staying-calm/01-noticing/json/01-theory.screens.json')
+  // primer has a meta/json/ conversion artifact; anchor does not
+  assert.equal(t.lessons[0].screensPath, 'draft/01/02-staying-calm/01-noticing/meta/json/01-primer.screens.json')
   assert.equal(t.lessons[1].screensPath, null)
 })
 

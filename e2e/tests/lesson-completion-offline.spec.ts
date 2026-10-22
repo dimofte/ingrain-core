@@ -8,8 +8,8 @@ import { expect, test, type Page, type Route } from '@playwright/test';
  * — crucially — that completing while offline does NOT lose the write: the mutation is
  * paused/queued and is sent once connectivity returns.
  *
- * Drives the real seeded theory lesson "Bids for Connection — The Hidden Language"
- * (10 screens), while mocking the course-structure + progress endpoints so the list
+ * Drives the real seeded primer "Bids for Connection — The Hidden Language"
+ * (5 info screens; seeded as lesson_type 'theory'), while mocking the course-structure + progress endpoints so the list
  * has a deterministic state.
  */
 
@@ -27,16 +27,15 @@ const COMPLETION_PLAN: Array<
   { type: 'info'; paragraphs: number } | { type: 'mcq'; correct: string }
 > = [
   { type: 'info', paragraphs: 2 },
-  { type: 'info', paragraphs: 2 },
-  { type: 'info', paragraphs: 3 },
-  { type: 'mcq', correct: 'b' },
-  { type: 'info', paragraphs: 3 },
-  { type: 'mcq', correct: 'b' },
   { type: 'info', paragraphs: 3 },
   { type: 'info', paragraphs: 2 },
-  { type: 'mcq', correct: 'b' },
-  { type: 'info', paragraphs: 1 },
+  { type: 'info', paragraphs: 3 },
+  { type: 'info', paragraphs: 3 },
 ];
+
+const LAST_STEP = COMPLETION_PLAN[COMPLETION_PLAN.length - 1];
+// The final screen is info; its continue triggers finishLesson().
+const LAST_INFO_PARAGRAPHS = LAST_STEP.type === 'info' ? LAST_STEP.paragraphs : 1;
 
 type MockState = { completed: boolean; rpcCount: number };
 
@@ -174,7 +173,7 @@ test.describe('Offline-first lesson completion', () => {
 
     const rpcRequest = page.waitForRequest((req) => req.url().includes('/rpc/complete_lesson'));
     // Final info screen — its continue triggers finishLesson().
-    await completeInfoScreen(page, 1);
+    await completeInfoScreen(page, LAST_INFO_PARAGRAPHS);
 
     await rpcRequest;
     // Post-lesson sheet appears; "Continue learning" returns to the lesson list.
@@ -194,7 +193,7 @@ test.describe('Offline-first lesson completion', () => {
 
     // Go offline, THEN finish — the mutation must be paused, not lost.
     await page.context().setOffline(true);
-    await completeInfoScreen(page, 1);
+    await completeInfoScreen(page, LAST_INFO_PARAGRAPHS);
 
     // Post-lesson sheet appears (quest-count fetch fails offline → neutral copy);
     // "Continue learning" returns to the lesson list.

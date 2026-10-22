@@ -10,12 +10,13 @@ export const SUPPORTED_FORMAT_VERSION = 1
 // (topic info.yaml `lessons:` block → scanTree's l.name). Adjust here if product wants
 // different copy for the derived case.
 const LESSON_NAME = {
-  theory: (topic) => topic,
+  primer: (topic) => topic,
   anchor: (topic) => `${topic} — Practice`,
   review: (topic) => `${topic} — Review`,
   recap: (topic) => `${topic} — Recap`,
 }
-const LESSON_TYPE = { theory: 'theory', anchor: 'practice', review: 'practice', recap: 'practice' }
+// A primer is the topic's teaching lesson; the DB keeps calling that lesson_type 'theory'.
+const LESSON_TYPE = { primer: 'theory', anchor: 'practice', review: 'practice', recap: 'practice' }
 
 // Drop lessons without a converted .screens.json, then topics/sections left empty.
 // The DB must never contain screen-less lessons or empty containers.

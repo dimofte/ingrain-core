@@ -54,7 +54,7 @@ All commands run from the repo root. The content repo location is auto-resolved
    Run: `pnpm supa:start` (if not running), then `supabase db reset`.
    Gate: reset completes without SQL errors. Then:
    `psql "$(supabase status -o env | grep DB_URL | cut -d= -f2- | tr -d '"')" -c "SELECT (SELECT count(*) FROM courses) AS courses, (SELECT count(*) FROM lessons) AS lessons, (SELECT count(*) FROM screens) AS screens;"`
-   Sanity: lessons = demo(6) + the report's `seeded` count; screens > lessons.
+   Sanity: lessons = the report's `seeded` count (`seed.sql` carries no demo lessons); `lesson_type 'theory'` = the primer count; screens > lessons.
 
 4. **Regression check.**
    Run: `pnpm tsc && pnpm test`

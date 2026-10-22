@@ -16,7 +16,7 @@ export function validateLessonFile(doc) {
   if (!m || !/^\d{2}-\d{2}-\d{2}-\d{2}$/.test(m.lessonId ?? '')) {
     errors.push('_meta.lessonId must match CC-SS-TT-NN')
   }
-  if (!['theory', 'anchor', 'review', 'recap'].includes(m?.kind)) errors.push('_meta.kind invalid')
+  if (!['primer', 'anchor', 'review', 'recap'].includes(m?.kind)) errors.push('_meta.kind invalid')
   if (!nonEmptyString(m?.sourcePath)) errors.push('_meta.sourcePath required')
   if (!/^[0-9a-f]{64}$/.test(m?.sourceSha256 ?? '')) errors.push('_meta.sourceSha256 must be a sha256 hex')
   if (m?.formatVersion !== 1) errors.push('_meta.formatVersion must be 1')
