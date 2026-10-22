@@ -24,7 +24,7 @@ Map of the `docs/` folder. Start here to find a document. Documented two levels 
 
 ## core/
 
-The authoritative source-of-truth docs. See the documentation priority in `CLAUDE.md`.
+The authoritative source-of-truth docs. See the documentation priority in `AGENTS.md`.
 
 - **[core/project-context.md](core/project-context.md)** — Critical implementation rules, patterns, and anti-patterns. Authoritative for day-to-day coding.
 - **[core/architecture.md](core/architecture.md)** — Tech stack, architectural decisions, system boundaries, and rationale.

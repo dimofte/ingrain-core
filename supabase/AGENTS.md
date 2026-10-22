@@ -2,9 +2,11 @@
 
 This project uses schema-first database management. Schema files are the source of truth; migrations are generated artifacts.
 
+**⚠️ Schema files are AUTHORITATIVE. Migrations are GENERATED.**
+
 ## Workflow
 
-1. **Edit schema files** in `supabase/schemas/` (NEVER edit migrations directly)
+1. **Edit schema files** in `supabase/schemas/` (not migrations — see NEVER below)
 2. **Stop local DB**: `supabase stop`
 3. **Generate migration**: `supabase db diff -f <descriptive_name>`
 4. **Review migration** for CLI issues (see checklist below)
@@ -41,6 +43,12 @@ The CLI `db diff` cannot capture:
 - Comments on objects
 
 For these, create manual migration files.
+
+## NEVER
+
+- Edit `migrations/` directly, unless really necessary (fix bugs or compensate supabase CLI caveats)
+- Run `db diff` without stopping DB first
+- Forget RLS when adding tables
 
 ## Documentation
 

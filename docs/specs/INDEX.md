@@ -4,7 +4,7 @@ Feature specifications (organized by epic/feature) and implementation plans for 
 
 Specs are usually (not always) based on user stories from [`../core/epics.md`](../core/epics.md), which are tracked as GitHub issues. Even if implementation details in `epics.md` drift out of sync, the story structure remains authoritative for issue tracking.
 
-> **Maintenance:** Keep this index current. When you add, move, rename, or remove a spec under `docs/specs/`, update this file in the same change. Plans are listed **once implemented** (not at creation). See [`CLAUDE.md`](CLAUDE.md) for the full spec & plan conventions.
+> **Maintenance:** Keep this index current. When you add, move, rename, or remove a spec under `docs/specs/`, update this file in the same change. Plans are listed **once implemented** (not at creation). See [`AGENTS.md`](AGENTS.md) for the full spec & plan conventions.
 
 ---
 
