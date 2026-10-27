@@ -12,7 +12,7 @@ Rules for the feature specs and implementation plans under this folder. The inde
 
 `INDEX.md` is the map of this folder — keep it accurate. Two different rules, by artifact type:
 
-- **Specs** (feature folders, archive): when you add, move, rename, or remove one, update `INDEX.md` in the **same change**. This is the general structural rule from the root `CLAUDE.md`.
+- **Specs** (feature folders, archive): when you add, move, rename, or remove one, update `INDEX.md` in the **same change**. This is the general structural rule from the root `AGENTS.md`.
 
 - **Plans** (`plans/`): **list a plan in `INDEX.md` only once it has been implemented — not when the plan file is first written.** When you finish implementing a plan, add its row to the Plans table as part of the final implementation change (same commit/PR that lands the work).
   - The plan-file's creation is intentionally *not* an index event, so the Plans table reflects shipped work, not pending intentions.
