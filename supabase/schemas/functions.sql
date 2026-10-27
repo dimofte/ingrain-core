@@ -2,6 +2,11 @@
 -- Load order: 4 of 6 (controlled by schema_paths in config.toml)
 -- This file is AUTHORITATIVE. Migrations are generated artifacts.
 -- NOTE: Auth triggers are in auth-triggers.sql (CLI cannot diff those)
+-- RULE: every SECURITY DEFINER RPC callable by `authenticated` that takes p_user_id MUST
+-- open with the IDOR guard below (it bypasses RLS). See supabase/AGENTS.md.
+--   IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+--     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+--   END IF;
 
 -- ============================================
 -- UTILITY FUNCTIONS
@@ -88,6 +93,10 @@ REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authentic
 CREATE OR REPLACE FUNCTION public.update_last_login(p_user_id UUID)
 RETURNS VOID AS $$
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   UPDATE public.users
   SET last_login_at = NOW()
   WHERE id = p_user_id;
@@ -186,6 +195,10 @@ DECLARE
   v_next_section_id UUID;
   v_is_course_complete BOOLEAN;
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   -- Insert or update lesson progress (analytics)
   INSERT INTO public.user_lesson_progress (user_id, lesson_id, is_completed, completed_at)
   VALUES (p_user_id, p_lesson_id, TRUE, NOW())
@@ -301,6 +314,10 @@ DECLARE
   v_status TEXT;
   v_active_count INT;
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   SELECT status INTO v_status
   FROM public.user_quests
   WHERE user_id = p_user_id AND quest_id = p_quest_id;
@@ -333,6 +350,10 @@ CREATE OR REPLACE FUNCTION public.pause_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 DECLARE v_progress INT; v_target SMALLINT;
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
   FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
   WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
@@ -353,6 +374,10 @@ GRANT EXECUTE ON FUNCTION public.pause_quest(UUID, UUID) TO authenticated;
 CREATE OR REPLACE FUNCTION public.archive_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   UPDATE public.user_quests SET status = 'archived'
   WHERE user_id = p_user_id AND quest_id = p_quest_id AND status <> 'archived';
   IF NOT FOUND THEN RAISE EXCEPTION 'quest not found or already archived'; END IF;
@@ -369,6 +394,10 @@ CREATE OR REPLACE FUNCTION public.repeat_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 DECLARE v_progress INT; v_target SMALLINT;
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
   FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
   WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
@@ -390,6 +419,10 @@ CREATE OR REPLACE FUNCTION public.log_quest_rep(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 DECLARE v_progress INT; v_target SMALLINT;
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
   FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
   WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
@@ -418,6 +451,10 @@ CREATE OR REPLACE FUNCTION public.undo_last_rep(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 DECLARE v_progress INT; v_target SMALLINT;
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   SELECT uq.progress_reps, q.target_reps INTO v_progress, v_target
   FROM public.user_quests uq JOIN public.quests q ON q.id = uq.quest_id
   WHERE uq.user_id = p_user_id AND uq.quest_id = p_quest_id AND uq.status = 'active';
@@ -445,6 +482,10 @@ GRANT EXECUTE ON FUNCTION public.undo_last_rep(UUID, UUID) TO authenticated;
 CREATE OR REPLACE FUNCTION public.unarchive_quest(p_user_id UUID, p_quest_id UUID)
 RETURNS VOID AS $$
 BEGIN
+  -- IDOR guard: SECURITY DEFINER bypasses RLS, so the caller may only act on themselves.
+  IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
   UPDATE public.user_quests uq SET
     status = 'available',
     progress_reps = CASE WHEN uq.completed_at IS NOT NULL THEN 0 ELSE uq.progress_reps END,

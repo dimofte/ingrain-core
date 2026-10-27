@@ -25,6 +25,21 @@ schemas/
 └── auth-triggers.sql   # Auth triggers (MANUAL)
 ```
 
+## SECURITY DEFINER functions: ALWAYS check the caller
+
+`SECURITY DEFINER` functions bypass RLS. Any such function callable by `authenticated` that takes a
+user id (`p_user_id`) MUST start with:
+
+```sql
+IF p_user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+  RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+END IF;
+```
+
+(or take no user id and use `auth.uid()` directly). Also: `SET search_path = ''`, and
+`REVOKE EXECUTE ... FROM PUBLIC, anon` + `GRANT EXECUTE ... TO authenticated` (hand-add these to the
+generated migration — `db diff` omits them). Add a case to `supabase/tests/database/rpc_user_id_guard.test.sql`.
+
 ## NEVER
 
 - Edit `migrations/` directly, unless really necessary (fix bugs or compensate supabase CLI caveats)    
