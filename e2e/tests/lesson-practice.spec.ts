@@ -5,8 +5,8 @@ const hasStorageState = fs.existsSync('.auth/storageState.json');
 
 // Couple Foundations › Section 2 (Why You Lose Your Mind in Fights) › Topic 2 ›
 // "The Hijacked Brain — Practice". 9 screens (per seed):
-// 0 mcq-single(✓b) · 1 mcq-multi(✓a,c,d) · 2 mcq-multi(✓a,b,d) · 3 mcq-single(✓c) ·
-// 4 mcq-single(✓a) · 5 mcq-single(✓c) · 6 matching · 7 mcq-single(✓b) · 8 mcq-single(✓c).
+// 0 mcq-single(✓b) · 1 mcq-multi(✓a,b,c) · 2 mcq-multi(✓a,b) · 3 ordering ·
+// 4 mcq-single(✓a) · 5 mcq-single(✓a) · 6 matching · 7 mcq-single(✓b) · 8 mcq-single(✓b).
 const PRACTICE_LESSON_ID = '3ac55202-b3ce-5d62-8628-5b89adad3eba';
 const SECTION_ID = '34f9b3cb-52b1-55c0-90ac-4d6b4f207123';
 const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
@@ -185,10 +185,10 @@ test.describe('Practice Lesson Flow', () => {
     // Navigate to the multi-select screen
     await advanceToMultiSelect(page);
 
-    // Select all correct options (a, c, d for the screen-1 multi-select in seed)
+    // Select all correct options (a, b, c for the screen-1 multi-select in seed)
     await page.getByTestId('option-a').click();
+    await page.getByTestId('option-b').click();
     await page.getByTestId('option-c').click();
-    await page.getByTestId('option-d').click();
     await page.getByTestId('multiselect-check-button').click();
 
     // Should show success feedback
@@ -208,7 +208,7 @@ test.describe('Practice Lesson Flow', () => {
     // Navigate to the multi-select screen
     await advanceToMultiSelect(page);
 
-    // Select an incomplete set (only b; correct is a, c and d)
+    // Select an incomplete set (only b; correct is a, b and c)
     await page.getByTestId('option-b').click();
     await page.getByTestId('multiselect-check-button').click();
 
@@ -232,7 +232,7 @@ test.describe('Practice Lesson Flow', () => {
     await page.getByTestId('feedback-continue-button').click();
 
     // Answer screen 1 (multi-select) incorrectly — pick an incomplete set
-    // (only b; correct is a, c, d). The same-lesson retry is appended at the end,
+    // (only b; correct is a, b, c). The same-lesson retry is appended at the end,
     // so it does not shift the leading dot indices asserted below.
     await page.getByTestId('option-b').click();
     await page.getByTestId('multiselect-check-button').click();
