@@ -37,7 +37,7 @@ async function execFile(db: Db, file: string): Promise<void> {
   await db.$client.query(readFileSync(file, 'utf8'));
 }
 
-async function seedE2eUser(db: Db): Promise<void> {
+export async function seedE2eUser(db: Db): Promise<void> {
   const now = new Date();
   await db
     .insert(authUser)

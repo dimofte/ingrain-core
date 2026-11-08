@@ -20,6 +20,9 @@ services:
 
   mailpit:
     image: axllent/mailpit:latest
+    environment:
+      # Skip the reverse-DNS lookup of the client; it stalls every SMTP handshake ~8 s under Docker.
+      MP_SMTP_DISABLE_RDNS: 'true'
     ports:
       - '54324:8025' # web UI + API
       - '54325:1025' # SMTP
