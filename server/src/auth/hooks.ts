@@ -74,11 +74,19 @@ export function profileDatabaseHooks(db: Db): NonNullable<BetterAuthOptions['dat
 
 const SEND_OTP_PATH = '/email-otp/send-verification-otp';
 
+type AuthHookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
+
+/** Only sign-in OTPs: the other types belong to disabled flows (password reset, verify email). */
+function checkOtpType(ctx: AuthHookContext): void {
+  if (ctx.path !== SEND_OTP_PATH || ctx.body?.type === 'sign-in') return;
+  throw new APIError('BAD_REQUEST', { code: 'INVALID_OTP_TYPE', message: 'Only sign-in OTPs' });
+}
+
 /**
  * `x-otp-intent: login` restores Supabase's `shouldCreateUser: false`: an OTP for an
  * unknown email is refused with 404 NO_ACCOUNT and no mail is sent.
  */
-export const otpIntentHook = createAuthMiddleware(async (ctx) => {
+async function checkOtpIntent(ctx: AuthHookContext): Promise<void> {
   if (ctx.path !== SEND_OTP_PATH) return;
   const headers = ctx.headers ?? ctx.request?.headers;
   if (headers?.get('x-otp-intent') !== 'login') return;
@@ -88,4 +96,10 @@ export const otpIntentHook = createAuthMiddleware(async (ctx) => {
   if (!found) {
     throw new APIError('NOT_FOUND', { code: 'NO_ACCOUNT', message: 'No account for this email' });
   }
+}
+
+/** Better Auth `hooks.before`: runs before every auth endpoint. */
+export const authBeforeHook = createAuthMiddleware(async (ctx) => {
+  checkOtpType(ctx);
+  await checkOtpIntent(ctx);
 });

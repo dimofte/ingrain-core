@@ -44,6 +44,11 @@ export async function authRoutes(app: FastifyInstance, opts: { config: Config })
     scope.removeAllContentTypeParsers();
     scope.addContentTypeParser('*', { parseAs: 'string' }, (_req, body, done) => done(null, body));
 
+    // Password-reset link target; `disabledPaths` cannot match a path with a parameter.
+    scope.get('/api/auth/reset-password/*', async () => {
+      throw new AppError(404, 'NOT_FOUND', 'Route not found');
+    });
+
     scope.route({
       method: ['GET', 'POST'],
       url: '/api/auth/*',

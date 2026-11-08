@@ -4,6 +4,7 @@ import pg from 'pg';
 import Fastify, { type FastifyInstance, type LightMyRequestResponse } from 'fastify';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { LOG_REDACT } from '../src/app.js';
+import { UNUSED_AUTH_PATHS } from '../src/auth/auth.js';
 import { isAllowedRedirect } from '../src/auth/redirect.js';
 import { registerV1 } from '../src/http/v1.js';
 import { REJECTED_CAPTCHA } from './env.js';
@@ -236,6 +237,85 @@ describe('email OTP', () => {
     });
     expect(res.statusCode).toBe(429);
   });
+});
+
+describe('auth route surface', () => {
+  /** Better Auth routes served over HTTP: what the app and the OAuth flow call. */
+  const EXPOSED = [
+    '/callback/:id',
+    '/email-otp/send-verification-otp',
+    '/error',
+    '/get-session',
+    '/ok',
+    '/one-time-token/verify',
+    '/sign-in/email-otp',
+    '/sign-out',
+  ];
+  /** Has a path parameter, so `authRoutes` blocks it instead of `disabledPaths`. */
+  const BLOCKED_BY_ROUTE = ['/reset-password/:token'];
+
+  function endpoints(a: FastifyInstance): { path: string; method: string }[] {
+    return Object.values(a.auth.api as Record<string, unknown>).flatMap((ep) => {
+      const { path, options } = ep as { path?: string; options?: { method?: unknown } };
+      if (!path) return []; // server-only (no HTTP route)
+      const methods = options?.method;
+      const method = Array.isArray(methods) ? String(methods[0]) : String(methods ?? 'GET');
+      return [{ path, method }];
+    });
+  }
+
+  function exposed(a: FastifyInstance): string[] {
+    const disabled = new Set(a.auth.options.disabledPaths ?? []);
+    return endpoints(a)
+      .map((e) => e.path)
+      .filter((p) => !disabled.has(p) && !BLOCKED_BY_ROUTE.includes(p))
+      .sort();
+  }
+
+  it('exposes exactly the routes the app uses (production config)', async () => {
+    const a = await start({ enablePasswordLogin: false });
+    expect(exposed(a)).toEqual(EXPOSED);
+  });
+
+  it('adds only email + password sign-in when password login is enabled', async () => {
+    const a = await start({ enablePasswordLogin: true });
+    expect(exposed(a)).toEqual([...EXPOSED, '/sign-in/email'].sort());
+  });
+
+  it('answers 404 on every disabled route and sends no mail', async () => {
+    const a = await start({ enablePasswordLogin: false });
+    const methods = new Map(endpoints(a).map((e) => [e.path, e.method]));
+    for (const path of [...UNUSED_AUTH_PATHS, '/sign-in/email']) {
+      expect(methods.has(path), `${path} is not a Better Auth route`).toBe(true);
+      const method = methods.get(path) === 'GET' ? 'GET' : 'POST';
+      const res = await a.inject({
+        method,
+        url: `/api/auth${path}`,
+        headers: { ...json, ...captcha },
+        ...(method === 'POST' ? { payload: { email: 'probe@example.com', otp: '123456' } } : {}),
+      });
+      expect(res.statusCode, `${method} ${path}`).toBe(404);
+    }
+    const reset = await a.inject({ method: 'GET', url: '/api/auth/reset-password/some-token' });
+    expect(reset.statusCode).toBe(404);
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it.each(['forget-password', 'email-verification', 'change-email'])(
+    'refuses to send a %s OTP',
+    async (type) => {
+      const a = await start();
+      await createTestUser('otp-type@example.com');
+      const res = await a.inject({
+        method: 'POST',
+        url: '/api/auth/email-otp/send-verification-otp',
+        headers: { ...json, ...captcha, 'x-otp-intent': 'login' },
+        payload: { email: 'otp-type@example.com', type },
+      });
+      expect(res.statusCode).toBe(400);
+      expect(mailer.sent).toHaveLength(0);
+    }
+  );
 });
 
 describe('email + password sign-in', () => {
