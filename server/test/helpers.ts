@@ -1,3 +1,4 @@
+import pg from 'pg';
 import type { FastifyInstance } from 'fastify';
 import { buildApp, type AppDeps } from '../src/app.js';
 import { loadConfig, type Config } from '../src/config.js';
@@ -25,4 +26,17 @@ export async function testApp(
   deps: AppDeps = {}
 ): Promise<FastifyInstance> {
   return buildApp(testConfig(overrides), deps);
+}
+
+/** Empties every user-owned and auth table; keeps content tables. */
+export async function resetDb(url: string = TEST_DATABASE_URL): Promise<void> {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    await client.query(
+      'TRUNCATE users, auth_user, auth_session, auth_account, auth_verification, auth_rate_limit CASCADE'
+    );
+  } finally {
+    await client.end();
+  }
 }

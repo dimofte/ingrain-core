@@ -1,2 +1,3 @@
-// Placeholder: Task 2 adds the real schema exports here.
-export {};
+export * from './auth.js';
+export * from './content.js';
+export * from './users.js';
