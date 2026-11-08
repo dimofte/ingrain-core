@@ -164,7 +164,12 @@ async function advanceCoursePointer(tx: Tx, userId: string, place: LessonPlace):
   }
   if (row.completedAt) return;
 
-  const current = row.currentLessonId ? await lessonPlace(tx, row.currentLessonId) : undefined;
+  // A pointer set but no longer placeable in this course (content reseed removed or moved
+  // its lesson) is "unresolved": we cannot tell forward from backward, so we only move it
+  // to a resolvable next lesson and never end the course from it.
+  const resolved = row.currentLessonId ? await lessonPlace(tx, row.currentLessonId) : undefined;
+  const current = resolved?.courseId === place.courseId ? resolved : undefined;
+  const unresolved = row.currentLessonId !== null && !current;
 
   if (nextPlace) {
     if (current && comparePos(nextPlace.pos, current.pos) <= 0) return;
@@ -180,7 +185,7 @@ async function advanceCoursePointer(tx: Tx, userId: string, place: LessonPlace):
   }
 
   // Last lesson: end the course only if no earlier lesson is still ahead of the pointer.
-  if (current && comparePos(current.pos, place.pos) < 0) return;
+  if (unresolved || (current && comparePos(current.pos, place.pos) < 0)) return;
   await tx
     .update(userCourseProgress)
     .set({ completedAt: sql`now()`, currentLessonId: null })

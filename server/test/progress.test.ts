@@ -13,6 +13,7 @@ import {
   userLessonProgress,
   userQuests,
   userStreaks,
+  users,
 } from '../db/schema/index.js';
 import { createDb } from '../src/db/client.js';
 import { getNextLessonId } from '../src/progress/service.js';
@@ -39,6 +40,8 @@ const TC = randomUUID();
 const T_OTHER = randomUUID();
 const L = [0, 1, 2, 3, 4, 5, 6].map(() => randomUUID()); // L[1]..L[6]; L[0] = other course
 const [L0, L1, L2, L3, L4, L5, L6] = L as [string, string, string, string, string, string, string];
+/** A lesson attached to no topic (as after a content reseed moved it away): unplaceable. */
+const L_DETACHED = randomUUID();
 
 let userSeq = 0;
 async function newUser() {
@@ -133,6 +136,7 @@ beforeAll(async () => {
     { id: L3, topicId: TB, name: 'L3', order: 2 },
     { id: L5, topicId: TC, name: 'L5', order: 2 },
     { id: L1, topicId: TA, name: 'L1', order: 1 },
+    { id: L_DETACHED, topicId: null, name: 'detached', order: 1 },
   ]);
   const inserted = await db
     .insert(quests)
@@ -153,6 +157,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await resetDb();
   await db.delete(courses).where(inArray(courses.id, [C1, C2]));
+  await db.delete(lessons).where(eq(lessons.id, L_DETACHED));
   await app.close();
   await pool.end();
 });
@@ -356,6 +361,56 @@ describe('POST /v1/me/lessons/:lessonId/complete', () => {
       currentTopicId: TC,
       currentSectionId: S2,
     });
+  });
+});
+
+describe('unresolvable course pointer', () => {
+  async function userWithPointerAt(lessonId: string) {
+    const u = await newUser();
+    await db
+      .insert(userCourseProgress)
+      .values({
+        userId: u.id,
+        courseId: C1,
+        currentTopicId: TA,
+        currentSectionId: S1,
+        currentLessonId: lessonId,
+      });
+    return u;
+  }
+
+  it('moves an unresolvable pointer to the resolvable next lesson', async () => {
+    const u = await userWithPointerAt(L_DETACHED);
+    expect((await complete(u, L1)).statusCode).toBe(204);
+    expect(await courseRow(u.id)).toMatchObject({ currentLessonId: L2, completedAt: null });
+  });
+
+  it('never ends the course from an unresolvable pointer', async () => {
+    for (const pointer of [L_DETACHED, L0 /* a lesson of another course */]) {
+      const u = await userWithPointerAt(pointer);
+      expect((await complete(u, L6)).statusCode).toBe(204);
+      expect(await courseRow(u.id)).toMatchObject({ currentLessonId: pointer, completedAt: null });
+      expect(await activityCount(u.id, L6)).toBe(1);
+    }
+  });
+});
+
+describe('missing profile row', () => {
+  it('complete lesson and PUT current-topic return 401 and write nothing', async () => {
+    const u = await newUser();
+    await db.delete(users).where(eq(users.id, u.id));
+
+    const res = await complete(u, L1);
+    expect(res.statusCode).toBe(401);
+    expect(res.json().error.code).toBe('UNAUTHORIZED');
+    const put = await putTopic(u, { courseId: C1, topicId: TA, sectionId: S1 });
+    expect(put.statusCode).toBe(401);
+    expect(put.json().error.code).toBe('UNAUTHORIZED');
+
+    expect(await lessonProgress(u.id, L1)).toBeUndefined();
+    expect(await courseRow(u.id)).toBeUndefined();
+    expect(await activityCount(u.id)).toBe(0);
+    expect(await questRows(u.id)).toHaveLength(0);
   });
 });
 
