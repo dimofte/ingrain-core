@@ -1,8 +1,8 @@
-import { and, asc, count, eq, getTableColumns, inArray } from 'drizzle-orm';
-import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { lessons, quests, screens, sections, topics } from '../../db/schema/index.js';
+import { columns } from '../db/columns.js';
 
 const MAX_IDS = 200;
 
@@ -33,17 +33,6 @@ const exactlyOne = (q: Record<string, unknown>, keys: string[]) => {
     ]);
   }
 };
-
-const snake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-
-/** Select aliases mapping Drizzle's camelCase keys to the snake_case column names clients expect. */
-function columns<T extends PgTable>(table: T) {
-  const cols = getTableColumns(table) as Record<string, PgColumn>;
-  return Object.fromEntries(Object.entries(cols).map(([k, c]) => [snake(k), c])) as Record<
-    string,
-    PgColumn
-  >;
-}
 
 /** Authenticated: register through `registerV1`. */
 export async function contentRoutes(app: FastifyInstance): Promise<void> {

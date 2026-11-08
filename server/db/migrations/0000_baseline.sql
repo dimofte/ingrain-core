@@ -144,8 +144,8 @@ CREATE TABLE "user_activities" (
 );
 --> statement-breakpoint
 CREATE TABLE "user_course_progress" (
-	"user_id" uuid,
-	"course_id" uuid,
+	"user_id" uuid NOT NULL,
+	"course_id" uuid NOT NULL,
 	"completed_at" timestamp with time zone,
 	"current_section_id" uuid,
 	"current_topic_id" uuid,
@@ -167,8 +167,8 @@ CREATE TABLE "user_exercise_mistakes" (
 );
 --> statement-breakpoint
 CREATE TABLE "user_lesson_progress" (
-	"user_id" uuid,
-	"lesson_id" uuid,
+	"user_id" uuid NOT NULL,
+	"lesson_id" uuid NOT NULL,
 	"is_completed" boolean DEFAULT false,
 	"completed_at" timestamp with time zone,
 	"time_spent_seconds" integer DEFAULT 0,
@@ -176,8 +176,8 @@ CREATE TABLE "user_lesson_progress" (
 );
 --> statement-breakpoint
 CREATE TABLE "user_quests" (
-	"user_id" uuid,
-	"quest_id" uuid,
+	"user_id" uuid NOT NULL,
+	"quest_id" uuid NOT NULL,
 	"status" text DEFAULT 'available' NOT NULL,
 	"progress_reps" integer DEFAULT 0,
 	"times_completed" integer DEFAULT 0,

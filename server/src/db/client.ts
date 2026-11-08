@@ -9,3 +9,9 @@ export function createDb(url: string): { db: Db; pool: pg.Pool } {
   const db = drizzle(pool, { schema });
   return { db, pool };
 }
+
+/** A transaction handle from `db.transaction(async (tx) => …)`. */
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/** Anything that runs queries: the pool-backed `db` or an open transaction. */
+export type Executor = Db | Tx;

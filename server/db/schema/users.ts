@@ -54,8 +54,12 @@ export const userStreaks = pgTable('user_streaks', {
 export const userLessonProgress = pgTable(
   'user_lesson_progress',
   {
-    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
-    lessonId: uuid('lesson_id').references(() => lessons.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
     isCompleted: boolean('is_completed').default(false),
     completedAt: ts('completed_at'),
     timeSpentSeconds: integer('time_spent_seconds').default(0),
@@ -69,8 +73,12 @@ export const userLessonProgress = pgTable(
 export const userCourseProgress = pgTable(
   'user_course_progress',
   {
-    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
-    courseId: uuid('course_id').references(() => courses.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
     completedAt: ts('completed_at'),
     currentSectionId: uuid('current_section_id').references(() => sections.id),
     currentTopicId: uuid('current_topic_id').references(() => topics.id),
@@ -149,8 +157,12 @@ export const screenFeedback = pgTable(
 export const userQuests = pgTable(
   'user_quests',
   {
-    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
-    questId: uuid('quest_id').references(() => quests.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    questId: uuid('quest_id')
+      .notNull()
+      .references(() => quests.id, { onDelete: 'cascade' }),
     status: text('status').notNull().default('available'),
     progressReps: integer('progress_reps').default(0),
     timesCompleted: integer('times_completed').default(0),
@@ -164,7 +176,9 @@ export const userQuests = pgTable(
     primaryKey({ columns: [t.userId, t.questId] }),
     check('user_quests_status_check', sql`${t.status} IN ('available', 'active', 'archived')`),
     /** Cheap dashboard read: a user's active quests only (<= 5 by the cap). */
-    index('idx_user_quests_active').on(t.userId).where(sql`${t.status} = 'active'`),
+    index('idx_user_quests_active')
+      .on(t.userId)
+      .where(sql`${t.status} = 'active'`),
     index('idx_user_quests_quest_id').on(t.questId),
   ]
 );
