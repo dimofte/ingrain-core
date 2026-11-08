@@ -11,7 +11,8 @@ const REQUEST_TIMEOUT_MS = 15_000;
 
 /**
  * A failed API call. `code` is the server's `error.code` (e.g. `QUEST_CAP_REACHED`), else
- * `HTTP_<status>`. Network failures and timeouts are `status: 0, code: 'NETWORK'`.
+ * `HTTP_<status>`. Network failures and timeouts are `status: 0, code: 'NETWORK'`; a 2xx with
+ * an unreadable body is `code: 'BAD_RESPONSE'`.
  */
 export class ApiError extends Error {
   readonly status: number;
@@ -123,7 +124,17 @@ export const apiFetch = async <T>(
     throw error;
   }
 
-  const text = response.status === 204 ? '' : await response.text();
-  const data = (text ? JSON.parse(text) : undefined) as T;
+  let data: T;
+  try {
+    const text = response.status === 204 ? '' : await response.text();
+    data = (text ? JSON.parse(text) : undefined) as T;
+  } catch (error) {
+    // A 2xx that is not JSON (proxy page, truncated body): never leak a raw SyntaxError.
+    throw new ApiError(
+      response.status,
+      'BAD_RESPONSE',
+      error instanceof Error ? `Invalid response body: ${error.message}` : 'Invalid response body'
+    );
+  }
   return { data, headers: response.headers };
 };

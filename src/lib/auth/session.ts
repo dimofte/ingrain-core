@@ -1,5 +1,5 @@
 import { authClient } from './authClient';
-import { getAuthToken, setStoredUser } from '@/lib/authStorage';
+import { getAuthToken, setAuthToken, setStoredUser } from '@/lib/authStorage';
 import { useAuthStore, type AuthUser } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 
@@ -22,25 +22,27 @@ export const applySession = async (token: string, user: AuthUser): Promise<void>
 };
 
 /**
- * Finish a sign-in whose response already stored the bearer token (`set-auth-token`):
- * load the session, then persist and publish its user. `fallbackToken` is the session token
- * from the sign-in response body, used only if the header was missing.
+ * Finish a sign-in: store the session token from THAT sign-in's response (the
+ * `set-auth-token` header, else the body's session token), load the session, then persist
+ * and publish its user. Any token already in storage is replaced, never preferred.
  *
- * Throws when the session cannot be loaded.
+ * Throws when there is no token or the session cannot be loaded.
  */
-export const establishSession = async (fallbackToken?: string): Promise<AuthUser> => {
-  const token = (await getAuthToken()) ?? fallbackToken;
-  if (!token) throw new Error('No session token returned by the server.');
+export const establishSession = async (
+  freshToken: string | null | undefined
+): Promise<AuthUser> => {
+  if (!freshToken) throw new Error('No session token returned by the server.');
+  await setAuthToken(freshToken);
 
   const { data, error } = await authClient.getSession({
-    fetchOptions: { auth: { type: 'Bearer', token } },
+    fetchOptions: { auth: { type: 'Bearer', token: freshToken } },
   });
   if (error || !data) {
     throw new Error(error?.message || 'Failed to load the session.');
   }
 
   const user = toAuthUser(data.user);
-  // get-session may refresh the token (new `set-auth-token`); prefer what is stored now.
-  await applySession((await getAuthToken()) ?? token, user);
+  // get-session may refresh the token (the client hook replaces the stored one).
+  await applySession((await getAuthToken()) ?? freshToken, user);
   return user;
 };

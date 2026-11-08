@@ -4,6 +4,7 @@ import { establishSession } from './session';
 
 jest.mock('./authClient', () => ({
   authClient: { oneTimeToken: { verify: jest.fn() } },
+  captureSessionToken: jest.requireActual('./authClient').captureSessionToken,
 }));
 jest.mock('./session', () => ({ establishSession: jest.fn() }));
 
@@ -52,8 +53,39 @@ describe('handleAuthCallback', () => {
       type: 'redirect',
       destination: { pathname: '/(tabs)' },
     });
-    expect(verify).toHaveBeenCalledWith({ token: 'ott-1' });
+    expect(verify).toHaveBeenCalledWith({ token: 'ott-1' }, expect.anything());
     expect(establish).toHaveBeenCalledWith('body-token');
+  });
+
+  it('prefers the set-auth-token header over the body token', async () => {
+    verify.mockImplementation(async (_body, options) => {
+      options.onSuccess({
+        response: new Response(null, { headers: { 'set-auth-token': 'header-token' } }),
+      });
+      return { data: { session: { token: 'body-token' } }, error: null };
+    });
+
+    await handleAuthCallback({ ott: 'ott-h', provider: 'google' });
+    expect(establish).toHaveBeenCalledWith('header-token');
+  });
+
+  it('exchanges an ott once when two callers deliver it at the same time', async () => {
+    let resolveVerify: (value: unknown) => void = () => {};
+    verify.mockReturnValue(
+      new Promise((resolve) => {
+        resolveVerify = resolve;
+      })
+    );
+
+    const first = handleAuthCallback({ ott: 'ott-twice', provider: 'google' });
+    const second = handleAuthCallback({ ott: 'ott-twice', provider: 'google' });
+    resolveVerify({ data: { session: { token: 't' } }, error: null });
+
+    const expected = { type: 'redirect', destination: { pathname: '/(tabs)' } };
+    await expect(first).resolves.toEqual(expected);
+    await expect(second).resolves.toEqual(expected);
+    expect(verify).toHaveBeenCalledTimes(1);
+    expect(establish).toHaveBeenCalledTimes(1);
   });
 
   it('reports a rejected ott', async () => {

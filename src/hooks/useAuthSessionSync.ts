@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { setUnauthorizedHandler } from '@/lib/api/http';
-import { authClient } from '@/lib/auth/authClient';
+import { authClient, captureSessionToken } from '@/lib/auth/authClient';
 import { logout } from '@/lib/auth/logout';
 import { applySession, toAuthUser } from '@/lib/auth/session';
 import { clearAuthStorage, getAuthToken, getStoredUser } from '@/lib/authStorage';
@@ -25,6 +25,16 @@ export const useAuthSessionSync = () => {
     const settings = useSettingsStore.getState();
 
     setUnauthorizedHandler(logout);
+
+    /**
+     * True while storage still holds the token the check was made with (or the refresh of it
+     * that the check returned). False after a logout, or a new sign-in, raced the request:
+     * its answer is then about a session that is gone and must not be applied.
+     */
+    const isStillCurrent = async (checked: string, refreshed: string | null) => {
+      const stored = await getAuthToken();
+      return stored !== null && (stored === checked || stored === refreshed);
+    };
 
     const signOutLocally = async () => {
       await clearAuthStorage();
@@ -51,8 +61,11 @@ export const useAuthSessionSync = () => {
       }
 
       try {
-        const { data, error } = await authClient.getSession();
-        if (!isMounted) return;
+        const refresh = captureSessionToken();
+        const { data, error } = await authClient.getSession({
+          fetchOptions: { onSuccess: refresh.onSuccess },
+        });
+        if (!isMounted || !(await isStillCurrent(token, refresh.token))) return;
         if (error) {
           if (error.status === 401) await signOutLocally();
           // Any other status (5xx, 429): keep the stored session.

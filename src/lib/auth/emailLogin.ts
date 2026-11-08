@@ -1,4 +1,4 @@
-import { authClient } from './authClient';
+import { authClient, captureSessionToken } from './authClient';
 import { establishSession } from './session';
 
 interface EmailLoginOptions {
@@ -23,9 +23,10 @@ export const signInWithEmail = async ({
   captchaToken,
 }: EmailLoginOptions): Promise<EmailLoginResult> => {
   try {
+    const session = captureSessionToken();
     const { data, error } = await authClient.signIn.email(
       { email, password },
-      { headers: { 'x-captcha-response': captchaToken ?? '' } }
+      { headers: { 'x-captcha-response': captchaToken ?? '' }, onSuccess: session.onSuccess }
     );
 
     if (error) {
@@ -33,7 +34,7 @@ export const signInWithEmail = async ({
       return { success: false, error: error.message };
     }
 
-    await establishSession(data?.token);
+    await establishSession(session.token ?? data?.token);
     return { success: true };
   } catch (error) {
     console.error('Unexpected email sign-in error:', error);

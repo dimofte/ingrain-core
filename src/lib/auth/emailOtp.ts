@@ -1,4 +1,4 @@
-import { authClient } from './authClient';
+import { authClient, captureSessionToken } from './authClient';
 import { establishSession } from './session';
 
 export type OtpErrorCode =
@@ -110,13 +110,13 @@ export const verifyCode = async ({
 }): Promise<OtpResult> => {
   try {
     const name = displayName?.trim();
-    const { data, error } = await authClient.signIn.emailOtp({
-      email,
-      otp: token,
-      ...(name ? { name } : {}),
-    });
+    const session = captureSessionToken();
+    const { data, error } = await authClient.signIn.emailOtp(
+      { email, otp: token, ...(name ? { name } : {}) },
+      { onSuccess: session.onSuccess }
+    );
     if (error) return toResult(error);
-    await establishSession(data?.token);
+    await establishSession(session.token ?? data?.token);
     return { success: true };
   } catch (error) {
     return toUnexpectedResult(error);

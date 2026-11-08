@@ -64,6 +64,13 @@ describe('apiFetch', () => {
     expect(data).toBeUndefined();
   });
 
+  it('wraps a 2xx with a non-JSON body in a BAD_RESPONSE ApiError', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>proxy</html>', { status: 200 }));
+    const error = await apiFetch('/v1/me').catch((e) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 200, code: 'BAD_RESPONSE' });
+  });
+
   it('throws ApiError with the code from the error body', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(409, {

@@ -13,6 +13,7 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 
 jest.mock('@/lib/auth/authClient', () => ({
   authClient: { getSession: jest.fn() },
+  captureSessionToken: () => ({ onSuccess: () => {}, token: null }),
 }));
 // The real logout pulls in the query client and the data layer; this hook only registers it.
 jest.mock('@/lib/auth/logout', () => ({ logout: jest.fn() }));
@@ -142,5 +143,43 @@ describe('useAuthSessionSync', () => {
     await waitFor(() => expect(useAuthStore.getState().isLoading).toBe(false));
     expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: true, user: USER });
     expect(await getStoredUser()).toEqual(USER);
+  });
+
+  it('does not re-authenticate when the user logged out while get-session was in flight', async () => {
+    await setAuthToken('tok');
+    await setStoredUser(USER);
+    const pending = deferred<unknown>();
+    getSession.mockReturnValue(pending.promise);
+
+    renderHook(() => useAuthSessionSync());
+    await waitFor(() => expect(useAuthStore.getState().isAuthenticated).toBe(true));
+
+    // Logout path: storage and store cleared before the response arrives.
+    await clearAuthStorage();
+    useAuthStore.getState().clear();
+    pending.resolve({ data: { session: { token: 'tok' }, user: USER }, error: null });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(await getAuthToken()).toBeNull();
+    expect(await getStoredUser()).toBeNull();
+  });
+
+  it('does not sign out a newer session when the old token gets a late 401', async () => {
+    await setAuthToken('old');
+    await setStoredUser(USER);
+    const pending = deferred<unknown>();
+    getSession.mockReturnValue(pending.promise);
+
+    renderHook(() => useAuthSessionSync());
+    await waitFor(() => expect(useAuthStore.getState().isAuthenticated).toBe(true));
+
+    // A new sign-in replaced the token while the check for 'old' was in flight.
+    await setAuthToken('new');
+    pending.resolve({ data: null, error: { status: 401, message: 'Unauthorized' } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(await getAuthToken()).toBe('new');
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
   });
 });
