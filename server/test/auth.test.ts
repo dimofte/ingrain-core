@@ -1,9 +1,12 @@
 import { randomInt } from 'node:crypto';
 import { Writable } from 'node:stream';
 import pg from 'pg';
-import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
+import Fastify, { type FastifyInstance, type LightMyRequestResponse } from 'fastify';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { LOG_REDACT } from '../src/app.js';
 import { isAllowedRedirect } from '../src/auth/redirect.js';
+import { registerV1 } from '../src/http/v1.js';
+import { REJECTED_CAPTCHA } from './env.js';
 import type { Config } from '../src/config.js';
 import { E2E_USER_ID, seedE2eUser } from '../db/seed.js';
 import { createDb } from '../src/db/client.js';
@@ -175,6 +178,24 @@ describe('email OTP', () => {
     expect(mailer.sent).toHaveLength(0);
   });
 
+  it('rejects a captcha token the verifier refuses (local stub, no network)', async () => {
+    const a = await start();
+    const res = await sendOtp(a, 'new@eql.com', 'register', {
+      'x-captcha-response': REJECTED_CAPTCHA,
+    });
+    expect(res.statusCode).toBe(403);
+    expect(res.json().code).toBe('VERIFICATION_FAILED');
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it('limits OTP sign-in attempts to 10 per 60 s per IP', async () => {
+    const a = await start();
+    for (let i = 0; i < 10; i++) {
+      expect((await signInOtp(a, `guess${i}@eql.com`, '123456')).statusCode).toBe(400);
+    }
+    expect((await signInOtp(a, 'guess10@eql.com', '123456')).statusCode).toBe(429);
+  });
+
   it('locks the code after 3 wrong attempts', async () => {
     const a = await start();
     await sendOtp(a, 'new@eql.com', 'register');
@@ -316,6 +337,39 @@ describe('GET /v1/me', () => {
   });
 });
 
+describe('registerV1', () => {
+  it('requires a bearer session for every route in the scope, before validation', async () => {
+    const a = await start();
+    await registerV1(a, [
+      async (scope) => {
+        scope.get(
+          '/v1/probe',
+          {
+            schema: {
+              querystring: {
+                type: 'object',
+                required: ['q'],
+                properties: { q: { type: 'string' } },
+              },
+            },
+          },
+          async (request) => ({ id: request.user.id })
+        );
+      },
+    ]);
+    expect((await a.inject({ method: 'GET', url: '/v1/probe' })).statusCode).toBe(401);
+    expect((await a.inject({ method: 'GET', url: '/v1/probe?q=1' })).statusCode).toBe(401);
+    const user = await createTestUser('probe@eql.com');
+    const ok = await a.inject({
+      method: 'GET',
+      url: '/v1/probe?q=1',
+      headers: { authorization: `Bearer ${user.token}` },
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json()).toEqual({ id: user.id });
+  });
+});
+
 describe('OAuth start', () => {
   const appCallback = 'http://127.0.0.1:8081/auth/callback?provider=google';
 
@@ -424,6 +478,25 @@ describe('OAuth handoff', () => {
     expect(String(res.headers.location)).toMatch(/^eql:\/\/auth\/callback\?ott=/);
   });
 
+  it.each([
+    ['an invalid', async () => 'better-auth.session_token=not-a-real-token.sig'],
+    [
+      'an expired',
+      async () => {
+        const cookie = sessionCookie(await register(app!, 'expired@eql.com'));
+        await client.query("UPDATE auth_session SET expires_at = now() - interval '1 minute'");
+        return cookie;
+      },
+    ],
+  ])('redirects with error=no_session for %s session cookie', async (_label, makeCookie) => {
+    const a = await start();
+    const res = await complete(a, 'http://localhost:8081/auth/callback', await makeCookie());
+    expect(res.statusCode).toBe(302);
+    const location = new URL(String(res.headers.location));
+    expect(location.searchParams.get('error')).toBe('no_session');
+    expect(location.searchParams.get('ott')).toBeNull();
+  });
+
   it('redirects with error=no_session without a session', async () => {
     const a = await start();
     const res = await complete(a, 'http://localhost:8081/auth/callback');
@@ -436,18 +509,63 @@ describe('OAuth handoff', () => {
 });
 
 describe('logging', () => {
-  it('never logs the bearer token', async () => {
-    let out = '';
-    const logStream = new Writable({
+  const capture = () => {
+    const lines: string[] = [];
+    const stream = new Writable({
       write(chunk, _enc, cb) {
-        out += String(chunk);
+        lines.push(String(chunk));
         cb();
       },
     });
-    app = await testApp({}, { mailer, logStream });
+    return { stream, text: () => lines.join('') };
+  };
+
+  it('redacts credential headers wherever they are logged', async () => {
+    const out = capture();
+    // Identity serializers: log full req/res objects (Fastify's defaults drop headers).
+    const logger = Fastify({
+      logger: {
+        stream: out.stream,
+        redact: LOG_REDACT,
+        serializers: { req: (r: object) => ({ ...r }), res: (r: object) => ({ ...r }) },
+      },
+    });
+    logger.log.info(
+      {
+        req: { headers: { authorization: 'Bearer abc', cookie: 'better-auth.session_token=xyz' } },
+        res: { headers: { 'set-auth-token': 'tok123', 'set-cookie': ['s=cookie456'] } },
+      },
+      'headers'
+    );
+    await logger.close();
+    const entry = JSON.parse(out.text());
+    expect(entry.req.headers).toEqual({ authorization: '[Redacted]', cookie: '[Redacted]' });
+    expect(entry.res.headers).toEqual({
+      'set-auth-token': '[Redacted]',
+      'set-cookie': '[Redacted]',
+    });
+    for (const secret of ['abc', 'xyz', 'tok123', 'cookie456']) {
+      expect(out.text()).not.toContain(secret);
+    }
+  });
+
+  it('never logs the bearer token in app request logs', async () => {
+    const out = capture();
+    app = await testApp({}, { mailer, logStream: out.stream });
+    // A route that logs its raw request headers: redaction must still hide the token.
+    app.get('/log-headers', async (request) => {
+      request.log.info({ headers: request.headers }, 'request headers');
+      return {};
+    });
     await app.inject({ method: 'GET', url: '/v1/me', headers: { authorization: 'Bearer abc' } });
-    expect(out).toContain('/v1/me');
-    expect(out).not.toContain('abc');
+    await app.inject({
+      method: 'GET',
+      url: '/log-headers',
+      headers: { authorization: 'Bearer abc' },
+    });
+    expect(out.text()).toContain('/v1/me');
+    expect(out.text()).toContain('"authorization":"[Redacted]"');
+    expect(out.text()).not.toContain('abc');
   });
 });
 
@@ -485,6 +603,21 @@ describe('account provider hook', () => {
       accountId: 'google-123',
     });
     expect((await profileRow(user.id)).auth_provider).toBe('google');
+  });
+
+  it('marks a new Google user as google, not email', async () => {
+    const a = await start();
+    const ctx = await a.auth.$context;
+    // Same internal path as the OAuth callback for a new user: user + account, then session.
+    const { user } = await ctx.internalAdapter.createOAuthUser(
+      { email: 'new.google@eql.com', name: 'New Google', emailVerified: true },
+      { providerId: 'google', accountId: 'google-789' }
+    );
+    await ctx.internalAdapter.createSession(user.id);
+    const row = await profileRow(user.id);
+    expect(row.auth_provider).toBe('google');
+    expect(row.display_name).toBe('New Google');
+    expect(row.last_login_at).toBeInstanceOf(Date);
   });
 
   it('keeps an existing provider', async () => {

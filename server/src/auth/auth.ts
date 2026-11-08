@@ -82,6 +82,8 @@ export function createAuth({ config, db, mailer, logger }: AuthDeps) {
       captcha({
         provider: 'cloudflare-turnstile',
         secretKey: config.turnstileSecret,
+        // Tests point this at a local always-pass stub so they run offline.
+        ...(config.turnstileVerifyUrl ? { siteVerifyURLOverride: config.turnstileVerifyUrl } : {}),
         endpoints: ['/email-otp/send-verification-otp', '/sign-in/email'],
       }),
     ],

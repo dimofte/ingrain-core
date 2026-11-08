@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { inject } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp, type AppDeps } from '../src/app.js';
 import { createAuth } from '../src/auth/auth.js';
@@ -6,8 +7,9 @@ import { loadConfig, type Config } from '../src/config.js';
 import { createDb } from '../src/db/client.js';
 import type { Mailer } from '../src/mail/types.js';
 
-export const TEST_DATABASE_URL =
-  process.env.DATABASE_URL_TEST ?? 'postgres://postgres:postgres@localhost:55432/eql_test';
+import { TEST_DATABASE_URL } from './env.js';
+
+export { TEST_DATABASE_URL };
 
 export function testConfig(overrides: Partial<Config> = {}): Config {
   return {
@@ -21,6 +23,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
       GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'test-google-client-secret',
       ENABLE_PASSWORD_LOGIN: 'true',
+      TURNSTILE_VERIFY_URL: inject('turnstileVerifyUrl'),
     }),
     ...overrides,
   };

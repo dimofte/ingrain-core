@@ -49,6 +49,26 @@ describe('loadConfig', () => {
     ).toThrow(/rate limit.*production/i);
   });
 
+  it('requires CLIENT_IP_HEADER in production', () => {
+    expect(() => loadConfig({ NODE_ENV: 'production', ...valid })).toThrow(
+      /CLIENT_IP_HEADER.*production/
+    );
+    expect(() => loadConfig({ NODE_ENV: 'production', CLIENT_IP_HEADER: '  ', ...valid })).toThrow(
+      /CLIENT_IP_HEADER/
+    );
+  });
+
+  it('refuses a Turnstile verify URL override in production', () => {
+    expect(() =>
+      loadConfig({
+        NODE_ENV: 'production',
+        CLIENT_IP_HEADER: 'x-real-ip',
+        TURNSTILE_VERIFY_URL: 'http://127.0.0.1:1/verify',
+        ...valid,
+      })
+    ).toThrow(/TURNSTILE_VERIFY_URL/);
+  });
+
   it('enables rate limiting by default', () => {
     expect(loadConfig({ ...valid }).rateLimitEnabled).toBe(true);
     expect(loadConfig({ ...valid, RATE_LIMIT_ENABLED: 'false' }).rateLimitEnabled).toBe(false);

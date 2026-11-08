@@ -8,6 +8,7 @@ import { authRoutes } from './auth/routes.js';
 import type { Config } from './config.js';
 import { createDb, type Db } from './db/client.js';
 import { registerErrorHandler } from './http/errors.js';
+import { registerV1 } from './http/v1.js';
 import type { Mailer } from './mail/types.js';
 import { meRoutes } from './me/routes.js';
 
@@ -24,21 +25,25 @@ declare module 'fastify' {
   }
 }
 
-const redact = [
+/** Log paths that carry credentials; pino replaces them with "[Redacted]". */
+export const LOG_REDACT = [
   'req.headers.authorization',
   'req.headers.cookie',
   'res.headers["set-auth-token"]',
   'res.headers["set-cookie"]',
+  // Ad-hoc `log.info({ headers: request.headers })` calls.
+  'headers.authorization',
+  'headers.cookie',
 ];
 
 export async function buildApp(config: Config, deps: AppDeps = {}): Promise<FastifyInstance> {
   const app = Fastify({
     trustProxy: config.nodeEnv === 'production',
     logger: deps.logStream
-      ? { stream: deps.logStream, redact }
+      ? { stream: deps.logStream, redact: LOG_REDACT }
       : config.nodeEnv === 'test'
         ? false
-        : { redact },
+        : { redact: LOG_REDACT },
   });
 
   registerErrorHandler(app);
@@ -71,7 +76,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
 
   app.get('/health', async () => ({ status: 'ok' }));
   await app.register(authRoutes, { config });
-  await app.register(meRoutes);
+  // Authenticated /v1 resources: add new route modules to this list.
+  await registerV1(app, [meRoutes]);
 
   return app;
 }

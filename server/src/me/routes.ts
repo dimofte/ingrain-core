@@ -3,7 +3,6 @@ import type { FastifyInstance } from 'fastify';
 import { authUser, users } from '../../db/schema/index.js';
 import { ensureProfile } from '../auth/hooks.js';
 import { AppError } from '../http/errors.js';
-import { requireUser } from '../http/requireUser.js';
 
 /** The 14 `UserProfile` fields of `src/hooks/useUserProfile.ts`, in snake_case. */
 const profileColumns = {
@@ -23,13 +22,14 @@ const profileColumns = {
   qa_mode: users.qaMode,
 };
 
+/** Authenticated: register through `registerV1`. */
 export async function meRoutes(app: FastifyInstance): Promise<void> {
   const { db } = app;
 
   const loadProfile = async (id: string) =>
     (await db.select(profileColumns).from(users).where(eq(users.id, id)))[0];
 
-  app.get('/v1/me', { preHandler: requireUser }, async (request) => {
+  app.get('/v1/me', async (request) => {
     const { id } = request.user;
     const profile = await loadProfile(id);
     if (profile) return profile;

@@ -10,6 +10,8 @@ export type Config = {
   googleClientId: string;
   googleClientSecret: string;
   turnstileSecret: string;
+  /** Test-only override of the Turnstile siteverify URL (a local stub). Refused in production. */
+  turnstileVerifyUrl: string | null;
   smtp: { host: string; port: number; user: string; pass: string; from: string };
   enablePasswordLogin: boolean;
   clientIpHeader: string | null;
@@ -32,6 +34,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
   TURNSTILE_SECRET: z.string().default(''),
+  TURNSTILE_VERIFY_URL: z.string().default(''),
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().int().positive().default(54325),
   SMTP_USER: z.string().default(''),
@@ -62,6 +65,13 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
   if (production && e.BETTER_AUTH_SECRET.length < 32) {
     throw new Error('BETTER_AUTH_SECRET must be at least 32 characters in production');
   }
+  // Unset, Better Auth keys rate limits on the client-settable X-Forwarded-For.
+  if (production && !e.CLIENT_IP_HEADER.trim()) {
+    throw new Error('CLIENT_IP_HEADER is required in production (e.g. x-real-ip set by Caddy)');
+  }
+  if (production && e.TURNSTILE_VERIFY_URL.trim()) {
+    throw new Error('TURNSTILE_VERIFY_URL must not be set in production');
+  }
 
   return {
     nodeEnv: e.NODE_ENV,
@@ -75,6 +85,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     googleClientId: e.GOOGLE_CLIENT_ID,
     googleClientSecret: e.GOOGLE_CLIENT_SECRET,
     turnstileSecret: e.TURNSTILE_SECRET,
+    turnstileVerifyUrl: e.TURNSTILE_VERIFY_URL.trim() || null,
     smtp: {
       host: e.SMTP_HOST,
       port: e.SMTP_PORT,
