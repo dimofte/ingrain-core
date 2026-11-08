@@ -4,6 +4,8 @@ export type Config = {
   nodeEnv: string;
   port: number;
   databaseUrl: string;
+  /** Max connections in the API's pg pool. Keep `dbPoolMax + 3` below the server's `max_connections`. */
+  dbPoolMax: number;
   authSecret: string;
   authUrl: string;
   trustedOrigins: string[];
@@ -28,6 +30,7 @@ const envSchema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   BETTER_AUTH_SECRET: z.string().default(''),
   BETTER_AUTH_URL: z.string().default('http://localhost:3000'),
   TRUSTED_ORIGINS: z.string().default(''),
@@ -77,6 +80,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     nodeEnv: e.NODE_ENV,
     port: e.PORT,
     databaseUrl: e.DATABASE_URL,
+    dbPoolMax: e.DB_POOL_MAX,
     authSecret: e.BETTER_AUTH_SECRET,
     authUrl: e.BETTER_AUTH_URL,
     trustedOrigins: e.TRUSTED_ORIGINS.split(',')

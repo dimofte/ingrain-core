@@ -64,7 +64,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     exposedHeaders: ['set-auth-token', 'x-total-count'],
   });
 
-  const { db, pool } = createDb(config.databaseUrl);
+  const { db, pool } = createDb(config.databaseUrl, config.dbPoolMax);
   app.addHook('onClose', async () => {
     await pool.end();
   });

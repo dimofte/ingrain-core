@@ -74,6 +74,12 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...valid, RATE_LIMIT_ENABLED: 'false' }).rateLimitEnabled).toBe(false);
   });
 
+  it('reads DB_POOL_MAX with a default of 10', () => {
+    expect(loadConfig({ ...valid }).dbPoolMax).toBe(10);
+    expect(loadConfig({ ...valid, DB_POOL_MAX: '4' }).dbPoolMax).toBe(4);
+    expect(() => loadConfig({ ...valid, DB_POOL_MAX: '0' })).toThrow(/DB_POOL_MAX/);
+  });
+
   it('accepts a valid production config', () => {
     const c = loadConfig({ NODE_ENV: 'production', CLIENT_IP_HEADER: 'X-Real-IP', ...valid });
     expect(c.clientIpHeader).toBe('x-real-ip');
