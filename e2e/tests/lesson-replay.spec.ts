@@ -247,21 +247,30 @@ test.describe('Lesson replay against the API', () => {
         method: 'POST',
         body: { localDate: new Date().toISOString().slice(0, 10) },
       });
-    /** Pointer + every completion of this user (all time), read together. */
+    /** Every completion of this user (all time). */
+    const completions = () =>
+      apiFetch<{ lesson_id: string; completed_at: string }[]>(
+        token,
+        `/v1/me/lesson-progress?completed=true&from=2000-01-01T00:00:00.000Z&to=2100-01-01T00:00:00.000Z`
+      );
+    /**
+     * Pointer + completions as of one moment. The completions are read before AND after the
+     * pointer: if they differ, a concurrent completion moved the pointer in between, and the
+     * snapshot is `null` (not consistent).
+     */
     const snapshot = async () => {
+      const first = await completions();
       const rows = await apiFetch<CourseProgress[]>(
         token,
         `/v1/me/course-progress?courseId=${REAL_COURSE_ID}`
       );
+      const last = await completions();
       expect(rows).toHaveLength(1);
+      if (JSON.stringify(first) !== JSON.stringify(last)) return null;
       const { current_lesson_id, current_topic_id, current_section_id, completed_at } = rows[0];
-      const completions = await apiFetch<{ lesson_id: string; completed_at: string }[]>(
-        token,
-        `/v1/me/lesson-progress?completed=true&from=2000-01-01T00:00:00.000Z&to=2100-01-01T00:00:00.000Z`
-      );
       return {
         pointer: { current_lesson_id, current_topic_id, current_section_id, completed_at },
-        completions,
+        completions: first,
       };
     };
 
@@ -273,12 +282,14 @@ test.describe('Lesson replay against the API', () => {
     // around it (retry otherwise).
     for (let attempt = 0; attempt < 5; attempt++) {
       const before = await snapshot();
+      if (!before) continue;
       const ownBefore = before.completions.find((c) => c.lesson_id === firstLesson.id);
       expect(ownBefore).toBeDefined();
 
       await complete(); // the replay
 
       const after = await snapshot();
+      if (!after) continue;
       // The replay never touches its own completion row (no new first completion).
       expect(after.completions.find((c) => c.lesson_id === firstLesson.id)).toEqual(ownBefore);
 
