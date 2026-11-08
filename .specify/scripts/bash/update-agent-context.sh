@@ -59,7 +59,7 @@ NEW_PLAN="$IMPL_PLAN"  # Alias for compatibility with existing code
 AGENT_TYPE="${1:-}"
 
 # Agent-specific file paths  
-CLAUDE_FILE="$REPO_ROOT/AGENTS.md"  # this repo keeps instructions in AGENTS.md; CLAUDE.md only imports it
+CLAUDE_FILE="$REPO_ROOT/AGENTS.md"  # this repo keeps instructions in AGENTS.md only (no CLAUDE.md)
 GEMINI_FILE="$REPO_ROOT/GEMINI.md"
 COPILOT_FILE="$REPO_ROOT/.github/agents/copilot-instructions.md"
 CURSOR_FILE="$REPO_ROOT/.cursor/rules/specify-rules.mdc"

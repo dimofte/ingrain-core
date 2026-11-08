@@ -5,7 +5,7 @@ Be terse. In Claude Code, keep responses and feedback short and to the point —
 
 ## Agent instruction files
 
-Agent instructions live **only** in `AGENTS.md` files (root and per-folder). Never put content in `CLAUDE.md` and never symlink: each `CLAUDE.md` is a one-line `@AGENTS.md` import stub so Claude Code loads the same file. When adding agent docs to a new folder, create `AGENTS.md` plus that stub.
+Agent instructions live **only** in `AGENTS.md` files (root and per-folder). Claude Code reads `AGENTS.md` natively, so do not add `CLAUDE.md` files or symlinks. A `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in a folder or above it makes Claude Code skip `AGENTS.md` there. When adding agent docs to a new folder, create only an `AGENTS.md` there.
 
 
 ## Documentation
@@ -22,7 +22,7 @@ Read constitution.md and project-context.md before each code-related task (devel
 ### Agent skills
 
 Project-owned agent skills live in `skills/` (symlinked into `.claude/skills/` for discovery).
-- `skills/content-seeding/` — regenerates `supabase/seeds/content/` from the sibling
+- `skills/content-seeding/` — regenerates `server/db/seeds/content/` from the sibling
   content repo's published lessons + screens JSON (repo path configurable via
   `CONTENT_REPO_PATH` in `.env.local`). Fully deterministic; the md→JSON conversion
   lives in the content repo (`instructions/publish/`).
@@ -64,36 +64,28 @@ When a user says "primer", "drill", or "quest", map it to the corresponding conc
 
 
 ## Local testing via browser
+Start the stack: `pnpm api:db` (local Postgres on 55432 + Mailpit), `pnpm --filter eql-server db:migrate`,
+`pnpm --filter eql-server db:seed -- --content --e2e`, `pnpm api:dev` (Fastify API), `pnpm start` (Expo web).
+
 Hidden email+password login at `/email-login` for local agent testing.
 Local test credentials: user `test@eql.com`, password `test`.
 
 The real user-facing path is email OTP at `/`, which needs a code from the local mail catcher
-(**Mailpit**, http://127.0.0.1:54324 — the `[inbucket]` key in `config.toml` is legacy naming).
-`/email-login` stays faster for agents.
+(**Mailpit**, http://127.0.0.1:54324). `/email-login` stays faster for agents.
 
 Captcha is enabled project-wide, so every auth call needs a token. Locally, leave
 `EXPO_PUBLIC_TURNSTILE_SITE_KEY` unset — `TurnstileWidget` then renders nothing and emits
-`'dev-bypass'`, which GoTrue accepts because `SUPABASE_AUTH_CAPTCHA_SECRET` is Turnstile's
-always-passing test secret. That secret must be exported **before** `supabase start`.
-
-Gotcha: `supabase stop` can silently no-op, after which `supabase start` reuses the running
-containers and config changes appear to have no effect. Check the exit code, or verify with
-`docker exec supabase_auth_ui env | grep CAPTCHA`, before concluding a setting is unsupported.
+`'dev-bypass'`, which the API accepts because `TURNSTILE_SECRET` in `server/.env` is
+Turnstile's always-passing test secret.
 
 ## 🚨 Remove before the first production deploy
 `docs/core/project-context.md` opens with a **REMOVE BEFORE THE FIRST PRODUCTION DEPLOY** list of dev-only surfaces that currently ship in the bundle (today: the `/ordering-test` fixture route, which is also exempt from `AuthGuard`). When preparing a production build, deploy, or release checklist, work that list first and report what was removed — do not ship with anything on it still present.
 
 
 ## Active Technologies
-- TypeScript (tsc), React 19.1, Expo SDK 54 + Expo Router, Tamagui, `@supabase/supabase-js`, TanStack Query v5, Zustand v4 (002-2-auth)
-- Supabase Postgres (server); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence (002-2-auth)
-- TypeScript (strict mode) + Expo SDK, React Native Web, Tamagui, Supabase Auth, Expo Router, react-i18nex (001-unified-oauth-auth)
-- Supabase (PostgreSQL) + AsyncStorage for session persistence 
-  
-- TypeScript (strict mode) with React Native Web via Expo SDK + Expo SDK, React Native Web, Tamagui (UI), TanStack Query v5 (data fetching), Zustand v4 (state), Expo Router (navigation), Supabase (backend) (001-dashboard-lesson-list)
-- Supabase PostgreSQL for courses/lessons/progress data, AsyncStorage for TanStack Query persistence (001-dashboard-lesson-list)
-- SQL (PostgreSQL 15+) + Supabase CLI (004-schema-first-db)
-- PostgreSQL via Supabase (004-schema-first-db)
+- TypeScript (strict), React 19.1, Expo SDK 54 + Expo Router, Tamagui, TanStack Query v5, Zustand v4, `apiFetch` (bearer token) for all server calls
+- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 17 (UpCloud Managed PG in prod); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
+- Deploy: Docker Compose + Caddy on UpCloud (`server/deploy/README.md`)
 
 ## Recent Changes
 - 004-schema-first-db: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
