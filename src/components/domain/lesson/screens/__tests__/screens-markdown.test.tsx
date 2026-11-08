@@ -9,12 +9,6 @@ import { MultiSelectScreen } from '../MultiSelectScreen';
 import { OrderingScreen } from '../ordering';
 import { MatchingScreen } from '../matching';
 
-// Stub the Supabase client. Constructing the real one at import time kicks off
-// an async session load that does `await import('expo-secure-store')`, which
-// jest's CJS VM can't execute (it surfaces as a stray async rejection in
-// whichever test happens to be flushing microtasks). None of this is relevant
-// to markdown rendering.
-
 // The progress header pulls in the auth/profile stack; irrelevant here.
 jest.mock('../../LessonProgressHeader', () => ({
   LessonProgressHeader: () => null,

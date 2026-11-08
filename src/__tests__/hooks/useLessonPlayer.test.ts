@@ -46,7 +46,7 @@ jest.mock('@/hooks/useLessonProgress', () => ({
 }));
 
 // Daily pacing only drives the completion sheet's action set; stub it out so this
-// suite doesn't pull in the Supabase client.
+// suite doesn't pull in the pacing data layer.
 jest.mock('@/hooks/usePacing', () => ({
   usePacedCourseStructure: () => ({ data: undefined }),
 }));

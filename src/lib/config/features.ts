@@ -9,7 +9,7 @@ export const features = {
   /**
    * Enable Apple OAuth authentication button.
    * Set EXPO_PUBLIC_APPLE_AUTH_ENABLED=true to show Apple login option.
-   * Requires Apple Developer setup and Supabase Apple provider configuration.
+   * Requires Apple Developer setup and Better Auth Apple provider configuration.
    */
   appleAuth: process.env.EXPO_PUBLIC_APPLE_AUTH_ENABLED === 'true',
 

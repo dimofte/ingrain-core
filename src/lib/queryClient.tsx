@@ -17,7 +17,7 @@ import {
   undoLastRep,
 } from './api/quests';
 import { setupOnlineManager } from './setupOnlineManager';
-import { advanceCourseStructureForCompletion } from './utils/courseStructure';
+import { advanceCourseStructureForCompletion, isLessonComplete } from './utils/courseStructure';
 import { applyRepDelta, applyStatusChange, applyRepeat } from './utils/questCache';
 import type { CompleteLessonParams } from '@/hooks/useLessonProgress';
 import type { SectionWithTopics } from '@/types/section';
@@ -90,10 +90,7 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     await queryClient.cancelQueries({ queryKey: todayKey });
 
     const previousStructure = queryClient.getQueryData<SectionWithTopics[]>(structureKey);
-    const wasCompleted =
-      previousStructure?.some((s) =>
-        s.topics.some((t) => t.lessons.some((l) => l.id === lessonId && l.status === 'complete'))
-      ) ?? false;
+    const wasCompleted = previousStructure ? isLessonComplete(previousStructure, lessonId) : false;
     if (previousStructure) {
       queryClient.setQueryData<SectionWithTopics[]>(
         structureKey,
