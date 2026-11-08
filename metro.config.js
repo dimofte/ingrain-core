@@ -14,7 +14,8 @@ config.resolver.sourceExts = [...config.resolver.sourceExts, 'mjs'];
 const serverDir = path.join(__dirname, 'server').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 config.resolver.blockList = [].concat(
   config.resolver.blockList ?? [],
-  new RegExp(`^${serverDir}/.*`)
+  new RegExp(`^${serverDir}/.*`),
+  new RegExp(`^${__dirname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/\\.env(\\..*)?$`)
 );
 
 // Force resolution of 'zustand' to CommonJS (cjs) files
