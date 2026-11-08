@@ -11,6 +11,7 @@ import { registerErrorHandler } from './http/errors.js';
 import { registerV1 } from './http/v1.js';
 import type { Mailer } from './mail/types.js';
 import { contentRoutes } from './content/routes.js';
+import { mistakeRoutes } from './mistakes/routes.js';
 import { meRoutes } from './me/routes.js';
 import { progressRoutes } from './progress/routes.js';
 import { questRoutes } from './quests/routes.js';
@@ -80,7 +81,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   app.get('/health', async () => ({ status: 'ok' }));
   await app.register(authRoutes, { config });
   // Authenticated /v1 resources: add new route modules to this list.
-  await registerV1(app, [meRoutes, contentRoutes, progressRoutes, questRoutes]);
+  await registerV1(app, [meRoutes, contentRoutes, progressRoutes, questRoutes, mistakeRoutes]);
 
   return app;
 }
