@@ -8,6 +8,7 @@ import { authRoutes } from './auth/routes.js';
 import type { Config } from './config.js';
 import { createDb, type Db } from './db/client.js';
 import { registerErrorHandler } from './http/errors.js';
+import { registerHealthRoutes } from './http/health.js';
 import { registerV1 } from './http/v1.js';
 import type { Mailer } from './mail/types.js';
 import { contentRoutes } from './content/routes.js';
@@ -62,6 +63,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['authorization', 'content-type', 'x-captcha-response', 'x-otp-intent'],
     exposedHeaders: ['set-auth-token', 'x-total-count'],
+    // Browsers cache the preflight for 10 min (Chrome caps it at 2 h, Firefox at 24 h).
+    maxAge: 600,
   });
 
   const { db, pool } = createDb(config.databaseUrl, config.dbPoolMax);
@@ -78,7 +81,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   app.decorate('auth', auth);
   app.decorateRequest('user', null as never);
 
-  app.get('/health', async () => ({ status: 'ok' }));
+  registerHealthRoutes(app, pool);
   await app.register(authRoutes, { config });
   // Authenticated /v1 resources: add new route modules to this list.
   await registerV1(app, [meRoutes, contentRoutes, progressRoutes, questRoutes, mistakeRoutes]);

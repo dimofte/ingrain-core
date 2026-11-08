@@ -28,7 +28,6 @@ RUN pnpm --config.inject-workspace-packages=true --filter eql-server \
 
 FROM node:24-slim AS runtime
 ENV NODE_ENV=production TZ=UTC PORT=3000
-WORKDIR /app
 WORKDIR /app/server
 COPY --from=prod-deps --chown=node:node /prod/node_modules node_modules
 # db/paths.ts finds db/migrations and db/seeds by walking up to package.json.
@@ -38,6 +37,8 @@ COPY --chown=node:node server/db/migrations db/migrations
 COPY --chown=node:node server/db/seeds/content db/seeds/content
 USER node
 EXPOSE 3000
+# /live does not touch the database: a DB outage must not restart or unroute the API
+# (/health, with SELECT 1, is for uptime monitors and the post-deploy gate).
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 CMD ["node", "dist/src/server.js"]

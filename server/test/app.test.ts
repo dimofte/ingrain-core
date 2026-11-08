@@ -18,9 +18,26 @@ afterEach(async () => {
 });
 
 describe('health', () => {
-  it('GET /health returns ok', async () => {
+  // Nothing listens on port 1: connections are refused at once.
+  const noDb = { databaseUrl: 'postgres://postgres:postgres@127.0.0.1:1/eql' };
+
+  it('GET /health returns ok when the database answers', async () => {
     app = await testApp();
     const res = await app.inject({ method: 'GET', url: '/health' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ status: 'ok' });
+  });
+
+  it('GET /health returns 503 DB_UNAVAILABLE without a database', async () => {
+    app = await testApp(noDb);
+    const res = await app.inject({ method: 'GET', url: '/health' });
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error.code).toBe('DB_UNAVAILABLE');
+  });
+
+  it('GET /live returns ok without a database', async () => {
+    app = await testApp(noDb);
+    const res = await app.inject({ method: 'GET', url: '/live' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ status: 'ok' });
   });
@@ -176,6 +193,7 @@ describe('CORS', () => {
     expect(res.headers['access-control-allow-origin']).toBe(origin);
     expect(res.headers['access-control-expose-headers']).toContain('set-auth-token');
     expect(res.headers['access-control-expose-headers']).toContain('x-total-count');
+    expect(res.headers['access-control-max-age']).toBe('600');
     const allow = String(res.headers['access-control-allow-headers']);
     for (const h of ['authorization', 'content-type', 'x-captcha-response', 'x-otp-intent']) {
       expect(allow).toContain(h);
