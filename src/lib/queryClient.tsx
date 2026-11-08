@@ -243,7 +243,10 @@ export const AppQueryProvider = ({ children }: Props) => {
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister }}
+      // Bump the buster when persisted data (cache shapes, queued mutation variables)
+      // stops matching the API: a mismatched cache, incl. queued mutations, is dropped.
+      // 'api-v1': the Fastify API replaced Supabase.
+      persistOptions={{ persister, buster: 'api-v1' }}
       onSuccess={() => {
         if (__DEV__) {
           console.log('Query cache restored successfully');

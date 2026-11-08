@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { setUnauthorizedHandler } from '@/lib/api/http';
 import { authClient, captureSessionToken } from '@/lib/auth/authClient';
-import { logout } from '@/lib/auth/logout';
+import { clearLocalSession, logout } from '@/lib/auth/logout';
 import { applySession, toAuthUser } from '@/lib/auth/session';
-import { clearAuthStorage, getAuthToken, getStoredUser } from '@/lib/authStorage';
+import { getAuthToken, getStoredUser } from '@/lib/authStorage';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 
@@ -36,12 +36,9 @@ export const useAuthSessionSync = () => {
       return stored !== null && (stored === checked || stored === refreshed);
     };
 
-    const signOutLocally = async () => {
-      await clearAuthStorage();
-      if (!isMounted) return;
-      useAuthStore.getState().clear();
-      settings.setActiveUser(null);
-    };
+    // Same local cleanup as logout() (cache, queued mutations, stores), without the API
+    // call: the server already said the session is gone.
+    const signOutLocally = () => clearLocalSession();
 
     const restore = async () => {
       const [token, storedUser] = await Promise.all([getAuthToken(), getStoredUser()]);

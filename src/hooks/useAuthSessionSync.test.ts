@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { useAuthSessionSync } from './useAuthSessionSync';
 import { authClient } from '@/lib/auth/authClient';
@@ -8,15 +9,22 @@ import {
   setAuthToken,
   setStoredUser,
 } from '@/lib/authStorage';
+import { queryClient } from '@/lib/queryClient';
+import { REACT_QUERY_CACHE_KEY } from '@/lib/storageKeys';
 import { useAuthStore, type AuthUser } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 
+// The real query client, without NetInfo wiring (native module absent in Jest).
+jest.mock('@/lib/setupOnlineManager', () => ({ setupOnlineManager: jest.fn() }));
 jest.mock('@/lib/auth/authClient', () => ({
   authClient: { getSession: jest.fn() },
   captureSessionToken: () => ({ onSuccess: () => {}, token: null }),
 }));
-// The real logout pulls in the query client and the data layer; this hook only registers it.
-jest.mock('@/lib/auth/logout', () => ({ logout: jest.fn() }));
+// The hook only registers logout (it calls the API); the local cleanup stays real.
+jest.mock('@/lib/auth/logout', () => ({
+  ...jest.requireActual('@/lib/auth/logout'),
+  logout: jest.fn(),
+}));
 
 const getSession = authClient.getSession as unknown as jest.Mock;
 
@@ -64,9 +72,22 @@ describe('useAuthSessionSync', () => {
     expect(await getStoredUser()).toEqual({ ...USER, name: 'Ann B' });
   });
 
+  /** Data of the signed-in user that a sign-out must not leave behind. */
+  const seedUserData = async () => {
+    queryClient.setQueryData(['probe', USER.id], { secret: true });
+    await AsyncStorage.setItem(REACT_QUERY_CACHE_KEY, '{"clientState":{}}');
+  };
+
+  const expectUserDataCleared = async () => {
+    expect(queryClient.getQueryData(['probe', USER.id])).toBeUndefined();
+    expect(await AsyncStorage.getItem(REACT_QUERY_CACHE_KEY)).toBeNull();
+    expect(useSettingsStore.getState().currentUserId).toBeNull();
+  };
+
   it('signs out locally when get-session answers 401', async () => {
     await setAuthToken('tok');
     await setStoredUser(USER);
+    await seedUserData();
     getSession.mockResolvedValue({ data: null, error: { status: 401, message: 'Unauthorized' } });
 
     renderHook(() => useAuthSessionSync());
@@ -75,17 +96,20 @@ describe('useAuthSessionSync', () => {
     expect(useAuthStore.getState()).toMatchObject({ token: null, user: null, isLoading: false });
     await waitFor(async () => expect(await getAuthToken()).toBeNull());
     expect(await getStoredUser()).toBeNull();
+    await expectUserDataCleared();
   });
 
   it('signs out locally when get-session finds no session', async () => {
     await setAuthToken('tok');
     await setStoredUser(USER);
+    await seedUserData();
     getSession.mockResolvedValue({ data: null, error: null });
 
     renderHook(() => useAuthSessionSync());
 
     await waitFor(() => expect(useAuthStore.getState().isAuthenticated).toBe(false));
     await waitFor(async () => expect(await getAuthToken()).toBeNull());
+    await expectUserDataCleared();
   });
 
   it('stays signed in when get-session fails on the network', async () => {
