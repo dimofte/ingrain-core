@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { View, Text } from 'tamagui';
 import { Spinner } from '@/components/ui/Spinner';
@@ -8,25 +8,28 @@ import { handleAuthCallback } from '@/lib/auth/callback';
 /**
  * OAuth callback route.
  *
- * Handles the redirect after OAuth provider authentication.
- * Extracts the code from URL params, exchanges it for a session,
- * and redirects based on user state (new user → onboarding, existing → tabs).
- *
- * Checks for provider mismatch and signs out if detected.
+ * The API redirects here after the provider sign-in with `?ott=…&provider=…` (or
+ * `?error=…`). Exchanges the one-time token for a session and redirects to the tabs.
  */
 export default function AuthCallback() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{
-    code?: string;
+    ott?: string;
     provider?: string;
     error?: string;
     error_description?: string;
   }>();
 
   const [error, setError] = useState<string | null>(null);
+  // The one-time token is single-use, and this effect can run more than once (the params
+  // object is not referentially stable). Exchange it once.
+  const handled = useRef(false);
 
   useEffect(() => {
+    if (handled.current) return;
+    handled.current = true;
+
     const handleCallback = async () => {
       const result = await handleAuthCallback(params);
       if (result.type === 'error') {

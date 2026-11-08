@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { REACT_QUERY_CACHE_KEY } from './storageKeys';
 import { queryKeys } from './queryKeys';
 import { completeLesson } from './api/lessons';
+import { isClientError } from './api/http';
 import {
   addQuest,
   pauseQuest,
@@ -21,6 +22,14 @@ import { applyRepDelta, applyStatusChange, applyRepeat } from './utils/questCach
 import type { CompleteLessonParams } from '@/hooks/useLessonProgress';
 import type { SectionWithTopics } from '@/types/section';
 import type { UserQuestView } from '@/types/quest';
+
+/**
+ * Offline mutations retry network and server failures (up to 3 times) but not a 4xx: the
+ * server has answered definitively (e.g. QUEST_CAP_REACHED), so retrying only delays the
+ * rollback.
+ */
+const retryUnlessClientError = (failureCount: number, error: unknown): boolean =>
+  !isClientError(error) && failureCount < 3;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -124,7 +133,7 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     invalidateAfterCompletion(variables);
   },
 
-  retry: 3,
+  retry: retryUnlessClientError,
 });
 
 // ---------------------------------------------------------------------------
@@ -180,7 +189,7 @@ function registerQuestMutation(
       if (c?.snaps) rollbackQuestLists(c.snaps);
     },
     onSuccess: (_d, v: QuestVars) => invalidateQuestLists(v.userId),
-    retry: 3,
+    retry: retryUnlessClientError,
   });
 }
 

@@ -1,4 +1,4 @@
-import { supabase } from '../supabase';
+import { authClient } from './authClient';
 import { clearAllLocalData } from '../clearLocalData';
 import { queryClient } from '../queryClient';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -8,24 +8,26 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
  * Logout user and clear all local data.
  *
  * This function performs a complete logout:
- * 1. Signs out from Supabase (invalidates session)
- * 2. Clears all local storage (auth tokens, query cache, onboarding flags)
+ * 1. Revokes the session on the API (best-effort: offline or an already-dead token is fine)
+ * 2. Clears all local storage (auth token + user, query cache, onboarding flags)
  * 3. Clears React Query cache in memory
  *
  * After logout, user will be redirected to login by the AuthGuard.
  */
 export const logout = async (): Promise<void> => {
-  // Captured before sign-out: the auth listener clears the active user as soon
-  // as the session goes away, and we need the id to drop the right settings.
+  // Captured before cleanup: we need the id to drop the right settings.
   const userId = useAuthStore.getState().user?.id ?? null;
 
   try {
-    // Sign out from Supabase
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      console.error('Error during Supabase sign out:', error);
-      // Continue with local cleanup even if sign out fails
+    // Revoke the session server-side. Never let this block the local sign-out: the API
+    // may be unreachable, or the token already rejected (the 401 path lands here).
+    try {
+      const { error } = await authClient.signOut();
+      if (error && __DEV__) {
+        console.warn('API sign-out failed; clearing the local session anyway:', error.message);
+      }
+    } catch {
+      // Network error: the local cleanup below is what matters.
     }
 
     // Clear all persisted local data

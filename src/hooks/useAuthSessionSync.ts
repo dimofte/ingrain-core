@@ -1,0 +1,82 @@
+import { useEffect } from 'react';
+import { setUnauthorizedHandler } from '@/lib/api/http';
+import { authClient } from '@/lib/auth/authClient';
+import { logout } from '@/lib/auth/logout';
+import { applySession, toAuthUser } from '@/lib/auth/session';
+import { clearAuthStorage, getAuthToken, getStoredUser } from '@/lib/authStorage';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
+
+/**
+ * Restore the session at startup and keep it honest.
+ *
+ * 1. Hydrate from storage (no network): a stored token + user signs the app in at once, so
+ *    an offline cold start works exactly like an online one.
+ * 2. Validate with `get-session` in the background: a valid session refreshes the user; a
+ *    rejected one (401 / no session) signs out locally; a network or server error keeps the
+ *    stored session (offline-first: never sign out because the API is unreachable).
+ *
+ * Also routes any API `401` to the logout path.
+ */
+export const useAuthSessionSync = () => {
+  useEffect(() => {
+    let isMounted = true;
+    const auth = useAuthStore.getState();
+    const settings = useSettingsStore.getState();
+
+    setUnauthorizedHandler(logout);
+
+    const signOutLocally = async () => {
+      await clearAuthStorage();
+      if (!isMounted) return;
+      useAuthStore.getState().clear();
+      settings.setActiveUser(null);
+    };
+
+    const restore = async () => {
+      const [token, storedUser] = await Promise.all([getAuthToken(), getStoredUser()]);
+      if (!isMounted) return;
+
+      if (!token) {
+        auth.clear();
+        settings.setActiveUser(null);
+        auth.setLoading(false);
+        return;
+      }
+
+      if (storedUser) {
+        auth.setAuth(token, storedUser);
+        settings.setActiveUser(storedUser.id);
+        auth.setLoading(false);
+      }
+
+      try {
+        const { data, error } = await authClient.getSession();
+        if (!isMounted) return;
+        if (error) {
+          if (error.status === 401) await signOutLocally();
+          // Any other status (5xx, 429): keep the stored session.
+        } else if (!data) {
+          // Better Auth answers 200 `null` for an unknown or expired token.
+          await signOutLocally();
+        } else {
+          await applySession((await getAuthToken()) ?? token, toAuthUser(data.user));
+        }
+      } catch {
+        // Network failure: stay signed in with what storage gave us.
+      } finally {
+        if (isMounted && !storedUser) useAuthStore.getState().setLoading(false);
+      }
+    };
+
+    restore().catch((error) => {
+      console.error('Failed to restore session:', error);
+      if (isMounted) useAuthStore.getState().setLoading(false);
+    });
+
+    return () => {
+      isMounted = false;
+      setUnauthorizedHandler(null);
+    };
+  }, []);
+};

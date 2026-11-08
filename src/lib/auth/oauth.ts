@@ -1,7 +1,8 @@
 import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import { supabase } from '../supabase';
+import { API_URL } from '@/lib/api/http';
+import { handleAuthCallback } from './callback';
 
 export type OAuthProvider = 'google' | 'apple';
 
@@ -15,104 +16,86 @@ interface OAuthResult {
 }
 
 /**
- * Build the OAuth redirect URL for the callback route.
- *
- * Format: /auth/callback?provider=google|apple
- * Flow distinction removed - OAuth handles both signup and login identically.
+ * The app URL the API sends the browser back to: /auth/callback?provider=…
+ * (it appends `ott=…`, or `error=…`). No login/signup distinction: OAuth creates the account
+ * on first sign-in.
  */
-const buildRedirectUrl = (provider: OAuthProvider): string => {
-  const baseUrl = Linking.createURL('/');
-  const callbackPath = 'auth/callback';
-  const queryParams = `provider=${provider}`;
+const buildAppCallbackUrl = (provider: OAuthProvider): string => {
+  const query = `provider=${provider}`;
 
   // On web, use the current origin
   if (Platform.OS === 'web') {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return `${origin}/${callbackPath}?${queryParams}`;
+    return `${origin}/auth/callback?${query}`;
   }
 
-  // On native, use Expo Linking
-  return `${baseUrl}${callbackPath}?${queryParams}`;
+  // On native, use Expo Linking (eql://auth/callback)
+  return `${Linking.createURL('auth/callback')}?${query}`;
 };
+
+/** The API route that starts the provider's OAuth flow (a top-level navigation, never a fetch). */
+export const buildOAuthStartUrl = (provider: OAuthProvider, appCallbackUrl: string): string =>
+  `${API_URL}/v1/auth/oauth/start?provider=${provider}&redirect=${encodeURIComponent(appCallbackUrl)}`;
 
 /**
  * Start OAuth flow with the specified provider.
  *
- * On web: Supabase handles the redirect automatically
- * On native: Opens OAuth URL via WebBrowser.openAuthSessionAsync
+ * The flow runs through the API (`/v1/auth/oauth/start` → provider → API → app callback with
+ * a one-time token) so the OAuth state cookie is always first-party on the API host.
  *
- * Note: No login/signup distinction needed - OAuth providers handle
- * account creation automatically on first sign-in.
+ * On web: navigates the page away; the callback route finishes sign-in.
+ * On native: opens an auth session; its result URL is handled here, because the auth
+ * session does not fire a deep-link event for the callback route.
  */
 export const startOAuthFlow = async ({ provider }: OAuthOptions): Promise<OAuthResult> => {
   try {
-    const redirectTo = buildRedirectUrl(provider);
+    const appCallbackUrl = buildAppCallbackUrl(provider);
+    const startUrl = buildOAuthStartUrl(provider, appCallbackUrl);
 
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo,
-        skipBrowserRedirect: Platform.OS !== 'web',
-      },
-    });
+    if (Platform.OS === 'web') {
+      window.location.assign(startUrl);
+      return { success: true };
+    }
 
-    if (error) {
-      console.error('OAuth error:', error);
+    const result = await WebBrowser.openAuthSessionAsync(startUrl, appCallbackUrl);
+
+    if (result.type === 'cancel') {
       return {
         success: false,
-        error: error.message,
+        error: 'OAuth flow was cancelled',
       };
     }
 
-    // On native, open the OAuth URL in the browser
-    if (Platform.OS !== 'web' && data?.url) {
-      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (result.type === 'dismiss') {
+      return {
+        success: false,
+        error: 'OAuth flow was dismissed',
+      };
+    }
 
-      if (result.type === 'cancel') {
-        return {
-          success: false,
-          error: 'OAuth flow was cancelled',
-        };
-      }
+    if (result.type !== 'success') {
+      return { success: false, error: 'OAuth flow did not complete' };
+    }
 
-      if (result.type === 'dismiss') {
-        return {
-          success: false,
-          error: 'OAuth flow was dismissed',
-        };
-      }
+    const { queryParams } = Linking.parse(result.url);
+    const param = (key: string) => {
+      const value = queryParams?.[key];
+      return typeof value === 'string' ? value : undefined;
+    };
+    const callback = await handleAuthCallback({
+      ott: param('ott'),
+      provider: param('provider'),
+      error: param('error'),
+      error_description: param('error_description'),
+    });
+
+    if (callback.type === 'error') {
+      return { success: false, error: callback.message };
     }
 
     return { success: true };
   } catch (error) {
     console.error('Unexpected OAuth error:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error occurred',
-    };
-  }
-};
-
-/**
- * Exchange OAuth code for session.
- *
- * Called by the callback route after OAuth redirect.
- */
-export const exchangeCodeForSession = async (code: string): Promise<OAuthResult> => {
-  try {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-    if (error) {
-      console.error('Code exchange error:', error);
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
-
-    return { success: true };
-  } catch (error) {
-    console.error('Unexpected code exchange error:', error);
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error occurred',

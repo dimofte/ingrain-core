@@ -4,7 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Button, H1, Input, Label, Text, YStack } from 'tamagui';
 import { Spinner, TurnstileWidget } from '@/components/ui';
 import { useCaptcha } from '@/hooks/useCaptcha';
-import { sendLoginCode, verifyCode, type OtpErrorCode } from '@/lib/auth/emailOtp';
+import {
+  sendLoginCode,
+  sendRegisterCode,
+  verifyCode,
+  type OtpErrorCode,
+} from '@/lib/auth/emailOtp';
 import {
   clearCooldown,
   evaluateCooldown,
@@ -24,15 +29,20 @@ const ERROR_KEYS: Record<OtpErrorCode, string> = {
 /**
  * Shared code-entry screen for both the login and register flows.
  *
- * Reached with ?email=&mode=login|register. `mode` is informational only — by the time
- * this screen renders, GoTrue has already created the account (it inserts the auth.users
- * row when the code is SENT, not when it is verified), so verification and resend are
- * identical for both flows.
+ * Reached with ?email=&mode=login|register (+ &name= for register). The account is created
+ * when a register code is VERIFIED, not when it is sent, so in register mode the display
+ * name goes with the verification and a resend must keep the register intent (a login
+ * resend would be refused: the account does not exist yet).
  */
 export default function VerifyScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { email = '' } = useLocalSearchParams<{ email?: string; mode?: string }>();
+  const {
+    email = '',
+    mode,
+    name,
+  } = useLocalSearchParams<{ email?: string; mode?: string; name?: string }>();
+  const isRegister = mode === 'register';
 
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -65,12 +75,16 @@ export default function VerifyScreen() {
 
     setIsVerifying(true);
     try {
-      const result = await verifyCode({ email, token: trimmed });
+      const result = await verifyCode({
+        email,
+        token: trimmed,
+        displayName: isRegister ? name : undefined,
+      });
       if (!result.success) {
         setError(t(ERROR_KEYS[result.code ?? 'unknown']));
         return;
       }
-      // Session established; useSupabaseAuthSync picks it up and the root route redirects.
+      // verifyCode has stored the session and signed the app in.
       await clearCooldown(email);
       router.replace('/(tabs)');
     } finally {
@@ -81,8 +95,7 @@ export default function VerifyScreen() {
   const handleResend = async () => {
     setError('');
 
-    // Only resend needs a token: it hits /otp, which captcha covers. handleVerify calls
-    // verifyOtp, which it does not.
+    // Only resend needs a token: captcha covers sending a code, not verifying one.
     if (!captcha.token) {
       setError(captcha.errorMessage());
       return;
@@ -100,7 +113,8 @@ export default function VerifyScreen() {
 
     setIsResending(true);
     try {
-      const result = await sendLoginCode({ email, captchaToken: captcha.token });
+      const send = isRegister ? sendRegisterCode : sendLoginCode;
+      const result = await send({ email, captchaToken: captcha.token });
       if (!result.success) {
         setError(t(ERROR_KEYS[result.code ?? 'unknown']));
         return;

@@ -1,4 +1,5 @@
-import { supabase } from '@/lib/supabase';
+import { authClient } from './authClient';
+import { establishSession } from './session';
 
 export type OtpErrorCode =
   | 'no_account'
@@ -10,45 +11,41 @@ export type OtpErrorCode =
 export interface OtpResult {
   success: boolean;
   code?: OtpErrorCode;
-  /** Raw GoTrue message, for logging only — never render this to the user. */
+  /** Raw server message, for logging only — never render this to the user. */
   message?: string;
 }
 
-export interface RegisterProfile {
-  displayName?: string;
+/** The parts of a Better Auth client error that classification needs. */
+export interface OtpError {
+  code?: string;
+  status?: number;
+  message?: string;
 }
 
+const INVALID_CODE_CODES = new Set(['INVALID_OTP', 'OTP_EXPIRED', 'TOO_MANY_ATTEMPTS']);
+const CAPTCHA_CODES = new Set(['MISSING_RESPONSE', 'VERIFICATION_FAILED']);
+
 /**
- * GoTrue reports failures as prose, so matching is string-based and deliberately
- * conservative: anything unrecognised falls through to 'unknown' and the caller
- * shows a generic message rather than guessing.
+ * Map a Better Auth error to what the UI can say about it. Anything unrecognised falls
+ * through to 'unknown' and the caller shows a generic message rather than guessing.
  */
-export const classifyOtpError = (
-  error: { message?: string; status?: number } | null
-): OtpErrorCode => {
+export const classifyOtpError = (error: OtpError | null): OtpErrorCode => {
   if (!error) return 'unknown';
 
+  const code = error.code ?? '';
   const message = (error.message ?? '').toLowerCase();
 
-  if (message.includes('captcha')) return 'captcha_failed';
-  if (message.includes('signups not allowed') || message.includes('otp_disabled')) {
-    return 'no_account';
-  }
-  if (
-    error.status === 429 ||
-    message.includes('rate limit') ||
-    message.includes('for security purposes')
-  ) {
-    return 'rate_limited';
-  }
-  if (message.includes('expired') || message.includes('invalid')) return 'invalid_code';
+  if (CAPTCHA_CODES.has(code) || message.includes('captcha')) return 'captcha_failed';
+  if (code === 'NO_ACCOUNT') return 'no_account';
+  if (error.status === 429) return 'rate_limited';
+  if (INVALID_CODE_CODES.has(code)) return 'invalid_code';
 
   return 'unknown';
 };
 
-const toResult = (error: { message?: string; status?: number } | null): OtpResult => {
+const toResult = (error: OtpError | null): OtpResult => {
   if (!error) return { success: true };
-  console.error('Email OTP error:', error.message);
+  console.error('Email OTP error:', error.code ?? error.status, error.message);
   return { success: false, code: classifyOtpError(error), message: error.message };
 };
 
@@ -58,73 +55,68 @@ const toUnexpectedResult = (error: unknown): OtpResult => ({
   message: error instanceof Error ? error.message : 'Unknown error occurred',
 });
 
+const sendCode = async (
+  email: string,
+  intent: 'login' | 'register',
+  captchaToken?: string
+): Promise<OtpResult> => {
+  try {
+    const { error } = await authClient.emailOtp.sendVerificationOtp(
+      { email, type: 'sign-in' },
+      { headers: { 'x-captcha-response': captchaToken ?? '', 'x-otp-intent': intent } }
+    );
+    return toResult(error);
+  } catch (error) {
+    return toUnexpectedResult(error);
+  }
+};
+
 /**
  * Send a code to an EXISTING account. Never creates a user — an unknown address
  * comes back as `no_account` and no email is sent.
  */
-export const sendLoginCode = async ({
+export const sendLoginCode = ({
   email,
   captchaToken,
 }: {
   email: string;
   captchaToken?: string;
-}): Promise<OtpResult> => {
-  try {
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false, captchaToken },
-    });
-    return toResult(error);
-  } catch (error) {
-    return toUnexpectedResult(error);
-  }
-};
+}): Promise<OtpResult> => sendCode(email, 'login', captchaToken);
 
 /**
- * Send a code AND create the account.
- *
- * The profile lands in `raw_user_meta_data`, which `handle_new_user()` sanitizes before
- * writing to public.users — nothing here is trusted server-side. Note GoTrue creates the
- * auth.users row when the code is SENT, not when it is verified, so an abandoned
- * registration leaves an unconfirmed row behind.
+ * Send a code for a NEW account. The account is created when the code is verified, so an
+ * abandoned registration leaves nothing behind; the display name goes with `verifyCode`.
  */
-export const sendRegisterCode = async ({
+export const sendRegisterCode = ({
   email,
-  profile,
   captchaToken,
 }: {
   email: string;
-  profile: RegisterProfile;
   captchaToken?: string;
-}): Promise<OtpResult> => {
-  try {
-    const data: Record<string, string> = {};
-    if (profile.displayName?.trim()) data.display_name = profile.displayName.trim();
+}): Promise<OtpResult> => sendCode(email, 'register', captchaToken);
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true, captchaToken, data },
-    });
-    return toResult(error);
-  } catch (error) {
-    return toUnexpectedResult(error);
-  }
-};
-
-/** Exchange the emailed code for a session. */
+/**
+ * Exchange the emailed code for a session. `displayName` is used only when this sign-in
+ * creates the account (the server sanitizes it: trimmed, ≤ 80 chars, empty → none).
+ */
 export const verifyCode = async ({
   email,
   token,
+  displayName,
 }: {
   email: string;
   token: string;
+  displayName?: string;
 }): Promise<OtpResult> => {
   try {
-    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
+    const name = displayName?.trim();
+    const { data, error } = await authClient.signIn.emailOtp({
+      email,
+      otp: token,
+      ...(name ? { name } : {}),
+    });
     if (error) return toResult(error);
-    if (!data.session) {
-      return { success: false, code: 'unknown', message: 'No session returned from Supabase.' };
-    }
+    await establishSession(data?.token);
     return { success: true };
   } catch (error) {
     return toUnexpectedResult(error);

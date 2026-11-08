@@ -2,14 +2,23 @@
  * Centralized storage keys for auth, query cache, and other persisted data.
  *
  * These keys ensure consistent storage access across the app and prevent
- * conflicts between different storage systems (Supabase auth, React Query cache, etc.)
+ * conflicts between different storage systems (auth session, React Query cache, etc.)
  */
 
 /**
- * Supabase auth session storage key.
- * Used by the custom storage adapter to persist auth tokens.
+ * Legacy Supabase auth session storage key.
+ * Kept only for `e2e/global-setup.ts` until it moves to the API's bearer token.
  */
 export const SUPABASE_AUTH_STORAGE_KEY = 'eql-auth';
+
+/** Bearer session token from the API (`set-auth-token` response header), raw string. */
+export const AUTH_TOKEN_STORAGE_KEY = 'eql-auth-token';
+
+/**
+ * Signed-in `AuthUser` as JSON. Persisted so a cold start can restore the session
+ * (and the user id that keys every query) from storage without the network.
+ */
+export const AUTH_USER_STORAGE_KEY = 'eql-auth-user';
 
 /**
  * React Query persisted cache key.

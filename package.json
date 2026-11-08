@@ -43,6 +43,7 @@
     "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^13.3.3",
     "@types/node": "^24.10.1",
+    "better-auth": "^1.7.18",
     "expo": "^54.0.0",
     "expo-auth-session": "~7.0.10",
     "expo-constants": "~18.0.9",

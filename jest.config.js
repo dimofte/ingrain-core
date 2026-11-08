@@ -4,7 +4,7 @@ const expoPreset = require('jest-expo/jest-preset');
 module.exports = {
   preset: 'jest-expo',
   transform: {
-    '^.+\\.[jt]sx?$': 'babel-jest',
+    '^.+\\.(m?js|jsx|tsx?)$': 'babel-jest',
   },
   transformIgnorePatterns: [],
   // `.claude/worktrees/` holds full checkouts of this repo for agent sessions.
@@ -17,7 +17,7 @@ module.exports = {
   testPathIgnorePatterns: ['/e2e/', '<rootDir>/\\.claude/', '<rootDir>/server/'],
   modulePathIgnorePatterns: ['<rootDir>/\\.claude/'],
   // Preserve jest-expo's setupFiles (React Native + Expo env), then add ours
-  // (Supabase env). Specifying setupFiles here replaces the preset's, so spread it.
+  // (API env, storage mocks). Specifying setupFiles here replaces the preset's, so spread it.
   setupFiles: [...expoPreset.setupFiles, '<rootDir>/jest.setup.js'],
   // Same merge concern: keep jest-expo's mappings (e.g. vector-icons) and
   // override @/ to follow the src/ layout.

@@ -23,7 +23,7 @@ import { AppQueryProvider } from '@/lib/queryClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { Spinner } from '@/components/ui';
-import { useSupabaseAuthSync } from '@/hooks/useSupabaseAuthSync';
+import { useAuthSessionSync } from '@/hooks/useAuthSessionSync';
 import '@/lib/i18n'; // Initialize i18n at startup
 
 // Load Google Fonts on web for proper font-weight support
@@ -87,7 +87,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
 export default function RootLayout() {
   const theme = useSettingsStore((s) => s.theme);
-  useSupabaseAuthSync();
+  useAuthSessionSync();
 
   const [fontsLoaded, fontError] = useFonts({
     Newsreader_400Regular,
