@@ -44,7 +44,7 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
     *   Protect routes using a layout wrapper that checks Auth Store state.
 ### API & Communication Patterns
 **API Design**
-*   **Decision**: REST API (`/v1/*`) on Fastify + Drizzle ORM + PostgreSQL 17
+*   **Decision**: REST API (`/v1/*`) on Fastify + Drizzle ORM + PostgreSQL 18
 *   **Rationale**: One server owns the data and the rules (authorization per session user, quest and streak logic in a transaction). Errors are `{error:{code,message}}`; contract in `docs/specs/plans/2026-11-07-fastify-migration.md`.
 ### Frontend Architecture
 **State Management**

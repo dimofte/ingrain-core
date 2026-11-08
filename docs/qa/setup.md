@@ -15,7 +15,7 @@ here is admin-side SQL, run with `psql`:
   ```
   Server access and Compose usage: `server/deploy/README.md`.
 - **Prod:** from the server over the UpCloud private network,
-  `docker run --rm -i --network host postgres:17 psql '<admin URL>' -v ON_ERROR_STOP=1 < <script>`
+  `docker run --rm -i --network host postgres:18 psql '<admin URL>' -v ON_ERROR_STOP=1 < <script>`
   (see `server/deploy/README.md`).
 - **Local:** see [Running it locally](#running-it-locally).
 

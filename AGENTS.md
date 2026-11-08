@@ -84,7 +84,7 @@ Turnstile's always-passing test secret.
 
 ## Active Technologies
 - TypeScript (strict), React 19.1, Expo SDK 54 + Expo Router, Tamagui, TanStack Query v5, Zustand v4, `apiFetch` (bearer token) for all server calls
-- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 17 (UpCloud Managed PG in prod); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
+- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 18 (UpCloud Managed PG in prod); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
 - Deploy: Docker Compose + Caddy on UpCloud (`server/deploy/README.md`)
 
 ## Recent Changes
