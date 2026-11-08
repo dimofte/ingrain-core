@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { matchTrustedOrigin } from '../src/auth/origins.js';
 import { loadConfig } from '../src/config.js';
 import { AppError } from '../src/http/errors.js';
+import { z } from 'zod';
 import { testApp } from './helpers.js';
 
 const valid = {
@@ -78,6 +79,60 @@ describe('error handler', () => {
     expect(b.json().error.code).toBe('INTERNAL');
     expect(b.body).not.toContain('secret detail');
     expect(b.body).not.toContain('at ');
+  });
+});
+
+describe('error handler: validation and client errors', () => {
+  it('maps ZodError to 400 VALIDATION', async () => {
+    app = await testApp();
+    app.get('/zod', async () => {
+      z.object({ a: z.string() }).parse({});
+    });
+    const res = await app.inject({ method: 'GET', url: '/zod' });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('VALIDATION');
+  });
+
+  it('maps Fastify schema validation to 400 VALIDATION', async () => {
+    app = await testApp();
+    app.get(
+      '/schema',
+      {
+        schema: {
+          querystring: { type: 'object', required: ['q'], properties: { q: { type: 'string' } } },
+        },
+      },
+      async () => ({})
+    );
+    const res = await app.inject({ method: 'GET', url: '/schema' });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('VALIDATION');
+  });
+
+  it('maps malformed JSON to 400 BAD_REQUEST', async () => {
+    app = await testApp();
+    app.post('/json', async () => ({}));
+    const res = await app.inject({
+      method: 'POST',
+      url: '/json',
+      headers: { 'content-type': 'application/json' },
+      payload: '{not json',
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: { code: 'BAD_REQUEST', message: expect.any(String) } });
+  });
+
+  it('maps unsupported media type to 415', async () => {
+    app = await testApp();
+    app.post('/json', async () => ({}));
+    const res = await app.inject({
+      method: 'POST',
+      url: '/json',
+      headers: { 'content-type': 'text/weird' },
+      payload: 'x',
+    });
+    expect(res.statusCode).toBe(415);
+    expect(res.json().error.code).toBe('UNSUPPORTED_MEDIA_TYPE');
   });
 });
 

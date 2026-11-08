@@ -12,6 +12,11 @@ export class AppError extends Error {
   }
 }
 
+const CLIENT_ERROR_CODES: Record<number, string> = {
+  413: 'PAYLOAD_TOO_LARGE',
+  415: 'UNSUPPORTED_MEDIA_TYPE',
+};
+
 export function registerErrorHandler(app: FastifyInstance): void {
   app.setErrorHandler((err: FastifyError | AppError | ZodError, req, reply) => {
     if (err instanceof AppError) {
@@ -25,6 +30,12 @@ export function registerErrorHandler(app: FastifyInstance): void {
     const fastifyErr = err as FastifyError;
     if (fastifyErr.validation) {
       return reply.status(400).send({ error: { code: 'VALIDATION', message: fastifyErr.message } });
+    }
+    const status = fastifyErr.statusCode;
+    if (status !== undefined && status >= 400 && status < 500) {
+      req.log.warn({ err }, 'client error');
+      const code = CLIENT_ERROR_CODES[status] ?? 'BAD_REQUEST';
+      return reply.status(status).send({ error: { code, message: fastifyErr.message } });
     }
     req.log.error({ err }, 'unhandled error');
     return reply
