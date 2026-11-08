@@ -234,7 +234,7 @@ test.describe('Lesson replay against the API', () => {
     completed_at: string | null;
   };
 
-  test('completing the first lesson again leaves the course pointer unchanged', async () => {
+  test('completing the first lesson again changes nothing', async () => {
     const { token } = await apiSignIn();
 
     // First lesson in course order (the API returns each list in course order).
@@ -247,21 +247,46 @@ test.describe('Lesson replay against the API', () => {
         method: 'POST',
         body: { localDate: new Date().toISOString().slice(0, 10) },
       });
-    const pointer = async () => {
+    /** Pointer + every completion of this user (all time), read together. */
+    const snapshot = async () => {
       const rows = await apiFetch<CourseProgress[]>(
         token,
         `/v1/me/course-progress?courseId=${REAL_COURSE_ID}`
       );
       expect(rows).toHaveLength(1);
       const { current_lesson_id, current_topic_id, current_section_id, completed_at } = rows[0];
-      return { current_lesson_id, current_topic_id, current_section_id, completed_at };
+      const completions = await apiFetch<{ lesson_id: string; completed_at: string }[]>(
+        token,
+        `/v1/me/lesson-progress?completed=true&from=2000-01-01T00:00:00.000Z&to=2100-01-01T00:00:00.000Z`
+      );
+      return {
+        pointer: { current_lesson_id, current_topic_id, current_section_id, completed_at },
+        completions,
+      };
     };
 
+    // Make sure the lesson is completed, so the next call is a replay.
     await complete();
-    const afterFirst = await pointer();
-    expect(afterFirst.current_lesson_id).not.toBeNull();
 
-    await complete();
-    expect(await pointer()).toEqual(afterFirst);
+    // Other specs complete lessons for the same E2E user in parallel. A first completion
+    // elsewhere may move the pointer, so judge a replay only when nothing else changed
+    // around it (retry otherwise).
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const before = await snapshot();
+      const ownBefore = before.completions.find((c) => c.lesson_id === firstLesson.id);
+      expect(ownBefore).toBeDefined();
+
+      await complete(); // the replay
+
+      const after = await snapshot();
+      // The replay never touches its own completion row (no new first completion).
+      expect(after.completions.find((c) => c.lesson_id === firstLesson.id)).toEqual(ownBefore);
+
+      if (JSON.stringify(after.completions) !== JSON.stringify(before.completions)) continue;
+      // No other completion happened in between: the replay must not move the pointer.
+      expect(after.pointer).toEqual(before.pointer);
+      return;
+    }
+    throw new Error('Concurrent completions on the E2E user on every attempt; replay not judged');
   });
 });
