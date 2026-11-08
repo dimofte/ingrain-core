@@ -17,12 +17,8 @@
     "test:e2e:ui": "playwright test --ui -c e2e/playwright.config.ts",
     "web": "expo start --web",
     "build:web": "expo export --platform web && node src/scripts/inject-pwa-tags.js",
-    "supa:start": "source .env.local && supabase start",
-    "supa:stop": "supabase stop",
-    "supa:status": "supabase status",
     "api:dev": "pnpm --filter eql-server dev",
-    "api:db": "docker compose -f server/docker-compose.yml up -d",
-    "db:types": "supabase gen types typescript --local > src/types/database.ts"
+    "api:db": "docker compose -f server/docker-compose.yml up -d"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

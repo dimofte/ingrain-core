@@ -14,7 +14,6 @@ import { MatchingScreen } from '../matching';
 // jest's CJS VM can't execute (it surfaces as a stray async rejection in
 // whichever test happens to be flushing microtasks). None of this is relevant
 // to markdown rendering.
-jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 // The progress header pulls in the auth/profile stack; irrelevant here.
 jest.mock('../../LessonProgressHeader', () => ({

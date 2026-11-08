@@ -5,7 +5,7 @@
  * @see specs/adaptive-repetition-queue/data-model.md
  */
 
-import { supabase } from '@/lib/supabase';
+import { apiFetch } from '@/lib/api/http';
 import type {
   MistakeWithScreenRow,
   EligibleMistakesQuery,
@@ -45,22 +45,10 @@ function getYesterdayStartUTC(): string {
  * @param params - Mistake parameters (without content snapshot)
  */
 export async function recordMistake(params: RecordMistakeParams): Promise<void> {
-  const { error } = await supabase.from('user_exercise_mistakes').upsert(
-    {
-      user_id: params.userId,
-      screen_id: params.screenId,
-      lesson_id: params.lessonId,
-      selected_answer: params.selectedAnswer,
-      is_last_correct: false,
-      // attempted_at and created_at set by database triggers (server-side timestamps)
-    },
-    {
-      onConflict: 'user_id,screen_id',
-      ignoreDuplicates: false,
-    }
-  );
-
-  if (error) throw error;
+  await apiFetch<void>(`/v1/me/mistakes/${params.screenId}`, {
+    method: 'PUT',
+    body: { lessonId: params.lessonId, selectedAnswer: params.selectedAnswer },
+  });
 }
 
 /**
@@ -82,34 +70,31 @@ export async function fetchEligibleMistakes(
 ): Promise<EligibleMistakesResult> {
   const limit = params.limit ?? 2;
 
-  // JOIN with screens table to get fresh screen_type and content
-  const { data, error, count } = await supabase
-    .from('user_exercise_mistakes')
-    .select('*, screens!inner(screen_type, content)', { count: 'exact' })
-    .eq('user_id', params.userId)
-    .eq('is_last_correct', false)
-    .neq('lesson_id', params.currentLessonId) // Not from current lesson
-    .lt('created_at', getYesterdayStartUTC()) // 2-day buffer (see TIMEZONE NOTE above)
-    .order('created_at', { ascending: true }) // FIFO
-    .limit(limit);
-
-  if (error) throw error;
+  // Server joins screens to get fresh screen_type and content; total in X-Total-Count
+  const { data, headers } = await apiFetch<Record<string, unknown>[]>('/v1/me/mistakes/eligible', {
+    query: {
+      excludeLessonId: params.currentLessonId,
+      before: getYesterdayStartUTC(), // 2-day buffer (see TIMEZONE NOTE above)
+      limit,
+    },
+  });
+  const count = Number(headers.get('X-Total-Count') ?? 0);
 
   // Transform joined data to flat structure expected by parseMistakeWithScreen
   const rows: MistakeWithScreenRow[] = (data ?? []).map((row) => {
-    // Supabase returns joined data as nested object
+    // The API returns the joined screen as a nested object
     const screens = row.screens as { screen_type: string; content: unknown } | null;
     return {
       ...row,
       screen_type: screens?.screen_type ?? 'multiple_choice_single',
       content: screens?.content ?? {},
       screens: undefined, // Remove nested object
-    } as MistakeWithScreenRow;
+    } as unknown as MistakeWithScreenRow;
   });
 
   return {
     mistakes: rows.map(parseMistakeWithScreen),
-    hasMore: (count ?? 0) > limit,
+    hasMore: (Number.isFinite(count) ? count : 0) > limit,
   };
 }
 
@@ -120,41 +105,25 @@ export async function fetchEligibleMistakes(
  * @param userId - User ID
  * @param screenId - Screen ID to mark mastered
  */
-export async function markMistakeMastered(userId: string, screenId: string): Promise<void> {
-  const { error } = await supabase
-    .from('user_exercise_mistakes')
-    .update({
-      is_last_correct: true,
-      // attempted_at set by database trigger
-    })
-    .eq('user_id', userId)
-    .eq('screen_id', screenId);
-
-  if (error) throw error;
+export async function markMistakeMastered(_userId: string, screenId: string): Promise<void> {
+  await apiFetch<void>(`/v1/me/mistakes/${screenId}/mastered`, { method: 'POST' });
 }
 
 /**
  * Update mistake attempt on incorrect cross-lesson review.
- * Updates selected_answer; attempted_at is set by database trigger.
+ * Updates selected_answer; the server sets attempted_at.
  *
  * @param userId - User ID
  * @param screenId - Screen ID
  * @param selectedAnswer - User's answer for this attempt
  */
 export async function updateMistakeAttempt(
-  userId: string,
+  _userId: string,
   screenId: string,
   selectedAnswer: unknown
 ): Promise<void> {
-  const { error } = await supabase
-    .from('user_exercise_mistakes')
-    .update({
-      selected_answer: selectedAnswer,
-      // attempted_at set by database trigger
-      // is_last_correct remains false
-    })
-    .eq('user_id', userId)
-    .eq('screen_id', screenId);
-
-  if (error) throw error;
+  await apiFetch<void>(`/v1/me/mistakes/${screenId}`, {
+    method: 'PATCH',
+    body: { selectedAnswer },
+  });
 }

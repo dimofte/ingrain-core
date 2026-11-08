@@ -172,6 +172,22 @@ describe('advanceCourseStructureForCompletion', () => {
   });
 });
 
+describe('advanceCourseStructureForCompletion replay', () => {
+  it('returns the same object when the lesson is already complete (pointer at l4)', () => {
+    const advanced = advanceCourseStructureForCompletion(buildStructure(), 'l3');
+    expect(lessonStatuses(advanced).l4).toBe('current');
+    const replay = advanceCourseStructureForCompletion(advanced, 'l1');
+    expect(replay).toBe(advanced);
+  });
+
+  it('keeps a completed course complete on replay', () => {
+    const done = advanceCourseStructureForCompletion(buildStructure(), 'l4');
+    const replay = advanceCourseStructureForCompletion(done, 'l2');
+    expect(replay).toBe(done);
+    expect(sectionStatuses(replay)).toEqual({ s1: 'complete', s2: 'complete' });
+  });
+});
+
 describe('lesson display metadata threading', () => {
   const sections = [
     {

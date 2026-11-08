@@ -25,10 +25,6 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
-// The data layer still imports the Supabase client until it moves to the API; under Jest
-// there is no Supabase URL, so constructing the real client at import time would throw.
-jest.mock('@/lib/supabase', () => ({ supabase: {} }));
-
 jest.mock('@/stores/useAuthStore', () => ({
   useAuthStore: (selector: (state: { user?: { id: string } }) => unknown) =>
     selector({ user: { id: 'test-user-id' } }),

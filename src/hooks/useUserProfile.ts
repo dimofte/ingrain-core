@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiFetch } from '@/lib/api/http';
 import { queryKeys } from '@/lib/queryKeys';
 import { useAuthStore } from '@/stores/useAuthStore';
 
@@ -38,44 +38,8 @@ export const useUserProfile = () => {
         throw new Error('No authenticated user');
       }
 
-      const { data, error } = await supabase
-        .from('users')
-        .select(
-          [
-            'id',
-            'email',
-            'display_name',
-            'timezone',
-            'onboarding_completed',
-            'notifications_enabled',
-            'notification_time',
-            'notification_types',
-            'last_notification_at',
-            'created_at',
-            'last_login_at',
-            'auth_provider',
-            'can_report',
-            'qa_mode',
-          ].join(',')
-        )
-        .eq('id', userId)
-        .maybeSingle();
-
-      if (error) {
-        throw error;
-      }
-
-      if (!data) {
-        // We hold a valid session but the server has no profile row for this
-        // user — the account no longer exists server-side (e.g. deleted, or a
-        // local `db reset` wiped auth.users while the session persisted). The
-        // stale JWT stays valid until it expires, so proactively sign out to
-        // clear it and route back to auth instead of looping on 0-row fetches.
-        await supabase.auth.signOut();
-        throw new Error('User profile not found');
-      }
-
-      return data as unknown as UserProfile;
+      const { data } = await apiFetch<UserProfile>('/v1/me');
+      return data;
     },
     enabled: !!userId,
     staleTime: 1000 * 60 * 5, // 5 minutes

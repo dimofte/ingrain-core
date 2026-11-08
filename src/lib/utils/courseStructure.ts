@@ -243,7 +243,9 @@ export function findLastOpenedTopic(
  *
  * Reconstructs the raw section/topic/lesson arrays from the computed structure and reuses
  * {@link computeCourseStructureStatuses} so the optimistic result matches server display logic.
- * Returns the input unchanged if the lesson id is not present.
+ * Returns the input unchanged if the lesson id is not present, or if that lesson is already
+ * `'complete'` in the cached structure (a replay must not move the pointer back or
+ * un-complete the course; the server's replay is a no-op too).
  */
 export function advanceCourseStructureForCompletion(
   sections: SectionWithTopics[],
@@ -290,6 +292,15 @@ export function advanceCourseStructureForCompletion(
   const completedIndex = orderedLessonIds.indexOf(completedLessonId);
   if (completedIndex === -1) {
     return sections; // Unknown lesson — no-op.
+  }
+
+  const alreadyCompleted = sections.some((s) =>
+    s.topics.some((t) =>
+      t.lessons.some((l) => l.id === completedLessonId && l.status === 'complete')
+    )
+  );
+  if (alreadyCompleted) {
+    return sections; // Replay — no side effects.
   }
 
   const nextLessonId = orderedLessonIds[completedIndex + 1] ?? null;

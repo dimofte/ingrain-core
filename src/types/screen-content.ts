@@ -5,7 +5,7 @@
  * in the `screens` table, discriminated by `screen_type`.
  *
  * @see specs/lesson-integration/spec.md for requirements
- * @see supabase/migrations/20251209182146_initial_schema.sql for DB schema
+ * @see server/db/schema/content.ts for DB schema
  */
 
 // =============================================================================

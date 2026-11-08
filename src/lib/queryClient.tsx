@@ -90,6 +90,10 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     await queryClient.cancelQueries({ queryKey: todayKey });
 
     const previousStructure = queryClient.getQueryData<SectionWithTopics[]>(structureKey);
+    const wasCompleted =
+      previousStructure?.some((s) =>
+        s.topics.some((t) => t.lessons.some((l) => l.id === lessonId && l.status === 'complete'))
+      ) ?? false;
     if (previousStructure) {
       queryClient.setQueryData<SectionWithTopics[]>(
         structureKey,
@@ -101,7 +105,7 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     // already have: seeding `[lessonId]` from nothing would hide the rest of the
     // day's completions until the query refetches.
     const previousToday = queryClient.getQueryData<string[]>(todayKey);
-    if (previousToday && !previousToday.includes(lessonId)) {
+    if (previousToday && !wasCompleted && !previousToday.includes(lessonId)) {
       queryClient.setQueryData<string[]>(todayKey, [...previousToday, lessonId]);
     }
 
