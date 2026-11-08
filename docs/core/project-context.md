@@ -158,6 +158,8 @@ type ApiErrorBody = { error: { code: string; message: string } }
 // e.g. 409 { "error": { "code": "QUEST_CAP_REACHED", "message": "active quest cap reached" } }
 ```
 The app calls the API only through `apiFetch` (`src/lib/api/http.ts`); it turns a failure into an `ApiError` with `status` and `code`. Auth is a bearer token; a `401` signs the user out.
+
+**Google OAuth on native needs a development build, not Expo Go.** The API only redirects back to trusted origins (`TRUSTED_ORIGINS`: web origins + `eql://`). Expo Go's callback is `exp://…`, so `/v1/auth/oauth/start` answers `400 INVALID_REDIRECT`. Test native OAuth in a dev build (`npx expo run:ios` / `run:android`, or an EAS development build), which uses the `eql://` scheme. Email OTP works in Expo Go.
 ### 7. Component Placement
 | Type | Location | Can Import From |
 |------|----------|-----------------|
@@ -332,9 +334,9 @@ Authorization is in the API handlers (every `/v1/me/*` query filters by the sess
 | Works with the code that is still running? | `deploy.sh` migrates **before** swapping the container (expand → deploy → contract) |
 | Data-bearing changes backfilled? | `NOT NULL` on an existing table needs a default or backfill |
 | Indexes included? | Foreign keys and query filters need indexes |
-| Custom SQL (functions, triggers) intact? | drizzle-kit does not generate it; use `drizzle-kit generate --custom` |
+| Custom SQL (indexes, constraints) intact? | drizzle-kit does not generate it; use `drizzle-kit generate --custom`. No business logic, triggers or functions in the DB |
 
-Entities drizzle-kit cannot express (triggers, custom functions, partial-index edge cases) go in a hand-written custom migration created with `drizzle-kit generate --custom --name <name>`.
+Custom SQL drizzle-kit cannot express (indexes, constraints, e.g. partial-index edge cases) goes in a hand-written custom migration created with `drizzle-kit generate --custom --name <name>`. No business logic, triggers or functions in the DB.
 
 ### DO NOT
 

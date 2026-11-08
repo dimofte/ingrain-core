@@ -1,8 +1,23 @@
 # QA Setup — Runbook
 
 How to give a tester QA powers and how to move their progress around. Everything
-here is admin-side SQL: run it with `psql` against the remote database (staging: via the server; prod: the UpCloud private network, see `server/deploy/README.md`) or
-against the local stack (see [Running it locally](#running-it-locally)).
+here is admin-side SQL, run with `psql`:
+
+- **Staging:** on the server, pipe the script into the staging Postgres container
+  (it has no published port). Copy the scripts over first
+  (`scp server/db/scripts/qa-*.sql ops@<server>:/var/tmp/`), then:
+  ```bash
+  ssh ops@<server>
+  sudo -iu deploy
+  cd /srv/eql/staging && export IMAGE_TAG=$(cat DEPLOYED)
+  sed "s/tester@example.com/<email>/" /var/tmp/qa-complete-course.sql \
+    | docker compose exec -T db psql -U eql -d eql -v ON_ERROR_STOP=1
+  ```
+  Server access and Compose usage: `server/deploy/README.md`.
+- **Prod:** from the server over the UpCloud private network,
+  `docker run --rm -i --network host postgres:17 psql '<admin URL>' -v ON_ERROR_STOP=1 < <script>`
+  (see `server/deploy/README.md`).
+- **Local:** see [Running it locally](#running-it-locally).
 
 ---
 
@@ -109,3 +124,8 @@ sed "s/tester@example.com/test@eql.com/" server/db/scripts/qa-complete-course.sq
 ```
 
 Local test account: `test@eql.com` / `test`, via the hidden `/email-login` page.
+
+---
+
+**For developers:** [`dev_notes.md`](dev_notes.md) — how the skip-lesson feature
+is wired and how to remove it.
