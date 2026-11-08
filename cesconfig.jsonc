@@ -16,7 +16,7 @@
       "type": "styling"
     },
     {
-      "name": "supabase",
+      "name": "better-auth",
       "type": "authentication"
     }
   ],

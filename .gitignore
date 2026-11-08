@@ -17,7 +17,7 @@ blob-report/
 /e2e/.auth/
 .auth/
 
-# supabase etc
+# local tooling
 .env
 .env.local
 .env.*

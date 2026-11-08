@@ -1,5 +1,7 @@
 # eql - Product Requirements Document
 
+> **Historical note (2026-11-08):** this document predates the move from Supabase to Fastify + Better Auth + Drizzle + PostgreSQL. Mentions of Supabase below describe the original plan, not the current stack. Current stack: `architecture.md`, `project-context.md`.
+
 **Author:** BD
 **Date:** 2025-11-08
 **Version:** 1.0

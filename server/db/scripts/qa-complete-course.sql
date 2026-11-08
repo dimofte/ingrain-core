@@ -1,10 +1,10 @@
 -- QA: push one user's course progress to 100%.
 --
 -- Usage: replace the two values in `params` below, then run the whole file
--- (Supabase Studio -> SQL editor, or `psql -f`). Safe to re-run.
+-- (`psql -f`; see docs/qa/setup.md for the local connection string). Safe to re-run.
 --
 -- Related:
---   supabase/scripts/qa-reset-progress.sql  -- the inverse
+--   server/db/scripts/qa-reset-progress.sql  -- the inverse
 --   docs/qa/setup.md                        -- the runbook
 --
 -- To grant a tester the in-app QA affordances (skip-lesson):
@@ -30,15 +30,31 @@ course_lessons as (
   join public.topics tp on tp.section_id = s.id
   join public.lessons l on l.topic_id = tp.id
 ),
--- 1. Backfill lesson progress. Fires trg_lesson_completed, which unlocks every
---    published quest linked to these lessons and logs user_activities rows.
---    The trigger only fires on false -> true, so re-running is idempotent.
+-- 1. Backfill lesson progress. The API does the following on a lesson's FIRST
+--    completion (server/src/progress/service.ts), and so does this script (there is no
+--    database trigger): unlock every published quest linked to the lesson and log a
+--    `lesson_completed` activity. Only rows that flip false -> true are returned, so
+--    re-running is idempotent.
 completed as (
   insert into public.user_lesson_progress (user_id, lesson_id, is_completed, completed_at)
   select user_id, lesson_id, true, now() from course_lessons
   on conflict (user_id, lesson_id) do update
     set is_completed = true,
-        completed_at = coalesce(user_lesson_progress.completed_at, now())
+        completed_at = now()
+    where user_lesson_progress.is_completed = false
+  returning user_id, lesson_id
+),
+unlocked as (
+  insert into public.user_quests (user_id, quest_id, status, unlocked_at)
+  select c.user_id, q.id, 'available', now()
+  from completed c
+  join public.quests q on q.lesson_id = c.lesson_id and q.is_published
+  on conflict do nothing
+  returning 1
+),
+logged as (
+  insert into public.user_activities (user_id, activity_type, reference_id)
+  select user_id, 'lesson_completed', lesson_id from completed
   returning 1
 ),
 last_lesson as (

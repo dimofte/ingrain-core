@@ -36,7 +36,7 @@ The authoritative source-of-truth docs. See the documentation priority in `AGENT
 ## data/
 
 - **[data/data.md](data/data.md)** — Data requirements: what the app must persist, organized by feature.
-- **[data/db.md](data/db.md)** — Authoritative database schema (tables, columns, functions, triggers, ER summary).
+- **[data/db.md](data/db.md)** — Authoritative database schema (tables, columns, behavior of former DB functions/triggers now in server code, ER summary).
 
 ## design/
 
@@ -62,8 +62,8 @@ Feature specifications and plans. **See [specs/INDEX.md](specs/INDEX.md) for the
 
 ## ops/
 
-- **[ops/production-owner-setup.md](ops/production-owner-setup.md)** — The few production-setup steps only the owner can do (billing, account sign-ups, OAuth client, CI tokens, DPAs), and what agents do after each one.
-- **[ops/backend-migration/](ops/backend-migration/)** — Exploratory: leaving Supabase for Fastify + PostgreSQL/MongoDB.
+- **[ops/production-owner-setup.md](ops/production-owner-setup.md)** — The production-setup steps only the owner can do (UpCloud, DNS, R2 backups, GitHub secrets, OAuth clients, vendor sign-ups, DPAs), and what agents do after each one. Server runbook: `server/deploy/README.md`.
+- **[ops/backend-migration/](ops/backend-migration/)** — Background for the Supabase → Fastify + PostgreSQL migration (decided; see `specs/plans/2026-11-07-fastify-migration.md`).
   - **[01-hosting-cost-performance.md](ops/backend-migration/01-hosting-cost-performance.md)** — Supabase vs DigitalOcean/Hetzner/AWS/Fly/Railway/Atlas prices at 100k–1M MAU, break-even, performance.
   - **[02-migration-and-database.md](ops/backend-migration/02-migration-and-database.md)** — Self-hosted auth (same methods), schema/migrations/seeds in code, phased migration path, MongoDB vs PostgreSQL.
 

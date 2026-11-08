@@ -4,7 +4,7 @@
 -- Leaves the account, its qa_mode flag, and user_streaks untouched.
 --
 -- Related:
---   supabase/scripts/qa-complete-course.sql  -- the inverse
+--   server/db/scripts/qa-complete-course.sql  -- the inverse
 --   docs/qa/setup.md                         -- the runbook
 
 begin;

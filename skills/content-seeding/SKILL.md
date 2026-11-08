@@ -1,6 +1,6 @@
 ---
 name: content-seeding
-description: Regenerate Supabase content seeds from the eql/content repo's published lessons and screens JSON. Use when asked to seed content, sync lessons from the content repo, or refresh course/section/topic/lesson/screen seeds.
+description: Regenerate the database content seeds from the eql/content repo's published lessons and screens JSON. Use when asked to seed content, sync lessons from the content repo, or refresh course/section/topic/lesson/screen seeds.
 ---
 
 # Content Seeding
@@ -51,10 +51,10 @@ All commands run from the repo root. The content repo location is auto-resolved
    step 5 only if the user asked for verification; otherwise stop here.
 
 3. **Apply and smoke-test locally.**
-   Run: `pnpm supa:start` (if not running), then `supabase db reset`.
-   Gate: reset completes without SQL errors. Then:
-   `psql "$(supabase status -o env | grep DB_URL | cut -d= -f2- | tr -d '"')" -c "SELECT (SELECT count(*) FROM courses) AS courses, (SELECT count(*) FROM lessons) AS lessons, (SELECT count(*) FROM screens) AS screens;"`
-   Sanity: lessons = the report's `seeded` count (`seed.sql` carries no demo lessons); `lesson_type 'theory'` = the primer count; screens > lessons.
+   Run: `pnpm api:db` (if not running), then `pnpm --filter eql-server db:migrate && pnpm --filter eql-server db:seed -- --content`.
+   Gate: both complete without SQL errors. Then:
+   `psql "postgres://postgres:postgres@127.0.0.1:55432/eql" -c "SELECT (SELECT count(*) FROM courses) AS courses, (SELECT count(*) FROM lessons) AS lessons, (SELECT count(*) FROM screens) AS screens;"`
+   Sanity: lessons = the report's `seeded` count; `lesson_type 'theory'` = the primer count; screens > lessons.
 
 4. **Regression check.**
    Run: `pnpm tsc && pnpm test`

@@ -1,5 +1,7 @@
 # CI E2E breaks when captcha is switched on — options and fix
 
+> **Superseded (2026-11-08):** the Supabase captcha problem is gone. CI E2E runs against the API's own local stack, and the API uses Turnstile's always-pass secret (`TURNSTILE_SECRET`) there. See `docs/specs/plans/2026-11-07-fastify-migration.md`.
+
 **Status:** open issue, not yet fixed. Written 2026-08-06.
 
 > **Update 2026-08-07 — this is now live, but not urgent.** Production captcha was switched

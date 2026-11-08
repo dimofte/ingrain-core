@@ -146,11 +146,11 @@ Content screens within a lesson (TD-DB-001).
 
 ### users
 
-User accounts (managed by Supabase Auth, extended with profile data).
+User profile rows. Credentials and sessions live in the Better Auth tables (`auth_user`, `auth_session`, `auth_account`, …); `users.id` equals `auth_user.id`.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | UUID | Primary key (from Supabase Auth) |
+| `id` | UUID | Primary key (same as `auth_user.id`) |
 | `email` | TEXT | User's email address |
 | `display_name` | TEXT | Optional display name |
 | `timezone` | TEXT | User's timezone (e.g., 'America/New_York') |
@@ -374,11 +374,11 @@ Activity feed events for tracking notable user actions.
 
 ## Database Functions
 
-> Authoritative source: `supabase/schemas/functions.sql`. Summary below.
+> The database holds **no business-logic functions or triggers** any more. This logic lives in the Fastify server: `server/src/progress/service.ts` (lesson completion, streaks, activity), `server/src/quests/service.ts` (quest actions) and `server/src/auth/hooks.ts` (profile creation on signup). The names below are kept as a description of the behavior each service function reproduces. Schema source: `server/db/schema/`.
 
 ### complete_lesson(p_user_id, p_lesson_id, p_local_date)
 
-Primary RPC called by the app when a user finishes a lesson. `SECURITY DEFINER`, granted to `authenticated`.
+Called by the app (`POST /v1/me/lessons/:lessonId/complete`) when a user finishes a lesson.
 
 **Actions:**
 - Upserts `user_lesson_progress` (marks completed — analytics).
@@ -445,7 +445,7 @@ Fires BEFORE UPDATE on `screens` to maintain `updated_at`.
 
 ### handle_new_user (auth)
 
-Lives in `auth-triggers.sql` on `auth.users` (CLI cannot diff it). Calls `handle_new_user()`.
+Replaced by the Better Auth user-creation hook (`server/src/auth/hooks.ts`), which creates the `public.users` and `user_streaks` rows.
 
 ---
 
@@ -482,6 +482,6 @@ practice_options
 - All timestamps are `TIMESTAMPTZ` (stored as UTC)
 - Dates in user context (e.g., `today_date`) are stored as `DATE` without timezone, representing user's local date
 - Foreign keys use `ON DELETE CASCADE` where appropriate
-- Supabase Row Level Security (RLS) policies restrict access by `user_id`
+- There is no Row Level Security: every `/v1/me/*` handler filters by the session user
 
 ---
