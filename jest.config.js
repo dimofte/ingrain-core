@@ -14,7 +14,7 @@ module.exports = {
   // Anchored to <rootDir> on purpose: a bare `/\.claude/` also matches a
   // worktree's own absolute path, which would make jest find zero tests when
   // run from inside one.
-  testPathIgnorePatterns: ['/e2e/', '<rootDir>/\\.claude/'],
+  testPathIgnorePatterns: ['/e2e/', '<rootDir>/\\.claude/', '<rootDir>/server/'],
   modulePathIgnorePatterns: ['<rootDir>/\\.claude/'],
   // Preserve jest-expo's setupFiles (React Native + Expo env), then add ours
   // (Supabase env). Specifying setupFiles here replaces the preset's, so spread it.

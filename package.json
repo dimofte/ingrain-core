@@ -20,6 +20,8 @@
     "supa:start": "source .env.local && supabase start",
     "supa:stop": "supabase stop",
     "supa:status": "supabase status",
+    "api:dev": "pnpm --filter eql-server dev",
+    "api:db": "docker compose -f server/docker-compose.yml up -d",
     "db:types": "supabase gen types typescript --local > src/types/database.ts"
   },
   "dependencies": {

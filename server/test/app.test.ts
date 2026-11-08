@@ -1,0 +1,140 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import type { FastifyInstance } from 'fastify';
+import { matchTrustedOrigin } from '../src/auth/origins.js';
+import { loadConfig } from '../src/config.js';
+import { AppError } from '../src/http/errors.js';
+import { testApp } from './helpers.js';
+
+const valid = {
+  DATABASE_URL: 'postgres://postgres:postgres@localhost:55432/eql',
+  BETTER_AUTH_SECRET: 'x'.repeat(40),
+};
+
+let app: FastifyInstance | undefined;
+afterEach(async () => {
+  await app?.close();
+  app = undefined;
+});
+
+describe('health', () => {
+  it('GET /health returns ok', async () => {
+    app = await testApp();
+    const res = await app.inject({ method: 'GET', url: '/health' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ status: 'ok' });
+  });
+});
+
+describe('loadConfig', () => {
+  it('rejects password login in production', () => {
+    expect(() =>
+      loadConfig({ NODE_ENV: 'production', ENABLE_PASSWORD_LOGIN: 'true', ...valid })
+    ).toThrow(/password login.*production/i);
+  });
+
+  it('requires DATABASE_URL', () => {
+    expect(() => loadConfig({ NODE_ENV: 'development' })).toThrow();
+  });
+
+  it('requires a 32+ char secret in production', () => {
+    expect(() =>
+      loadConfig({ NODE_ENV: 'production', ...valid, BETTER_AUTH_SECRET: 'short' })
+    ).toThrow();
+  });
+
+  it('rejects disabled rate limiting in production', () => {
+    expect(() =>
+      loadConfig({ NODE_ENV: 'production', RATE_LIMIT_ENABLED: 'false', ...valid })
+    ).toThrow(/rate limit.*production/i);
+  });
+
+  it('enables rate limiting by default', () => {
+    expect(loadConfig({ ...valid }).rateLimitEnabled).toBe(true);
+    expect(loadConfig({ ...valid, RATE_LIMIT_ENABLED: 'false' }).rateLimitEnabled).toBe(false);
+  });
+
+  it('accepts a valid production config', () => {
+    const c = loadConfig({ NODE_ENV: 'production', CLIENT_IP_HEADER: 'X-Real-IP', ...valid });
+    expect(c.clientIpHeader).toBe('x-real-ip');
+    expect(c.enablePasswordLogin).toBe(false);
+  });
+});
+
+describe('error handler', () => {
+  it('maps AppError and hides unknown errors', async () => {
+    app = await testApp();
+    app.get('/app-error', async () => {
+      throw new AppError(409, 'X', 'y');
+    });
+    app.get('/boom', async () => {
+      throw new Error('secret detail');
+    });
+    const a = await app.inject({ method: 'GET', url: '/app-error' });
+    expect(a.statusCode).toBe(409);
+    expect(a.json()).toEqual({ error: { code: 'X', message: 'y' } });
+
+    const b = await app.inject({ method: 'GET', url: '/boom' });
+    expect(b.statusCode).toBe(500);
+    expect(b.json().error.code).toBe('INTERNAL');
+    expect(b.body).not.toContain('secret detail');
+    expect(b.body).not.toContain('at ');
+  });
+});
+
+describe('CORS', () => {
+  const preflight = (origin: string) =>
+    app!.inject({
+      method: 'OPTIONS',
+      url: '/health',
+      headers: { origin, 'access-control-request-method': 'GET' },
+    });
+
+  it.each(['http://localhost:8081', 'http://127.0.0.1:8081'])('allows %s', async (origin) => {
+    app = await testApp();
+    const res = await preflight(origin);
+    expect(res.headers['access-control-allow-origin']).toBe(origin);
+    expect(res.headers['access-control-expose-headers']).toContain('set-auth-token');
+    expect(res.headers['access-control-expose-headers']).toContain('x-total-count');
+    const allow = String(res.headers['access-control-allow-headers']);
+    for (const h of ['authorization', 'content-type', 'x-captcha-response', 'x-otp-intent']) {
+      expect(allow).toContain(h);
+    }
+  });
+
+  it('rejects an unknown origin', async () => {
+    app = await testApp();
+    const res = await preflight('https://evil.example');
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('applies the wildcard rule', async () => {
+    app = await testApp({ trustedOrigins: ['https://*.example.pages.dev'] });
+    expect(
+      (await preflight('https://pr-1.example.pages.dev')).headers['access-control-allow-origin']
+    ).toBe('https://pr-1.example.pages.dev');
+    for (const bad of ['https://a.b.example.pages.dev', 'https://example.pages.dev.evil.example']) {
+      expect((await preflight(bad)).headers['access-control-allow-origin']).toBeUndefined();
+    }
+  });
+});
+
+describe('matchTrustedOrigin', () => {
+  it('matches exact entries', () => {
+    expect(matchTrustedOrigin('http://localhost:8081', ['http://localhost:8081'])).toBe(true);
+    expect(matchTrustedOrigin('http://localhost:8082', ['http://localhost:8081'])).toBe(false);
+  });
+
+  it('matches wildcard as exactly one label', () => {
+    const t = ['https://*.example.pages.dev'];
+    expect(matchTrustedOrigin('https://pr-1.example.pages.dev', t)).toBe(true);
+    expect(matchTrustedOrigin('https://a.b.example.pages.dev', t)).toBe(false);
+    expect(matchTrustedOrigin('https://example.pages.dev', t)).toBe(false);
+    expect(matchTrustedOrigin('https://example.pages.dev.evil.example', t)).toBe(false);
+    expect(matchTrustedOrigin('http://pr-1.example.pages.dev', t)).toBe(false);
+  });
+
+  it('ignores non-http entries', () => {
+    expect(matchTrustedOrigin('eql://', ['eql://'])).toBe(false);
+    expect(matchTrustedOrigin('eql://callback', ['eql://'])).toBe(false);
+  });
+});

@@ -11,6 +11,8 @@ module.exports = defineConfig([
       'dist/*',
       'node_modules/*',
       '*.min.js',
+      // Separate workspace package with its own ESLint config (`server/eslint.config.js`).
+      'server/**',
       // `.claude/worktrees/` holds full checkouts of this repo for agent sessions.
       // Without this, every file is linted twice and each problem is reported once
       // per copy. Same reasoning as `testPathIgnorePatterns` in jest.config.js.
