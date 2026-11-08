@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The local mail catcher is Mailpit, NOT Inbucket — the `[inbucket]` key in config.toml is
-// legacy naming. API: GET /api/v1/messages (list), GET /api/v1/message/{ID} (detail).
+// The mail catcher is Mailpit (server/docker-compose.yml locally, a service container in CI).
+// API: GET /api/v1/messages (list), GET /api/v1/message/{ID} (detail).
 const MAILPIT_URL = 'http://127.0.0.1:54324';
 
 interface MailpitMessage {
@@ -9,7 +9,7 @@ interface MailpitMessage {
   To: { Address: string }[];
 }
 
-/** Local-only: the round-trip tests need Mailpit, which does not exist against remote Supabase. */
+/** The round-trip tests need Mailpit to read the code; they skip when it is not reachable. */
 const hasMailpit = async (): Promise<boolean> => {
   try {
     const response = await fetch(`${MAILPIT_URL}/api/v1/messages`);
@@ -117,7 +117,7 @@ test.describe('Email OTP - full round trip', () => {
   });
 
   test.beforeEach(() => {
-    test.skip(!mailpitAvailable, 'Mailpit not reachable (remote Supabase)');
+    test.skip(!mailpitAvailable, 'Mailpit not reachable');
   });
 
   test('registers, verifies the emailed code, and lands on the dashboard', async ({ page }) => {

@@ -1,12 +1,12 @@
 import fs from 'node:fs';
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page, type Request, type Route } from '@playwright/test';
 
 /**
  * Offline-first lesson completion (Constitution Principle III).
  *
- * Verifies that finishing a lesson sends the `complete_lesson` RPC when online, and
+ * Verifies that finishing a lesson sends `POST /v1/me/lessons/:id/complete` when online, and
  * — crucially — that completing while offline does NOT lose the write: the mutation is
- * paused/queued and is sent once connectivity returns.
+ * paused/queued and is sent once connectivity returns, also after a hard reload.
  *
  * Drives the real seeded primer "Bids for Connection — The Hidden Language"
  * (5 info screens; seeded as lesson_type 'theory'), while mocking the course-structure + progress endpoints so the list
@@ -37,7 +37,7 @@ const LAST_STEP = COMPLETION_PLAN[COMPLETION_PLAN.length - 1];
 // The final screen is info; its continue triggers finishLesson().
 const LAST_INFO_PARAGRAPHS = LAST_STEP.type === 'info' ? LAST_STEP.paragraphs : 1;
 
-type MockState = { completed: boolean; rpcCount: number };
+type MockState = { completed: boolean; completeCount: number };
 
 async function mockApis(page: Page, state: MockState) {
   const json = (body: unknown) => ({
@@ -46,7 +46,7 @@ async function mockApis(page: Page, state: MockState) {
     body: JSON.stringify(body),
   });
 
-  await page.route('**/rest/v1/sections**', (route: Route) =>
+  await page.route('**/v1/sections**', (route: Route) =>
     route.fulfill(
       json([
         {
@@ -61,7 +61,7 @@ async function mockApis(page: Page, state: MockState) {
     )
   );
 
-  await page.route('**/rest/v1/topics**', (route: Route) =>
+  await page.route('**/v1/topics**', (route: Route) =>
     route.fulfill(
       json([
         {
@@ -76,7 +76,7 @@ async function mockApis(page: Page, state: MockState) {
     )
   );
 
-  await page.route('**/rest/v1/lessons**', (route: Route) =>
+  await page.route('**/v1/lessons**', (route: Route) =>
     route.fulfill(
       json([
         {
@@ -99,8 +99,8 @@ async function mockApis(page: Page, state: MockState) {
     )
   );
 
-  // Progress is stateful: advances to LESSON_2 only after the RPC has run.
-  await page.route('**/rest/v1/user_course_progress**', (route: Route) =>
+  // Progress is stateful: advances to LESSON_2 only after the completion has been sent.
+  await page.route('**/v1/me/course-progress**', (route: Route) =>
     route.fulfill(
       json(
         state.completed
@@ -117,16 +117,18 @@ async function mockApis(page: Page, state: MockState) {
     )
   );
 
-  await page.route('**/rest/v1/user_lesson_progress**', (route: Route) => route.fulfill(json([])));
-  await page.route('**/rest/v1/user_streaks**', (route: Route) => route.fulfill(json([])));
-  await page.route('**/rest/v1/user_practice**', (route: Route) => route.fulfill(json([])));
+  await page.route('**/v1/me/lesson-progress**', (route: Route) => route.fulfill(json([])));
+  await page.route('**/v1/me/streak**', (route: Route) => route.fulfill(json([])));
 
-  await page.route('**/rest/v1/rpc/complete_lesson', (route: Route) => {
-    state.rpcCount += 1;
+  await page.route('**/v1/me/lessons/*/complete', (route: Route) => {
+    state.completeCount += 1;
     state.completed = true;
     route.fulfill({ status: 204, headers: { 'Content-Type': 'application/json' }, body: '' });
   });
 }
+
+const isCompleteRequest = (req: Request) =>
+  req.method() === 'POST' && req.url().includes(`/v1/me/lessons/${LESSON_1}/complete`);
 
 /** Reveal every paragraph on the current info screen, then continue. */
 async function completeInfoScreen(page: Page, paragraphs: number) {
@@ -162,8 +164,8 @@ test.describe('Offline-first lesson completion', () => {
   test.use({ storageState: '.auth/storageState.json' });
   test.skip(!hasStorageState, 'Missing authenticated storage state');
 
-  test('sends the complete_lesson RPC when finishing online', async ({ page }) => {
-    const state: MockState = { completed: false, rpcCount: 0 };
+  test('sends the completion when finishing online', async ({ page }) => {
+    const state: MockState = { completed: false, completeCount: 0 };
     await mockApis(page, state);
 
     await page.goto(`/lessons/${LESSON_1}`);
@@ -171,19 +173,19 @@ test.describe('Offline-first lesson completion', () => {
 
     await completeAllButLast(page);
 
-    const rpcRequest = page.waitForRequest((req) => req.url().includes('/rpc/complete_lesson'));
+    const completeRequest = page.waitForRequest(isCompleteRequest);
     // Final info screen — its continue triggers finishLesson().
     await completeInfoScreen(page, LAST_INFO_PARAGRAPHS);
 
-    await rpcRequest;
+    await completeRequest;
     // Post-lesson sheet appears; "Continue learning" returns to the lesson list.
     await page.getByTestId('lesson-complete-continue').click();
     await expect(page.getByTestId('lesson-list-container')).toBeVisible({ timeout: 20000 });
-    await expect.poll(() => state.rpcCount).toBe(1);
+    await expect.poll(() => state.completeCount).toBe(1);
   });
 
   test('queues completion while offline and sends it on reconnect', async ({ page }) => {
-    const state: MockState = { completed: false, rpcCount: 0 };
+    const state: MockState = { completed: false, completeCount: 0 };
     await mockApis(page, state);
 
     await page.goto(`/lessons/${LESSON_1}`);
@@ -200,12 +202,46 @@ test.describe('Offline-first lesson completion', () => {
     await page.getByTestId('lesson-complete-continue').click();
     await expect(page.getByTestId('lesson-list-container')).toBeVisible({ timeout: 20000 });
     await page.waitForTimeout(1500);
-    expect(state.rpcCount).toBe(0);
+    expect(state.completeCount).toBe(0);
 
     // Reconnect — the paused completion should resume and reach the server.
-    const rpcRequest = page.waitForRequest((req) => req.url().includes('/rpc/complete_lesson'));
+    const completeRequest = page.waitForRequest(isCompleteRequest);
     await page.context().setOffline(false);
-    await rpcRequest;
-    await expect.poll(() => state.rpcCount).toBe(1);
+    await completeRequest;
+    await expect.poll(() => state.completeCount).toBe(1);
+  });
+
+  test('keeps the queued completion across a hard reload and sends it on reconnect', async ({
+    page,
+    context,
+  }) => {
+    const state: MockState = { completed: false, completeCount: 0 };
+    await mockApis(page, state);
+
+    await page.goto(`/lessons/${LESSON_1}`);
+    await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 20000 });
+
+    await completeAllButLast(page);
+
+    await context.setOffline(true);
+    await completeInfoScreen(page, LAST_INFO_PARAGRAPHS);
+    await page.getByTestId('lesson-complete-continue').click();
+    await expect(page.getByTestId('lesson-list-container')).toBeVisible({ timeout: 20000 });
+
+    // The persister writes at most every 3 s; let it store the paused mutation, then drop
+    // the tab so the queued completion survives only in storage.
+    await page.waitForTimeout(4000);
+    expect(state.completeCount).toBe(0);
+    await page.close();
+
+    await context.setOffline(false);
+    const reloaded = await context.newPage();
+    await mockApis(reloaded, state);
+    const completeRequest = reloaded.waitForRequest(isCompleteRequest);
+    await reloaded.goto('/lessons');
+
+    await completeRequest;
+    await expect.poll(() => state.completeCount).toBe(1);
+    await expect(reloaded.getByTestId('lesson-list-container')).toBeVisible({ timeout: 20000 });
   });
 });

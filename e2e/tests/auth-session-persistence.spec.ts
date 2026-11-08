@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const hasE2EAuth =
-  !!(process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL) &&
-  !!(process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) &&
+  !!process.env.EXPO_PUBLIC_API_URL &&
   !!process.env.E2E_TEST_EMAIL &&
   !!process.env.E2E_TEST_PASSWORD;
 

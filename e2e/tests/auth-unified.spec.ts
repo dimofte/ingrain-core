@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const hasE2EAuth =
-  !!(process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL) &&
-  !!(process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) &&
+  !!process.env.EXPO_PUBLIC_API_URL &&
   !!process.env.E2E_TEST_EMAIL &&
   !!process.env.E2E_TEST_PASSWORD;
 
@@ -40,8 +39,8 @@ test.describe('Unified Auth Screen', () => {
 
   test('Google button initiates OAuth flow', async ({ page, context }) => {
     test.skip(
-      !process.env.EXPO_PUBLIC_SUPABASE_URL && !process.env.SUPABASE_URL,
-      'Supabase URL not set; cannot assert OAuth authorize request'
+      !process.env.EXPO_PUBLIC_API_URL,
+      'API URL not set; cannot assert OAuth start request'
     );
 
     // Set up listener for new pages (OAuth popup/redirect)
@@ -53,12 +52,13 @@ test.describe('Unified Auth Screen', () => {
     const googleButton = page.getByTestId('google-auth-button');
     await expect(googleButton).toBeVisible();
 
-    await page.route('**/auth/v1/authorize**', async (route) => {
+    // OAuth start is a top-level navigation to the API; abort it before it reaches Google.
+    await page.route('**/v1/auth/oauth/start**', async (route) => {
       await route.abort();
     });
 
     const authRequestPromise = page.waitForRequest((req) =>
-      req.url().includes('/auth/v1/authorize')
+      req.url().includes('/v1/auth/oauth/start')
     );
 
     // Click Google button
@@ -66,11 +66,11 @@ test.describe('Unified Auth Screen', () => {
 
     const authRequest = await authRequestPromise;
     const url = new URL(authRequest.url());
-    expect(url.pathname).toContain('/auth/v1/authorize');
+    expect(url.pathname).toContain('/v1/auth/oauth/start');
     expect(url.searchParams.get('provider')).toBe('google');
-    expect(url.searchParams.get('redirect_to')).toContain('/auth/callback');
+    expect(url.searchParams.get('redirect')).toContain('/auth/callback');
     // Verify no flow parameter in redirect URL
-    expect(url.searchParams.get('redirect_to')).not.toContain('flow=');
+    expect(url.searchParams.get('redirect')).not.toContain('flow=');
 
     // Wait a moment for OAuth to initiate
     await page.waitForTimeout(1000);
@@ -81,7 +81,7 @@ test.describe('Unified Auth Screen', () => {
     if (popup) {
       // If a popup opened, verify it's attempting to go to an OAuth URL
       const popupUrl = popup.url();
-      expect(popupUrl).toMatch(/supabase|oauth|google/i);
+      expect(popupUrl).toMatch(/oauth|google/i);
       await popup.close();
     }
   });

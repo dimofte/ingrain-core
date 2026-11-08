@@ -2,6 +2,8 @@ node_modules/
 dist/
 build/
 coverage/
+# Separate workspace package, linted by its own config (`pnpm --filter eql-server lint`)
+server/
 # Full checkouts of this repo for agent sessions — see eslint.config.js / jest.config.js
 .claude/worktrees/
 # Playwright output (gitignored, but prettier only reads this file)

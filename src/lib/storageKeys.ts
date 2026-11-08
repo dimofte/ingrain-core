@@ -5,12 +5,6 @@
  * conflicts between different storage systems (auth session, React Query cache, etc.)
  */
 
-/**
- * Legacy Supabase auth session storage key.
- * Kept only for `e2e/global-setup.ts` until it moves to the API's bearer token.
- */
-export const SUPABASE_AUTH_STORAGE_KEY = 'eql-auth';
-
 /** Bearer session token from the API (`set-auth-token` response header), raw string. */
 export const AUTH_TOKEN_STORAGE_KEY = 'eql-auth-token';
 

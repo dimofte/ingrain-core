@@ -5,5 +5,5 @@ allowBuilds:
   '@prisma/client': false
   better-sqlite3: false
   esbuild: true
-  supabase: true
+  supabase: set this to true or false
   unrs-resolver: true

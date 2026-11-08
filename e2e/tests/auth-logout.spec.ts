@@ -1,10 +1,45 @@
-import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import { expect, test as base, type BrowserContextOptions } from '@playwright/test';
+import { AUTH_TOKEN_STORAGE_KEY, AUTH_USER_STORAGE_KEY } from '../../src/lib/storageKeys';
+import { apiSignIn } from '../helpers/api';
 
 const hasE2EAuth =
-  !!(process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL) &&
-  !!(process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) &&
+  !!process.env.EXPO_PUBLIC_API_URL &&
   !!process.env.E2E_TEST_EMAIL &&
   !!process.env.E2E_TEST_PASSWORD;
+
+const STORAGE_STATE_PATH = '.auth/storageState.json';
+
+type StorageState = Exclude<BrowserContextOptions['storageState'], string | undefined>;
+
+/**
+ * Logging out revokes the session on the API. The shared storage state's token is used by
+ * every other spec running in parallel, so each test here signs in on its own session and
+ * swaps it into a copy of the shared storage state.
+ */
+const test = base.extend({
+  // Playwright requires an object pattern as the first fixture argument.
+  // eslint-disable-next-line no-empty-pattern
+  storageState: async ({}, provide) => {
+    const shared = JSON.parse(fs.readFileSync(STORAGE_STATE_PATH, 'utf8')) as StorageState;
+    const { token, user } = await apiSignIn();
+    const ownSession = { name: AUTH_TOKEN_STORAGE_KEY, value: token };
+    const ownUser = { name: AUTH_USER_STORAGE_KEY, value: JSON.stringify(user) };
+    await provide({
+      cookies: [],
+      origins: shared.origins.map((origin) => ({
+        origin: origin.origin,
+        localStorage: [
+          ...origin.localStorage.filter(
+            (item) => item.name !== AUTH_TOKEN_STORAGE_KEY && item.name !== AUTH_USER_STORAGE_KEY
+          ),
+          ownSession,
+          ownUser,
+        ],
+      })),
+    });
+  },
+});
 
 /**
  * Logout Tests
@@ -12,8 +47,7 @@ const hasE2EAuth =
  * These tests verify the logout flow works correctly with the unified auth screen.
  */
 test.describe('Logout', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasE2EAuth, 'E2E auth env vars not set');
+  test.skip(!hasE2EAuth || !fs.existsSync(STORAGE_STATE_PATH), 'E2E auth env vars not set');
 
   test('logout button is visible on settings screen', async ({ page }) => {
     // This test uses storageState (user is authenticated)
@@ -82,11 +116,12 @@ test.describe('Logout', () => {
     await page.goto('/settings');
     await page.waitForLoadState('networkidle');
 
-    // Check that auth storage exists before logout
-    const authStorageBefore = await page.evaluate(() => {
-      return window.localStorage.getItem('eql-auth');
-    });
-    expect(authStorageBefore).not.toBeNull();
+    // Check that auth storage (bearer token + user) exists before logout
+    const authStorageBefore = await page.evaluate(
+      (keys) => keys.map((key) => window.localStorage.getItem(key)),
+      [AUTH_TOKEN_STORAGE_KEY, AUTH_USER_STORAGE_KEY]
+    );
+    expect(authStorageBefore).not.toContain(null);
 
     // Logout
     const logoutButton = page.getByTestId('logout-button');
@@ -98,10 +133,11 @@ test.describe('Logout', () => {
     });
 
     // Check that auth storage is cleared after logout
-    const authStorageAfter = await page.evaluate(() => {
-      return window.localStorage.getItem('eql-auth');
-    });
-    expect(authStorageAfter).toBeNull();
+    const authStorageAfter = await page.evaluate(
+      (keys) => keys.map((key) => window.localStorage.getItem(key)),
+      [AUTH_TOKEN_STORAGE_KEY, AUTH_USER_STORAGE_KEY]
+    );
+    expect(authStorageAfter).toEqual([null, null]);
   });
 
   test('can login again after logout', async ({ page, context }) => {
@@ -122,6 +158,9 @@ test.describe('Logout', () => {
     const googleButton = page.getByTestId('google-auth-button');
     await expect(googleButton).toBeVisible();
     await expect(googleButton).toBeEnabled();
+
+    // OAuth start is a top-level navigation to the API; abort it before it reaches Google.
+    await page.route('**/v1/auth/oauth/start**', (route) => route.abort());
 
     // Set up listener for OAuth popup
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);

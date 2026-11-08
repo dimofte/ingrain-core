@@ -31,7 +31,7 @@ const LESSONS = [
  * un-mocked so it reads the real seeded Couple Foundations content.
  */
 async function mockLessonApis(page: Page) {
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -39,7 +39,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -47,7 +47,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -55,7 +55,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+  await page.route('**/v1/me/course-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -63,18 +63,17 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  // Mock mistakes API to return empty (no cross-lesson reviews)
-  await page.route('**/rest/v1/user_exercise_mistakes**', async (route: Route) => {
-    const method = route.request().method();
-    if (method === 'GET') {
+  // Mock mistakes API: GET /eligible returns none (no cross-lesson reviews); writes succeed.
+  await page.route('**/v1/me/mistakes/**', async (route: Route) => {
+    if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
-        headers: { 'Content-Type': 'application/json', 'Content-Range': '0-0/0' },
+        headers: { 'Content-Type': 'application/json', 'X-Total-Count': '0' },
         body: '[]',
       });
     } else {
-      // Accept POST/PATCH requests for mistake recording
-      await route.fulfill({ status: 201, body: '{}' });
+      // PUT (record), PATCH (attempt), POST .../mastered
+      await route.fulfill({ status: 204 });
     }
   });
 }

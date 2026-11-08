@@ -33,3 +33,46 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: eql
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d eql"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:55432/eql
+      # The test suite creates and migrates this database itself.
+      DATABASE_URL_TEST: postgres://postgres:postgres@localhost:55432/eql_test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate
+        run: pnpm --filter eql-server db:migrate
+
+      - name: Lint
+        run: pnpm --filter eql-server lint
+
+      - name: Test
+        run: pnpm --filter eql-server test
