@@ -1,8 +1,23 @@
 # QA Setup — Runbook
 
 How to give a tester QA powers and how to move their progress around. Everything
-here is admin-side SQL: run it in **Supabase Studio → SQL editor** (remote) or
-against the local stack (see [Running it locally](#running-it-locally)).
+here is admin-side SQL, run with `psql`:
+
+- **Staging:** on the server, pipe the script into the staging Postgres container
+  (it has no published port). Copy the scripts over first
+  (`scp server/db/scripts/qa-*.sql ops@<server>:/var/tmp/`), then:
+  ```bash
+  ssh ops@<server>
+  sudo -iu deploy
+  cd /srv/eql/staging && export IMAGE_TAG=$(cat DEPLOYED)
+  sed "s/tester@example.com/<email>/" /var/tmp/qa-complete-course.sql \
+    | docker compose exec -T db psql -U eql -d eql -v ON_ERROR_STOP=1
+  ```
+  Server access and Compose usage: `server/deploy/README.md`.
+- **Prod:** from the server over the UpCloud private network,
+  `docker run --rm -i --network host postgres:18 psql '<admin URL>' -v ON_ERROR_STOP=1 < <script>`
+  (see `server/deploy/README.md`).
+- **Local:** see [Running it locally](#running-it-locally).
 
 ---
 
@@ -44,7 +59,7 @@ The icon is hidden while any sheet (feedback, exit, completion) is open.
 
 ## 2. Set a user to 100% progress
 
-Script: [`supabase/scripts/qa-complete-course.sql`](../../supabase/scripts/qa-complete-course.sql)
+Script: [`server/db/scripts/qa-complete-course.sql`](../../server/db/scripts/qa-complete-course.sql)
 
 1. Open the file, replace `tester@example.com` in the `params` block with the
    target email. (The `course_id` there is Couple Foundations — change it only
@@ -55,7 +70,7 @@ Script: [`supabase/scripts/qa-complete-course.sql`](../../supabase/scripts/qa-co
 complete, all lessons are replayable an unlimited number of times, and the full
 quest catalog is unlocked.
 
-Safe to re-run — the completion trigger only fires on a first completion, so
+Safe to re-run — quests and activity rows are only added on a first completion, so
 repeat runs do not duplicate quests or activity rows.
 
 **Verify:**
@@ -80,7 +95,7 @@ Expect `lessons_done` = the course's lesson count, `course_done` = 1,
 
 ## 3. Reset a user to zero
 
-Script: [`supabase/scripts/qa-reset-progress.sql`](../../supabase/scripts/qa-reset-progress.sql)
+Script: [`server/db/scripts/qa-reset-progress.sql`](../../server/db/scripts/qa-reset-progress.sql)
 
 Same routine: replace the email, run the file. It prints how many rows it
 deleted per table.
@@ -101,18 +116,14 @@ activities. **Keeps** the account, the `qa_mode` flag, and `user_streaks`.
 
 ### Running it locally
 
-The Supabase CLI is not on `PATH`; use `pnpm exec supabase`. To pipe a script
-into the local database:
+Start the local stack first (`pnpm api:db`, then `pnpm --filter eql-server db:migrate` and
+`db:seed -- --content --e2e`). The local Postgres listens on port 55432. To pipe a script into it:
 
 ```bash
-sed "s/tester@example.com/test@eql.com/" supabase/scripts/qa-complete-course.sql | docker exec -i supabase_db_ui psql -U postgres -v ON_ERROR_STOP=1
+sed "s/tester@example.com/test@eql.com/" server/db/scripts/qa-complete-course.sql | psql "postgres://postgres:postgres@127.0.0.1:55432/eql" -v ON_ERROR_STOP=1
 ```
 
 Local test account: `test@eql.com` / `test`, via the hidden `/email-login` page.
-
-Gotcha: `supabase stop` can silently no-op, after which `supabase start` reuses
-the running containers and config changes appear to have no effect. Check the
-exit code before concluding a setting is unsupported.
 
 ---
 

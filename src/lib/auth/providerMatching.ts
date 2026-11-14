@@ -1,6 +1,6 @@
 /**
  * Pure helpers for OAuth provider handling during the auth callback.
- * Kept free of side-effectful imports (e.g. the Supabase client) so they are unit-testable.
+ * Kept free of side-effectful imports (e.g. the API client) so they are unit-testable.
  */
 
 export const normalizeProvider = (value: string | null | undefined): string | null => {

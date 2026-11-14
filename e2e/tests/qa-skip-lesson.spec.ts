@@ -19,28 +19,28 @@ const LESSONS = [
 ];
 
 async function mockLessonApis(page: Page) {
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
     });
   });
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(LESSONS),
     });
   });
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
       body: '[]',
     });
   });
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+  await page.route('**/v1/me/course-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -51,10 +51,10 @@ async function mockLessonApis(page: Page) {
 
 /** Mock the user profile row so qa_mode is deterministic. */
 async function mockProfile(page: Page, qaMode: boolean) {
-  await page.route('**/rest/v1/users**', async (route: Route) => {
+  await page.route('**/v1/me', async (route: Route) => {
     await route.fulfill({
       status: 200,
-      // useUserProfile uses .maybeSingle() -> expects a single object, not an array.
+      // GET /v1/me returns a single object, not an array.
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ can_report: false, qa_mode: qaMode }),
     });
@@ -84,13 +84,9 @@ test.describe('QA skip-lesson control', () => {
     await mockProfile(page, true);
 
     let completeCalls = 0;
-    await page.route('**/rest/v1/rpc/complete_lesson', async (route: Route) => {
+    await page.route('**/v1/me/lessons/*/complete', async (route: Route) => {
       completeCalls += 1;
-      await route.fulfill({
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-        body: 'null',
-      });
+      await route.fulfill({ status: 204 });
     });
 
     await page.goto(`/lessons/${THEORY_LESSON_ID}`);

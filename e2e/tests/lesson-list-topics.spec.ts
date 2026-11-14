@@ -129,7 +129,7 @@ const mockCourseStructure = async (
   completedAt: string | null = null
 ) => {
   // Mock sections query
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -138,7 +138,7 @@ const mockCourseStructure = async (
   });
 
   // Mock topics query
-  await page.route('**/rest/v1/topics**', async (route: Route) => {
+  await page.route('**/v1/topics**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -147,7 +147,7 @@ const mockCourseStructure = async (
   });
 
   // Mock lessons query
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -156,7 +156,7 @@ const mockCourseStructure = async (
   });
 
   // Mock user_course_progress - this determines current position and completion status
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+  await page.route('**/v1/me/course-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -170,28 +170,18 @@ const mockCourseStructure = async (
   });
 
   // Mock user_lesson_progress (for other hooks that may use it)
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        'content-range': '*/0',
       },
       body: JSON.stringify([]),
     });
   });
 
-  // Mock user_practice
-  await page.route('**/rest/v1/user_practice**', async (route: Route) => {
-    await route.fulfill({
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([]),
-    });
-  });
-
   // Mock user_streaks
-  await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
+  await page.route('**/v1/me/streak**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -365,7 +355,7 @@ test.describe('Lesson List with Topics', () => {
       await mockCourseStructure(page);
 
       // Mock screens for lesson navigation
-      await page.route('**/rest/v1/screens**', async (route: Route) => {
+      await page.route('**/v1/screens**', async (route: Route) => {
         await route.fulfill({
           status: 200,
           headers: { 'Content-Type': 'application/json' },

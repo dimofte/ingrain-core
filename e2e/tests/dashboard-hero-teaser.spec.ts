@@ -73,17 +73,16 @@ const mockDashboard = async (page: Page, currentLessonId: string) => {
   // Settings persist per user; start every test from an untouched device.
   await page.addInitScript((key) => window.localStorage.removeItem(key), SETTINGS_STORAGE_KEY);
 
-  await page.route('**/rest/v1/sections**', (route) => json(route, SECTIONS));
-  await page.route('**/rest/v1/topics**', (route) => json(route, TOPICS));
-  await page.route('**/rest/v1/lessons**', (route) => json(route, LESSONS));
-  await page.route('**/rest/v1/user_course_progress**', (route) =>
+  await page.route('**/v1/sections**', (route) => json(route, SECTIONS));
+  await page.route('**/v1/topics**', (route) => json(route, TOPICS));
+  await page.route('**/v1/lessons**', (route) => json(route, LESSONS));
+  await page.route('**/v1/me/course-progress**', (route) =>
     json(route, [{ current_lesson_id: currentLessonId, completed_at: null }])
   );
-  await page.route('**/rest/v1/user_lesson_progress**', (route) => json(route, []));
-  await page.route('**/rest/v1/user_practice**', (route) => json(route, []));
-  await page.route('**/rest/v1/user_quests**', (route) => json(route, []));
-  await page.route('**/rest/v1/quests**', (route) => json(route, []));
-  await page.route('**/rest/v1/user_streaks**', (route) =>
+  await page.route('**/v1/me/lesson-progress**', (route) => json(route, []));
+  await page.route('**/v1/me/quests**', (route) => json(route, []));
+  await page.route('**/v1/quests/count**', (route) => json(route, { count: 0 }));
+  await page.route('**/v1/me/streak**', (route) =>
     json(route, [{ current_streak: 1, active_days: 1 }])
   );
 };

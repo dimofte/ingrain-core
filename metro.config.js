@@ -1,4 +1,5 @@
 // Learn more https://docs.expo.io/guides/customizing-metro
+const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 
 /** @type {import('expo/metro-config').MetroConfig} */
@@ -7,6 +8,15 @@ const config = getDefaultConfig(__dirname);
 
 // Enable Tamagui CSS extraction for web (requires mjs)
 config.resolver.sourceExts = [...config.resolver.sourceExts, 'mjs'];
+
+// Keep the Fastify API workspace (`server/`) out of the Metro crawl and resolution,
+// anchored to the project root so `src/**/server/` paths are unaffected.
+const serverDir = path.join(__dirname, 'server').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+config.resolver.blockList = [].concat(
+  config.resolver.blockList ?? [],
+  new RegExp(`^${serverDir}/.*`),
+  new RegExp(`^${__dirname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/\\.env(\\..*)?$`)
+);
 
 // Force resolution of 'zustand' to CommonJS (cjs) files
 // This avoids the 'import.meta' syntax error in Metro web bundling

@@ -1,15 +1,21 @@
 import { create } from 'zustand';
-import type { Session, User } from '@supabase/supabase-js';
+
+/** The signed-in user, as returned by the API's Better Auth session. */
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string | null;
+}
 
 interface AuthState {
-  session: Session | null;
-  user: User | null;
+  /** Bearer token for the API. */
+  token: string | null;
+  user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
 
   // Actions
-  setSession: (session: Session | null) => void;
-  setUser: (user: User | null) => void;
+  setAuth: (token: string, user: AuthUser) => void;
   setLoading: (loading: boolean) => void;
   clear: () => void;
 }
@@ -19,24 +25,18 @@ interface AuthState {
  * Per architecture docs: useAuthStore skips Immer middleware
  */
 export const useAuthStore = create<AuthState>((set) => ({
-  session: null,
+  token: null,
   user: null,
   isLoading: true,
   isAuthenticated: false,
 
-  setSession: (session) =>
-    set({
-      session,
-      isAuthenticated: !!session,
-    }),
-
-  setUser: (user) => set({ user }),
+  setAuth: (token, user) => set({ token, user, isAuthenticated: true }),
 
   setLoading: (isLoading) => set({ isLoading }),
 
   clear: () =>
     set({
-      session: null,
+      token: null,
       user: null,
       isAuthenticated: false,
     }),

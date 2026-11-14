@@ -29,7 +29,7 @@ const INFO_PARAGRAPHS = [2, 3, 2, 3, 3];
  * un-mocked so it reads the real seeded Couple Foundations content.
  */
 async function mockLessonApis(page: Page) {
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -37,7 +37,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -45,7 +45,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -53,7 +53,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+  await page.route('**/v1/me/course-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },

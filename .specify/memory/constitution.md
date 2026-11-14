@@ -67,15 +67,15 @@ Create a branch only when the user says so — either in answer to that question
 
 ### VII. Schema-First Database
 
-**⚠️ CRITICAL**: Schema files are AUTHORITATIVE. Migrations are GENERATED ARTIFACTS.
+**⚠️ CRITICAL**: The schema files are AUTHORITATIVE. Migrations are GENERATED ARTIFACTS.
 
 When modifying the database:
-1. **Edit schema files** in `supabase/schemas/` (NEVER edit migrations directly)
-2. **Generate migrations** using `supabase db diff`
-3. **Review** the generated migration against the checklist in `docs/core/project-context.md`
-4. **Apply** using `supabase db reset`
+1. **Edit the Drizzle schema** in `server/db/schema/` (NEVER edit generated migrations by hand)
+2. **Generate a migration** with `pnpm --filter eql-server exec drizzle-kit generate --name <descriptive_name>`
+3. **Review** the generated SQL against the checklist in `docs/core/project-context.md`
+4. **Apply** with `pnpm --filter eql-server db:migrate`
 
-**Rationale**: Schema files provide a single source of truth for database structure. Generated migrations are more consistent and auditable than hand-written ones.
+**Rationale**: The Drizzle schema provides a single source of truth for database structure. Generated migrations are more consistent and auditable than hand-written ones.
 
 See [docs/core/project-context.md](../../docs/core/project-context.md) → `Database Schema Management`.
 
@@ -95,4 +95,4 @@ In case of conflict:
 
 To change implementation rules/patterns, update `docs/core/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
 
-**Version**: 1.3.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2026-08-07
+**Version**: 1.4.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2026-11-08

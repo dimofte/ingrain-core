@@ -36,7 +36,7 @@ For any technical work that involves external libraries/frameworks (planning, im
 - If Context7 guidance conflicts with this document, follow this document (and then reconcile/update docs as needed).
 
 **Operational workflow**
-1. Resolve the library: `resolve-library-id` (e.g. Expo, React Native, Tamagui, Supabase, TanStack Query, Zustand, Playwright).
+1. Resolve the library: `resolve-library-id` (e.g. Expo, React Native, Tamagui, Fastify, Drizzle, TanStack Query, Zustand, Playwright).
 2. Read docs: `get-library-docs` with an explicit `topic` (use `mode=code` for APIs/examples, `mode=info` for concepts).
 3. Apply decisions/changes with the doc constraints in mind (versions, deprecations, recommended patterns).
 
@@ -46,7 +46,10 @@ For any technical work that involves external libraries/frameworks (planning, im
 | Expo SDK | Latest stable | Use `npx create-expo-stack` for init |
 | React Native Web | Latest | Bundled via Metro |
 | Tamagui | Latest | Static extraction enabled |
-| Supabase | Latest | Auth + DB + Edge Functions |
+| Fastify | v5 | REST API in `server/` (`/v1/*`) |
+| Better Auth | Latest | Email OTP, Google OAuth, bearer sessions (`/api/auth/*`) |
+| Drizzle ORM | Latest | Schema + migrations (`server/db/`) |
+| PostgreSQL | 17 | Local Docker (port 55432); UpCloud Managed PG in prod |
 | TanStack Query | v5 | With AsyncStorage persist |
 | Zustand | v4 | Selective Immer middleware |
 | TypeScript | Strict mode | No `any` types allowed |
@@ -144,18 +147,19 @@ export const useAuthStore = create<AuthState>((set) => ({
   setSession: (session) => set({ session }),
 }))
 ```
-### 6. API Response Format (Edge Functions)
+### 6. API Response Format (Fastify `/v1/*`)
 ```typescript
-// ✅ CORRECT - All Edge Functions return this shape
-type ApiResponse<T> = {
-  data: T | null
-  error: { code: string; message: string } | null
-}
-// In Edge Function:
-return new Response(JSON.stringify({ data: result, error: null }))
-// On error:
-return new Response(JSON.stringify({ data: null, error: { code: 'NOT_FOUND', message: '...' } }))
+// ✅ CORRECT - success: the resource itself as JSON (no envelope), or 204 with no body
+GET /v1/sections?courseId=…   → 200 [{ id, name, … }]
+PUT /v1/me/course-progress/current-topic → 204
+
+// ✅ CORRECT - failure: non-2xx with this body (machine-readable `code`, human `message`)
+type ApiErrorBody = { error: { code: string; message: string } }
+// e.g. 409 { "error": { "code": "QUEST_CAP_REACHED", "message": "active quest cap reached" } }
 ```
+The app calls the API only through `apiFetch` (`src/lib/api/http.ts`); it turns a failure into an `ApiError` with `status` and `code`. Auth is a bearer token; a `401` signs the user out.
+
+**Google OAuth on native needs a development build, not Expo Go.** The API only redirects back to trusted origins (`TRUSTED_ORIGINS`: web origins + `eql://`). Expo Go's callback is `exp://…`, so `/v1/auth/oauth/start` answers `400 INVALID_REDIRECT`. Test native OAuth in a dev build (`npx expo run:ios` / `run:android`, or an EAS development build), which uses the `eql://` scheme. Email OTP works in Expo Go.
 ### 7. Component Placement
 | Type | Location | Can Import From |
 |------|----------|-----------------|
@@ -179,16 +183,16 @@ CREATE TABLE UserProgress (...)      -- PascalCase tables
 ```
 ---
 ## Anti-Patterns to Avoid
-### ❌ Direct Supabase Calls in Components
+### ❌ Direct `apiFetch` Calls in Components
 ```tsx
 // ❌ WRONG - API calls in components
 function LessonScreen() {
   const [data, setData] = useState()
   useEffect(() => {
-    supabase.from('lessons').select().then(setData)
+    apiFetch('/v1/lessons', { query: { topicId } }).then(setData)
   }, [])
 }
-// ✅ CORRECT - Use React Query hooks
+// ✅ CORRECT - Use React Query hooks (which call functions in src/lib/api/)
 function LessonScreen() {
   const { data } = useLessons(sectionId)
 }
@@ -282,92 +286,65 @@ import { useLessons, useAuth } from '@/hooks'
 import { useAuthStore, useSettingsStore } from '@/stores'
 // Query Keys
 import { queryKeys } from '@/lib/queryKeys'
-// Supabase (only in hooks/lib)
-import { supabase } from '@/lib/supabase'
+// API client (only in hooks/lib)
+import { apiFetch } from '@/lib/api/http'
 // Types
 import type { Lesson, Screen } from '@/types/lesson'
 ```
 ---
 ## Database Schema Management
 
-### Schema-First Workflow
+### Schema-First Workflow (Drizzle)
 
-**⚠️ CRITICAL**: Schema files in `supabase/schemas/` are AUTHORITATIVE. Migration files are GENERATED ARTIFACTS. 
+**⚠️ CRITICAL**: The Drizzle schema in `server/db/schema/` is AUTHORITATIVE. Migration files in `server/db/migrations/` are GENERATED ARTIFACTS.
 
 **Workflow to modify the database:**
 ```bash
-1. Edit supabase/schemas/*.sql            # Change the authoritative source
-2. If types changed, update src/types/database.ts (`pnpm db:types`)  # Keep the types up to date
-3. supabase stop                          # Stop local DB
-4. supabase db diff -f <name>             # Generate migration
-5. Review migration (see checklist)       # Verify before applying
-6. supabase db reset                      # Apply changes
+1. Edit server/db/schema/*.ts                                  # Change the authoritative source
+2. pnpm --filter eql-server exec drizzle-kit generate --name <name>   # Generate the migration
+3. Review the generated SQL (see checklist)                    # Verify before applying
+4. pnpm api:db && pnpm --filter eql-server db:migrate          # Apply to the local Postgres (port 55432)
+5. Update the app types and server code that use the change    # src/types/database.ts is hand-maintained for now (follow-up: infer from Drizzle)
 ```
 
 **Schema File Organization:**
 ```
-supabase/schemas/
-├── extensions.sql       # Extensions (uuid-ossp)
-├── tables.sql           # Tables (edit this for new columns/tables)
-├── indexes.sql          # Indexes
-├── functions.sql        # Functions and RPCs
-├── rls-policies.sql     # RLS policies
-└── auth-triggers.sql    # Auth triggers (MANUAL - see below)
+server/db/
+├── schema/
+│   ├── auth.ts          # Better Auth tables (auth_user, auth_session, …)
+│   ├── users.ts         # public.users profile, streaks, per-user progress, mistakes, quests, activities, feedback
+│   ├── content.ts       # courses, sections, topics, lessons, screens, quests
+│   └── index.ts
+├── migrations/          # GENERATED by drizzle-kit (+ meta/)
+├── seeds/               # content/ (from the content repo) and e2e/
+├── scripts/             # QA SQL scripts (qa-complete-course.sql, qa-reset-progress.sql)
+├── migrate.ts           # `db:migrate`
+└── seed.ts              # `db:seed -- --content [--e2e]`
 ```
 
-Load order is controlled by `schema_paths` in `supabase/config.toml`.
+Authorization is in the API handlers (every `/v1/me/*` query filters by the session user); there are no RLS policies.
 
 ### Migration Review Checklist
 
-**ALWAYS check generated migrations for these known CLI issues:**
+**ALWAYS check generated migrations for these:**
 
 | Check | Why |
 |-------|-----|
-| Auth triggers present? | CLI misses triggers on `auth.users` |
-| RLS policy changes correct? | CLI misses `ALTER POLICY` |
-| No unexpected DROPs? | Destructive changes need extra scrutiny |
-| Functions complete? | Verify function bodies weren't truncated |
-| Indexes included? | Sometimes partial indexes are missed |
+| No unexpected DROPs / column type changes? | Destructive changes need extra scrutiny |
+| Works with the code that is still running? | `deploy.sh` migrates **before** swapping the container (expand → deploy → contract) |
+| Data-bearing changes backfilled? | `NOT NULL` on an existing table needs a default or backfill |
+| Indexes included? | Foreign keys and query filters need indexes |
+| Custom SQL (indexes, constraints) intact? | drizzle-kit does not generate it; use `drizzle-kit generate --custom`. No business logic, triggers or functions in the DB |
 
-### Supabase CLI Caveats
-
-The CLI's `db diff` command has known limitations. These entities are NOT captured:
-
-1. **Auth Triggers**: Triggers on `auth.users` are invisible to diff
-2. **Realtime Publications**: Must be managed via manual migrations
-3. **ALTER POLICY**: Policy modifications (vs CREATE/DROP) aren't captured
-4. **Custom Domains**: Not handled by diff tools
-5. **Schema Privileges**: May be incomplete across schemas
-6. **View Ownership**: Grants, security invoker not tracked
-7. **Column Privileges**: Not captured
-8. **Comments**: `COMMENT ON` statements not captured
-9. **Partitions**: Not captured
-10. **Security Labels**: `SECURITY LABEL` statements not captured
-11. **Max Call Stack**: Complex schemas may error (use `--use-pg-schema` flag)
-
-**Workarounds:**
-- For auth triggers: Include in schema files with `-- MANUAL` comment; write migrations manually
-- For realtime/privileges: Create explicit migration files when needed
-- For complex diffs: Try `supabase db diff --use-pg-schema`
-
-### Non-Diffable Entities
-
-These MUST be managed via hand-written migrations (cannot use schema files):
-- Triggers on `auth.users` (auth schema)
-- Realtime publications
-- `ALTER POLICY` statements (policy renames/modifications)
-- Custom domains
-- Schema privileges
-- Security labels
-- Comments on objects
+Custom SQL drizzle-kit cannot express (indexes, constraints, e.g. partial-index edge cases) goes in a hand-written custom migration created with `drizzle-kit generate --custom --name <name>`. No business logic, triggers or functions in the DB.
 
 ### DO NOT
 
-- Edit files in `supabase/migrations/` directly, except for non-diffable entities to fix bugs in the generated migration code
-- Run `supabase db diff` without stopping local DB first
+- Edit generated files in `server/db/migrations/` by hand (use `--custom` for SQL drizzle-kit cannot generate)
 - Apply migrations without reviewing them
-- Forget RLS policies when adding tables
-- Forget to update the DB types in TS when necessary (src/types/database.ts)
+- Write a migration that breaks the previous release's code (the old container still runs during migration)
+- Add a user-data endpoint that does not filter by the session user
+- Forget to update the TS types when a table changes (`src/types/database.ts`)
 
 ---
 ## When in Doubt

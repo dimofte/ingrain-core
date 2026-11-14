@@ -19,28 +19,28 @@ const LESSONS = [
 ];
 
 async function mockLessonApis(page: Page) {
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
     });
   });
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(LESSONS),
     });
   });
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
       body: '[]',
     });
   });
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+  await page.route('**/v1/me/course-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -51,10 +51,10 @@ async function mockLessonApis(page: Page) {
 
 /** Mock the user profile row so can_report is deterministic. */
 async function mockProfile(page: Page, canReport: boolean) {
-  await page.route('**/rest/v1/users**', async (route: Route) => {
+  await page.route('**/v1/me', async (route: Route) => {
     await route.fulfill({
       status: 200,
-      // useUserProfile uses .single() -> expects a single object, not an array.
+      // GET /v1/me returns a single object, not an array.
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ can_report: canReport }),
     });
@@ -85,13 +85,9 @@ test.describe('Lesson screen feedback', () => {
     await mockProfile(page, true);
 
     let feedbackBody: Record<string, unknown> | null = null;
-    await page.route('**/rest/v1/screen_feedback**', async (route: Route) => {
+    await page.route('**/v1/feedback', async (route: Route) => {
       feedbackBody = route.request().postDataJSON() as Record<string, unknown>;
-      await route.fulfill({
-        status: 201,
-        headers: { 'Content-Type': 'application/json' },
-        body: '[]',
-      });
+      await route.fulfill({ status: 204 });
     });
 
     await page.goto(`/lessons/${THEORY_LESSON_ID}`);
@@ -123,13 +119,9 @@ test.describe('Lesson screen feedback', () => {
     await mockProfile(page, true);
 
     let feedbackBody: Record<string, unknown> | null = null;
-    await page.route('**/rest/v1/screen_feedback**', async (route: Route) => {
+    await page.route('**/v1/feedback', async (route: Route) => {
       feedbackBody = route.request().postDataJSON() as Record<string, unknown>;
-      await route.fulfill({
-        status: 201,
-        headers: { 'Content-Type': 'application/json' },
-        body: '[]',
-      });
+      await route.fulfill({ status: 204 });
     });
 
     await page.goto(`/lessons/${THEORY_LESSON_ID}`);

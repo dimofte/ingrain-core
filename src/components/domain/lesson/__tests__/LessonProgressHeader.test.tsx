@@ -5,7 +5,7 @@ import tamaguiConfig from '../../../../../tamagui.config';
 import { LessonProgressHeader } from '../LessonProgressHeader';
 
 // The header's own dependencies are irrelevant to dot colours, and pulling the
-// real ones in drags the auth/profile/Supabase stack into the test run.
+// real ones in drags the auth/profile stack into the test run.
 jest.mock('@/hooks/useUserProfile', () => ({
   useUserProfile: () => ({ data: { can_report: false } }),
 }));

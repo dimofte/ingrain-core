@@ -1,6 +1,7 @@
-import { supabase } from '@/lib/supabase';
+import { apiFetch } from '@/lib/api/http';
+import type { Lesson } from '@/types/lesson';
 import type { Topic } from '@/types';
-import type { SectionWithTopics } from '@/types/section';
+import type { Section, SectionWithTopics } from '@/types/section';
 import {
   computeCourseStructureStatuses,
   inferProgressFromLesson,
@@ -13,17 +14,8 @@ import {
  * @returns Array of Topic records
  */
 export const fetchTopicsForSection = async (sectionId: string): Promise<Topic[]> => {
-  const { data, error } = await supabase
-    .from('topics')
-    .select('*')
-    .eq('section_id', sectionId)
-    .order('order', { ascending: true });
-
-  if (error) {
-    throw error;
-  }
-
-  return (data as Topic[] | null) ?? [];
+  const { data } = await apiFetch<Topic[]>('/v1/topics', { query: { sectionId } });
+  return data ?? [];
 };
 
 /**
@@ -33,16 +25,7 @@ export const fetchTopicsForSection = async (sectionId: string): Promise<Topic[]>
  * @returns Array of Lesson records (without status - status computed separately)
  */
 export const fetchLessonsForTopic = async (topicId: string) => {
-  const { data, error } = await supabase
-    .from('lessons')
-    .select('*')
-    .eq('topic_id', topicId)
-    .order('order', { ascending: true });
-
-  if (error) {
-    throw error;
-  }
-
+  const { data } = await apiFetch<Lesson[]>('/v1/lessons', { query: { topicId } });
   return data ?? [];
 };
 
@@ -55,20 +38,13 @@ export const fetchLessonsForTopic = async (topicId: string) => {
  * @returns Topic or null
  */
 export const fetchCurrentTopic = async (
-  userId: string,
+  _userId: string,
   courseId: string
 ): Promise<Topic | null> => {
   // Get course progress
-  const { data: progressData, error: progressError } = await supabase
-    .from('user_course_progress')
-    .select('current_lesson_id, completed_at')
-    .eq('user_id', userId)
-    .eq('course_id', courseId)
-    .limit(1);
-
-  if (progressError) {
-    throw progressError;
-  }
+  const { data: progressData } = await apiFetch<
+    { current_lesson_id: string | null; completed_at: string | null }[]
+  >('/v1/me/course-progress', { query: { courseId } });
 
   const progress = progressData?.[0];
   if (!progress?.current_lesson_id) {
@@ -76,32 +52,17 @@ export const fetchCurrentTopic = async (
   }
 
   // Fetch the lesson to get its topic_id
-  const { data: lesson, error: lessonError } = await supabase
-    .from('lessons')
-    .select('topic_id')
-    .eq('id', progress.current_lesson_id)
-    .single();
-
-  if (lessonError || !lesson?.topic_id) {
+  const { data: lessons } = await apiFetch<{ topic_id: string | null }[]>('/v1/lessons', {
+    query: { id: progress.current_lesson_id },
+  });
+  const topicId = lessons?.[0]?.topic_id;
+  if (!topicId) {
     return null;
   }
 
-  // Fetch the topic
-  const { data: topic, error: topicError } = await supabase
-    .from('topics')
-    .select('*')
-    .eq('id', lesson.topic_id)
-    .single();
-
-  if (topicError) {
-    // Not found is expected for new users
-    if (topicError.code === 'PGRST116') {
-      return null;
-    }
-    throw topicError;
-  }
-
-  return topic as Topic;
+  // Fetch the topic (empty result is expected for new users)
+  const { data: topics } = await apiFetch<Topic[]>('/v1/topics', { query: { id: topicId } });
+  return topics?.[0] ?? null;
 };
 
 /**
@@ -117,15 +78,7 @@ export const fetchCourseStructure = async (
   userId: string
 ): Promise<SectionWithTopics[]> => {
   // Fetch sections
-  const { data: sections, error: sectionsError } = await supabase
-    .from('sections')
-    .select('*')
-    .eq('course_id', courseId)
-    .order('section_order', { ascending: true });
-
-  if (sectionsError) {
-    throw sectionsError;
-  }
+  const { data: sections } = await apiFetch<Section[]>('/v1/sections', { query: { courseId } });
 
   if (!sections || sections.length === 0) {
     return [];
@@ -134,40 +87,21 @@ export const fetchCourseStructure = async (
   const sectionIds = sections.map((s) => s.id);
 
   // Fetch all topics for these sections
-  const { data: topics, error: topicsError } = await supabase
-    .from('topics')
-    .select('*')
-    .in('section_id', sectionIds)
-    .order('order', { ascending: true });
-
-  if (topicsError) {
-    throw topicsError;
-  }
+  const { data: topics } = await apiFetch<Topic[]>('/v1/topics', {
+    query: { sectionIds: sectionIds.join(',') },
+  });
 
   const topicIds = (topics ?? []).map((t) => t.id);
 
-  // Fetch all lessons for these topics
-  const { data: lessons, error: lessonsError } = await supabase
-    .from('lessons')
-    .select('*')
-    .in('topic_id', topicIds)
-    .order('order', { ascending: true });
-
-  if (lessonsError) {
-    throw lessonsError;
-  }
+  // Fetch all lessons for these topics (empty topicIds is valid: server returns [])
+  const { data: lessons } = await apiFetch<Lesson[]>('/v1/lessons', {
+    query: { topicIds: topicIds.join(',') },
+  });
 
   // Fetch user progress
-  const { data: progressData, error: progressError } = await supabase
-    .from('user_course_progress')
-    .select('current_lesson_id, completed_at')
-    .eq('user_id', userId)
-    .eq('course_id', courseId)
-    .limit(1);
-
-  if (progressError) {
-    throw progressError;
-  }
+  const { data: progressData } = await apiFetch<
+    { current_lesson_id: string | null; completed_at: string | null }[]
+  >('/v1/me/course-progress', { query: { courseId } });
 
   const progressRow = progressData?.[0];
 

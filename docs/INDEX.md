@@ -16,6 +16,7 @@ Map of the `docs/` folder. Start here to find a document. Documented two levels 
 | [design/](#design) | UX and visual design documentation. |
 | [specs/](#specs) | Per-feature specifications & implementation plans. |
 | [prompts/](#prompts) | Reusable prompt templates for agent workflows. |
+| [ops/](#ops) | Operations runbooks: production setup and releases. |
 | [qa/](#qa) | QA tooling: the `qa_mode` flag, admin progress scripts, and internals. |
 | [var/](#var) | Miscellaneous / scratch notes. |
 | [archive/](#archive) | Superseded and point-in-time documents (historical). |
@@ -35,7 +36,7 @@ The authoritative source-of-truth docs. See the documentation priority in `AGENT
 ## data/
 
 - **[data/data.md](data/data.md)** — Data requirements: what the app must persist, organized by feature.
-- **[data/db.md](data/db.md)** — Authoritative database schema (tables, columns, functions, triggers, ER summary).
+- **[data/db.md](data/db.md)** — Authoritative database schema (tables, columns, behavior of former DB functions/triggers now in server code, ER summary).
 
 ## design/
 
@@ -58,6 +59,13 @@ Feature specifications and plans. **See [specs/INDEX.md](specs/INDEX.md) for the
 
 - **[prompts/cmd-code-review.md](prompts/cmd-code-review.md)** — Adversarial senior-dev code-review prompt.
 - **[prompts/design-variations.md](prompts/design-variations.md)** — Prompt for generating UI/UX design variations.
+
+## ops/
+
+- **[ops/production-owner-setup.md](ops/production-owner-setup.md)** — The production-setup steps only the owner can do (UpCloud, DNS, R2 backups, GitHub secrets, OAuth clients, vendor sign-ups, DPAs), and what agents do after each one. Server runbook: `server/deploy/README.md`.
+- **[ops/backend-migration/](ops/backend-migration/)** — Background for the Supabase → Fastify + PostgreSQL migration (decided; see `specs/plans/2026-11-07-fastify-migration.md`).
+  - **[01-hosting-cost-performance.md](ops/backend-migration/01-hosting-cost-performance.md)** — Supabase vs DigitalOcean/Hetzner/AWS/Fly/Railway/Atlas prices at 100k–1M MAU, break-even, performance.
+  - **[02-migration-and-database.md](ops/backend-migration/02-migration-and-database.md)** — Self-hosted auth (same methods), schema/migrations/seeds in code, phased migration path, MongoDB vs PostgreSQL.
 
 ## qa/
 

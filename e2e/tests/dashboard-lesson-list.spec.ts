@@ -181,7 +181,7 @@ const LESSONS = [
 
 const mockCourseStructure = async (page: Page) => {
   // Mock sections query
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -190,7 +190,7 @@ const mockCourseStructure = async (page: Page) => {
   });
 
   // Mock topics query
-  await page.route('**/rest/v1/topics**', async (route: Route) => {
+  await page.route('**/v1/topics**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -199,7 +199,7 @@ const mockCourseStructure = async (page: Page) => {
   });
 
   // Mock lessons query
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -220,7 +220,7 @@ const mockDashboard = async ({
   await mockCourseStructure(page);
 
   // user_course_progress
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+  await page.route('**/v1/me/course-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -228,31 +228,19 @@ const mockDashboard = async ({
     });
   });
 
-  // user_lesson_progress - used for isFirstTimeUser check
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
-    const completedCount = progress.filter((p) => p.is_completed).length;
-    await route.fulfill({
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'content-range': `*/${completedCount}`,
-      },
-      body: JSON.stringify(progress),
-    });
-  });
-
-  await page.route('**/rest/v1/user_practice**', async (route: Route) => {
+  // lesson progress (completed today)
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(practice),
+      body: JSON.stringify(progress),
     });
   });
 
   // Daily practice was replaced by quests; the dashboard fetches user_quests
   // (both active and full catalog). Default to none so the section renders its
   // empty state; individual tests override this route when they need quests.
-  await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+  await page.route('**/v1/me/quests**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -260,7 +248,7 @@ const mockDashboard = async ({
     });
   });
 
-  await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
+  await page.route('**/v1/me/streak**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -310,7 +298,7 @@ test.describe('Dashboard and Lesson List', () => {
 
     test('shows quests empty state when there are no active quests', async ({ page }) => {
       // No active quests → the section renders its empty state (add button always shown).
-      await page.route('**/rest/v1/user_quests**', async (route) => {
+      await page.route('**/v1/me/quests**', async (route) => {
         await route.fulfill({
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -325,8 +313,8 @@ test.describe('Dashboard and Lesson List', () => {
     });
 
     test('hides streak when 0 days', async ({ page }) => {
-      await page.unroute('**/rest/v1/user_streaks**');
-      await page.route('**/rest/v1/user_streaks**', async (route) => {
+      await page.unroute('**/v1/me/streak**');
+      await page.route('**/v1/me/streak**', async (route) => {
         await route.fulfill({
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -410,8 +398,8 @@ test.describe('Lesson List Navigation', () => {
 
   test('handles all lessons completed edge case', async ({ page }) => {
     // Override user_course_progress to show course as completed
-    await page.unroute('**/rest/v1/user_course_progress**');
-    await page.route('**/rest/v1/user_course_progress**', async (route) => {
+    await page.unroute('**/v1/me/course-progress**');
+    await page.route('**/v1/me/course-progress**', async (route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -485,7 +473,7 @@ test.describe('Topic Card Interactions', () => {
     // The magnified "current" step in the active topic's step strip is the
     // start/continue affordance (the old standalone Continue button is gone).
     // Mock screens API
-    await page.route('**/rest/v1/screens**', async (route: Route) => {
+    await page.route('**/v1/screens**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -515,7 +503,7 @@ test.describe('Topic Card Interactions', () => {
 
   test('lesson button navigates to lesson content', async ({ page }) => {
     // Mock screens API
-    await page.route('**/rest/v1/screens**', async (route: Route) => {
+    await page.route('**/v1/screens**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },

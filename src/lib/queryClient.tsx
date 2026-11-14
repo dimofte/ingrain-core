@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { REACT_QUERY_CACHE_KEY } from './storageKeys';
 import { queryKeys } from './queryKeys';
 import { completeLesson } from './api/lessons';
+import { isClientError } from './api/http';
 import {
   addQuest,
   pauseQuest,
@@ -16,11 +17,19 @@ import {
   undoLastRep,
 } from './api/quests';
 import { setupOnlineManager } from './setupOnlineManager';
-import { advanceCourseStructureForCompletion } from './utils/courseStructure';
+import { advanceCourseStructureForCompletion, isLessonComplete } from './utils/courseStructure';
 import { applyRepDelta, applyStatusChange, applyRepeat } from './utils/questCache';
 import type { CompleteLessonParams } from '@/hooks/useLessonProgress';
 import type { SectionWithTopics } from '@/types/section';
 import type { UserQuestView } from '@/types/quest';
+
+/**
+ * Offline mutations retry network and server failures (up to 3 times) but not a 4xx: the
+ * server has answered definitively (e.g. QUEST_CAP_REACHED), so retrying only delays the
+ * rollback.
+ */
+const retryUnlessClientError = (failureCount: number, error: unknown): boolean =>
+  !isClientError(error) && failureCount < 3;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -81,6 +90,7 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     await queryClient.cancelQueries({ queryKey: todayKey });
 
     const previousStructure = queryClient.getQueryData<SectionWithTopics[]>(structureKey);
+    const wasCompleted = previousStructure ? isLessonComplete(previousStructure, lessonId) : false;
     if (previousStructure) {
       queryClient.setQueryData<SectionWithTopics[]>(
         structureKey,
@@ -92,7 +102,7 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     // already have: seeding `[lessonId]` from nothing would hide the rest of the
     // day's completions until the query refetches.
     const previousToday = queryClient.getQueryData<string[]>(todayKey);
-    if (previousToday && !previousToday.includes(lessonId)) {
+    if (previousToday && !wasCompleted && !previousToday.includes(lessonId)) {
       queryClient.setQueryData<string[]>(todayKey, [...previousToday, lessonId]);
     }
 
@@ -124,7 +134,7 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
     invalidateAfterCompletion(variables);
   },
 
-  retry: 3,
+  retry: retryUnlessClientError,
 });
 
 // ---------------------------------------------------------------------------
@@ -180,7 +190,7 @@ function registerQuestMutation(
       if (c?.snaps) rollbackQuestLists(c.snaps);
     },
     onSuccess: (_d, v: QuestVars) => invalidateQuestLists(v.userId),
-    retry: 3,
+    retry: retryUnlessClientError,
   });
 }
 
@@ -233,7 +243,10 @@ export const AppQueryProvider = ({ children }: Props) => {
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister }}
+      // Bump the buster when persisted data (cache shapes, queued mutation variables)
+      // stops matching the API: a mismatched cache, incl. queued mutations, is dropped.
+      // 'api-v1': the Fastify API replaced Supabase.
+      persistOptions={{ persister, buster: 'api-v1' }}
       onSuccess={() => {
         if (__DEV__) {
           console.log('Query cache restored successfully');

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const CONTENT_NAMESPACE = 'c4f93e3b-7d29-4b8a-9a6e-1d6e8f0b2a51'
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
-export const SEEDS_DIR = path.join(REPO_ROOT, 'supabase/seeds/content')
+export const SEEDS_DIR = path.join(REPO_ROOT, 'server/db/seeds/content')
 
 export function uuidv5(name, namespace = CONTENT_NAMESPACE) {
   const ns = Buffer.from(namespace.replaceAll('-', ''), 'hex')

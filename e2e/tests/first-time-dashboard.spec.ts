@@ -48,7 +48,7 @@ test.describe('First-Time Dashboard', () => {
 
   const mockFirstTimeUser = async (page: Page) => {
     // Mock sections
-    await page.route('**/rest/v1/sections**', async (route: Route) => {
+    await page.route('**/v1/sections**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -57,7 +57,7 @@ test.describe('First-Time Dashboard', () => {
     });
 
     // Mock topics (required for topic hierarchy)
-    await page.route('**/rest/v1/topics**', async (route: Route) => {
+    await page.route('**/v1/topics**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -66,7 +66,7 @@ test.describe('First-Time Dashboard', () => {
     });
 
     // Mock lessons
-    await page.route('**/rest/v1/lessons**', async (route: Route) => {
+    await page.route('**/v1/lessons**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -75,7 +75,7 @@ test.describe('First-Time Dashboard', () => {
     });
 
     // Mock empty lesson progress (for analytics, not used for first-time detection)
-    await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -85,7 +85,7 @@ test.describe('First-Time Dashboard', () => {
 
     // Mock empty course progress - NO entry means first-time user
     // (entry is created on first lesson completion)
-    await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+    await page.route('**/v1/me/course-progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -93,17 +93,8 @@ test.describe('First-Time Dashboard', () => {
       });
     });
 
-    // Mock empty practice (first-time user has no practice items)
-    await page.route('**/rest/v1/user_practice**', async (route: Route) => {
-      await route.fulfill({
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify([]),
-      });
-    });
-
     // Daily practice was replaced by quests; first-time user has none.
-    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+    await page.route('**/v1/me/quests**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -112,7 +103,7 @@ test.describe('First-Time Dashboard', () => {
     });
 
     // Mock streak with 0 days
-    await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
+    await page.route('**/v1/me/streak**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -132,7 +123,7 @@ test.describe('First-Time Dashboard', () => {
 
   test('displays quests empty state for first-time users', async ({ page }) => {
     await mockFirstTimeUser(page);
-    await page.route('**/rest/v1/user_quests**', async (route) => {
+    await page.route('**/v1/me/quests**', async (route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -172,7 +163,7 @@ test.describe('Returning User Without Practice', () => {
 
   const mockReturningUserNoPractice = async (page: Page) => {
     // Mock sections
-    await page.route('**/rest/v1/sections**', async (route: Route) => {
+    await page.route('**/v1/sections**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -181,7 +172,7 @@ test.describe('Returning User Without Practice', () => {
     });
 
     // Mock topics (required for topic hierarchy)
-    await page.route('**/rest/v1/topics**', async (route: Route) => {
+    await page.route('**/v1/topics**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -190,7 +181,7 @@ test.describe('Returning User Without Practice', () => {
     });
 
     // Mock lessons
-    await page.route('**/rest/v1/lessons**', async (route: Route) => {
+    await page.route('**/v1/lessons**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -199,7 +190,7 @@ test.describe('Returning User Without Practice', () => {
     });
 
     // Mock lesson progress (for analytics, not used for first-time detection)
-    await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -215,7 +206,7 @@ test.describe('Returning User Without Practice', () => {
 
     // Mock course progress - having an entry means returning user
     // current_lesson_id points to the next lesson to complete
-    await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+    await page.route('**/v1/me/course-progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -223,17 +214,8 @@ test.describe('Returning User Without Practice', () => {
       });
     });
 
-    // Mock empty practice (returning user with no practice yet)
-    await page.route('**/rest/v1/user_practice**', async (route: Route) => {
-      await route.fulfill({
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify([]),
-      });
-    });
-
     // Daily practice was replaced by quests; returning user has none active.
-    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+    await page.route('**/v1/me/quests**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -242,7 +224,7 @@ test.describe('Returning User Without Practice', () => {
     });
 
     // Mock streak
-    await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
+    await page.route('**/v1/me/streak**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -264,7 +246,7 @@ test.describe('Returning User Without Practice', () => {
     page,
   }) => {
     await mockReturningUserNoPractice(page);
-    await page.route('**/rest/v1/user_quests**', async (route) => {
+    await page.route('**/v1/me/quests**', async (route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },

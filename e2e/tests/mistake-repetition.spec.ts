@@ -24,7 +24,7 @@ const LESSONS = [
  * Helper to set up lesson-related API mocks
  */
 async function mockLessonApis(page: Page) {
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -32,7 +32,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -40,7 +40,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -48,7 +48,7 @@ async function mockLessonApis(page: Page) {
     });
   });
 
-  await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+  await page.route('**/v1/me/course-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -58,39 +58,31 @@ async function mockLessonApis(page: Page) {
 }
 
 /**
- * Mock user_exercise_mistakes API responses
+ * Mock the mistakes API: GET /v1/me/mistakes/eligible and the PUT/PATCH/POST writes.
  */
 function mockMistakesApi(page: Page, mistakes: unknown[] = []) {
-  return page.route('**/rest/v1/user_exercise_mistakes**', async (route: Route) => {
-    const method = route.request().method();
-
-    if (method === 'GET') {
+  return page.route('**/v1/me/mistakes/**', async (route: Route) => {
+    if (route.request().method() === 'GET') {
       // Return eligible mistakes for cross-lesson review
       await route.fulfill({
         status: 200,
         headers: {
           'Content-Type': 'application/json',
-          'Content-Range': `0-${mistakes.length}/${mistakes.length}`,
+          'X-Total-Count': String(mistakes.length),
         },
         body: JSON.stringify(mistakes),
       });
-    } else if (method === 'POST' || method === 'PATCH') {
-      // Accept upserts/updates
-      await route.fulfill({
-        status: 201,
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-      });
     } else {
-      await route.continue();
+      // Accept records (PUT), attempts (PATCH) and mastery (POST .../mastered)
+      await route.fulfill({ status: 204 });
     }
   });
 }
 
 /**
  * Create a mock mistake row for cross-lesson review.
- * Returns data in the format Supabase returns from JOIN query:
- * `select('*, screens!inner(screen_type, content)')`
+ * Returns data in the format GET /v1/me/mistakes/eligible returns
+ * (the mistake row with the joined screen nested under `screens`).
  */
 function createMockMistake(
   screenId: string,
@@ -107,7 +99,7 @@ function createMockMistake(
     user_id: 'test-user-id',
     screen_id: screenId,
     lesson_id: lessonId,
-    // Nested screens object as Supabase JOIN returns it
+    // Nested screens object as the API returns it
     screens: {
       screen_type: screenType,
       content: {
@@ -258,7 +250,7 @@ async function mockLongLessonApis(page: Page, lessonId: string) {
     },
   ];
 
-  await page.route('**/rest/v1/lessons**', async (route: Route) => {
+  await page.route('**/v1/lessons**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -274,7 +266,7 @@ async function mockLongLessonApis(page: Page, lessonId: string) {
     });
   });
 
-  await page.route('**/rest/v1/screens**', async (route: Route) => {
+  await page.route('**/v1/screens**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -282,7 +274,7 @@ async function mockLongLessonApis(page: Page, lessonId: string) {
     });
   });
 
-  await page.route('**/rest/v1/sections**', async (route: Route) => {
+  await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -292,7 +284,7 @@ async function mockLongLessonApis(page: Page, lessonId: string) {
     });
   });
 
-  await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+  await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -387,29 +379,7 @@ test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
     const mockMistake = createMockMistake('past-screen-id', OTHER_LESSON_ID);
 
     // Set up route handler for GET requests (inject mock mistake for review)
-    await page.route('**/rest/v1/user_exercise_mistakes**', async (route: Route) => {
-      const method = route.request().method();
-
-      if (method === 'GET') {
-        await route.fulfill({
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-            'Content-Range': '0-1/1',
-          },
-          body: JSON.stringify([mockMistake]),
-        });
-      } else if (method === 'PATCH') {
-        // Allow PATCH through but fulfill it
-        await route.fulfill({
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-          body: '{}',
-        });
-      } else {
-        await route.fulfill({ status: 201, body: '{}' });
-      }
-    });
+    await mockMistakesApi(page, [mockMistake]);
 
     await mockLongLessonApis(page, LONG_LESSON_ID);
 
@@ -433,21 +403,18 @@ test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
     await expect(page.getByTestId('mcq-feedback')).toBeVisible();
 
     // Set up response listener BEFORE clicking continue
-    const patchResponsePromise = page.waitForResponse(
+    const masteredResponsePromise = page.waitForResponse(
       (response) =>
-        response.url().includes('user_exercise_mistakes') && response.request().method() === 'PATCH'
+        response.url().includes('/v1/me/mistakes/past-screen-id/mastered') &&
+        response.request().method() === 'POST'
     );
 
     // Click continue - this triggers mastery update
     await page.getByTestId('feedback-continue-button').click();
 
-    // Wait for the PATCH response and verify
-    const patchResponse = await patchResponsePromise;
-    expect(patchResponse.status()).toBe(200);
-
-    // Verify the request body contained the mastery flag
-    const requestBody = patchResponse.request().postData();
-    expect(requestBody).toContain('"is_last_correct":true');
+    // The mastery command was sent for the reviewed screen
+    const masteredResponse = await masteredResponsePromise;
+    expect(masteredResponse.status()).toBe(204);
   });
 });
 
@@ -539,7 +506,7 @@ test.describe('Mistake Repetition - Short Lesson Skip (US7)', () => {
     ];
 
     // Mock lesson APIs for short lesson
-    await page.route('**/rest/v1/lessons**', async (route: Route) => {
+    await page.route('**/v1/lessons**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -555,7 +522,7 @@ test.describe('Mistake Repetition - Short Lesson Skip (US7)', () => {
       });
     });
 
-    await page.route('**/rest/v1/screens**', async (route: Route) => {
+    await page.route('**/v1/screens**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -563,7 +530,7 @@ test.describe('Mistake Repetition - Short Lesson Skip (US7)', () => {
       });
     });
 
-    await page.route('**/rest/v1/sections**', async (route: Route) => {
+    await page.route('**/v1/sections**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -573,7 +540,7 @@ test.describe('Mistake Repetition - Short Lesson Skip (US7)', () => {
       });
     });
 
-    await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },

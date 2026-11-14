@@ -25,27 +25,27 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
     *   `AsyncStoragePersister` to save the cache to disk.
     *   **Offline Mutations**: Custom queue using Zustand to store failed progress updates (e.g., "Lesson Completed") and retry them when connection is restored.
 **Lesson Content Schema**
-*   **Decision**: Database-First (Supabase JSONB) with Aggressive Caching
+*   **Decision**: Database-First (PostgreSQL JSONB) with Aggressive Caching
 *   **Rationale**: Storing questions in the DB allows us to assign stable IDs to every question and answer option. This is critical for:
     1.  **Analytics**: "Which specific question do users fail most?"
     2.  **Adaptive Learning**: "User failed Question ID 123, queue it for review."
     3.  **Content Updates**: Fix typos or adjust difficulty without app store updates.
 *   **Performance Mitigation**:
-    *   Use **Supabase Edge Functions** to fetch and bundle a whole course/section in one request.
+    *   Serve course/section content from the Fastify API (`/v1/sections`, `/v1/topics`, `/v1/lessons`, `/v1/screens`).
     *   Cache this "bundle" on the client using React Query.
-    *   Use `Cache-Control` headers on Edge Functions to leverage CDN caching.
+    *   Cache-friendly responses; a CDN-served content JSON is a possible later step.
 ### Authentication & Security
 **Authentication Method**
-*   **Decision**: Supabase Auth (Native + Web)
-*   **Rationale**: Built-in, secure, handles JWT refresh automatically.
+*   **Decision**: Better Auth on the Fastify API (email OTP, Google OAuth), bearer session token for web and native
+*   **Rationale**: Self-hosted, one auth system for both clients; the bearer token avoids cookie and CORS problems across origins.
 *   **Implementation**:
-    *   Use `supabase-js` client.
-    *   Persist session to `expo-secure-store` (Native) and `localStorage` (Web).
+    *   Sign-in goes through `/api/auth/*`; every data call uses `apiFetch` (`src/lib/api/http.ts`), which adds the token.
+    *   Persist the token to `expo-secure-store` (Native) and `localStorage` (Web).
     *   Protect routes using a layout wrapper that checks Auth Store state.
 ### API & Communication Patterns
 **API Design**
-*   **Decision**: Supabase Client (PostgREST) + Edge Functions
-*   **Rationale**: Direct DB access (secured by RLS) is fastest for standard CRUD (User Profile, Progress). Edge Functions are used for complex logic (Lesson Bundling, Streak Calculation) to keep the client light and secure.
+*   **Decision**: REST API (`/v1/*`) on Fastify + Drizzle ORM + PostgreSQL 18
+*   **Rationale**: One server owns the data and the rules (authorization per session user, quest and streak logic in a transaction). Errors are `{error:{code,message}}`; contract in `docs/specs/plans/2026-11-07-fastify-migration.md`.
 ### Frontend Architecture
 **State Management**
 *   **Decision**: Zustand
@@ -73,8 +73,8 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
     *   Auto-deploy to Vercel Preview on PR.
 ### Decision Impact Analysis
 **Implementation Sequence:**
-1.  **Project Baseline**: Expo Router + Tamagui + Supabase.
-2.  **Auth & State**: Set up Zustand + Supabase Auth + Secure Store.
+1.  **Project Baseline**: Expo Router + Tamagui + API client.
+2.  **Auth & State**: Set up Zustand + Better Auth session + Secure Store.
 3.  **Data Layer**: Configure React Query + Async Storage persistence.
 4.  **Lesson Engine**: Build the renderer for DB-driven content.
 5.  **Offline Queue**: Implement the mutation queue for progress.
@@ -102,35 +102,35 @@ The repository is the canonical directory structure. For file placement and nami
 **API Boundaries:**
 | Boundary | Access Method | Auth |
 |----------|---------------|------|
-| User Profile | Supabase Client (PostgREST) | RLS on `user_id` |
-| Lesson Content | Edge Function `get-section-bundle` | Public (read-only) |
-| Progress Updates | Supabase Client (PostgREST) | RLS on `user_id` |
-| Streak Calculation | Edge Function `calculate-streak` | JWT verified |
+| User Profile | `GET /v1/me` | Bearer session |
+| Lesson Content | `GET /v1/sections`, `/topics`, `/lessons`, `/screens` | Bearer session |
+| Progress Updates | `/v1/me/*` | Bearer session, filtered by session user |
+| Streak Calculation | `POST /v1/me/lessons/:lessonId/complete` | Bearer session |
 **Component Boundaries:**
 *   `src/components/ui/` → Knows **nothing** about business logic. Pure UI.
 *   `src/components/domain/` → Receives data via props. No direct API calls.
 *   `src/features/*/` → Orchestrates hooks + domain components. May call React Query.
 **Data Boundaries:**
-*   **Supabase DB**: Source of truth for users, courses, lessons, progress.
+*   **PostgreSQL (via the API)**: Source of truth for users, courses, lessons, progress.
 *   **React Query Cache**: Client-side cache for lesson content (stale for 24h).
 *   **Zustand Stores**: In-memory session + offline mutation queue.
 *   **AsyncStorage**: Persisted query cache + pending mutations.
 ### Requirements to Structure Mapping
 | Epic | Primary Directories |
 |------|---------------------|
-| **Epic 1: Foundation** | `src/lib/*`, `src/stores/*`, `supabase/migrations/`, `.github/workflows/` |
+| **Epic 1: Foundation** | `src/lib/*`, `src/stores/*`, `server/db/migrations/`, `.github/workflows/` |
 | **Epic 2: Auth & Onboarding** | `src/app/(auth)/*`, `src/stores/useAuthStore.ts`, `src/hooks/useAuth.ts` |
 | **Epic 3: Lesson Engine** | `src/features/lesson-engine/*`, `src/app/(tabs)/lesson/*`, `src/components/domain/ExerciseFeedback.tsx` |
-| **Epic 4: Progress & Engagement** | `src/hooks/useLessonProgress.ts`, `src/lib/queryClient.tsx` (persisted mutations), `src/components/domain/StreakBadge.tsx`, `/supabase/functions/calculate-streak/` |
+| **Epic 4: Progress & Engagement** | `src/hooks/useLessonProgress.ts`, `src/lib/queryClient.tsx` (persisted mutations), `src/components/domain/StreakBadge.tsx`, `server/src/` (complete-lesson route) |
 | **Epic 5: Practice & Homework** | `src/features/practice-tracker/*`, `src/app/(tabs)/practice.tsx` |
 ### Integration Points
 **Internal Communication:**
 *   **Lesson Engine → Progress**: When a user completes a lesson, a TanStack Query mutation (`src/hooks/useLessonProgress.ts`) writes progress; offline writes are queued and replayed via persisted mutations (`src/lib/queryClient.tsx`).
 *   **Auth Store → React Query**: On logout, call `queryClient.clear()` to reset cache.
-*   **Offline Queue → Supabase**: `useOfflineSync` hook watches network status and replays pending mutations.
+*   **Offline Queue → API**: `useOfflineSync` hook watches network status and replays pending mutations.
 **External Integrations:**
-*   **Supabase Auth**: `supabase.auth.signInWithPassword()`, `supabase.auth.onAuthStateChange()`
-*   **Supabase Edge Functions**: Invoked via `supabase.functions.invoke('get-section-bundle', { body: { sectionId } })`
+*   **Better Auth**: `/api/auth/*` (email OTP, Google OAuth, sign-out), bearer token stored via `src/lib/authStorage.ts`
+*   **Fastify API**: `apiFetch('/v1/…')` through functions in `src/lib/api/`
 
 ## Testing & CI (Where To Look)
 

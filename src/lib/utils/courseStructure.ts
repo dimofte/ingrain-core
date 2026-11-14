@@ -236,6 +236,13 @@ export function findLastOpenedTopic(
   return last;
 }
 
+/** True when `lessonId` is already `'complete'` in the (cached) course structure. */
+export function isLessonComplete(sections: SectionWithTopics[], lessonId: string): boolean {
+  return sections.some((s) =>
+    s.topics.some((t) => t.lessons.some((l) => l.id === lessonId && l.status === 'complete'))
+  );
+}
+
 /**
  * Optimistically advance an already-computed course structure as if `completedLessonId`
  * had just been completed: that lesson becomes the last completed one and progress moves
@@ -243,12 +250,18 @@ export function findLastOpenedTopic(
  *
  * Reconstructs the raw section/topic/lesson arrays from the computed structure and reuses
  * {@link computeCourseStructureStatuses} so the optimistic result matches server display logic.
- * Returns the input unchanged if the lesson id is not present.
+ * Returns the input unchanged if the lesson id is not present, or if that lesson is already
+ * `'complete'` in the cached structure (a replay must not move the pointer back or
+ * un-complete the course; the server's replay is a no-op too).
  */
 export function advanceCourseStructureForCompletion(
   sections: SectionWithTopics[],
   completedLessonId: string
 ): SectionWithTopics[] {
+  if (isLessonComplete(sections, completedLessonId)) {
+    return sections; // Replay — no side effects.
+  }
+
   // Reconstruct raw arrays (course order is preserved by the cached hierarchy).
   const rawSections = sections.map((s) => ({
     id: s.id,

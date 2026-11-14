@@ -8,6 +8,33 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: eql
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d eql"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+      mailpit:
+        image: axllent/mailpit:latest
+        env:
+          # Skip the reverse-DNS lookup of the client; it stalls every SMTP handshake.
+          MP_SMTP_DISABLE_RDNS: "true"
+        ports:
+          - 54324:8025 # web UI + API (auth-email-otp.spec.ts reads codes here)
+          - 54325:1025 # SMTP
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:55432/eql
+      EXPO_PUBLIC_API_URL: http://localhost:3000
+      E2E_TEST_EMAIL: test@eql.com
+      E2E_TEST_PASSWORD: test
     steps:
       - uses: actions/checkout@v5
 
@@ -24,22 +51,54 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium webkit
 
-      - name: Build web app
-        run: pnpm build:web
+      - name: Migrate and seed the database
+        run: |
+          pnpm --filter eql-server db:migrate
+          pnpm --filter eql-server db:seed -- --content --e2e
+
+      - name: Start the API
+        working-directory: server
+        run: |
+          nohup pnpm exec tsx src/server.ts > "$RUNNER_TEMP/api.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/health && exit 0
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
         env:
-          # Expo inlines EXPO_PUBLIC_* into the web bundle at build time, so the
-          # Supabase config must be present here (not just in the test step) or the
-          # app throws "supabaseUrl is required" on boot and renders a blank page.
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NODE_ENV: development
+          TZ: UTC
+          PORT: "3000"
+          # Local/CI-only values (same as server/.env.example); never used in staging/production.
+          BETTER_AUTH_SECRET: local-dev-secret-local-dev-secret-0000
+          BETTER_AUTH_URL: http://localhost:3000
+          TRUSTED_ORIGINS: http://localhost:8081,http://127.0.0.1:8081,eql://
+          # Cloudflare Turnstile always-pass test secret: accepts the app's 'dev-bypass' token.
+          TURNSTILE_SECRET: 1x0000000000000000000000000000000AA
+          SMTP_HOST: localhost
+          SMTP_PORT: "54325"
+          ENABLE_PASSWORD_LOGIN: "true"
+          # All E2E traffic comes from 127.0.0.1: the auth email-OTP spec alone sends 4 codes per
+          # browser project within a minute (limit 3 per 60 s), and per-test sign-ins exceed
+          # /sign-in/* (3 per 10 s). The server refuses this setting in production.
+          RATE_LIMIT_ENABLED: "false"
+
+      - name: Build web app
+        # Expo inlines EXPO_PUBLIC_* into the web bundle at build time, so EXPO_PUBLIC_API_URL
+        # (job env) must be set here, not just in the test step.
+        run: pnpm build:web
 
       - name: Run Playwright tests
         run: pnpm exec playwright test -c e2e/playwright.config.ts
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+
+      - name: Upload API log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-log-full
+          path: ${{ runner.temp }}/api.log
+          retention-days: 7
 
       - name: Upload test results
         if: always()

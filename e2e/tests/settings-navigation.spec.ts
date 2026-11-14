@@ -19,7 +19,7 @@ test.describe('Settings Navigation', () => {
   test.skip(!hasStorageState, 'Missing authenticated storage state');
 
   const mockDashboardData = async (page: Page) => {
-    await page.route('**/rest/v1/sections**', async (route: Route) => {
+    await page.route('**/v1/sections**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -27,7 +27,7 @@ test.describe('Settings Navigation', () => {
       });
     });
 
-    await page.route('**/rest/v1/lessons**', async (route: Route) => {
+    await page.route('**/v1/lessons**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -42,7 +42,7 @@ test.describe('Settings Navigation', () => {
       });
     });
 
-    await page.route('**/rest/v1/user_lesson_progress**', async (route: Route) => {
+    await page.route('**/v1/me/lesson-progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -50,7 +50,7 @@ test.describe('Settings Navigation', () => {
       });
     });
 
-    await page.route('**/rest/v1/user_course_progress**', async (route: Route) => {
+    await page.route('**/v1/me/course-progress**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -61,7 +61,7 @@ test.describe('Settings Navigation', () => {
     });
 
     // Course structure now fetches topics between sections and lessons.
-    await page.route('**/rest/v1/topics**', async (route: Route) => {
+    await page.route('**/v1/topics**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -70,7 +70,7 @@ test.describe('Settings Navigation', () => {
     });
 
     // Daily practice was replaced by quests (user_quests table).
-    await page.route('**/rest/v1/user_quests**', async (route: Route) => {
+    await page.route('**/v1/me/quests**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -78,7 +78,7 @@ test.describe('Settings Navigation', () => {
       });
     });
 
-    await page.route('**/rest/v1/user_streaks**', async (route: Route) => {
+    await page.route('**/v1/me/streak**', async (route: Route) => {
       await route.fulfill({
         status: 200,
         headers: { 'Content-Type': 'application/json' },

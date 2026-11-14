@@ -72,7 +72,6 @@ export default function RegisterScreen() {
     try {
       const result = await sendRegisterCode({
         email: trimmedEmail,
-        profile: { displayName: name },
         captchaToken: captcha.token,
       });
 
@@ -84,7 +83,8 @@ export default function RegisterScreen() {
       await writeCooldown(trimmedEmail, recordSend(state, Date.now()));
       router.push({
         pathname: '/(auth)/verify',
-        params: { email: trimmedEmail, mode: 'register' },
+        // The account is created when the code is verified, so the name travels with it.
+        params: { email: trimmedEmail, mode: 'register', name: name.trim() },
       });
     } finally {
       setIsSending(false);

@@ -1,0 +1,1 @@
+CREATE DATABASE eql_test;

@@ -142,6 +142,7 @@ export function FeedbackReportSheet() {
             fontFamily="$body"
             fontSize={14}
             minHeight={72}
+            maxLength={2000}
             data-testid="feedback-comment-input"
           />
 

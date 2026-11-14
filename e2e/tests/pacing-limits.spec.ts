@@ -117,22 +117,21 @@ const mockCourse = async (page: Page, currentLessonId: string, completedToday: s
       body: JSON.stringify(body),
     });
 
-  await page.route('**/rest/v1/sections**', json(SECTIONS));
-  await page.route('**/rest/v1/topics**', json(TOPICS));
-  await page.route('**/rest/v1/lessons**', json(LESSONS));
+  await page.route('**/v1/sections**', json(SECTIONS));
+  await page.route('**/v1/topics**', json(TOPICS));
+  await page.route('**/v1/lessons**', json(LESSONS));
   await page.route(
-    '**/rest/v1/user_course_progress**',
+    '**/v1/me/course-progress**',
     json([{ current_lesson_id: currentLessonId, completed_at: null }])
   );
   // The pacing query — everything this user first completed today.
   await page.route(
-    '**/rest/v1/user_lesson_progress**',
+    '**/v1/me/lesson-progress**',
     json(completedToday.map((lesson_id) => ({ lesson_id })))
   );
-  await page.route('**/rest/v1/user_streaks**', json([{ current_streak: 0 }]));
-  await page.route('**/rest/v1/user_practice**', json([]));
-  await page.route('**/rest/v1/user_quests**', json([]));
-  await page.route('**/rest/v1/quests**', json([]));
+  await page.route('**/v1/me/streak**', json([{ current_streak: 0 }]));
+  await page.route('**/v1/me/quests**', json([]));
+  await page.route('**/v1/quests/count**', json({ count: 0 }));
 };
 
 test.describe('Primer pacing limits', () => {

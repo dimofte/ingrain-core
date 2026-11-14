@@ -23,7 +23,7 @@ const ERROR_KEYS: Record<OtpErrorCode, string> = {
  * Unified auth entry.
  *
  * Email one-time code is the primary path; Google sits alongside it. This screen can
- * never create an account — `sendLoginCode` passes shouldCreateUser: false, so an
+ * never create an account — `sendLoginCode` sends the login intent, so an
  * unknown address is bounced to the register screen instead.
  */
 export default function UnifiedAuthScreen() {

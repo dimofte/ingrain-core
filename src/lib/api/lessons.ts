@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { apiFetch } from '@/lib/api/http';
 import type { Lesson } from '@/types/lesson';
 import type { TypedScreen, ScreenRow } from '@/types/screen';
 import { parseScreen } from '@/types/screen';
@@ -11,15 +11,10 @@ import { parseScreen } from '@/types/screen';
  */
 export const fetchLessonsForCourse = async (courseId: string): Promise<Lesson[]> => {
   // Fetch sections for course
-  const { data: sections, error: sectionError } = await supabase
-    .from('sections')
-    .select('id, section_order')
-    .eq('course_id', courseId)
-    .order('section_order', { ascending: true });
-
-  if (sectionError) {
-    throw sectionError;
-  }
+  const { data: sections } = await apiFetch<{ id: string; section_order: number | null }[]>(
+    '/v1/sections',
+    { query: { courseId } }
+  );
 
   if (!sections || sections.length === 0) {
     return [];
@@ -29,15 +24,9 @@ export const fetchLessonsForCourse = async (courseId: string): Promise<Lesson[]>
   const sectionOrderById = new Map(sections.map((s) => [s.id, s.section_order ?? 0]));
 
   // Fetch topics for these sections
-  const { data: topics, error: topicsError } = await supabase
-    .from('topics')
-    .select('id, section_id, order')
-    .in('section_id', sectionIds)
-    .order('order', { ascending: true });
-
-  if (topicsError) {
-    throw topicsError;
-  }
+  const { data: topics } = await apiFetch<
+    { id: string; section_id: string; order: number | null }[]
+  >('/v1/topics', { query: { sectionIds: sectionIds.join(',') } });
 
   if (!topics || topics.length === 0) {
     return [];
@@ -48,19 +37,13 @@ export const fetchLessonsForCourse = async (courseId: string): Promise<Lesson[]>
   const topicSectionById = new Map(topics.map((t) => [t.id, t.section_id]));
 
   // Fetch lessons for these topics
-  const { data: lessons, error: lessonsError } = await supabase
-    .from('lessons')
-    .select('*')
-    .in('topic_id', topicIds)
-    .order('order', { ascending: true });
-
-  if (lessonsError) {
-    throw lessonsError;
-  }
+  const { data: lessons } = await apiFetch<Lesson[]>('/v1/lessons', {
+    query: { topicIds: topicIds.join(',') },
+  });
 
   // Sort lessons by section order → topic order → lesson order
   return (
-    (lessons as Lesson[] | null | undefined)?.sort((a, b) => {
+    lessons?.sort((a, b) => {
       const sectionIdA = topicSectionById.get(a.topic_id ?? '') ?? '';
       const sectionIdB = topicSectionById.get(b.topic_id ?? '') ?? '';
 
@@ -88,17 +71,9 @@ export const fetchLessonsForCourse = async (courseId: string): Promise<Lesson[]>
  * Returns typed screens with parsed JSONB content.
  */
 export const fetchScreensForLesson = async (lessonId: string): Promise<TypedScreen[]> => {
-  const { data, error } = await supabase
-    .from('screens')
-    .select('*')
-    .eq('lesson_id', lessonId)
-    .order('screen_order', { ascending: true });
+  const { data } = await apiFetch<ScreenRow[]>('/v1/screens', { query: { lessonId } });
 
-  if (error) {
-    throw error;
-  }
-
-  const rows = (data as ScreenRow[] | null) ?? [];
+  const rows = data ?? [];
 
   // Parse each row, filtering out any with invalid screen_type
   const screens: TypedScreen[] = [];
@@ -123,17 +98,12 @@ export const fetchScreensForLesson = async (lessonId: string): Promise<TypedScre
  * @param localDate - Client's local date (YYYY-MM-DD format)
  */
 export const completeLesson = async (
-  userId: string,
+  _userId: string,
   lessonId: string,
   localDate: string
 ): Promise<void> => {
-  const { error } = await supabase.rpc('complete_lesson', {
-    p_user_id: userId,
-    p_lesson_id: lessonId,
-    p_local_date: localDate,
+  await apiFetch<void>(`/v1/me/lessons/${lessonId}/complete`, {
+    method: 'POST',
+    body: { localDate },
   });
-
-  if (error) {
-    throw error;
-  }
 };
