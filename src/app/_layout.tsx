@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { TamaguiProvider, Theme } from 'tamagui';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
-import { useFonts } from 'expo-font';
+import { useFonts, type FontSource } from 'expo-font';
 import {
   Newsreader_400Regular,
   Newsreader_500Medium,
@@ -26,8 +26,11 @@ import { Spinner } from '@/components/ui';
 import { useAuthSessionSync } from '@/hooks/useAuthSessionSync';
 import '@/lib/i18n'; // Initialize i18n at startup
 
-// Load Google Fonts on web for proper font-weight support
-// (expo-google-fonts creates separate font-families per weight, breaking CSS font-weight)
+// Web typefaces: Tamagui uses the plain 'Inter' / 'Newsreader' families on web
+// (see tamagui.config.ts), served by this Google Fonts stylesheet. One family
+// with real CSS font-weights is needed here: expo-google-fonts registers one
+// font-family per weight (Inter_400Regular, ...), which breaks CSS font-weight,
+// and Tamagui's per-weight `face` map only applies on native.
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const link = document.createElement('link');
   link.href =
@@ -35,6 +38,25 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   link.rel = 'stylesheet';
   document.head.appendChild(link);
 }
+
+// Native only: the bundled expo-google-fonts TTFs, one font-family per weight,
+// mapped by Tamagui's `face` config. Web never uses these families (it uses the
+// Google Fonts <link> above), so it passes an empty map: nothing is downloaded
+// and `useFonts` reports loaded at once. Loading them on web cost ~1.7 MB and,
+// on Chromium, could block boot for up to 6 s (expo-font's fontfaceobserver
+// timeout).
+const BUNDLED_FONTS: Record<string, FontSource> =
+  Platform.OS === 'web'
+    ? {}
+    : {
+        Newsreader_400Regular,
+        Newsreader_500Medium,
+        Newsreader_600SemiBold,
+        Inter_400Regular,
+        Inter_500Medium,
+        Inter_600SemiBold,
+        Inter_700Bold,
+      };
 
 const styles = StyleSheet.create({
   fontLoadingContainer: {
@@ -89,15 +111,7 @@ export default function RootLayout() {
   const theme = useSettingsStore((s) => s.theme);
   useAuthSessionSync();
 
-  const [fontsLoaded, fontError] = useFonts({
-    Newsreader_400Regular,
-    Newsreader_500Medium,
-    Newsreader_600SemiBold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
+  const [fontsLoaded, fontError] = useFonts(BUNDLED_FONTS);
 
   useEffect(() => {
     if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
@@ -107,10 +121,10 @@ export default function RootLayout() {
     }
   }, []);
 
-  // Block on fonts only while they are still loading. If a font fails to load
-  // (flaky network, a poisoned service-worker response), render anyway with
-  // system/CSS fallbacks instead of hanging on the splash spinner forever.
-  // On web the Google Fonts <link> above already provides the typefaces.
+  // Native: block on the bundled fonts only while they are still loading. If a
+  // font fails to load, render anyway with system fallbacks instead of hanging
+  // on the splash spinner forever. Web: BUNDLED_FONTS is empty, so this never
+  // blocks; the Google Fonts <link> above swaps the typefaces in (display=swap).
   if (!fontsLoaded && !fontError) {
     return (
       <View style={styles.fontLoadingContainer}>

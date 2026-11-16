@@ -3,8 +3,9 @@ import { shorthands } from '@tamagui/shorthands';
 import { animations as baseAnimations, themes, tokens } from '@tamagui/config/v3';
 
 // Inter font for body text
-// On web: uses 'Inter' with CSS @font-face rules (defined in global.css)
-// On native: uses expo-google-fonts with face mapping for different weights
+// On web: uses 'Inter' from the Google Fonts <link> injected in src/app/_layout.tsx
+// On native: uses the bundled expo-google-fonts (loaded by useFonts in _layout.tsx)
+// with face mapping for different weights
 const interFont = createFont({
   family: isWeb ? 'Inter' : 'Inter_400Regular',
   size: {
@@ -52,8 +53,9 @@ const interFont = createFont({
 });
 
 // Newsreader font for headings
-// On web: uses 'Newsreader' with CSS @font-face rules (defined in global.css)
-// On native: uses expo-google-fonts with face mapping for different weights
+// On web: uses 'Newsreader' from the Google Fonts <link> injected in src/app/_layout.tsx
+// On native: uses the bundled expo-google-fonts (loaded by useFonts in _layout.tsx)
+// with face mapping for different weights
 const headingFont = createFont({
   family: isWeb ? 'Newsreader' : 'Newsreader_600SemiBold',
   size: {
