@@ -80,7 +80,7 @@ export function SocialAuthButton({
       ) : (
         <XStack gap="$2" alignItems="center">
           {iconText && (
-            <Text fontSize="$6" fontWeight="bold">
+            <Text fontSize="$6" fontWeight="700">
               {iconText}
             </Text>
           )}

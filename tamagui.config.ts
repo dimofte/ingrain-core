@@ -289,6 +289,9 @@ export const config = createTamagui({
   shouldAddPrefersColorThemes: true,
   themeClassNameOnRoot: true,
   shorthands,
+  // Core `Text` defaults to `fontFamily: 'unset'`, which Tamagui resolves to this font.
+  // Without it, a plain `Text` gets no font-family and web falls back to the browser serif.
+  defaultFont: 'body',
   fonts: {
     heading: headingFont,
     body: interFont,

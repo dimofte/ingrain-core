@@ -14,6 +14,15 @@ function flatten(style: unknown): Record<string, unknown> {
   return (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>;
 }
 
+/**
+ * Bold resolves through the body font's `face` map: on native (Jest) Tamagui swaps
+ * `fontWeight: 700` for the bundled `Inter_700Bold` family, as plain weights do not
+ * select a weight file there.
+ */
+function expectBold(style: unknown) {
+  expect(flatten(style).fontFamily).toBe('Inter_700Bold');
+}
+
 describe('Markdown', () => {
   describe('inline emphasis', () => {
     it('renders **bold** as text without the asterisks', () => {
@@ -33,7 +42,7 @@ describe('Markdown', () => {
         </Provider>
       );
       const node = getByText('strongword');
-      expect(flatten(node.props.style).fontWeight).toBe('700');
+      expectBold(node.props.style);
     });
 
     it('renders *italic* as text without the asterisks and applies italic style', () => {
@@ -115,7 +124,7 @@ describe('Markdown', () => {
         </Provider>
       );
       const node = getByText('emphasis');
-      expect(flatten(node.props.style).fontWeight).toBe('700');
+      expectBold(node.props.style);
     });
   });
 

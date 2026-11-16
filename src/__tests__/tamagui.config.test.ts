@@ -20,4 +20,11 @@ describe('tamagui.config', () => {
     // Dark background from the warm-blend design tokens (introduced in #80)
     expect(darkTheme.background.val).toBe('#12100e');
   });
+
+  it('uses the body font (Inter) for text with no fontFamily', () => {
+    // Core `Text` defaults to `fontFamily: 'unset'`, which Tamagui maps to
+    // `defaultFont`. With no `defaultFont`, web text falls back to the browser serif.
+    expect(tamaguiConfig.defaultFont).toBe('body');
+    expect(tamaguiConfig.unset?.fontFamily).toBe('$body');
+  });
 });
