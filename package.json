@@ -16,7 +16,7 @@
     "test:e2e:full": "playwright test -c e2e/playwright.config.ts",
     "test:e2e:ui": "playwright test --ui -c e2e/playwright.config.ts",
     "web": "expo start --web",
-    "build:web": "expo export --platform web && node src/scripts/inject-pwa-tags.js",
+    "build:web": "expo export --platform web && node src/scripts/inject-pwa-tags.js && node src/scripts/check-web-dist.js",
     "api:dev": "pnpm --filter eql-server dev",
     "api:db": "docker compose -f server/docker-compose.yml up -d"
   },

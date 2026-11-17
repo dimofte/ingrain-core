@@ -9,6 +9,12 @@ const config = getDefaultConfig(__dirname);
 // Enable Tamagui CSS extraction for web (requires mjs)
 config.resolver.sourceExts = [...config.resolver.sourceExts, 'mjs'];
 
+// Exported asset paths must not contain `node_modules` (Cloudflare Pages skips it).
+config.transformer.assetPlugins = [
+  ...(config.transformer.assetPlugins ?? []),
+  path.join(__dirname, 'src/scripts/metro-asset-paths-plugin.js'),
+];
+
 // Keep the Fastify API workspace (`server/`) out of the Metro crawl and resolution,
 // anchored to the project root so `src/**/server/` paths are unaffected.
 const serverDir = path.join(__dirname, 'server').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eql-v4';
+const CACHE_NAME = 'eql-v5';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache on install
@@ -71,9 +71,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Some browsers issue requests with cache mode 'only-if-cached' (back/forward
-  // navigation, bfcache, certain reloads). Re-fetching one of those from inside
-  // a service worker throws net::ERR_CACHE_MISS. Let the browser handle them.
+  // Chrome DevTools sends 'only-if-cached' requests with a mode other than
+  // 'same-origin'. fetch() throws a TypeError on that combination, so let the
+  // browser handle them.
   if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') {
     return;
   }
@@ -116,18 +116,20 @@ self.addEventListener('fetch', (event) => {
         // Cache final, successful responses for hashed static assets (incl. fonts).
         // Guard on status === 200 so partial (206) / opaque responses never poison
         // the cache and get served forever by the cache-first branch above.
+        // Skip HTML: the host's SPA fallback answers a missing asset with
+        // index.html and status 200.
+        const contentType = networkResponse.headers.get('content-type') || '';
         if (
           networkResponse.status === 200 &&
+          !contentType.startsWith('text/html') &&
           /\.(js|css|png|jpg|jpeg|svg|ico|ttf|otf|woff2?)$/.test(url.pathname)
         ) {
           cache.put(event.request, networkResponse.clone());
         }
         return networkResponse;
       } catch (_error) {
-        // Network failed and nothing is cached. Surface a genuine network error
-        // (Response.error()) rather than a fake empty 503: loaders like FontFace
-        // and dynamic import() accept an empty body as "loaded but broken" and
-        // wedge boot on the splash spinner. A real error stays retryable.
+        // Network failed and nothing is cached. Return a real network error,
+        // not a fake empty 503 that looks like a server failure.
         return Response.error();
       }
     })()

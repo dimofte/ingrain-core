@@ -1,2 +1,4 @@
 # SPA fallback - serve index.html for all unmatched routes
+# Known gap: a missing /assets/* file also gets index.html with status 200 (Pages can't 404 here).
+# On the move to Workers static assets: SPA fallback for navigations only, 404 for missing assets.
 /* /index.html 200
