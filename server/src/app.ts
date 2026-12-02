@@ -61,7 +61,13 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['authorization', 'content-type', 'x-captcha-response', 'x-otp-intent'],
+    allowedHeaders: [
+      'authorization',
+      'content-type',
+      'idempotency-key',
+      'x-captcha-response',
+      'x-otp-intent',
+    ],
     exposedHeaders: ['set-auth-token', 'x-total-count'],
     // Browsers cache the preflight for 10 min (Chrome caps it at 2 h, Firefox at 24 h).
     maxAge: 600,
