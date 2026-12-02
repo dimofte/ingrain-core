@@ -1,6 +1,7 @@
 # Offline sync hardening — design
 
-Date: 2026-12-02 · Branch: `offline-hardening` · Size: small change
+Date: 2026-12-02 · Branch: `offline-hardening` · Size: small change ·
+Issue: [dimofte/eql-ui#127](https://github.com/dimofte/eql-ui/issues/127)
 
 ## Intent
 
