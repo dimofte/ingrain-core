@@ -2,12 +2,13 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { lessons, quests, userQuests } from '../../db/schema/index.js';
-import type { Db } from '../db/client.js';
 import {
   addQuest,
   archiveQuest,
   logQuestRep,
   pauseQuest,
+  perUser,
+  type QuestAction,
   repeatQuest,
   undoLastRep,
   unarchiveQuest,
@@ -16,8 +17,10 @@ import {
 // guid (not uuid): accepts any 8-4-4-4-12 hex id, including hand-written seed ids.
 const params = z.object({ questId: z.guid() });
 const listQuery = z.object({ status: z.literal('active').optional() });
+/** Optional: older clients send none. A UUID when present. */
+const actionHeaders = z.object({ 'idempotency-key': z.uuid().optional() });
 
-const ACTIONS: Record<string, (db: Db, userId: string, questId: string) => Promise<void>> = {
+const ACTIONS: Record<string, QuestAction> = {
   add: addQuest,
   pause: pauseQuest,
   archive: archiveQuest,
@@ -82,7 +85,9 @@ export async function questRoutes(app: FastifyInstance): Promise<void> {
   for (const [action, run] of Object.entries(ACTIONS)) {
     app.post(`/v1/me/quests/:questId/${action}`, async (request, reply) => {
       const { questId } = params.parse(request.params);
-      await run(db, request.user.id, questId);
+      const requestKey = actionHeaders.parse(request.headers)['idempotency-key'] ?? null;
+      const userId = request.user.id;
+      await perUser(db, userId, requestKey, (tx) => run(tx, userId, questId));
       return reply.status(204).send();
     });
   }

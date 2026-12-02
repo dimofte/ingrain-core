@@ -195,3 +195,20 @@ export const userActivities = pgTable(
   },
   (t) => [index('idx_user_activities_feed').on(t.userId, t.createdAt.desc().nullsFirst())]
 );
+
+/**
+ * Idempotency keys of applied quest actions (`Idempotency-Key` header). A replayed key is a
+ * no-op, so a client may re-send a queued write it cannot confirm. Written in the action's
+ * own transaction; rows older than `REQUEST_KEY_TTL_DAYS` are pruned per user on write.
+ */
+export const requestKeys = pgTable(
+  'request_keys',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    key: uuid('key').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.key] })]
+);

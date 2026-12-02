@@ -6,6 +6,7 @@ import {
   courses,
   lessons,
   quests,
+  requestKeys,
   sections,
   topics,
   userActivities,
@@ -38,6 +39,13 @@ type User = Awaited<ReturnType<typeof newUser>>;
 type Action = 'add' | 'pause' | 'archive' | 'unarchive' | 'repeat' | 'log-rep' | 'undo-rep';
 const act = (u: User, questId: string, action: Action) =>
   app.inject({ method: 'POST', url: `/v1/me/quests/${questId}/${action}`, headers: u.headers });
+
+const actKey = (u: User, questId: string, action: Action, key: string) =>
+  app.inject({
+    method: 'POST',
+    url: `/v1/me/quests/${questId}/${action}`,
+    headers: { ...u.headers, 'idempotency-key': key },
+  });
 
 const get = (u: User, url: string) => app.inject({ method: 'GET', url, headers: u.headers });
 
@@ -627,5 +635,94 @@ describe('GET /v1/me/quests', () => {
     } finally {
       await db.delete(quests).where(eq(quests.id, q));
     }
+  });
+});
+
+describe('idempotency key', () => {
+  it('a replayed key is a no-op: one rep, one activity', async () => {
+    const u = await newUser();
+    await unlock(u, Q_THREE, { status: 'active' });
+    const k = randomUUID();
+    expect((await actKey(u, Q_THREE, 'log-rep', k)).statusCode).toBe(204);
+    expect((await actKey(u, Q_THREE, 'log-rep', k)).statusCode).toBe(204);
+    expect((await row(u.id, Q_THREE))!.progressReps).toBe(1);
+    expect(await activities(u.id, Q_THREE)).toEqual(['quest_logged']);
+  });
+
+  it('different keys each apply', async () => {
+    const u = await newUser();
+    await unlock(u, Q_THREE, { status: 'active' });
+    await actKey(u, Q_THREE, 'log-rep', randomUUID());
+    await actKey(u, Q_THREE, 'log-rep', randomUUID());
+    expect((await row(u.id, Q_THREE))!.progressReps).toBe(2);
+  });
+
+  it('concurrent replays of one key apply once', async () => {
+    const u = await newUser();
+    await unlock(u, Q_THREE, { status: 'active' });
+    const k = randomUUID();
+    const res = await Promise.all([1, 2, 3].map(() => actKey(u, Q_THREE, 'log-rep', k)));
+    expect(res.map((r) => r.statusCode)).toEqual([204, 204, 204]);
+    expect((await row(u.id, Q_THREE))!.progressReps).toBe(1);
+  });
+
+  it('a failed action does not use up its key', async () => {
+    const u = await newUser();
+    await unlock(u, Q_THREE);
+    const k = randomUUID();
+    expectError(await actKey(u, Q_THREE, 'log-rep', k), 409, 'QUEST_NOT_ACTIVE');
+    expect(await act(u, Q_THREE, 'add')).toHaveProperty('statusCode', 204);
+    expect((await actKey(u, Q_THREE, 'log-rep', k)).statusCode).toBe(204);
+    expect((await row(u.id, Q_THREE))!.progressReps).toBe(1);
+  });
+
+  it('keys are per user', async () => {
+    const [a, b] = [await newUser(), await newUser()];
+    await unlock(a, Q_THREE, { status: 'active' });
+    await unlock(b, Q_THREE, { status: 'active' });
+    const k = randomUUID();
+    await actKey(a, Q_THREE, 'log-rep', k);
+    await actKey(b, Q_THREE, 'log-rep', k);
+    expect((await row(a.id, Q_THREE))!.progressReps).toBe(1);
+    expect((await row(b.id, Q_THREE))!.progressReps).toBe(1);
+  });
+
+  it('prunes the user\'s keys older than 7 days on the next keyed action', async () => {
+    const u = await newUser();
+    await unlock(u, Q_THREE, { status: 'active' });
+    const old = randomUUID();
+    const recent = randomUUID();
+    const day = 24 * 60 * 60 * 1000;
+    await db.insert(requestKeys).values([
+      { userId: u.id, key: old, createdAt: new Date(Date.now() - 8 * day) },
+      { userId: u.id, key: recent, createdAt: new Date(Date.now() - 6 * day) },
+    ]);
+    await actKey(u, Q_THREE, 'log-rep', randomUUID());
+    const keys = await db
+      .select({ key: requestKeys.key })
+      .from(requestKeys)
+      .where(eq(requestKeys.userId, u.id));
+    expect(keys.map((r) => r.key)).not.toContain(old);
+    expect(keys.map((r) => r.key)).toContain(recent);
+  });
+
+  it('rejects a malformed key', async () => {
+    const u = await newUser();
+    await unlock(u, Q_THREE, { status: 'active' });
+    expect((await actKey(u, Q_THREE, 'log-rep', 'not-a-uuid')).statusCode).toBe(400);
+    expect((await row(u.id, Q_THREE))!.progressReps).toBe(0);
+  });
+
+  it('allows the key header in CORS preflight', async () => {
+    const res = await app.inject({
+      method: 'OPTIONS',
+      url: `/v1/me/quests/${Q_THREE}/log-rep`,
+      headers: {
+        origin: 'http://localhost:8081',
+        'access-control-request-method': 'POST',
+        'access-control-request-headers': 'idempotency-key',
+      },
+    });
+    expect(res.headers['access-control-allow-headers']).toContain('idempotency-key');
   });
 });

@@ -41,7 +41,7 @@ afterAll(async () => {
 });
 
 describe('schema', () => {
-  it('has exactly the 14 app tables and 5 auth tables', async () => {
+  it('has exactly the 15 app tables and 5 auth tables', async () => {
     const r = await pool.query(
       `SELECT table_name FROM information_schema.tables
        WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name NOT LIKE '\\_\\_%'`
@@ -51,7 +51,7 @@ describe('schema', () => {
       [
         'users', 'courses', 'sections', 'topics', 'lessons', 'screens', 'quests', 'user_streaks',
         'user_lesson_progress', 'user_course_progress', 'user_exercise_mistakes', 'screen_feedback',
-        'user_quests', 'user_activities', 'auth_user', 'auth_session', 'auth_account',
+        'user_quests', 'user_activities', 'request_keys', 'auth_user', 'auth_session', 'auth_account',
         'auth_verification', 'auth_rate_limit',
       ].sort()
     );
