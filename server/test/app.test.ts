@@ -11,6 +11,13 @@ const valid = {
   BETTER_AUTH_SECRET: 'x'.repeat(40),
 };
 
+const prodSmtp = {
+  SMTP_HOST: 'smtp.resend.com',
+  SMTP_PORT: '465',
+  SMTP_USER: 'resend',
+  SMTP_PASS: 're_test',
+};
+
 let app: FastifyInstance | undefined;
 afterEach(async () => {
   await app?.close();
@@ -82,8 +89,25 @@ describe('loadConfig', () => {
         CLIENT_IP_HEADER: 'x-real-ip',
         TURNSTILE_VERIFY_URL: 'http://127.0.0.1:1/verify',
         ...valid,
+        ...prodSmtp,
       })
     ).toThrow(/TURNSTILE_VERIFY_URL/);
+  });
+
+  it('requires SMTP vars in production', () => {
+    const prod = { NODE_ENV: 'production', CLIENT_IP_HEADER: 'x-real-ip', ...valid };
+    expect(() => loadConfig(prod)).toThrow(/SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS/);
+    expect(() => loadConfig({ ...prod, ...prodSmtp, SMTP_PASS: ' ' })).toThrow(/SMTP_PASS/);
+    expect(() => loadConfig({ ...prod, ...prodSmtp, SMTP_HOST: 'localhost' })).toThrow(
+      /SMTP_HOST.*local/
+    );
+    expect(() => loadConfig({ ...prod, ...prodSmtp, SMTP_HOST: '127.0.0.1' })).toThrow(
+      /SMTP_HOST.*local/
+    );
+  });
+
+  it('keeps the Mailpit SMTP defaults outside production', () => {
+    expect(loadConfig({ ...valid }).smtp).toMatchObject({ host: 'localhost', port: 54325 });
   });
 
   it('enables rate limiting by default', () => {
@@ -98,7 +122,12 @@ describe('loadConfig', () => {
   });
 
   it('accepts a valid production config', () => {
-    const c = loadConfig({ NODE_ENV: 'production', CLIENT_IP_HEADER: 'X-Real-IP', ...valid });
+    const c = loadConfig({
+      NODE_ENV: 'production',
+      CLIENT_IP_HEADER: 'X-Real-IP',
+      ...valid,
+      ...prodSmtp,
+    });
     expect(c.clientIpHeader).toBe('x-real-ip');
     expect(c.enablePasswordLogin).toBe(false);
   });

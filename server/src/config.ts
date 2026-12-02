@@ -48,6 +48,15 @@ const envSchema = z.object({
   RATE_LIMIT_ENABLED: bool(true),
 });
 
+/** Must be set explicitly in production: their defaults only fit local Mailpit. */
+const SMTP_REQUIRED_IN_PRODUCTION = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS'] as const;
+
+/**
+ * Parses env into `Config`; throws one error listing every bad var.
+ * Production guards (fail fast at boot, not at first request): no password login,
+ * rate limit on, secret ≥ 32 chars, `CLIENT_IP_HEADER` set, no Turnstile URL override,
+ * SMTP vars set and not pointing at a local host.
+ */
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const parsed = envSchema.safeParse(env);
   if (!parsed.success) {
@@ -74,6 +83,16 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
   }
   if (production && e.TURNSTILE_VERIFY_URL.trim()) {
     throw new Error('TURNSTILE_VERIFY_URL must not be set in production');
+  }
+  // The SMTP defaults point at local Mailpit; in production they would only fail at the first OTP send.
+  if (production) {
+    const missing = SMTP_REQUIRED_IN_PRODUCTION.filter((k) => !env[k]?.trim());
+    if (missing.length) {
+      throw new Error(`${missing.join(', ')} must be set in production (Resend SMTP)`);
+    }
+    if (/^(localhost|127\.|::1$|\[::1\]$)/i.test(e.SMTP_HOST.trim())) {
+      throw new Error('SMTP_HOST must not be a local host in production');
+    }
   }
 
   return {
