@@ -64,10 +64,14 @@ export async function fetchLessonQuestCount(lessonId: string): Promise<number> {
   return data?.count ?? 0;
 }
 
+/** A quest action. `requestId` is sent as `Idempotency-Key`: the server applies it once. */
 const action =
   (name: string) =>
-  async (_userId: string, questId: string): Promise<void> => {
-    await apiFetch<void>(`/v1/me/quests/${questId}/${name}`, { method: 'POST' });
+  async (_userId: string, questId: string, requestId?: string): Promise<void> => {
+    await apiFetch<void>(`/v1/me/quests/${questId}/${name}`, {
+      method: 'POST',
+      headers: requestId ? { 'Idempotency-Key': requestId } : undefined,
+    });
   };
 
 export const addQuest = action('add');

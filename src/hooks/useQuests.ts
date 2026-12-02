@@ -1,5 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { useMutation, useQuery, type MutateOptions } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
+import type { QuestVars } from '@/lib/queryClient';
 import { fetchActiveQuests, fetchAllUserQuests } from '@/lib/api/quests';
 import { useAuthStore } from '@/stores/useAuthStore';
 
@@ -27,13 +30,22 @@ export function useQuestCatalog() {
 
 // Thin mutation hooks — they attach to the keyed defaults registered in
 // `lib/queryClient.tsx` (which own the mutationFn + optimistic logic).
-// Components call `mutate({ userId, questId })`.
+// Components call `mutate({ userId, questId })`; each call gets its own `requestId`
+// (the server's idempotency key), kept with the write if it is queued offline.
 export interface QuestMutationVars {
   userId: string;
   questId: string;
 }
-const useQuestMutation = (mutationKey: readonly unknown[]) =>
-  useMutation<void, Error, QuestMutationVars>({ mutationKey });
+const useQuestMutation = (mutationKey: readonly unknown[]) => {
+  const mutation = useMutation<void, Error, QuestVars>({ mutationKey });
+  const { mutate: mutateWithKey } = mutation;
+  const mutate = useCallback(
+    (vars: QuestMutationVars, options?: MutateOptions<void, Error, QuestVars>) =>
+      mutateWithKey({ ...vars, requestId: randomUUID() }, options),
+    [mutateWithKey]
+  );
+  return { ...mutation, mutate };
+};
 
 export const useLogQuestRep = () => useQuestMutation(queryKeys.mutations.logQuestRep());
 export const useUndoLastRep = () => useQuestMutation(queryKeys.mutations.undoLastRep());

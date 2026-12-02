@@ -1,9 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { REACT_QUERY_CACHE_KEY } from './storageKeys';
 import { queryKeys } from './queryKeys';
 import { completeLesson } from './api/lessons';
 import { isClientError } from './api/http';
@@ -17,6 +14,12 @@ import {
   undoLastRep,
 } from './api/quests';
 import { setupOnlineManager } from './setupOnlineManager';
+import {
+  PERSIST_MAX_AGE,
+  persistOptions,
+  resumeQueuedMutations,
+  watchForImmediateSave,
+} from './queryPersistence';
 import { advanceCourseStructureForCompletion, isLessonComplete } from './utils/courseStructure';
 import { applyRepDelta, applyStatusChange, applyRepeat } from './utils/questCache';
 import type { CompleteLessonParams } from '@/hooks/useLessonProgress';
@@ -35,11 +38,17 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: Infinity, // Offline-first: cache data indefinitely by default
-      gcTime: 1000 * 60 * 60 * 24, // 24 hours garbage collection
+      gcTime: PERSIST_MAX_AGE, // Keep data as long as the persisted cache lives
       retry: 2,
     },
   },
 });
+
+/**
+ * Every offline-capable write shares one scope, so queued writes reach the server one at a
+ * time, in the order the user made them — also when they resume after a restart.
+ */
+export const OFFLINE_SYNC_SCOPE = { id: 'offline-sync' };
 
 // ---------------------------------------------------------------------------
 // Offline-first lesson completion (Constitution Principle III)
@@ -135,6 +144,7 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
   },
 
   retry: retryUnlessClientError,
+  scope: OFFLINE_SYNC_SCOPE,
 });
 
 // ---------------------------------------------------------------------------
@@ -145,9 +155,11 @@ queryClient.setMutationDefaults(queryKeys.mutations.completeLesson(), {
 // lists (dashboard `active` + `catalog`); onError rolls them back; onSuccess
 // invalidates so server truth reconciles any drift.
 // ---------------------------------------------------------------------------
-interface QuestVars {
+export interface QuestVars {
   userId: string;
   questId: string;
+  /** Idempotency key (UUID), made once per user action so re-sends are no-ops. */
+  requestId: string;
 }
 type QuestSnapshot = ReadonlyArray<readonly [readonly unknown[], UserQuestView[] | undefined]>;
 type QuestContext = { snaps: QuestSnapshot };
@@ -173,11 +185,11 @@ function invalidateQuestLists(userId: string) {
 /** Register one quest mutation default with a shared optimistic snapshot/rollback. */
 function registerQuestMutation(
   key: readonly unknown[],
-  mutationFn: (userId: string, questId: string) => Promise<void>,
+  mutationFn: (userId: string, questId: string, requestId: string) => Promise<void>,
   transform: (list: UserQuestView[] | undefined, questId: string) => UserQuestView[]
 ) {
   queryClient.setMutationDefaults(key, {
-    mutationFn: (v: QuestVars) => mutationFn(v.userId, v.questId),
+    mutationFn: (v: QuestVars) => mutationFn(v.userId, v.questId, v.requestId),
     onMutate: async (v: QuestVars): Promise<QuestContext> => {
       const snaps = await snapshotQuestLists(v.userId);
       snaps.forEach(([k, prev]) =>
@@ -191,6 +203,7 @@ function registerQuestMutation(
     },
     onSuccess: (_d, v: QuestVars) => invalidateQuestLists(v.userId),
     retry: retryUnlessClientError,
+    scope: OFFLINE_SYNC_SCOPE,
   });
 }
 
@@ -229,30 +242,22 @@ export const resetContentCache = async () => {
   }
 };
 
-const persister = createAsyncStoragePersister({
-  storage: AsyncStorage,
-  key: REACT_QUERY_CACHE_KEY,
-  throttleTime: 3000,
-});
-
 interface Props {
   children: React.ReactNode;
 }
 
 export const AppQueryProvider = ({ children }: Props) => {
+  useEffect(() => watchForImmediateSave(queryClient), []);
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      // Bump the buster when persisted data (cache shapes, queued mutation variables)
-      // stops matching the API: a mismatched cache, incl. queued mutations, is dropped.
-      // 'api-v1': the Fastify API replaced Supabase.
-      persistOptions={{ persister, buster: 'api-v1' }}
+      persistOptions={persistOptions}
       onSuccess={() => {
         if (__DEV__) {
           console.log('Query cache restored successfully');
         }
-        // Resume any completion mutations that were persisted while offline.
-        queryClient.resumePausedMutations();
+        // Resume writes queued (paused or in flight) before the app was closed.
+        void resumeQueuedMutations(queryClient);
       }}>
       {children}
     </PersistQueryClientProvider>

@@ -58,6 +58,7 @@ export interface ApiRequest {
   method?: string;
   query?: Record<string, string | number | undefined>;
   body?: unknown;
+  headers?: Record<string, string>;
 }
 
 const buildUrl = (path: string, query?: ApiRequest['query']): string => {
@@ -91,7 +92,7 @@ export const apiFetch = async <T>(
   path: string,
   init: ApiRequest = {}
 ): Promise<{ data: T; headers: Headers }> => {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { ...init.headers, Accept: 'application/json' };
   const token = await getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
