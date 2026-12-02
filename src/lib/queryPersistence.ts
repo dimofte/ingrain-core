@@ -24,10 +24,15 @@ const BUSTER = 'api-v1';
  * `queryKeys.mutations`), not only paused ones: a write in flight or in retry back-off when
  * the app is killed must also resume. Re-sending is safe — lesson completion is idempotent
  * server-side, quest actions carry an `Idempotency-Key`. Writes without a default have no
- * `mutationFn` after a restore, so they are never persisted.
+ * `mutationFn` after a restore, so they are never persisted. A write queued more than
+ * `PERSIST_MAX_AGE` ago is dropped.
  */
 export const shouldPersistMutation = (mutation: Mutation<unknown, Error, unknown>): boolean =>
-  mutation.state.status === 'pending' && mutation.options.mutationKey?.[0] === 'mutations';
+  mutation.state.status === 'pending' &&
+  mutation.options.mutationKey?.[0] === 'mutations' &&
+  // `maxAge` counts from the last save, which every save refreshes: bound the write's own
+  // age too, so a re-send never outlives the server's 7-day idempotency key.
+  Date.now() - mutation.state.submittedAt <= PERSIST_MAX_AGE;
 
 const dehydrateOptions = { shouldDehydrateMutation: shouldPersistMutation };
 

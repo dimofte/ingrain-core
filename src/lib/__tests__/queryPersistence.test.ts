@@ -64,6 +64,11 @@ describe('queryPersistence', () => {
       expect(shouldPersistMutation(build(KEY, pendingState({}, false)))).toBe(true);
     });
 
+    it('drops a write queued longer than the persist max age', () => {
+      const old = { ...pendingState({}, true), submittedAt: Date.now() - PERSIST_MAX_AGE - 1 };
+      expect(shouldPersistMutation(build(KEY, old))).toBe(false);
+    });
+
     it('skips settled writes and writes without a registered default', () => {
       const done: MutationState = { ...pendingState({}, false), status: 'success' };
       expect(shouldPersistMutation(build(KEY, done))).toBe(false);

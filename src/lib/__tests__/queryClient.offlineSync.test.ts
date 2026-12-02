@@ -36,4 +36,53 @@ describe('offline sync defaults', () => {
     await mutationFn({ userId: 'u1', questId: 'q1', requestId: 'r1' });
     expect(logQuestRep).toHaveBeenCalledWith('u1', 'q1', 'r1');
   });
+
+  describe('quest refetch after success', () => {
+    const pending = {
+      context: undefined,
+      data: undefined,
+      error: null,
+      failureCount: 0,
+      failureReason: null,
+      isPaused: true,
+      status: 'pending' as const,
+      variables: {},
+      submittedAt: Date.now(),
+    };
+    const queue = (n: number) => {
+      for (let i = 0; i < n; i++) {
+        queryClient
+          .getMutationCache()
+          .build(queryClient, { mutationKey: queryKeys.mutations.logQuestRep() }, pending);
+      }
+    };
+    const succeed = () =>
+      (
+        queryClient.getMutationDefaults(queryKeys.mutations.logQuestRep()).onSuccess as (
+          ...a: unknown[]
+        ) => void
+      )(undefined, { userId: 'u1', questId: 'q1', requestId: 'r1' }, undefined, {});
+
+    let invalidate: jest.SpyInstance;
+    beforeEach(() => {
+      queryClient.getMutationCache().clear();
+      invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+    });
+    afterEach(() => {
+      invalidate.mockRestore();
+      queryClient.getMutationCache().clear();
+    });
+
+    it('waits while other writes are queued', () => {
+      queue(2); // the settling write + one more
+      succeed();
+      expect(invalidate).not.toHaveBeenCalled();
+    });
+
+    it('refetches after the last queued write', () => {
+      queue(1);
+      succeed();
+      expect(invalidate).toHaveBeenCalled();
+    });
+  });
 });

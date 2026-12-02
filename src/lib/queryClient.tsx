@@ -182,6 +182,16 @@ function invalidateQuestLists(userId: string) {
   questListKeys(userId).forEach((k) => queryClient.invalidateQueries({ queryKey: k }));
 }
 
+/**
+ * True while writes other than the one now settling wait in the offline-sync queue. A
+ * refetch then would race them and briefly show stale server state (rep counts stepping
+ * back), so only the last queued write refetches.
+ */
+const otherSyncWritesQueued = (): boolean =>
+  queryClient.isMutating({
+    predicate: (m) => m.options.scope?.id === OFFLINE_SYNC_SCOPE.id,
+  }) > 1; // the settling write is still pending during its onSuccess
+
 /** Register one quest mutation default with a shared optimistic snapshot/rollback. */
 function registerQuestMutation(
   key: readonly unknown[],
@@ -201,7 +211,9 @@ function registerQuestMutation(
       const c = ctx as QuestContext | undefined;
       if (c?.snaps) rollbackQuestLists(c.snaps);
     },
-    onSuccess: (_d, v: QuestVars) => invalidateQuestLists(v.userId),
+    onSuccess: (_d, v: QuestVars) => {
+      if (!otherSyncWritesQueued()) invalidateQuestLists(v.userId);
+    },
     retry: retryUnlessClientError,
     scope: OFFLINE_SYNC_SCOPE,
   });

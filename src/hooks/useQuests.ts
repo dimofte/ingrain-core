@@ -36,15 +36,22 @@ export interface QuestMutationVars {
   userId: string;
   questId: string;
 }
+type QuestMutateOptions = MutateOptions<void, Error, QuestVars>;
+
 const useQuestMutation = (mutationKey: readonly unknown[]) => {
   const mutation = useMutation<void, Error, QuestVars>({ mutationKey });
-  const { mutate: mutateWithKey } = mutation;
+  const { mutate: mutateWithKey, mutateAsync: mutateAsyncWithKey } = mutation;
   const mutate = useCallback(
-    (vars: QuestMutationVars, options?: MutateOptions<void, Error, QuestVars>) =>
+    (vars: QuestMutationVars, options?: QuestMutateOptions) =>
       mutateWithKey({ ...vars, requestId: randomUUID() }, options),
     [mutateWithKey]
   );
-  return { ...mutation, mutate };
+  const mutateAsync = useCallback(
+    (vars: QuestMutationVars, options?: QuestMutateOptions) =>
+      mutateAsyncWithKey({ ...vars, requestId: randomUUID() }, options),
+    [mutateAsyncWithKey]
+  );
+  return { ...mutation, mutate, mutateAsync };
 };
 
 export const useLogQuestRep = () => useQuestMutation(queryKeys.mutations.logQuestRep());
