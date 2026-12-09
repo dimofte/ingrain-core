@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button, H1, Input, Label, Separator, Text, XStack, YStack } from 'tamagui';
-import { SocialAuthButton, Spinner, TurnstileWidget } from '@/components/ui';
+import { Button, H1, Input, Label, Text, XStack, YStack } from 'tamagui';
+import { Spinner, TurnstileWidget } from '@/components/ui';
+import { OAuthOptions } from '@/components/domain';
 import { sendLoginCode, type OtpErrorCode } from '@/lib/auth/emailOtp';
 import { evaluateCooldown, readCooldown, recordSend, writeCooldown } from '@/lib/auth/otpCooldown';
-import { startOAuthFlow } from '@/lib/auth/oauth';
+import { startOAuthFlow, type OAuthProvider } from '@/lib/auth/oauth';
+import { useAuthProviders } from '@/hooks/useAuthProviders';
 import { useCaptcha } from '@/hooks/useCaptcha';
 import { features } from '@/lib/config/features';
 
@@ -22,7 +24,8 @@ const ERROR_KEYS: Record<OtpErrorCode, string> = {
 /**
  * Unified auth entry.
  *
- * Email one-time code is the primary path; Google sits alongside it. This screen can
+ * Email one-time code is the primary path; Google sits alongside it when the API has it
+ * configured (Apple also needs its feature flag). This screen can
  * never create an account — `sendLoginCode` sends the login intent, so an
  * unknown address is bounced to the register screen instead.
  */
@@ -35,6 +38,7 @@ export default function UnifiedAuthScreen() {
   const [isSending, setIsSending] = useState(false);
   const [isOAuthLoading, setIsOAuthLoading] = useState(false);
   const captcha = useCaptcha();
+  const oauthProviders = useAuthProviders().filter((p) => p !== 'apple' || features.appleAuth);
 
   const handleSendCode = async () => {
     const trimmed = email.trim();
@@ -79,7 +83,7 @@ export default function UnifiedAuthScreen() {
     }
   };
 
-  const handleOAuth = async (provider: 'google' | 'apple') => {
+  const handleOAuth = async (provider: OAuthProvider) => {
     setError('');
     setIsOAuthLoading(true);
 
@@ -178,32 +182,7 @@ export default function UnifiedAuthScreen() {
           </Text>
         </XStack>
 
-        <XStack alignItems="center" gap="$3" marginVertical="$2">
-          <Separator flex={1} />
-          <Text color="$textMuted">{t('auth.unified.dividerOr')}</Text>
-          <Separator flex={1} />
-        </XStack>
-
-        {isOAuthLoading ? (
-          <YStack alignItems="center" padding="$4">
-            <Spinner size="large" />
-          </YStack>
-        ) : (
-          <>
-            <SocialAuthButton
-              provider="google"
-              onPress={() => handleOAuth('google')}
-              testID="google-auth-button"
-            />
-            {features.appleAuth && (
-              <SocialAuthButton
-                provider="apple"
-                onPress={() => handleOAuth('apple')}
-                testID="apple-auth-button"
-              />
-            )}
-          </>
-        )}
+        <OAuthOptions providers={oauthProviders} loading={isOAuthLoading} onSelect={handleOAuth} />
       </YStack>
     </YStack>
   );

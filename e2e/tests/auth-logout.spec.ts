@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { expect, test as base, type BrowserContextOptions } from '@playwright/test';
 import { AUTH_TOKEN_STORAGE_KEY, AUTH_USER_STORAGE_KEY } from '../../src/lib/storageKeys';
 import { apiSignIn } from '../helpers/api';
+import { stubAuthProviders } from '../helpers/authProviders';
 
 const hasE2EAuth =
   !!process.env.EXPO_PUBLIC_API_URL &&
@@ -141,6 +142,7 @@ test.describe('Logout', () => {
   });
 
   test('can login again after logout', async ({ page, context }) => {
+    await stubAuthProviders(page, ['google']);
     // Start authenticated
     await page.goto('/settings');
     await page.waitForLoadState('networkidle');

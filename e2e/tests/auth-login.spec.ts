@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { stubAuthProviders } from '../helpers/authProviders';
 
 const hasE2EAuth =
   !!process.env.EXPO_PUBLIC_API_URL &&
@@ -13,6 +14,7 @@ const hasE2EAuth =
  */
 test.describe('Auth Flow', () => {
   test('displays unified auth screen with Google button', async ({ page }) => {
+    await stubAuthProviders(page, ['google']);
     // Navigate to root (unified auth screen)
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -36,6 +38,7 @@ test.describe('Auth Flow', () => {
     // Set up listener for new pages (OAuth popup/redirect)
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
 
+    await stubAuthProviders(page, ['google']);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
