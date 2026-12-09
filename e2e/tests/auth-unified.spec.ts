@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { stubAuthProviders } from '../helpers/authProviders';
 
 const hasE2EAuth =
   !!process.env.EXPO_PUBLIC_API_URL &&
@@ -7,12 +8,13 @@ const hasE2EAuth =
 
 test.describe('Unified Auth Screen', () => {
   test('displays unified auth screen with Google button', async ({ page }) => {
+    await stubAuthProviders(page, ['google']);
     // Navigate to auth screen (root of auth group)
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
     // Verify unified auth title
-    const title = page.getByRole('heading', { name: 'Welcome to eql' });
+    const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
     await expect(title).toBeVisible();
 
     // Verify subtitle
@@ -26,6 +28,7 @@ test.describe('Unified Auth Screen', () => {
   });
 
   test('offers both email and Google entry points', async ({ page }) => {
+    await stubAuthProviders(page, ['google']);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
@@ -46,6 +49,7 @@ test.describe('Unified Auth Screen', () => {
     // Set up listener for new pages (OAuth popup/redirect)
     const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
 
+    await stubAuthProviders(page, ['google']);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
@@ -85,6 +89,22 @@ test.describe('Unified Auth Screen', () => {
       await popup.close();
     }
   });
+
+  // The API lists Google only when its client ID and secret are set (prod launches without).
+  for (const [label, providers, status] of [
+    ['offers no provider', [], 200],
+    ['cannot be reached', [], 500],
+  ] as const) {
+    test(`hides Google and the "or" divider when the API ${label}`, async ({ page }) => {
+      await stubAuthProviders(page, [...providers], status);
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+
+      await expect(page.getByTestId('email-input')).toBeVisible();
+      await expect(page.getByTestId('google-auth-button')).toHaveCount(0);
+      await expect(page.getByText('or', { exact: true })).toHaveCount(0);
+    });
+  }
 
   test('no error message is shown on a clean load', async ({ page }) => {
     await page.goto('/');
@@ -158,7 +178,7 @@ test.describe('Auth Guard (Unified)', () => {
         await page.waitForLoadState('networkidle');
 
         // Verify unified auth content is shown (redirected)
-        const title = page.getByRole('heading', { name: 'Welcome to eql' });
+        const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
         await expect(title).toBeVisible();
       } finally {
         await context.close();

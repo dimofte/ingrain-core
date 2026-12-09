@@ -215,7 +215,7 @@ test.describe('Lesson replay', () => {
 
     // Restored from storage: signed in, dashboard rendered from cache, no endless spinner.
     await expectHeroOnLatestTopic(page);
-    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).toHaveCount(0);
     await expect(page.getByTestId('dashboard-retry-button')).toHaveCount(0);
   });
 });

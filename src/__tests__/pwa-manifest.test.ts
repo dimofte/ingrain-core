@@ -9,8 +9,8 @@ describe('PWA manifest', () => {
 
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
 
-    expect(manifest.short_name).toBe('eql');
-    expect(manifest.name).toBe('eql: Behavioral Learning');
+    expect(manifest.short_name).toBe('Ingrain');
+    expect(manifest.name).toBe('Ingrain: Behavioral Learning');
     expect(manifest.start_url).toBe('/');
     expect(manifest.scope).toBe('/');
     expect(manifest.display).toBe('standalone');
@@ -45,8 +45,8 @@ describe('PWA manifest', () => {
     expect(webConfig.output).toBe('single');
     expect(webConfig.themeColor).toBe('#FF6B6B');
     expect(webConfig.backgroundColor).toBe('#151515');
-    expect(webConfig.name).toBe('eql: Behavioral Learning');
-    expect(webConfig.shortName).toBe('eql');
+    expect(webConfig.name).toBe('Ingrain: Behavioral Learning');
+    expect(webConfig.shortName).toBe('Ingrain');
     expect(webConfig.favicon).toBe('./src/assets/favicon.png');
   });
 });

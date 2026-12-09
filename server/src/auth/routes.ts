@@ -29,7 +29,8 @@ async function sendResponse(reply: FastifyReply, res: Response): Promise<Fastify
 }
 
 /**
- * `ALL /api/auth/*` (Better Auth handler) and the two OAuth navigation routes.
+ * `ALL /api/auth/*` (Better Auth handler), the enabled-provider list and the two OAuth
+ * navigation routes.
  *
  * Bearer hand-off after OAuth: `POST /api/auth/one-time-token/verify` sets the session
  * cookie, so the bearer plugin returns the token in the `set-auth-token` response header
@@ -69,6 +70,13 @@ export async function authRoutes(app: FastifyInstance, opts: { config: Config })
   });
 
   const providers = config.googleClientId && config.googleClientSecret ? ['google'] : [];
+
+  // Public: the app shows a provider's sign-in button only when it is listed here.
+  app.get('/v1/auth/providers', async (_request, reply) => {
+    reply.header('cache-control', 'public, max-age=300');
+    return { providers };
+  });
+
   const startQuery = z.object({
     provider: z.string().refine((p) => providers.includes(p), { message: 'Unsupported provider' }),
   });

@@ -450,6 +450,32 @@ describe('registerV1', () => {
   });
 });
 
+describe('GET /v1/auth/providers', () => {
+  it('lists Google when its client ID and secret are set, without a session', async () => {
+    const a = await start();
+    const res = await a.inject({ method: 'GET', url: '/v1/auth/providers' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ providers: ['google'] });
+    expect(res.headers['cache-control']).toBe('public, max-age=300');
+  });
+
+  it.each([
+    ['no Google client', { googleClientId: '', googleClientSecret: '' }],
+    ['only a client ID', { googleClientSecret: '' }],
+    ['only a secret', { googleClientId: '' }],
+  ])('lists nothing with %s, and the OAuth start refuses Google', async (_label, overrides) => {
+    const a = await start(overrides);
+    const res = await a.inject({ method: 'GET', url: '/v1/auth/providers' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ providers: [] });
+    const startRes = await a.inject({
+      method: 'GET',
+      url: `/v1/auth/oauth/start?provider=google&redirect=${encodeURIComponent('http://127.0.0.1:8081/auth/callback')}`,
+    });
+    expect(startRes.statusCode).toBe(400);
+  });
+});
+
 describe('OAuth start', () => {
   const appCallback = 'http://127.0.0.1:8081/auth/callback?provider=google';
 

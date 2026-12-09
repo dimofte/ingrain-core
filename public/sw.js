@@ -1,4 +1,5 @@
-const CACHE_NAME = 'eql-v5';
+// Bump when a precached asset changes, so installed PWAs fetch the new copy.
+const CACHE_NAME = 'eql-v6';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache on install
@@ -16,7 +17,7 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Offline - eql</title>
+  <title>Offline - Ingrain</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

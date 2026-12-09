@@ -26,13 +26,13 @@ const pwaTags = `
 
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="description" content="eql: Behavioral Learning - Master emotional intelligence through science-based exercises" />
+    <meta name="description" content="Ingrain: Behavioral Learning - Master emotional intelligence through science-based exercises" />
 
     <!-- iOS PWA Meta Tags -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="eql" />
+    <meta name="apple-mobile-web-app-title" content="Ingrain" />
 `;
 
 // Check if fonts are already present

@@ -6,6 +6,9 @@ export { DashboardFooter } from './dashboard/DashboardFooter';
 export { WelcomeSection } from './dashboard/WelcomeSection';
 export { CourseProgressBar } from './dashboard/CourseProgressBar';
 
+// Auth
+export { OAuthOptions } from './auth/OAuthOptions';
+
 // Quests (daily practice)
 export { DashboardQuestsSection } from './quests/DashboardQuestsSection';
 export { QuestCard } from './quests/QuestCard';
