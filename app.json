@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "eql",
+    "name": "Ingrain",
     "slug": "eql-ui",
     "version": "1.0.0",
     "scheme": "eql",
@@ -11,8 +11,8 @@
       "favicon": "./src/assets/favicon.png",
       "themeColor": "#FF6B6B",
       "backgroundColor": "#151515",
-      "name": "eql: Behavioral Learning",
-      "shortName": "eql"
+      "name": "Ingrain: Behavioral Learning",
+      "shortName": "Ingrain"
     },
     "plugins": ["expo-router"],
     "experiments": {

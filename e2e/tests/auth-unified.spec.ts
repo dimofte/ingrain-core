@@ -12,7 +12,7 @@ test.describe('Unified Auth Screen', () => {
     await page.waitForLoadState('networkidle');
 
     // Verify unified auth title
-    const title = page.getByRole('heading', { name: 'Welcome to eql' });
+    const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
     await expect(title).toBeVisible();
 
     // Verify subtitle
@@ -158,7 +158,7 @@ test.describe('Auth Guard (Unified)', () => {
         await page.waitForLoadState('networkidle');
 
         // Verify unified auth content is shown (redirected)
-        const title = page.getByRole('heading', { name: 'Welcome to eql' });
+        const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
         await expect(title).toBeVisible();
       } finally {
         await context.close();

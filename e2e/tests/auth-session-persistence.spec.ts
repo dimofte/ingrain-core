@@ -40,7 +40,7 @@ test.describe('Session Persistence', () => {
       await page.waitForLoadState('networkidle');
 
       // Verify authenticated (should not see auth screen)
-      await expect(page.getByRole('heading', { name: 'Welcome to eql' })).not.toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).not.toBeVisible();
 
       // Navigate to profile
       await page.goto('/settings');
@@ -55,7 +55,7 @@ test.describe('Session Persistence', () => {
       await page.waitForLoadState('networkidle');
 
       // Still authenticated - should not redirect to auth
-      await expect(page.getByRole('heading', { name: 'Welcome to eql' })).not.toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).not.toBeVisible();
     });
 
     test('session persists after browser context recreation', async ({ browser }) => {
@@ -90,7 +90,7 @@ test.describe('Session Persistence', () => {
       await page.waitForLoadState('networkidle');
 
       // Should redirect to unified auth screen (no valid session)
-      const title = page.getByRole('heading', { name: 'Welcome to eql' });
+      const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
       await expect(title).toBeVisible();
     } finally {
       await context.close();
@@ -111,7 +111,7 @@ test.describe('Session Persistence', () => {
         await page.waitForLoadState('networkidle');
 
         // Should always redirect to unified auth screen
-        const title = page.getByRole('heading', { name: 'Welcome to eql' });
+        const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
         await expect(title).toBeVisible();
       }
     } finally {

@@ -74,7 +74,7 @@ test.describe('Logout', () => {
     await logoutButton.click();
 
     // Wait for redirect to unified auth screen (may take a moment for state to update)
-    const title = page.getByRole('heading', { name: 'Welcome to eql' });
+    const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
     await expect(title).toBeVisible({ timeout: 10000 });
   });
 
@@ -88,7 +88,7 @@ test.describe('Logout', () => {
     await logoutButton.click();
 
     // Wait for redirect to auth screen
-    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).toBeVisible({
       timeout: 10000,
     });
 
@@ -97,7 +97,7 @@ test.describe('Logout', () => {
     await page.waitForLoadState('networkidle');
 
     // Should still show auth screen (auth guard blocks access)
-    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).toBeVisible({
       timeout: 10000,
     });
 
@@ -106,7 +106,7 @@ test.describe('Logout', () => {
     await page.waitForLoadState('networkidle');
 
     // Should still show auth screen
-    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).toBeVisible({
       timeout: 10000,
     });
   });
@@ -128,7 +128,7 @@ test.describe('Logout', () => {
     await logoutButton.click();
 
     // Wait for redirect to auth screen
-    await expect(page.getByRole('heading', { name: 'Welcome to eql' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).toBeVisible({
       timeout: 10000,
     });
 
@@ -151,7 +151,7 @@ test.describe('Logout', () => {
     await page.waitForLoadState('networkidle');
 
     // Should be on unified auth screen
-    const title = page.getByRole('heading', { name: 'Welcome to eql' });
+    const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
     await expect(title).toBeVisible();
 
     // Verify Google button is present and can be clicked

@@ -5,7 +5,7 @@
 export const en = {
   translation: {
     // Auth - Unified Entry Screen (email OTP primary, Google alongside)
-    'auth.unified.title': 'Welcome to eql',
+    'auth.unified.title': 'Welcome to Ingrain',
     'auth.unified.subtitle': 'Sign in to continue your learning journey',
     'auth.unified.dividerOr': 'or',
     'auth.unified.noAccountPrompt': 'New here?',

@@ -18,7 +18,7 @@ test.describe('Auth Flow', () => {
     await page.waitForLoadState('networkidle');
 
     // Verify unified auth title
-    const title = page.getByRole('heading', { name: 'Welcome to eql' });
+    const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
     await expect(title).toBeVisible();
 
     // Verify Google auth button is present
@@ -105,7 +105,7 @@ test.describe('Auth Guard', () => {
         await page.waitForLoadState('networkidle');
 
         // Verify unified auth content is shown (redirected)
-        const title = page.getByRole('heading', { name: 'Welcome to eql' });
+        const title = page.getByRole('heading', { name: 'Welcome to Ingrain' });
         await expect(title).toBeVisible();
       } finally {
         await context.close();
