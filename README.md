@@ -22,6 +22,7 @@ Docker Compose + Caddy on UpCloud (prod + staging).
 pnpm install
 cp .env.example .env.local              # app env (EXPO_PUBLIC_API_URL=http://localhost:3000)
 cp server/.env.example server/.env      # API env
+cp .env.ops.example .env.ops.local      # owner/agents only: prod ops secrets (docs/ops/production-owner-setup.md)
 ```
 
 Run the full stack:
