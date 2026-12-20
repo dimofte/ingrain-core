@@ -15,8 +15,7 @@ Read constitution.md and project-context.md before each code-related task (devel
 1. **`.specify/memory/constitution.md`** - 5 core non-negotiable principles
 2. **`docs/core/project-context.md`** - Critical implementation rules, patterns, anti-patterns
 3. **`docs/core/architecture.md`** - Tech stack, project structure, architectural decisions
-4. **`docs/core/epics.md`** — Broad initial requirements, organized in epics and stories (may be overidden by per-feature specs)
-5. **`docs/specs/{epic}/`** - Per-feature specifications (spec.md + plan.md)
+4. **`docs/specs/`** - Per-feature specifications and plans (index: `docs/specs/INDEX.md`)
 
 
 ### Agent skills
@@ -40,7 +39,7 @@ Project-owned agent skills live in `skills/` (symlinked into `.claude/skills/` f
 ### Documentation Priority
 
 ```
-Constitution → Project Context → Architecture → Feature Specs → Epics
+Constitution → Project Context → Architecture → Feature Specs
 ```
 
 ### Specs & plans location
@@ -84,8 +83,8 @@ Turnstile's always-passing test secret.
 
 ## Active Technologies
 - TypeScript (strict), React 19.1, Expo SDK 54 + Expo Router, Tamagui, TanStack Query v5, Zustand v4, `apiFetch` (bearer token) for all server calls
-- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 18 (UpCloud Managed PG in prod); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
-- Deploy: Docker Compose + Caddy on UpCloud (`server/deploy/README.md`)
+- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 18 (one container per environment on a Hostinger VPS in prod); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
+- Deploy: API on Docker Compose + Caddy on a Hostinger VPS (`server/deploy/README.md`); web app on Cloudflare Pages
 
 ## Recent Changes
 - 004-schema-first-db: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]

@@ -34,7 +34,7 @@ The application MUST function offline for read operations and queue writes for l
 
 **Rationale**: Users may learn in environments with poor connectivity (commute, planes, rural areas). The app must not block learning due to network issues.
 
-See [docs/core/project-context.md](../../docs/core/project-context.md) → `Anti-Patterns to Avoid` → `Forgetting Offline Queue`.
+See [docs/core/project-context.md](../../docs/core/project-context.md) → `Critical Implementation Rules` → `Offline Queue for Every Write`.
 
 ### IV. Component Boundary Separation
 
@@ -42,7 +42,7 @@ Components MUST respect the project's placement rules and import boundaries.
 
 **Rationale**: Clear boundaries prevent spaghetti dependencies and make code easier to test, refactor, and reason about.
 
-See [docs/core/project-context.md](../../docs/core/project-context.md) → `Critical Implementation Rules` → `Component Placement` and `Quick Reference: Imports`.
+See [docs/core/project-context.md](../../docs/core/project-context.md) → `Critical Implementation Rules` → `Component Placement`.
 
 ### V. Consistent Loading States
 
@@ -85,7 +85,7 @@ Use this file as a quick index of non-negotiable principles. For everything else
 
 - **Project Context** (`docs/core/project-context.md`) — primary source of truth for implementation rules
 - **Architecture** (`docs/core/architecture.md`) — architectural decisions and rationale
-- **Project (Initial) Specs** (`docs/core/epics.md`) — broad requirements, organized in epics and stories. This is the initial source of truth when creating detailed per-feature specs, but it's allowed to remain out of sync with the final specs. Once created, the detailed specs are ALWAYS considered the final source of truth in terms of specs.
+- **Feature specs & plans** (`docs/specs/`, index in `docs/specs/INDEX.md`) — the source of truth for what each feature does. The original epics/stories list is archived (`docs/archive/epics-v0.1.md`).
 
 In case of conflict:
 - A Constitution principle overrides everything.

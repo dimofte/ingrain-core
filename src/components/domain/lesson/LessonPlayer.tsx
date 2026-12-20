@@ -20,7 +20,7 @@ import { CONTENT_MAX_WIDTH } from '@/constants/layout';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
-// REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+// REMOVE WITH THE SKIP-LESSON FEATURE — see docs/ops/qa-dev-notes.md
 import { useUserProfile } from '@/hooks/useUserProfile';
 
 import { useLessonPlayer } from './useLessonPlayer';
@@ -80,7 +80,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
   } = useLessonPlayer({ lessonId, courseId, isReviewMode });
 
   // QA-only skip control, gated on the server-side users.qa_mode flag.
-  // REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+  // REMOVE WITH THE SKIP-LESSON FEATURE — see docs/ops/qa-dev-notes.md
   const { data: profile } = useUserProfile();
   const canSkip = profile?.qa_mode === true;
 
@@ -198,7 +198,7 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
         {/* QA-only: complete the lesson without answering. Sits just above the
             shared Check/Continue button; every BottomSheet has a higher zIndex,
             so it is covered whenever a sheet is open.
-            REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md */}
+            REMOVE WITH THE SKIP-LESSON FEATURE — see docs/ops/qa-dev-notes.md */}
         {canSkip && !showExitSheet && !showCompleteSheet && (
           <Stack
             position="absolute"

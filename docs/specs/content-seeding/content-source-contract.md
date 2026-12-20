@@ -1,13 +1,13 @@
 # Content source contract
 
 How this app (`eql/ui`) consumes couple-course content from the sibling **content repo**
-(`eql/content`) to seed the Supabase DB.
+(`eql/content`) to seed the PostgreSQL database.
 
 - **Status:** v2 — supersedes the tracker/watermark design (2026-06). Both sides implemented:
   content side in `../content/instructions/publish/`, app side in `skills/content-seeding/`.
 - **Owner split:** the content repo owns authoring AND markdown→screens conversion; its
   committed `*.screens.json` files are the published artifact. **This repo owns turning those
-  JSONs into seed SQL** — UUID derivation, upserts, supabase config. The content repo never
+  JSONs into seed SQL** — UUID derivation, upserts. The content repo never
   produces SQL; this repo never parses lesson markdown.
 
 ## 1. Where content lives
@@ -101,15 +101,15 @@ throws on a line inside `lessons:` it cannot parse rather than silently dropping
 ## 4. App-side pipeline
 
 `node skills/content-seeding/scripts/gen-seeds.mjs` wipes and regenerates
-`supabase/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
+`server/db/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
 topics/lessons upserts; `lesson_type`: primer→theory, others→practice; lesson names from the
 info.yaml override else derived from topic name + kind; label/icon written only when
 overridden) and per lesson a `sql/<lesson-id>.sql` (screens upsert,
 idempotent against a live DB). Lessons without a `.screens.json` are excluded, and
 emptied topics/sections pruned; stale conversions are seeded (last good version) and
-reported. Generation is deterministic → `git diff supabase/seeds/content/` is the change
-detector. Applied locally via `supabase db reset` (`sql_paths` globs in
-`supabase/config.toml`).
+reported. Generation is deterministic → `git diff server/db/seeds/content/` is the change
+detector. Applied with `pnpm --filter eql-server db:seed -- --content` (locally) and by
+`deploy.sh` on every deploy (idempotent; see `server/deploy/README.md`).
 
 ## 5. format_version
 
@@ -117,11 +117,10 @@ Course-level, global, migrate-forward. The pipeline hard-fails on an unknown val
 (`SUPPORTED_FORMAT_VERSION` in `gen-hierarchy.mjs`); bumping it means updating the
 content repo's converter, both validators, and this constant — then reconverting.
 
-## 6. Production (future)
+## 6. Production
 
-Generated SQL is idempotent against a live DB. Selective apply = `git diff --name-only
-<deployed-ref> HEAD -- supabase/seeds/content/`, apply `hierarchy.sql` files first, then
-lesson files, with `psql -f`. Not built yet.
+Generated SQL is idempotent against a live DB, and unchanged lessons are a no-op (`seed_hash`).
+Every deploy runs the content seed after the migrations (`server/deploy/README.md`).
 
 ## References
 - Conversion skill + conventions: `../content/instructions/publish/SKILL.md`

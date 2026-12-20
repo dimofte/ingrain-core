@@ -94,7 +94,7 @@ export interface UseLessonPlayerResult {
    * QA-only (gated on `users.qa_mode`): completes the lesson immediately,
    * treating every screen as answered correctly. Runs the normal completion
    * path — no mistakes recorded, no mastery changes.
-   * REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+   * REMOVE WITH THE SKIP-LESSON FEATURE — see docs/ops/qa-dev-notes.md
    */
   skipLesson: () => void;
   /** Called when user taps "Continue learning" in exit sheet */
@@ -362,7 +362,7 @@ export function useLessonPlayer({
 
   // QA-only (gated on `users.qa_mode`): mark every screen correct, drop any
   // pending retries, and run the normal completion path.
-  // REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/dev_notes.md
+  // REMOVE WITH THE SKIP-LESSON FEATURE — see docs/ops/qa-dev-notes.md
   const skipLesson = useCallback(() => {
     setScreenResults(new Array(screensWithReviews?.length ?? 0).fill('correct'));
     setRetryQueue([]);

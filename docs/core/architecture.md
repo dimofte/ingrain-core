@@ -23,7 +23,7 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
 *   **Implementation**:
     *   `QueryClient` configured with `staleTime: Infinity` for lesson content.
     *   `AsyncStoragePersister` to save the cache to disk.
-    *   **Offline Mutations**: Custom queue using Zustand to store failed progress updates (e.g., "Lesson Completed") and retry them when connection is restored.
+    *   **Offline Mutations**: keyed TanStack mutations (`setMutationDefaults`) with optimistic updates; paused mutations are persisted with the cache and resumed on reconnect, in order (one `offline-sync` scope). Quest actions carry an `Idempotency-Key` so a re-send applies once.
 **Lesson Content Schema**
 *   **Decision**: Database-First (PostgreSQL JSONB) with Aggressive Caching
 *   **Rationale**: Storing questions in the DB allows us to assign stable IDs to every question and answer option. This is critical for:
@@ -53,24 +53,23 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
 *   **Stores**:
     *   `useAuthStore`: Session, User Profile.
     *   `useSettingsStore`: Theme, Notifications.
-*   **Note**: Lesson progress is *not* held in Zustand. Reads go through TanStack Query, and offline-first completion writes use TanStack Query persisted mutations (`queryClient.setMutationDefaults` + `resumePausedMutations()` in `src/lib/queryClient.tsx`).
+*   **Note**: Lesson progress is *not* held in Zustand. Reads go through TanStack Query, and offline-first completion writes use TanStack Query persisted mutations (`queryClient.setMutationDefaults` + `resumePausedMutations()`; see `src/lib/queryClient.tsx` and `src/lib/queryPersistence.ts`).
 **Component Architecture**
 *   **Decision**: Atomic Design (Loose)
 *   **Library**: Tamagui
 *   **Pattern**:
     *   `src/components/ui`: Primitive Tamagui components (Button, Card).
     *   `src/components/domain`: Feature-specific (LessonCard, StreakBadge).
-    *   `src/features/`: Grouping complex logic (e.g., `src/features/lesson-engine`).
 ### Infrastructure & Deployment
 **Hosting**
-*   **Web**: Vercel (Zero-config for Expo Web).
+*   **Web**: Cloudflare Pages (static Expo web export, PWA).
+*   **API + database**: one Hostinger VPS running Docker Compose — a Caddy edge, and per environment (staging, prod) the API container and its own Postgres 18 container. Nightly encrypted `pg_dump` to Cloudflare R2. Runbook: `server/deploy/README.md`.
 *   **Native**: EAS Build (Standard for Expo).
 **CI/CD**
 *   **Decision**: GitHub Actions
 *   **Pipeline**:
-    *   Lint/Type Check on PR.
-    *   Run Tests (Jest) on PR.
-    *   Auto-deploy to Vercel Preview on PR.
+    *   `deploy-api.yml`: every push to `main` builds the API image and deploys it to staging. A manual run with a commit sha deploys that image to prod and moves the `production` branch, which makes Cloudflare Pages build the web app from the same commit (API and UI release together).
+    *   `ci.yml` (lint, types, unit tests) and the E2E workflows run on demand for now (autorun is off).
 ### Decision Impact Analysis
 **Implementation Sequence:**
 1.  **Project Baseline**: Expo Router + Tamagui + API client.
@@ -90,7 +89,7 @@ For day-to-day implementation rules (naming, query keys, loading states, testing
 Concrete configs live in the repo:
 - `e2e/playwright.config.ts`
 - `.github/workflows/ci.yml`
-- `.github/workflows/e2e.yml`
+- `.github/workflows/e2e-chromium.yml`, `e2e-full.yml`
 - `jest.config.js`
 - `eslint.config.js`
 
@@ -109,25 +108,26 @@ The repository is the canonical directory structure. For file placement and nami
 **Component Boundaries:**
 *   `src/components/ui/` → Knows **nothing** about business logic. Pure UI.
 *   `src/components/domain/` → Receives data via props. No direct API calls.
-*   `src/features/*/` → Orchestrates hooks + domain components. May call React Query.
 **Data Boundaries:**
 *   **PostgreSQL (via the API)**: Source of truth for users, courses, lessons, progress.
-*   **React Query Cache**: Client-side cache for lesson content (stale for 24h).
-*   **Zustand Stores**: In-memory session + offline mutation queue.
+*   **React Query Cache**: Client-side cache; lesson content never goes stale in a session (`staleTime: Infinity`), persisted for 72h.
+*   **Zustand Stores**: Client UI state and session (no data cache, no write queue).
 *   **AsyncStorage**: Persisted query cache + pending mutations.
-### Requirements to Structure Mapping
-| Epic | Primary Directories |
-|------|---------------------|
-| **Epic 1: Foundation** | `src/lib/*`, `src/stores/*`, `server/db/migrations/`, `.github/workflows/` |
-| **Epic 2: Auth & Onboarding** | `src/app/(auth)/*`, `src/stores/useAuthStore.ts`, `src/hooks/useAuth.ts` |
-| **Epic 3: Lesson Engine** | `src/features/lesson-engine/*`, `src/app/(tabs)/lesson/*`, `src/components/domain/ExerciseFeedback.tsx` |
-| **Epic 4: Progress & Engagement** | `src/hooks/useLessonProgress.ts`, `src/lib/queryClient.tsx` (persisted mutations), `src/components/domain/StreakBadge.tsx`, `server/src/` (complete-lesson route) |
-| **Epic 5: Practice & Homework** | `src/features/practice-tracker/*`, `src/app/(tabs)/practice.tsx` |
+### Feature to Directory Map
+| Feature | App | API |
+|---------|-----|-----|
+| Auth & onboarding | `src/app/(auth)/`, `src/components/domain/auth/`, `src/stores/useAuthStore.ts`, `src/lib/authStorage.ts` | `server/src/auth/` |
+| Dashboard | `src/app/(tabs)/index.tsx`, `src/components/domain/dashboard/`, `src/hooks/useDashboard.ts` | `server/src/me/` |
+| Lesson list & pacing | `src/app/(tabs)/lessons/`, `src/components/domain/lesson-list/`, `src/hooks/usePacing.ts` | `server/src/content/` |
+| Lesson player & exercises | `src/components/domain/lesson/` | `server/src/content/`, `server/src/mistakes/` |
+| Progress & completion | `src/hooks/useLessonProgress.ts`, `src/lib/queryClient.tsx` (persisted mutations) | `server/src/progress/` |
+| Quests | `src/app/(tabs)/quests.tsx`, `src/components/domain/quests/`, `src/hooks/useQuests.ts` | `server/src/quests/` |
+| Screen feedback | `src/hooks/useReportFeedback.ts` | `server/src/me/` |
 ### Integration Points
 **Internal Communication:**
 *   **Lesson Engine → Progress**: When a user completes a lesson, a TanStack Query mutation (`src/hooks/useLessonProgress.ts`) writes progress; offline writes are queued and replayed via persisted mutations (`src/lib/queryClient.tsx`).
 *   **Auth Store → React Query**: On logout, call `queryClient.clear()` to reset cache.
-*   **Offline Queue → API**: `useOfflineSync` hook watches network status and replays pending mutations.
+*   **Offline Queue → API**: TanStack `onlineManager` + `resumePausedMutations()` replay pending writes on reconnect (`src/lib/setupOnlineManager.ts`, `src/lib/queryPersistence.ts`).
 **External Integrations:**
 *   **Better Auth**: `/api/auth/*` (email OTP, Google OAuth, sign-out), bearer token stored via `src/lib/authStorage.ts`
 *   **Fastify API**: `apiFetch('/v1/…')` through functions in `src/lib/api/`
@@ -135,6 +135,6 @@ The repository is the canonical directory structure. For file placement and nami
 ## Testing & CI (Where To Look)
 
 Testing and CI are defined in code/config rather than duplicated in this doc:
-- E2E (Playwright): `e2e/` and `.github/workflows/e2e.yml`
+- E2E (Playwright): `e2e/` and `.github/workflows/e2e-chromium.yml`, `e2e-full.yml`
 - CI pipeline: `.github/workflows/ci.yml`
 - Jest config: `jest.config.js`

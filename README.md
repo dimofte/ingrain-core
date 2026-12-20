@@ -9,7 +9,7 @@ in-app drills practise it, and daily real-world quests turn it into a habit.
 
 **Stack:** Expo SDK 54 + Expo Router (web PWA + native), Tamagui, TanStack Query, Zustand ·
 API in [`server/`](server/): Fastify + Better Auth + Drizzle · PostgreSQL 18 ·
-Docker Compose + Caddy on UpCloud (prod + staging).
+Docker Compose + Caddy on a Hostinger VPS (prod + staging).
 
 > CI and E2E workflows run on a manual trigger (E2E Chromium also on a PR label), so their
 > badges show the last such run.

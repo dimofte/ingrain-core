@@ -7,8 +7,10 @@ Deeper) totaling 120 topics across 21 sections, ~17 weeks at one topic/day.
 A lesson is atomic — done in one sitting — and is a sequence of **screens**, like Duolingo. A screen
 holds either an exercise or a short piece of information (1–3 paragraphs).
 
-The content source of truth is published Markdown in the content repo. The app reads that Markdown
-and converts it to screens; there is no per-lesson JSON.
+The content source of truth is Markdown in the content repo. The content repo converts each lesson to a
+committed `*.screens.json`; this repo turns those JSON files into seed SQL (`server/db/seeds/content/`,
+via the `content-seeding` skill), and the app reads screens from the API. See
+[`../specs/content-seeding/content-source-contract.md`](../specs/content-seeding/content-source-contract.md).
 
 ## Lesson types
 
