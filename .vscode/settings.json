@@ -3,7 +3,6 @@
         ".github/workflows/e2e-chromium.yml"
     ],
     "files.exclude": {
-        ".agent":true,
         ".git":true,
         ".github":true,
         ".idea":true,
