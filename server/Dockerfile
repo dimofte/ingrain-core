@@ -2,7 +2,7 @@
 # API image for prod and staging. Build from the repo root:
 #   docker build -f server/Dockerfile .
 # The root holds the pnpm workspace + lockfile; Dockerfile.dockerignore keeps the
-# context to those files and server/ (a server/.dockerignore would be ignored,
+# context to those files, client/package.json and server/ (a server/.dockerignore would be ignored,
 # because the context is the repo root).
 
 FROM node:24-slim AS base
@@ -10,6 +10,7 @@ ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY client/package.json client/
 COPY server/package.json server/
 
 FROM base AS build
@@ -19,7 +20,7 @@ RUN pnpm --filter eql-server build
 
 # `pnpm deploy` gives a self-contained node_modules with only the server's prod
 # deps, pinned by a lockfile pruned from the workspace one. A filtered
-# `pnpm install --prod` would still put the root Expo app's deps in the image
+# `pnpm install --prod` would still put the Expo app's (client/) deps in the image
 # (~750 MB). pnpm >= 10 deploys only with injected workspace packages.
 FROM base AS prod-deps
 COPY server/ server/

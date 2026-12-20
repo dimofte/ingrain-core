@@ -11,7 +11,7 @@ pipeline is fully deterministic — you run scripts and read their reports; you 
 author content, SQL, or UUIDs.
 
 All commands run from the repo root. The content repo location is auto-resolved
-(`CONTENT_REPO_PATH` env / `.env.local`, default `../content`); pass
+(`CONTENT_REPO_PATH` env / `client/.env.local`, default `../content`); pass
 `--content-repo=PATH` to override.
 
 ## Rules (read first)

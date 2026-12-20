@@ -30,7 +30,7 @@ The authoritative source-of-truth docs. See the documentation priority in `AGENT
 
 ## design/
 
-- **[design/ux-design-specification.md](design/ux-design-specification.md)** — Design intent and cross-screen UX rules (tokens are in `tamagui.config.ts`).
+- **[design/ux-design-specification.md](design/ux-design-specification.md)** — Design intent and cross-screen UX rules (tokens are in `client/tamagui.config.ts`).
 - **[design/design.html](design/design.html)** / **[design-lesson.html](design/design-lesson.html)** — HTML mockups (main screens / lesson screens).
 - **[design/pacing-design.html](design/pacing-design.html)** — Daily primer pacing limits (implemented; code comments reference it).
 - **[design/README.md](design/README.md)** — Orientation for the design folder.

@@ -2,8 +2,8 @@
 
 The design intent behind the app: what the experience must feel like, and the UX rules that hold across screens. It does **not** repeat what the code already defines:
 
-- **Tokens** (colors light/dark, fonts, spacing, radii, shadows): [`tamagui.config.ts`](../../tamagui.config.ts) is the source of truth.
-- **Screen layouts and components:** the code in `src/app/` and `src/components/`, plus the mockups in this folder ([design.html](design.html), [design-lesson.html](design-lesson.html), [pacing-design.html](pacing-design.html)).
+- **Tokens** (colors light/dark, fonts, spacing, radii, shadows): [`client/tamagui.config.ts`](../../client/tamagui.config.ts) is the source of truth.
+- **Screen layouts and components:** the code in `client/src/app/` and `client/src/components/`, plus the mockups in this folder ([design.html](design.html), [design-lesson.html](design-lesson.html), [pacing-design.html](pacing-design.html)).
 - **Feature behavior:** the specs and plans in [`docs/specs/`](../specs/INDEX.md).
 
 When the code and a mockup differ, the code is current unless a spec says the mockup is the target.

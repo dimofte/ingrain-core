@@ -10,7 +10,7 @@ The API (`server/`) uses schema-first database management. The Drizzle schema is
 2. **Generate a migration**: `pnpm --filter eql-server exec drizzle-kit generate --name <descriptive_name>`
 3. **Review the SQL** against the checklist below
 4. **Apply locally**: `pnpm api:db` (Postgres on port 55432), then `pnpm --filter eql-server db:migrate`
-5. **Update the code** that uses the change (routes in `server/src/`, app types in `src/types/database.ts`) and run `pnpm --filter eql-server test`
+5. **Update the code** that uses the change (routes in `server/src/`, app types in `client/src/types/database.ts`) and run `pnpm --filter eql-server test`
 
 ## Schema File Structure
 

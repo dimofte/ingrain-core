@@ -1,8 +1,12 @@
 # Used by `docker build -f server/Dockerfile .` (BuildKit reads <Dockerfile>.dockerignore
 # next to the Dockerfile; paths are relative to the repo root = build context).
-# Allow-list: workspace manifests + the server package only.
+# Allow-list: workspace manifests + the server package only (client/package.json is a
+# manifest: pnpm needs every workspace importer of the lockfile).
 *
 !package.json
+!client/
+client/*
+!client/package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !server/

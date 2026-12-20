@@ -15,9 +15,10 @@ config.transformer.assetPlugins = [
   path.join(__dirname, 'src/scripts/metro-asset-paths-plugin.js'),
 ];
 
-// Keep the Fastify API workspace (`server/`) out of the Metro crawl and resolution,
-// anchored to the project root so `src/**/server/` paths are unaffected.
-const serverDir = path.join(__dirname, 'server').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Expo adds every workspace package to Metro's watch folders. Keep the Fastify API
+// workspace (`../server/`) out of the Metro crawl and resolution, anchored to its
+// absolute path so `src/**/server/` paths are unaffected.
+const serverDir = path.join(__dirname, '..', 'server').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 config.resolver.blockList = [].concat(
   config.resolver.blockList ?? [],
   new RegExp(`^${serverDir}/.*`),

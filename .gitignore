@@ -14,7 +14,7 @@ expo-env.d.ts
 playwright-report/
 test-results/
 blob-report/
-/e2e/.auth/
+/client/e2e/.auth/
 .auth/
 
 # local tooling

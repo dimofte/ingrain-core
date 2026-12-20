@@ -6,7 +6,9 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  client:
     dependencies:
       '@expo-google-fonts/inter':
         specifier: ^0.4.2

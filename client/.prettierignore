@@ -1,17 +1,11 @@
+# The root .gitignore is also applied: see the `lint` / `format` scripts in package.json.
 node_modules/
 dist/
 build/
 coverage/
-# Separate workspace package, linted by its own config (`pnpm --filter eql-server lint`)
-server/
-# Full checkouts of this repo for agent sessions — see eslint.config.js / jest.config.js
-.claude/worktrees/
 # Playwright output (gitignored, but prettier only reads this file)
 playwright-report/
 test-results/
 blob-report/
 # App DB types: once `supabase gen types` output, now kept by hand in that format (see server/AGENTS.md)
 src/types/database.ts
-package-lock.json
-yarn.lock
-pnpm-lock.yaml

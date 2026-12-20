@@ -14,7 +14,7 @@ DRY and easy-to-understand code is the main priority.
 
 ### I. E2E Testing First
 
-Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/e2e/tests/` before it can be considered complete.
+Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/client/e2e/tests/` before it can be considered complete.
 
 **Rationale**: E2E tests provide the highest confidence that user flows work correctly across the entire stack.
 

@@ -20,7 +20,7 @@ Docker Compose + Caddy on a Hostinger VPS (prod + staging).
 
 ```bash
 pnpm install
-cp .env.example .env.local              # app env (EXPO_PUBLIC_API_URL=http://localhost:3000)
+cp client/.env.example client/.env.local  # app env (EXPO_PUBLIC_API_URL=http://localhost:3000)
 cp server/.env.example server/.env      # API env
 cp .env.ops.example .env.ops.local      # owner/agents only: prod ops secrets (docs/ops/production-owner-setup.md)
 ```
@@ -45,13 +45,15 @@ dev-bypass token, which the local API accepts.
 
 ## Scripts and tests
 
+Run these from the repo root. The root scripts delegate to the `client/` package.
+
 | Command | What it does |
 |---------|--------------|
 | `pnpm start` | Expo web dev server (`pnpm ios` / `pnpm android` for native) |
 | `pnpm lint` / `pnpm format` | ESLint + Prettier check / fix |
 | `pnpm tsc` | Type-check the app |
 | `pnpm test:unit` | Jest unit tests |
-| `pnpm build:web` | Export the web build to `dist/` (E2E serves this) |
+| `pnpm build:web` | Export the web build to `client/dist/` (E2E serves this) |
 | `pnpm test` | Playwright E2E, Chromium only. Run `build:web` first |
 | `pnpm test:e2e:full` | Playwright E2E, all browsers |
 | `pnpm test:seeding` | Tests for the content-seeding scripts |
@@ -62,15 +64,15 @@ dev-bypass token, which the local API accepts.
 
 Lesson content lives in the sibling **eql/content** repo. The
 [`content-seeding`](skills/content-seeding/) skill turns its published JSON into
-`server/db/seeds/content/`. Set the repo path with `CONTENT_REPO_PATH` in `.env.local`.
+`server/db/seeds/content/`. Set the repo path with `CONTENT_REPO_PATH` in `client/.env.local`.
 
 ## Repo map
 
 | Path | What it holds |
 |------|---------------|
-| [`src/`](src/) | Expo app: routes in `src/app/`, plus components, hooks, stores, lib |
+| [`client/`](client/) | Expo app (`eql-client`): routes in `client/src/app/`, plus components, hooks, stores, lib, and the app configs |
 | [`server/`](server/) | Fastify API, DB schema, migrations, seeds, deploy |
-| [`e2e/`](e2e/) | Playwright tests and helpers |
+| [`client/e2e/`](client/e2e/) | Playwright tests and helpers |
 | [`docs/`](docs/) | Product, architecture, specs, ops docs |
 | [`skills/`](skills/) | Project agent skills |
 | [`.specify/`](.specify/) | Spec-kit templates and the project constitution |

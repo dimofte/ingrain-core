@@ -153,10 +153,10 @@ export function scanTree(contentRepo) {
 }
 
 // --- content repo location ---------------------------------------------------
-// Precedence: explicit arg > $CONTENT_REPO_PATH > CONTENT_REPO_PATH in .env.local > ../content
+// Precedence: explicit arg > $CONTENT_REPO_PATH > CONTENT_REPO_PATH in client/.env.local > ../content
 export function resolveContentRepo(explicit) {
   const fromEnvLocal = () => {
-    const envFile = path.join(REPO_ROOT, '.env.local')
+    const envFile = path.join(REPO_ROOT, 'client/.env.local')
     if (!existsSync(envFile)) return undefined
     const raw = readFileSync(envFile, 'utf8').match(/^CONTENT_REPO_PATH=(.+)$/m)?.[1]?.trim()
     // .env.local is shell-sourced elsewhere, so values may be quoted
@@ -167,7 +167,7 @@ export function resolveContentRepo(explicit) {
   if (!existsSync(path.join(abs, 'draft'))) {
     throw new Error(
       `Content repo not found at ${abs} (no draft/ directory). ` +
-        `Set CONTENT_REPO_PATH in .env.local or pass --content-repo=<path>.`
+        `Set CONTENT_REPO_PATH in client/.env.local or pass --content-repo=<path>.`
     )
   }
   return abs

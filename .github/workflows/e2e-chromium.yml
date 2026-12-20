@@ -51,7 +51,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm --filter eql-client exec playwright install --with-deps chromium
 
       - name: Migrate and seed the database
         run: |
@@ -92,7 +92,7 @@ jobs:
         run: pnpm build:web
 
       - name: Run Playwright tests (Chromium)
-        run: pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium
+        run: pnpm test:e2e
 
       - name: Upload API log
         if: failure()
@@ -107,5 +107,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-chromium
-          path: playwright-report/
+          path: client/playwright-report/
           retention-days: 7

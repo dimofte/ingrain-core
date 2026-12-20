@@ -5,21 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: [
-      'build/*',
-      'coverage/*',
-      'dist/*',
-      'node_modules/*',
-      '*.min.js',
-      // Separate workspace package with its own ESLint config (`server/eslint.config.js`).
-      'server/**',
-      // `.claude/worktrees/` holds full checkouts of this repo for agent sessions.
-      // Without this, every file is linted twice and each problem is reported once
-      // per copy. Same reasoning as `testPathIgnorePatterns` in jest.config.js.
-      // Flat-config ignores are relative to this file, so a worktree linting itself
-      // is unaffected.
-      '.claude/worktrees/**',
-    ],
+    ignores: ['build/*', 'coverage/*', 'dist/*', 'node_modules/*', '*.min.js'],
   },
   {
     // The `import` plugin is already registered by eslint-config-expo/flat;
@@ -46,9 +32,11 @@ module.exports = defineConfig([
     },
   },
   {
-    // Agent skills under `skills/` are plain Node ESM scripts (run via `node --test`
-    // and the content-seeding skill), not app code — declare the Node globals they
-    // use. Listed by hand because `globals` is not a direct dependency.
+    // Agent skills under the repo root's `skills/` are plain Node ESM scripts (run via
+    // `node --test` and the content-seeding skill), not app code — declare the Node
+    // globals they use. Listed by hand because `globals` is not a direct dependency.
+    // This block applies only to the root `pnpm lint:skills`, which runs ESLint from
+    // the repo root with this file as `-c` (then paths are relative to the root).
     files: ['skills/**/*.mjs'],
     languageOptions: {
       globals: {

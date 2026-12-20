@@ -23,7 +23,7 @@ Read constitution.md and project-context.md before each code-related task (devel
 Project-owned agent skills live in `skills/` (symlinked into `.claude/skills/` for discovery).
 - `skills/content-seeding/` — regenerates `server/db/seeds/content/` from the sibling
   content repo's published lessons + screens JSON (repo path configurable via
-  `CONTENT_REPO_PATH` in `.env.local`). Fully deterministic; the md→JSON conversion
+  `CONTENT_REPO_PATH` in `client/.env.local`). Fully deterministic; the md→JSON conversion
   lives in the content repo (`instructions/publish/`).
 
 
@@ -60,6 +60,14 @@ We are renaming a few concepts. **For now this is only an internal shorthand** �
 | **quest** | the "Daily practice" items (daily IRL / out-of-app practice) | `practice` (daily-practice feature) |
 
 When a user says "primer", "drill", or "quest", map it to the corresponding concept above. Do **not** mass-rename existing identifiers, files, or strings on the basis of this note.
+
+
+## Repo layout
+
+pnpm workspace. The root holds only workspace files, docs and agent tooling.
+- `client/` — the Expo app (`eql-client`): `src/`, `e2e/`, `public/`, and all app configs (Metro, Babel, Jest, ESLint, Prettier, tsconfig, `app.json`, `.env.local`).
+- `server/` — the Fastify API (`eql-server`).
+- Root `package.json` scripts delegate to `client/`, so run `pnpm start`, `pnpm lint`, `pnpm tsc`, `pnpm test:unit`, `pnpm build:web` from the root.
 
 
 ## Local testing via browser
