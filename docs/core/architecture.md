@@ -62,13 +62,12 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
     *   `client/src/components/domain`: Feature-specific (LessonCard, StreakBadge).
 ### Infrastructure & Deployment
 **Hosting**
-*   **Web**: Cloudflare Pages (static Expo web export, PWA).
-*   **API + database**: one Hostinger VPS running Docker Compose — a Caddy edge, and per environment (staging, prod) the API container and its own Postgres 18 container. Nightly encrypted `pg_dump` to Cloudflare R2. Runbook: `server/deploy/README.md`.
+*   **Web**: static Expo web export (PWA), suitable for a static host such as Cloudflare Pages.
+*   **API + database**: Docker Compose — the API container (`server/Dockerfile`) and a Postgres 18 container. Not deployed at this time.
 *   **Native**: EAS Build (Standard for Expo).
 **CI/CD**
 *   **Decision**: GitHub Actions
 *   **Pipeline**:
-    *   `deploy-api.yml`: every push to `main` builds the API image and deploys it to staging. A manual run with a commit sha deploys that image to prod and moves the `production` branch, which makes Cloudflare Pages build the web app from the same commit (API and UI release together).
     *   `ci.yml` (lint, types, unit tests) and the E2E workflows run on demand for now (autorun is off).
 ### Decision Impact Analysis
 **Implementation Sequence:**

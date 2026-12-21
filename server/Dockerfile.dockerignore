@@ -15,6 +15,5 @@ server/dist
 server/.env
 server/.env.*
 server/test
-server/deploy
 server/coverage
 **/.DS_Store

@@ -14,7 +14,7 @@ Map of the `docs/` folder. Start here to find a document. Documented two levels 
 | [core/](#core) | Canonical, authoritative product / architecture / process docs. |
 | [design/](#design) | UX and visual design documentation. |
 | [specs/](#specs) | Per-feature specifications & implementation plans. |
-| [ops/](#ops) | Operations: production setup, and QA tooling (the `qa_mode` flag, admin progress scripts). |
+| [qa/](#qa) | QA tooling (the `qa_mode` flag, admin progress scripts). |
 | [archive/](#archive) | Superseded and point-in-time documents (historical). |
 
 ---
@@ -44,11 +44,10 @@ Feature specifications and plans. **See [specs/INDEX.md](specs/INDEX.md) for the
 - **specs/plans/** — Superpowers-style implementation plans, `YYYY-MM-DD-<feature>.md` (folder).
 - **specs/archive/** — Completed specs, and `archive/plans/` for plans from the Supabase era (folder).
 
-## ops/
+## qa/
 
-- **[ops/production-owner-setup.md](ops/production-owner-setup.md)** — The production-setup steps only the owner can do (Hostinger VPS, DNS, R2 backups, GitHub secrets, OAuth clients, vendor sign-ups, DPAs), and what agents do after each one. Server runbook: `server/deploy/README.md`.
-- **[ops/qa-setup.md](ops/qa-setup.md)** — Admin runbook: granting the `users.qa_mode` flag, and the SQL scripts that set a tester to 100% progress or reset them to zero.
-- **[ops/qa-dev-notes.md](ops/qa-dev-notes.md)** — Developer internals: how the QA skip-lesson control is wired and exactly how to remove it (the `qa_mode` flag itself stays).
+- **[qa/qa-setup.md](qa/qa-setup.md)** — Admin runbook: granting the `users.qa_mode` flag, and the SQL scripts that set a tester to 100% progress or reset them to zero.
+- **[qa/qa-dev-notes.md](qa/qa-dev-notes.md)** — Developer internals: how the QA skip-lesson control is wired and exactly how to remove it (the `qa_mode` flag itself stays).
 
 ## archive/
 
@@ -59,6 +58,5 @@ Historical / superseded documents. Not authoritative — kept for reference.
 - **[archive/epics-v0.1.md](archive/epics-v0.1.md)** — First epic & story breakdown.
 - **[archive/data-requirements-v0.1.md](archive/data-requirements-v0.1.md)** — First data-requirements list (replaced by `core/db.md`).
 - **[archive/db-tech-decisions.md](archive/db-tech-decisions.md)** — Rationale behind early DB schema decisions (TD-DB-00x, Supabase era).
-- **archive/ops/backend-migration/** — Research behind the Supabase → Fastify + PostgreSQL move (hosting cost, self-hosted auth, migration path).
 - **archive/design/** — Design explorations and superseded mockups (palette variations, old dark-mode mock, temp mockups).
 - **archive/prompts/** — Old prompt templates (adversarial code review, design variations).

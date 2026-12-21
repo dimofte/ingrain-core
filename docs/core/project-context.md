@@ -17,8 +17,8 @@ do not ship with anything on it still present.
 **Not on this list, deliberately:** the QA affordances gated on `users.qa_mode`
 (today: the skip-lesson control in the lesson player). They are inert for real
 users — the flag defaults to `false` and is not client-writable. They ship on
-purpose. See [`docs/ops/qa-setup.md`](../ops/qa-setup.md) and
-[`docs/ops/qa-dev-notes.md`](../ops/qa-dev-notes.md).
+purpose. See [`docs/qa/qa-setup.md`](../qa/qa-setup.md) and
+[`docs/qa/qa-dev-notes.md`](../qa/qa-dev-notes.md).
 
 ---
 ## Critical Implementation Rules

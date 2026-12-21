@@ -5,7 +5,7 @@
 --
 -- Related:
 --   server/db/scripts/qa-complete-course.sql  -- the inverse
---   docs/ops/qa-setup.md                         -- the runbook
+--   docs/qa/qa-setup.md                         -- the runbook
 
 begin;
 

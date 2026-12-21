@@ -91,8 +91,8 @@ Turnstile's always-passing test secret.
 
 ## Active Technologies
 - TypeScript (strict), React 19.1, Expo SDK 54 + Expo Router, Tamagui, TanStack Query v5, Zustand v4, `apiFetch` (bearer token) for all server calls
-- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 18 (one container per environment on a Hostinger VPS in prod); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
-- Deploy: API on Docker Compose + Caddy on a Hostinger VPS (`server/deploy/README.md`); web app on Cloudflare Pages
+- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 18 (Docker container); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
+- Deploy: not deployed; the API image builds from `server/Dockerfile`, the web app is a static Expo export
 
 ## Recent Changes
 - 004-schema-first-db: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]

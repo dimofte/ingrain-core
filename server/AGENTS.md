@@ -43,4 +43,4 @@ There is no Row Level Security. Every `/v1/me/*` handler must filter by the sess
 
 ## Documentation
 
-Full details: `docs/core/project-context.md` → Database Schema Management. Deploy runbook: `server/deploy/README.md`.
+Full details: `docs/core/project-context.md` → Database Schema Management.

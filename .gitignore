@@ -22,7 +22,6 @@ blob-report/
 .env.local
 .env.*
 !.env.example
-!.env.ops.example
 *.log
 build/
 

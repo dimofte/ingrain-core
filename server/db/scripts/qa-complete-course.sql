@@ -1,11 +1,11 @@
 -- QA: push one user's course progress to 100%.
 --
 -- Usage: replace the two values in `params` below, then run the whole file
--- (`psql -f`; see docs/ops/qa-setup.md for the local connection string). Safe to re-run.
+-- (`psql -f`; see docs/qa/qa-setup.md for the local connection string). Safe to re-run.
 --
 -- Related:
 --   server/db/scripts/qa-reset-progress.sql  -- the inverse
---   docs/ops/qa-setup.md                        -- the runbook
+--   docs/qa/qa-setup.md                        -- the runbook
 --
 -- To grant a tester the in-app QA affordances (skip-lesson):
 --   update public.users set qa_mode = true where email = 'tester@example.com';
