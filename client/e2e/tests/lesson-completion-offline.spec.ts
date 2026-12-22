@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Request, type Route } from '@playwright/test';
 
 /**
@@ -8,19 +7,17 @@ import { expect, test, type Page, type Request, type Route } from '@playwright/t
  * — crucially — that completing while offline does NOT lose the write: the mutation is
  * paused/queued and is sent once connectivity returns, also after a hard reload.
  *
- * Drives the real seeded primer "Bids for Connection — The Hidden Language"
- * (5 info screens; seeded as lesson_type 'theory'), while mocking the course-structure + progress endpoints so the list
+ * Drives the real seeded primer "Finding the Light"
+ * (3 info screens; seeded as lesson_type 'theory'), while mocking the course-structure + progress endpoints so the list
  * has a deterministic state.
  */
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
-
-const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
-const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
+const COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
+const SECTION_ID = '45c28954-23dd-507e-83e4-89d44a52f64e';
 const TOPIC_ID = '11111111-1111-1111-1111-111111111111';
 // Real seeded lesson (has screens); LESSON_2 only needs to exist as the "next" lesson.
-const LESSON_1 = '13394d17-7c1a-5299-a837-861c3f7e209e';
-const LESSON_2 = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
+const LESSON_1 = '965b645e-c154-5bb3-9144-a9996a92e8a8';
+const LESSON_2 = '563de99e-d73a-527d-8d18-a3a7cc483658';
 
 /** Screen plan for the seeded lesson: info paragraph counts, with MCQ correct options. */
 const COMPLETION_PLAN: Array<
@@ -29,8 +26,6 @@ const COMPLETION_PLAN: Array<
   { type: 'info', paragraphs: 2 },
   { type: 'info', paragraphs: 3 },
   { type: 'info', paragraphs: 2 },
-  { type: 'info', paragraphs: 3 },
-  { type: 'info', paragraphs: 3 },
 ];
 
 const LAST_STEP = COMPLETION_PLAN[COMPLETION_PLAN.length - 1];
@@ -83,7 +78,7 @@ async function mockApis(page: Page, state: MockState) {
           id: LESSON_1,
           topic_id: TOPIC_ID,
           order: 1,
-          name: 'Bids for Connection — The Hidden Language',
+          name: 'Finding the Light',
           lesson_type: 'theory',
           created_at: '2025-01-01T00:00:00.000Z',
         },
@@ -161,9 +156,6 @@ async function completeAllButLast(page: Page) {
 }
 
 test.describe('Offline-first lesson completion', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test('sends the completion when finishing online', async ({ page }) => {
     const state: MockState = { completed: false, completeCount: 0 };
     await mockApis(page, state);

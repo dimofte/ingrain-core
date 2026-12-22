@@ -22,7 +22,7 @@ import {
   useUndoLastRep,
   useRepeatQuest,
 } from '@/hooks/useQuests';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 import { useSeenQuestsStore, newQuestCount } from '@/stores/useSeenQuestsStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
@@ -32,7 +32,7 @@ export default function DashboardScreen() {
   const router = useRouter();
   const { data, isPending, isError, refetch } = useDashboard(COURSE_ID);
 
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
   const { data: catalog } = useQuestCatalog();
   const seenIds = useSeenQuestsStore((s) => s.seenIds);
   const logRep = useLogQuestRep();

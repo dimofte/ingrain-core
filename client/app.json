@@ -1,9 +1,9 @@
 {
   "expo": {
     "name": "Ingrain",
-    "slug": "eql-ui",
+    "slug": "ingrain-core",
     "version": "1.0.0",
-    "scheme": "eql",
+    "scheme": "ingrain",
     "platforms": ["ios", "android", "web"],
     "web": {
       "bundler": "metro",
@@ -30,14 +30,14 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.eql.app"
+      "bundleIdentifier": "com.ingrain.core"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/adaptive-icon.png",
         "backgroundColor": "#1A1A2E"
       },
-      "package": "com.eql.app"
+      "package": "com.ingrain.core"
     }
   }
 }

@@ -1,7 +1,5 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 const SECTION_ID = '00000000-0000-0000-0000-000000000201';
 
@@ -15,9 +13,6 @@ const SECTION_ID = '00000000-0000-0000-0000-000000000201';
  * - Back navigation from settings works
  */
 test.describe('Settings Navigation', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   const mockDashboardData = async (page: Page) => {
     await page.route('**/v1/sections**', async (route: Route) => {
       await route.fulfill({
@@ -35,7 +30,7 @@ test.describe('Settings Navigation', () => {
           {
             id: '00000000-0000-0000-0000-000000000301',
             section_id: SECTION_ID,
-            name: 'When Nothing Means Something',
+            name: 'Reading a Window',
             lesson_order: 1,
           },
         ]),
@@ -120,6 +115,7 @@ test.describe('Settings Navigation', () => {
 
     // Verify settings page content
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('local-profile-card')).toContainText('No account needed');
   });
 
   test('settings page has back navigation to dashboard', async ({ page }) => {

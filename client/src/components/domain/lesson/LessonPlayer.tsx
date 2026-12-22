@@ -11,20 +11,21 @@
  * - Navigates back to lesson list on completion
  */
 
-import { useEffect } from 'react';
+import { useMemo } from 'react';
 import { Stack } from 'tamagui';
 import { X, TriangleAlert, FileX2, FastForward } from '@tamagui/lucide-icons';
 
+import { appOptions, type LessonScreenRef } from '@/configureApp';
 import { CONTENT_MAX_WIDTH } from '@/constants/layout';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
-import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
 // REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/qa-dev-notes.md
 import { useUserProfile } from '@/hooks/useUserProfile';
 
+import { LessonScreenContext } from './LessonScreenContext';
 import { useLessonPlayer } from './useLessonPlayer';
-import { ExitConfirmationSheet, FeedbackReportSheet, LessonCompleteSheet } from './sheets';
+import { ExitConfirmationSheet, LessonCompleteSheet } from './sheets';
 import { renderScreenWithReviewInfo, renderRetryScreen } from './retry';
 
 interface LessonPlayerProps {
@@ -84,33 +85,21 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
   const { data: profile } = useUserProfile();
   const canSkip = profile?.qa_mode === true;
 
-  const setFeedbackScreenContext = useFeedbackSheetStore((s) => s.setScreenContext);
-  const closeFeedback = useFeedbackSheetStore((s) => s.close);
-  const isFeedbackOpen = useFeedbackSheetStore((s) => s.isOpen);
-
-  // Keep the feedback store's screen identity in sync with the visible screen.
-  // Null during retry phase and on injected review exercises -> flag hidden.
-  useEffect(() => {
-    const screen = !isRetryPhase ? (currentScreenInfo?.screen ?? null) : null;
-    setFeedbackScreenContext(
-      screen
+  // The screen on view, for the host app's slots. Null while an exercise is repeated.
+  const regularScreen = isRetryPhase ? undefined : currentScreenInfo?.screen;
+  const screenRef = useMemo<LessonScreenRef | null>(
+    () =>
+      regularScreen
         ? {
-            screenId: screen.id,
-            lessonId: screen.lesson_id,
-            screenOrder: screen.screen_order,
+            screenId: regularScreen.id,
+            lessonId: regularScreen.lesson_id,
+            courseId,
+            screenOrder: regularScreen.screen_order,
           }
-        : null
-    );
-  }, [currentScreenInfo, isRetryPhase, setFeedbackScreenContext]);
-
-  // Clear feedback state when leaving the lesson.
-  useEffect(
-    () => () => {
-      closeFeedback();
-      setFeedbackScreenContext(null);
-    },
-    [closeFeedback, setFeedbackScreenContext]
+        : null,
+    [regularScreen, courseId]
   );
+  const Overlay = appOptions().slots?.LessonOverlay;
 
   // Loading state
   if (isLoading) {
@@ -163,84 +152,85 @@ export function LessonPlayer({ lessonId, courseId, isReviewMode = false }: Lesso
   }
 
   return (
-    <Stack
-      flex={1}
-      backgroundColor="$background"
-      position="relative"
-      alignItems="center"
-      data-testid="lesson-content-container">
-      {/* Screen content caps to the shared content column; overlays below stay full-screen */}
-      <Stack flex={1} width="100%" maxWidth={CONTENT_MAX_WIDTH}>
-        {isRetryPhase && currentRetryItem
-          ? // Render same-lesson retry exercise
-            renderRetryScreen(
-              currentRetryItem,
-              totalScreens,
-              displayIndex,
-              screenResults,
-              handleScreenComplete,
-              handleClose,
-              'same-lesson',
-              retryAttempt
-            )
-          : currentScreenInfo
-            ? // Render regular screen or cross-lesson review
-              renderScreenWithReviewInfo(
-                currentScreenInfo,
+    <LessonScreenContext.Provider value={screenRef}>
+      <Stack
+        flex={1}
+        backgroundColor="$background"
+        position="relative"
+        alignItems="center"
+        data-testid="lesson-content-container">
+        {/* Screen content caps to the shared content column; overlays below stay full-screen */}
+        <Stack flex={1} width="100%" maxWidth={CONTENT_MAX_WIDTH}>
+          {isRetryPhase && currentRetryItem
+            ? // Render same-lesson retry exercise
+              renderRetryScreen(
+                currentRetryItem,
                 totalScreens,
                 displayIndex,
                 screenResults,
                 handleScreenComplete,
-                handleClose
+                handleClose,
+                'same-lesson',
+                retryAttempt
               )
-            : null}
+            : currentScreenInfo
+              ? // Render regular screen or cross-lesson review
+                renderScreenWithReviewInfo(
+                  currentScreenInfo,
+                  totalScreens,
+                  displayIndex,
+                  screenResults,
+                  handleScreenComplete,
+                  handleClose
+                )
+              : null}
 
-        {/* QA-only: complete the lesson without answering. Sits just above the
+          {/* QA-only: complete the lesson without answering. Sits just above the
             shared Check/Continue button; every BottomSheet has a higher zIndex,
             so it is covered whenever a sheet is open.
             REMOVE WITH THE SKIP-LESSON FEATURE — see docs/qa/qa-dev-notes.md */}
-        {canSkip && !showExitSheet && !showCompleteSheet && (
-          <Stack
-            position="absolute"
-            bottom={78}
-            right={20}
-            zIndex={5}
-            width={44}
-            height={44}
-            alignItems="center"
-            justifyContent="center"
-            onPress={skipLesson}
-            cursor="pointer"
-            borderRadius={999}
-            hoverStyle={{ backgroundColor: '$surface' }}
-            pressStyle={{ backgroundColor: '$surface' }}
-            accessibilityLabel="Skip lesson (QA)"
-            accessibilityRole="button"
-            testID="qa-skip-lesson-button"
-            data-testid="qa-skip-lesson-button">
-            <FastForward size={20} color="$textTertiary" />
-          </Stack>
+          {canSkip && !showExitSheet && !showCompleteSheet && (
+            <Stack
+              position="absolute"
+              bottom={78}
+              right={20}
+              zIndex={5}
+              width={44}
+              height={44}
+              alignItems="center"
+              justifyContent="center"
+              onPress={skipLesson}
+              cursor="pointer"
+              borderRadius={999}
+              hoverStyle={{ backgroundColor: '$surface' }}
+              pressStyle={{ backgroundColor: '$surface' }}
+              accessibilityLabel="Skip lesson (QA)"
+              accessibilityRole="button"
+              testID="qa-skip-lesson-button"
+              data-testid="qa-skip-lesson-button">
+              <FastForward size={20} color="$textTertiary" />
+            </Stack>
+          )}
+        </Stack>
+
+        {/* Exit confirmation overlay */}
+        {showExitSheet && (
+          <ExitConfirmationSheet onContinue={handleContinueLearning} onLeave={handleLeave} />
         )}
+
+        {/* Post-lesson completion overlay */}
+        {showCompleteSheet && (
+          <LessonCompleteSheet
+            questCount={unlockedQuestCount}
+            onContinueLearning={handleGoToLessons}
+            onSeePractice={handleGoToPractice}
+            onGoToDashboard={handleGoToDashboard}
+            hideContinue={hideContinueOnComplete}
+          />
+        )}
+
+        {Overlay && screenRef ? <Overlay screen={screenRef} /> : null}
       </Stack>
-
-      {/* Exit confirmation overlay */}
-      {showExitSheet && (
-        <ExitConfirmationSheet onContinue={handleContinueLearning} onLeave={handleLeave} />
-      )}
-
-      {/* Post-lesson completion overlay */}
-      {showCompleteSheet && (
-        <LessonCompleteSheet
-          questCount={unlockedQuestCount}
-          onContinueLearning={handleGoToLessons}
-          onSeePractice={handleGoToPractice}
-          onGoToDashboard={handleGoToDashboard}
-          hideContinue={hideContinueOnComplete}
-        />
-      )}
-
-      {/* Feedback report overlay */}
-      {isFeedbackOpen && <FeedbackReportSheet />}
-    </Stack>
+    </LessonScreenContext.Provider>
   );
 }

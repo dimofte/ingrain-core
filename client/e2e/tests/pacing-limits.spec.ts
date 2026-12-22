@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 /**
@@ -9,7 +8,6 @@ import { expect, test, type Page, type Route } from '@playwright/test';
  * opening arc, so T2..T6 are where pacing can actually bite.
  */
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 
 const SECTION_1 = '00000000-0000-0000-0000-000000000201';
@@ -35,24 +33,24 @@ const LESSON_8 = '00000000-0000-0000-0000-000000000308'; // T6 drill
 const SECTIONS = [
   {
     id: SECTION_1,
-    name: 'What Is Really Going On',
-    description: 'The hidden patterns beneath everyday conflict.',
+    name: 'Light and Water',
+    description: 'The two things that decide how a houseplant feels.',
     section_order: 1,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: SECTION_2,
-    name: 'Why You Lose Your Mind in Fights',
-    description: 'What flooding does to you mid-argument.',
+    name: 'Growing On',
+    description: 'Give a healthy plant room to grow.',
     section_order: 2,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: SECTION_3,
-    name: 'The Body Speaks',
-    description: 'What you say before you say anything.',
+    name: 'Through the Year',
+    description: 'What changes from season to season.',
     section_order: 3,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -69,12 +67,12 @@ const topic = (id: string, name: string, order: number, sectionId: string) => ({
 });
 
 const TOPICS = [
-  topic(TOPIC_1, 'Bids for Connection', 1, SECTION_1),
-  topic(TOPIC_2, 'The Four Horsemen', 2, SECTION_1),
-  topic(TOPIC_3, 'The Negative Cycle', 1, SECTION_2),
-  topic(TOPIC_4, 'Seeing Clearly Before Speaking', 2, SECTION_2),
-  topic(TOPIC_5, 'The Weight of a Pause', 1, SECTION_3),
-  topic(TOPIC_6, 'Reading the Room', 2, SECTION_3),
+  topic(TOPIC_1, 'Finding the Light', 1, SECTION_1),
+  topic(TOPIC_2, 'Watering Well', 2, SECTION_1),
+  topic(TOPIC_3, 'A Bigger Pot', 1, SECTION_2),
+  topic(TOPIC_4, 'Feeding Plants', 2, SECTION_2),
+  topic(TOPIC_5, 'Winter Rest', 1, SECTION_3),
+  topic(TOPIC_6, 'Humid Air', 2, SECTION_3),
 ];
 
 const lesson = (
@@ -95,14 +93,14 @@ const lesson = (
 });
 
 const LESSONS = [
-  lesson(LESSON_1, 'When Nothing Means Something', 'theory', 1, TOPIC_1),
-  lesson(LESSON_2, 'Spotting Criticism', 'theory', 1, TOPIC_2),
-  lesson(LESSON_3, 'Breaking the Loop', 'theory', 1, TOPIC_3),
-  lesson(LESSON_4, 'The Story and the Facts', 'theory', 1, TOPIC_4),
-  lesson(LESSON_5, 'The Story and the Facts — Practice', 'practice', 2, TOPIC_4),
-  lesson(LESSON_6, 'Silence That Works', 'theory', 1, TOPIC_5),
-  lesson(LESSON_7, 'Before Anyone Speaks', 'theory', 1, TOPIC_6),
-  lesson(LESSON_8, 'Before Anyone Speaks — Practice', 'practice', 2, TOPIC_6),
+  lesson(LESSON_1, 'Reading a Window', 'theory', 1, TOPIC_1),
+  lesson(LESSON_2, 'Testing the Soil', 'theory', 1, TOPIC_2),
+  lesson(LESSON_3, 'Loosening the Roots', 'theory', 1, TOPIC_3),
+  lesson(LESSON_4, 'How Much Food', 'theory', 1, TOPIC_4),
+  lesson(LESSON_5, 'How Much Food — Practice', 'practice', 2, TOPIC_4),
+  lesson(LESSON_6, 'Watering Less', 'theory', 1, TOPIC_5),
+  lesson(LESSON_7, 'Misting Leaves', 'theory', 1, TOPIC_6),
+  lesson(LESSON_8, 'Misting Leaves — Practice', 'practice', 2, TOPIC_6),
 ];
 
 /**
@@ -135,9 +133,6 @@ const mockCourse = async (page: Page, currentLessonId: string, completedToday: s
 };
 
 test.describe('Primer pacing limits', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.describe('Soft limit — one primer already done today', () => {
     // One non-exempt primer done today (T4), next up is a primer in a different topic.
     test.beforeEach(async ({ page }) => {

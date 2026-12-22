@@ -3,7 +3,7 @@
     "lessonId": "90-01-01-02",
     "kind": "anchor",
     "sourcePath": "draft/90/01-light-and-water/01-finding-the-light/02-anchor.publish.md",
-    "sourceSha256": "56e9d7f8568e290ed56d4ee828545fa62dd560be0d117e0ca6a755db181fe851",
+    "sourceSha256": "78a1839ac2d100e9f44dfd9f5d28403d74a8d5376ce13b163a415e5f1c1be2c4",
     "formatVersion": 1
   },
   "screens": [
@@ -13,13 +13,13 @@
         "question": "Your ivy grows long, thin stems that lean towards the window. What does it need?",
         "options": [
           {
-            "id": "b",
+            "id": "a",
             "text": "More water",
             "isCorrect": false,
             "feedback": "Water does not fix stretching. The plant leans because it looks for light."
           },
           {
-            "id": "a",
+            "id": "b",
             "text": "More light",
             "isCorrect": true
           },
@@ -31,32 +31,6 @@
           }
         ],
         "correctFeedback": "Yes. Leaning and stretching are signs that a plant looks for light."
-      }
-    },
-    {
-      "type": "matching",
-      "content": {
-        "question": "Match each sign to its cause.",
-        "pairs": [
-          {
-            "leftId": "l1",
-            "leftText": "Leaning stems",
-            "rightId": "r1",
-            "rightText": "Too little light"
-          },
-          {
-            "leftId": "l2",
-            "leftText": "Crisp pale patches",
-            "rightId": "r2",
-            "rightText": "Too much direct sun"
-          },
-          {
-            "leftId": "l3",
-            "leftText": "Even, compact growth",
-            "rightId": "r3",
-            "rightText": "A good spot"
-          }
-        ]
       }
     },
     {
@@ -84,6 +58,32 @@
           }
         ],
         "correctFeedback": "Right. More visible sky means more light, and clean glass lets it in."
+      }
+    },
+    {
+      "type": "matching",
+      "content": {
+        "question": "Match each sign to its cause.",
+        "pairs": [
+          {
+            "leftId": "l1",
+            "leftText": "Leaning stems",
+            "rightId": "r1",
+            "rightText": "Too little light"
+          },
+          {
+            "leftId": "l2",
+            "leftText": "Crisp pale patches",
+            "rightId": "r2",
+            "rightText": "Too much direct sun"
+          },
+          {
+            "leftId": "l3",
+            "leftText": "Even, compact growth",
+            "rightId": "r3",
+            "rightText": "A good spot"
+          }
+        ]
       }
     }
   ]

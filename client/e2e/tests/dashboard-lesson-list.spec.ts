@@ -1,7 +1,5 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 
 // Sections
@@ -9,9 +7,9 @@ const SECTION_1 = '00000000-0000-0000-0000-000000000201';
 const SECTION_2 = '00000000-0000-0000-0000-000000000202';
 
 // Topics
-const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Bids for Connection
-const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // The Four Horsemen
-const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // The Negative Cycle
+const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Finding the Light
+const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // Watering Well
+const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // A Bigger Pot
 
 // Lessons
 const LESSON_1 = '00000000-0000-0000-0000-000000000301';
@@ -41,7 +39,7 @@ const DEFAULT_PRACTICE = [
     practice: {
       id: '00000000-0000-0000-0000-000000000501',
       title: 'Catch a Bid',
-      description: 'Notice one small bid for connection and turn toward it.',
+      description: 'Notice one plant that leans and turn it.',
     },
   },
 ];
@@ -85,16 +83,16 @@ type MockOptions = {
 const SECTIONS = [
   {
     id: SECTION_1,
-    name: 'What Is Really Going On',
-    description: 'The hidden patterns beneath everyday conflict.',
+    name: 'Light and Water',
+    description: 'The two things that decide how a houseplant feels.',
     section_order: 1,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: SECTION_2,
-    name: 'Why You Lose Your Mind in Fights',
-    description: 'What flooding does to you mid-argument.',
+    name: 'Growing On',
+    description: 'Give a healthy plant room to grow.',
     section_order: 2,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -104,24 +102,24 @@ const SECTIONS = [
 const TOPICS = [
   {
     id: TOPIC_1,
-    name: 'Bids for Connection',
-    description: 'How small bids carry connection.',
+    name: 'Finding the Light',
+    description: 'Which spot in your home suits which plant.',
     order: 1,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_2,
-    name: 'The Four Horsemen',
-    description: 'The four conflict patterns that predict trouble.',
+    name: 'Watering Well',
+    description: 'How to water without drowning the roots.',
     order: 2,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_3,
-    name: 'The Negative Cycle',
-    description: 'How reach-and-retreat loops take hold.',
+    name: 'A Bigger Pot',
+    description: 'When to repot, and how.',
     order: 1,
     section_id: SECTION_2,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -131,7 +129,7 @@ const TOPICS = [
 const LESSONS = [
   {
     id: LESSON_1,
-    name: 'When Nothing Means Something',
+    name: 'Reading a Window',
     lesson_type: 'theory',
     order: 1,
     topic_id: TOPIC_1,
@@ -139,7 +137,7 @@ const LESSONS = [
   },
   {
     id: LESSON_2,
-    name: 'Turning Toward Bids',
+    name: 'Turning the Pot',
     lesson_type: 'practice',
     order: 2,
     topic_id: TOPIC_1,
@@ -147,7 +145,7 @@ const LESSONS = [
   },
   {
     id: LESSON_3,
-    name: 'Spotting Criticism',
+    name: 'Testing the Soil',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_2,
@@ -155,7 +153,7 @@ const LESSONS = [
   },
   {
     id: LESSON_4,
-    name: 'Naming the Horsemen',
+    name: 'Naming the Signs',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_2,
@@ -163,7 +161,7 @@ const LESSONS = [
   },
   {
     id: LESSON_5,
-    name: 'Breaking the Loop',
+    name: 'Loosening the Roots',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_3,
@@ -171,7 +169,7 @@ const LESSONS = [
   },
   {
     id: LESSON_6,
-    name: 'Seeing the Cycle',
+    name: 'Seeing the Roots',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_3,
@@ -258,9 +256,6 @@ const mockDashboard = async ({
 };
 
 test.describe('Dashboard and Lesson List', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.describe('Dashboard Overview', () => {
     test.beforeEach(async ({ page }) => {
       await mockDashboard({ page });
@@ -274,7 +269,7 @@ test.describe('Dashboard and Lesson List', () => {
       // Note: Label can be "First Lesson" or "Continue Learning" depending on mock state
       await expect(heroCard).toContainText(/First Lesson|Continue Learning/);
       // Dashboard now shows topic name, not lesson name (per FR-020)
-      await expect(heroCard).toContainText('The Four Horsemen');
+      await expect(heroCard).toContainText('Watering Well');
     });
 
     test('displays daily practice (quests) section with add button', async ({ page }) => {
@@ -330,9 +325,6 @@ test.describe('Dashboard and Lesson List', () => {
 });
 
 test.describe('Lesson List Navigation', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.beforeEach(async ({ page }) => {
     await mockDashboard({ page });
   });
@@ -352,9 +344,9 @@ test.describe('Lesson List Navigation', () => {
 
     const backButton = page.getByTestId('lesson-list-back-button');
     await expect(backButton).toBeVisible();
-    // Header shows course name "Couple Foundations"
+    // Header shows course name "Houseplant Basics"
     const header = page.getByTestId('lesson-list-header');
-    await expect(header).toContainText('Couple Foundations');
+    await expect(header).toContainText('Houseplant Basics');
   });
 
   // The status colour lives on the card's left accent stripe (a child View), not a
@@ -423,9 +415,6 @@ test.describe('Lesson List Navigation', () => {
 });
 
 test.describe('Topic Card Interactions', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.beforeEach(async ({ page }) => {
     await mockDashboard({ page });
   });
@@ -484,7 +473,7 @@ test.describe('Topic Card Interactions', () => {
             screen_order: 1,
             screen_type: 'info',
             content: {
-              title: 'Spotting Criticism',
+              title: 'Testing the Soil',
               paragraphs: ['This is a test screen.'],
             },
           },
@@ -514,7 +503,7 @@ test.describe('Topic Card Interactions', () => {
             screen_order: 1,
             screen_type: 'info',
             content: {
-              title: 'Spotting Criticism',
+              title: 'Testing the Soil',
               paragraphs: ['This is a test screen.'],
             },
           },

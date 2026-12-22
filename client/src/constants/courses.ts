@@ -1,3 +1,5 @@
-// The course the app currently surfaces (dashboard + lesson list).
-export const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
-export const COURSE_TITLE = 'Couple Foundations';
+// The course the app shows (dashboard + lesson list). The default is the sample course from
+// `content/`. Set both variables at build time to show another one.
+export const COURSE_ID =
+  process.env.EXPO_PUBLIC_COURSE_ID || '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
+export const COURSE_TITLE = process.env.EXPO_PUBLIC_COURSE_TITLE || 'Houseplant Basics';

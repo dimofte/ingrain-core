@@ -1,40 +1,38 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 
 // Sections
-const SECTION_1 = '00000000-0000-0000-0000-000000000201'; // What Is Really Going On
-const SECTION_2 = '00000000-0000-0000-0000-000000000202'; // Why You Lose Your Mind in Fights
+const SECTION_1 = '00000000-0000-0000-0000-000000000201'; // Light and Water
+const SECTION_2 = '00000000-0000-0000-0000-000000000202'; // Growing On
 
 // Topics
-const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Bids for Connection
-const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // The Four Horsemen
-const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // The Negative Cycle
+const TOPIC_1 = '00000000-0000-0000-0000-000000000401'; // Finding the Light
+const TOPIC_2 = '00000000-0000-0000-0000-000000000402'; // Watering Well
+const TOPIC_3 = '00000000-0000-0000-0000-000000000403'; // A Bigger Pot
 
 // Lessons
-const LESSON_1 = '00000000-0000-0000-0000-000000000301'; // When Nothing Means Something
-const LESSON_2 = '00000000-0000-0000-0000-000000000302'; // Turning Toward Bids
-const LESSON_3 = '00000000-0000-0000-0000-000000000303'; // Spotting Criticism
-const LESSON_4 = '00000000-0000-0000-0000-000000000304'; // Naming the Horsemen
-const LESSON_5 = '00000000-0000-0000-0000-000000000305'; // Breaking the Loop
-const LESSON_6 = '00000000-0000-0000-0000-000000000306'; // Seeing the Cycle
+const LESSON_1 = '00000000-0000-0000-0000-000000000301'; // Reading a Window
+const LESSON_2 = '00000000-0000-0000-0000-000000000302'; // Turning the Pot
+const LESSON_3 = '00000000-0000-0000-0000-000000000303'; // Testing the Soil
+const LESSON_4 = '00000000-0000-0000-0000-000000000304'; // Naming the Signs
+const LESSON_5 = '00000000-0000-0000-0000-000000000305'; // Loosening the Roots
+const LESSON_6 = '00000000-0000-0000-0000-000000000306'; // Seeing the Roots
 
 // Mock data
 const SECTIONS = [
   {
     id: SECTION_1,
-    name: 'What Is Really Going On',
-    description: 'The hidden patterns beneath everyday conflict.',
+    name: 'Light and Water',
+    description: 'The two things that decide how a houseplant feels.',
     section_order: 1,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: SECTION_2,
-    name: 'Why You Lose Your Mind in Fights',
-    description: 'What flooding does to you mid-argument.',
+    name: 'Growing On',
+    description: 'Give a healthy plant room to grow.',
     section_order: 2,
     course_id: COURSE_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -44,24 +42,24 @@ const SECTIONS = [
 const TOPICS = [
   {
     id: TOPIC_1,
-    name: 'Bids for Connection',
-    description: 'How small bids carry connection.',
+    name: 'Finding the Light',
+    description: 'Which spot in your home suits which plant.',
     order: 1,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_2,
-    name: 'The Four Horsemen',
-    description: 'The four conflict patterns that predict trouble.',
+    name: 'Watering Well',
+    description: 'How to water without drowning the roots.',
     order: 2,
     section_id: SECTION_1,
     created_at: '2025-01-01T00:00:00.000Z',
   },
   {
     id: TOPIC_3,
-    name: 'The Negative Cycle',
-    description: 'How reach-and-retreat loops take hold.',
+    name: 'A Bigger Pot',
+    description: 'When to repot, and how.',
     order: 1,
     section_id: SECTION_2,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -71,7 +69,7 @@ const TOPICS = [
 const LESSONS = [
   {
     id: LESSON_1,
-    name: 'When Nothing Means Something',
+    name: 'Reading a Window',
     lesson_type: 'theory',
     order: 1,
     topic_id: TOPIC_1,
@@ -81,7 +79,7 @@ const LESSONS = [
   },
   {
     id: LESSON_2,
-    name: 'Turning Toward Bids',
+    name: 'Turning the Pot',
     lesson_type: 'practice',
     order: 2,
     topic_id: TOPIC_1,
@@ -91,7 +89,7 @@ const LESSONS = [
   },
   {
     id: LESSON_3,
-    name: 'Spotting Criticism',
+    name: 'Testing the Soil',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_2,
@@ -99,7 +97,7 @@ const LESSONS = [
   },
   {
     id: LESSON_4,
-    name: 'Naming the Horsemen',
+    name: 'Naming the Signs',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_2,
@@ -107,7 +105,7 @@ const LESSONS = [
   },
   {
     id: LESSON_5,
-    name: 'Breaking the Loop',
+    name: 'Loosening the Roots',
     lesson_type: 'practice',
     order: 1,
     topic_id: TOPIC_3,
@@ -115,7 +113,7 @@ const LESSONS = [
   },
   {
     id: LESSON_6,
-    name: 'Seeing the Cycle',
+    name: 'Seeing the Roots',
     lesson_type: 'theory',
     order: 2,
     topic_id: TOPIC_3,
@@ -191,9 +189,6 @@ const mockCourseStructure = async (
 };
 
 test.describe('Lesson List with Topics', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.describe('Section Headers', () => {
     test.beforeEach(async ({ page }) => {
       await mockCourseStructure(page);
@@ -206,14 +201,16 @@ test.describe('Lesson List with Topics', () => {
       const section1Header = page.getByTestId(`section-header-${SECTION_1}`);
       await expect(section1Header).toBeVisible();
       await expect(section1Header).toContainText('01');
-      await expect(section1Header).toContainText('What Is Really Going On');
-      await expect(section1Header).toContainText('The hidden patterns beneath everyday conflict.');
+      await expect(section1Header).toContainText('Light and Water');
+      await expect(section1Header).toContainText(
+        'The two things that decide how a houseplant feels.'
+      );
 
       // Check section 2 header
       const section2Header = page.getByTestId(`section-header-${SECTION_2}`);
       await expect(section2Header).toBeVisible();
       await expect(section2Header).toContainText('02');
-      await expect(section2Header).toContainText('Why You Lose Your Mind in Fights');
+      await expect(section2Header).toContainText('Growing On');
     });
   });
 
@@ -232,7 +229,7 @@ test.describe('Lesson List with Topics', () => {
       // the expanded body now (asserted in the expand test below).
       const topic1Card = page.getByTestId(`topic-card-${TOPIC_1}`);
       await expect(topic1Card).toBeVisible();
-      await expect(topic1Card).toContainText('Bids for Connection');
+      await expect(topic1Card).toContainText('Finding the Light');
       // Status tags are phrase-case in the DOM and uppercased via CSS; match case-insensitively.
       await expect(topic1Card).toContainText(/completed/i);
       await expect(topic1Card).toHaveAttribute('data-status', 'completed');
@@ -241,15 +238,15 @@ test.describe('Lesson List with Topics', () => {
       // Check active topic card (Topic 2 - current lesson is in this topic)
       const topic2Card = page.getByTestId(`topic-card-${TOPIC_2}`);
       await expect(topic2Card).toBeVisible();
-      await expect(topic2Card).toContainText('The Four Horsemen');
-      await expect(topic2Card).toContainText('The four conflict patterns that predict trouble.');
+      await expect(topic2Card).toContainText('Watering Well');
+      await expect(topic2Card).toContainText('How to water without drowning the roots.');
       await expect(topic2Card).toContainText(/up next/i);
       await expect(topic2Card).toHaveAttribute('data-status', 'active');
 
       // Check locked topic card (Topic 3 - after current topic)
       const topic3Card = page.getByTestId(`topic-card-${TOPIC_3}`);
       await expect(topic3Card).toBeVisible();
-      await expect(topic3Card).toContainText('The Negative Cycle');
+      await expect(topic3Card).toContainText('A Bigger Pot');
       await expect(topic3Card).toContainText(/locked/i);
       await expect(topic3Card).toHaveAttribute('data-status', 'locked');
     });
@@ -261,7 +258,7 @@ test.describe('Lesson List with Topics', () => {
       await expect(topic2Card).toHaveAttribute('data-expanded', 'true');
 
       // Should show the description and the lesson step strip
-      await expect(topic2Card).toContainText('The four conflict patterns that predict trouble.');
+      await expect(topic2Card).toContainText('How to water without drowning the roots.');
       await expect(page.getByTestId(`lesson-${LESSON_3}`)).toBeVisible();
       await expect(page.getByTestId(`lesson-${LESSON_4}`)).toBeVisible();
     });
@@ -280,7 +277,7 @@ test.describe('Lesson List with Topics', () => {
 
       // Should expand and reveal the description + lesson steps
       await expect(topic1Card).toHaveAttribute('data-expanded', 'true');
-      await expect(topic1Card).toContainText('How small bids carry connection.');
+      await expect(topic1Card).toContainText('Which spot in your home suits which plant.');
       await expect(page.getByTestId(`lesson-${LESSON_1}`)).toBeVisible();
       await expect(page.getByTestId(`lesson-${LESSON_2}`)).toBeVisible();
 

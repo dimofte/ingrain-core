@@ -21,6 +21,8 @@
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/newsreader": "^0.4.1",
     "@expo/vector-icons": "^15.0.2",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@react-native-async-storage/async-storage": "1.21.0",
     "@react-native-community/netinfo": "11.4.1",
     "@react-navigation/native": "^7.1.6",

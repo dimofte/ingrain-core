@@ -25,8 +25,8 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
-jest.mock('@/stores/useAuthStore', () => ({
-  useAuthStore: (selector: (state: { user?: { id: string } }) => unknown) =>
+jest.mock('@/stores/useUserStore', () => ({
+  useUserStore: (selector: (state: { user?: { id: string } }) => unknown) =>
     selector({ user: { id: 'test-user-id' } }),
 }));
 

@@ -8,7 +8,7 @@ import {
 } from '@/lib/api/progress';
 import { fetchActiveQuests } from '@/lib/api/quests';
 import { fetchCourseStructure } from '@/lib/api/topics';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 import { useLessonsCompletedToday } from '@/hooks/usePacing';
 import {
   isAnchorPending,
@@ -54,7 +54,7 @@ function findActiveTopic(sections: SectionWithTopics[]): Topic | null {
 }
 
 export function useDashboard(courseId: string) {
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
   // Shared query key with the lesson list — one request, two consumers.
   const { data: completedToday } = useLessonsCompletedToday();
 

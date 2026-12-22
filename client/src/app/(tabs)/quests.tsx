@@ -16,7 +16,7 @@ import {
   useUnarchiveQuest,
   useRepeatQuest,
 } from '@/hooks/useQuests';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 import { useSeenQuestsStore } from '@/stores/useSeenQuestsStore';
 import type { UserQuestView } from '@/types/quest';
 
@@ -37,7 +37,7 @@ function sortRecentFirst(a: UserQuestView, b: UserQuestView): number {
 export default function QuestsCatalogScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
   const { data: catalog, isPending } = useQuestCatalog();
   const markSeen = useSeenQuestsStore((s) => s.markSeen);
   const seenIds = useSeenQuestsStore((s) => s.seenIds);

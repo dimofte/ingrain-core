@@ -1,6 +1,5 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { apiFetch, apiSignIn } from '../helpers/api';
+import { apiFetch } from '../helpers/api';
 
 /**
  * Replaying a completed lesson (Constitution I) and the offline cold start.
@@ -10,9 +9,6 @@ import { apiFetch, apiSignIn } from '../helpers/api';
  * the server (pointer). The fixture mirrors pacing-limits.spec.ts: topic 1 is the exempt
  * opening arc, so the replayed primer sits in topic 2, where a wrong count would show.
  */
-
-const hasStorageState = fs.existsSync('.auth/storageState.json');
-const hasAuth = !!process.env.E2E_TEST_EMAIL && !!process.env.E2E_TEST_PASSWORD;
 
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 
@@ -62,25 +58,25 @@ const lesson = (id: string, name: string, order: number, topicId: string) => ({
 });
 
 const SECTIONS = [
-  section(SECTION_1, 'What Is Really Going On', 1),
-  section(SECTION_2, 'Why You Lose Your Mind in Fights', 2),
-  section(SECTION_3, 'The Body Speaks', 3),
+  section(SECTION_1, 'Light and Water', 1),
+  section(SECTION_2, 'Growing On', 2),
+  section(SECTION_3, 'Through the Year', 3),
 ];
 
 const TOPICS = [
-  topic(TOPIC_1, 'Bids for Connection', 1, SECTION_1),
-  topic(TOPIC_2, 'The Four Horsemen', 2, SECTION_1),
-  topic(TOPIC_3, 'The Negative Cycle', 1, SECTION_2),
-  topic(TOPIC_4, 'Seeing Clearly Before Speaking', 2, SECTION_2),
-  topic(TOPIC_5, 'The Weight of a Pause', 1, SECTION_3),
+  topic(TOPIC_1, 'Finding the Light', 1, SECTION_1),
+  topic(TOPIC_2, 'Watering Well', 2, SECTION_1),
+  topic(TOPIC_3, 'A Bigger Pot', 1, SECTION_2),
+  topic(TOPIC_4, 'Feeding Plants', 2, SECTION_2),
+  topic(TOPIC_5, 'Winter Rest', 1, SECTION_3),
 ];
 
 const LESSONS = [
-  lesson(LESSON_1, 'When Nothing Means Something', 1, TOPIC_1),
-  lesson(LESSON_2, 'Spotting Criticism', 1, TOPIC_2),
-  lesson(LESSON_3, 'Breaking the Loop', 1, TOPIC_3),
-  lesson(LESSON_4, 'The Story and the Facts', 1, TOPIC_4),
-  lesson(LESSON_5, 'Silence That Works', 1, TOPIC_5),
+  lesson(LESSON_1, 'Reading a Window', 1, TOPIC_1),
+  lesson(LESSON_2, 'Testing the Soil', 1, TOPIC_2),
+  lesson(LESSON_3, 'Loosening the Roots', 1, TOPIC_3),
+  lesson(LESSON_4, 'How Much Food', 1, TOPIC_4),
+  lesson(LESSON_5, 'Watering Less', 1, TOPIC_5),
 ];
 
 const SCREENS = [
@@ -139,7 +135,7 @@ const hero = (page: Page) => page.getByTestId('dashboard-hero-card');
 const expectHeroOnLatestTopic = async (page: Page) => {
   await expect(hero(page)).toBeVisible({ timeout: 10000 });
   await expect(hero(page)).toHaveAttribute('data-variant', 'latestTopic');
-  await expect(hero(page)).toContainText('Seeing Clearly Before Speaking');
+  await expect(hero(page)).toContainText('Feeding Plants');
 };
 
 /**
@@ -157,9 +153,6 @@ const expectCurrentLessonSoftLimited = async (page: Page) => {
 };
 
 test.describe('Lesson replay', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test('replaying a completed lesson sends the completion but keeps progress and pacing', async ({
     page,
   }) => {
@@ -190,7 +183,7 @@ test.describe('Lesson replay', () => {
 
     // Progress: the dashboard still reads the same pointer, not the replayed lesson.
     await expectHeroOnLatestTopic(page);
-    await expect(hero(page)).not.toContainText('The Four Horsemen');
+    await expect(hero(page)).not.toContainText('Watering Well');
 
     // Pacing: still one topic opened today, so the current primer stays soft-limited.
     await hero(page).click();
@@ -207,24 +200,20 @@ test.describe('Lesson replay', () => {
     // The persister writes at most every 3 s.
     await page.waitForTimeout(4000);
 
-    // Now the API is unreachable: every data and auth request fails at the network level.
+    // Now the API is unreachable: every data request fails at the network level.
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await page.route('**/v1/**', (route) => route.abort('internetdisconnected'));
-    await page.route('**/api/auth/**', (route) => route.abort('internetdisconnected'));
     await page.reload();
 
-    // Restored from storage: signed in, dashboard rendered from cache, no endless spinner.
+    // Restored from storage: the dashboard is rendered from cache, no endless spinner.
     await expectHeroOnLatestTopic(page);
-    await expect(page.getByRole('heading', { name: 'Welcome to Ingrain' })).toHaveCount(0);
     await expect(page.getByTestId('dashboard-retry-button')).toHaveCount(0);
   });
 });
 
 test.describe('Lesson replay against the API', () => {
-  test.skip(!hasAuth, 'E2E auth env vars not set');
-
-  // Real seeded course (server/db/seeds/content/01).
-  const REAL_COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
+  // Sample course (server/db/seeds/content/90).
+  const REAL_COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
 
   type Row = { id: string };
   type CourseProgress = {
@@ -235,22 +224,19 @@ test.describe('Lesson replay against the API', () => {
   };
 
   test('completing the first lesson again changes nothing', async () => {
-    const { token } = await apiSignIn();
-
     // First lesson in course order (the API returns each list in course order).
-    const [firstSection] = await apiFetch<Row[]>(token, `/v1/sections?courseId=${REAL_COURSE_ID}`);
-    const [firstTopic] = await apiFetch<Row[]>(token, `/v1/topics?sectionId=${firstSection.id}`);
-    const [firstLesson] = await apiFetch<Row[]>(token, `/v1/lessons?topicId=${firstTopic.id}`);
+    const [firstSection] = await apiFetch<Row[]>(`/v1/sections?courseId=${REAL_COURSE_ID}`);
+    const [firstTopic] = await apiFetch<Row[]>(`/v1/topics?sectionId=${firstSection.id}`);
+    const [firstLesson] = await apiFetch<Row[]>(`/v1/lessons?topicId=${firstTopic.id}`);
 
     const complete = () =>
-      apiFetch(token, `/v1/me/lessons/${firstLesson.id}/complete`, {
+      apiFetch(`/v1/me/lessons/${firstLesson.id}/complete`, {
         method: 'POST',
         body: { localDate: new Date().toISOString().slice(0, 10) },
       });
     /** Every completion of this user (all time). */
     const completions = () =>
       apiFetch<{ lesson_id: string; completed_at: string }[]>(
-        token,
         `/v1/me/lesson-progress?completed=true&from=2000-01-01T00:00:00.000Z&to=2100-01-01T00:00:00.000Z`
       );
     /**
@@ -261,7 +247,6 @@ test.describe('Lesson replay against the API', () => {
     const snapshot = async () => {
       const first = await completions();
       const rows = await apiFetch<CourseProgress[]>(
-        token,
         `/v1/me/course-progress?courseId=${REAL_COURSE_ID}`
       );
       const last = await completions();
@@ -277,7 +262,7 @@ test.describe('Lesson replay against the API', () => {
     // Make sure the lesson is completed, so the next call is a replay.
     await complete();
 
-    // Other specs complete lessons for the same E2E user in parallel. A first completion
+    // Other specs complete lessons for the same local profile in parallel. A first completion
     // elsewhere may move the pointer, so judge a replay only when nothing else changed
     // around it (retry otherwise).
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -298,6 +283,8 @@ test.describe('Lesson replay against the API', () => {
       expect(after.pointer).toEqual(before.pointer);
       return;
     }
-    throw new Error('Concurrent completions on the E2E user on every attempt; replay not judged');
+    throw new Error(
+      'Concurrent completions on the local profile on every attempt; replay not judged'
+    );
   });
 });

@@ -20,7 +20,7 @@ import {
 } from '@/hooks/useExerciseMistakes';
 import { useCompleteLesson, getLocalDateString } from '@/hooks/useLessonProgress';
 import { fetchLessonQuestCount } from '@/lib/api/quests';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 import type { ScreenResult } from '@/types/lesson-player';
 import type { AnyScreenContent, ScreenType } from '@/types/screen-content';
 import type { RetryQueueItem } from '@/types/exercise-mistakes';
@@ -115,7 +115,7 @@ export function useLessonPlayer({
   isReviewMode = false,
 }: UseLessonPlayerOptions): UseLessonPlayerResult {
   const router = useRouter();
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
 
   // Fetch screens with cross-lesson reviews injected
   const {

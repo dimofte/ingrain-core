@@ -3,15 +3,18 @@
 BEGIN;
 DO $$
 BEGIN
-IF (SELECT seed_hash FROM public.lessons WHERE id = '204eaab3-1a53-5d63-97f8-1c898b39afce') IS DISTINCT FROM '323a2992d84f1f616e0515aa58e89e0e7700e6a43e5711d12c15f44c9114ca47' THEN
+IF (SELECT seed_hash FROM public.lessons WHERE id = '204eaab3-1a53-5d63-97f8-1c898b39afce') IS DISTINCT FROM '5a35e8c267c59bd10ea97a8fc8a331c6ea4191402fb89c8ec0b6f914af1e0c7e' THEN
 
 -- Shift existing rows clear of UNIQUE(lesson_id, screen_order) before re-ordering upserts.
 UPDATE public.screens SET screen_order = screen_order + 1000 WHERE lesson_id = '204eaab3-1a53-5d63-97f8-1c898b39afce';
 
 INSERT INTO public.screens (id, lesson_id, screen_order, screen_type, content) VALUES
   ('01f5f738-ce4a-5006-a4bf-dae9485ab81f', '204eaab3-1a53-5d63-97f8-1c898b39afce', 1, 'ordering', '{"question":"Put the steps of repotting in order.","phrases":[{"id":"p1","text":"Water the plant the day before","correctOrder":1},{"id":"p2","text":"Lift it out and loosen the roots","correctOrder":2,"feedback":"A plant with moist soil comes out more easily, so water first."},{"id":"p3","text":"Fill the new pot around the roots","correctOrder":3,"feedback":"Loosen the roots before you add new soil."}],"correctFeedback":"Now the plant has fresh soil and room to grow."}'::jsonb),
-  ('2ef74f07-e757-53f5-8793-a96397ace016', '204eaab3-1a53-5d63-97f8-1c898b39afce', 2, 'multiple_choice_single', '{"question":"Which new pot is best for a plant in a 12 cm pot?","options":[{"id":"b","text":"A 25 cm pot","isCorrect":false,"feedback":"The extra soil stays wet for too long, and the roots can rot."},{"id":"a","text":"A 14 cm pot","isCorrect":true},{"id":"c","text":"Another 12 cm pot","isCorrect":false,"feedback":"That gives fresh soil, but no extra room."}],"correctFeedback":"Yes. One size up gives room without a lot of wet soil."}'::jsonb),
-  ('32a00efe-3efc-5b11-a0e2-5ece09656226', '204eaab3-1a53-5d63-97f8-1c898b39afce', 3, 'matching', '{"question":"Match each sign to what the plant needs.","pairs":[{"leftId":"l1","leftText":"Roots out of the bottom","rightId":"r1","rightText":"A bigger pot"},{"leftId":"l2","leftText":"Stretched stems","rightId":"r2","rightText":"More light"},{"leftId":"l3","leftText":"Limp leaves in wet soil","rightId":"r3","rightText":"A drier pause"}]}'::jsonb)
+  ('2ef74f07-e757-53f5-8793-a96397ace016', '204eaab3-1a53-5d63-97f8-1c898b39afce', 2, 'multiple_choice_single', '{"question":"Which new pot is best for a plant in a 12 cm pot?","options":[{"id":"a","text":"A 25 cm pot","isCorrect":false,"feedback":"The extra soil stays wet for too long, and the roots can rot."},{"id":"b","text":"A 14 cm pot","isCorrect":true},{"id":"c","text":"Another 12 cm pot","isCorrect":false,"feedback":"That gives fresh soil, but no extra room."}],"correctFeedback":"Yes. One size up gives room without a lot of wet soil."}'::jsonb),
+  ('32a00efe-3efc-5b11-a0e2-5ece09656226', '204eaab3-1a53-5d63-97f8-1c898b39afce', 3, 'matching', '{"question":"Match each sign to what the plant needs.","pairs":[{"leftId":"l1","leftText":"Roots out of the bottom","rightId":"r1","rightText":"A bigger pot"},{"leftId":"l2","leftText":"Stretched stems","rightId":"r2","rightText":"More light"},{"leftId":"l3","leftText":"Limp leaves in wet soil","rightId":"r3","rightText":"A drier pause"}]}'::jsonb),
+  ('44bddbfb-d63b-5088-b199-aa21db0d8f2d', '204eaab3-1a53-5d63-97f8-1c898b39afce', 4, 'multiple_choice_single', '{"question":"Which season is best for repotting?","options":[{"id":"a","text":"Late autumn","isCorrect":false,"feedback":"The plant rests in winter and does not use the extra soil."},{"id":"b","text":"Spring","isCorrect":true},{"id":"c","text":"Midwinter","isCorrect":false,"feedback":"Cold, dark weeks slow the roots down."}],"correctFeedback":"Yes. In spring the plant is about to grow, so it fills the new soil quickly."}'::jsonb),
+  ('907ed07c-591d-57e0-b2a1-9f7202419229', '204eaab3-1a53-5d63-97f8-1c898b39afce', 5, 'multiple_choice_multi', '{"question":"Which signs tell you that a pot is too small?","options":[{"id":"a","text":"Roots grow out of the bottom","isCorrect":true,"feedback":"This is the clearest sign."},{"id":"b","text":"Water runs straight through","isCorrect":true,"feedback":"There is more root than soil, so the water does not stay."},{"id":"c","text":"The plant has many leaves","isCorrect":false,"feedback":"A full plant can be happy in its pot. Look at the roots."}],"correctFeedback":"Right. The roots and the water tell you more than the leaves do."}'::jsonb),
+  ('412332e7-beec-570b-9895-f0b635a9ee03', '204eaab3-1a53-5d63-97f8-1c898b39afce', 6, 'multiple_choice_single', '{"question":"You move a fern from a dark corner to a sunny window. What do you check first?","options":[{"id":"a","text":"The colour of the pot","isCorrect":false,"feedback":"The pot does not change how much the plant drinks here."},{"id":"b","text":"How dry the soil is","isCorrect":true},{"id":"c","text":"The name of the fern","isCorrect":false,"feedback":"Good to know, but the soil is more urgent."}],"correctFeedback":"Yes. More light dries the soil faster, so the old rhythm no longer fits."}'::jsonb)
 ON CONFLICT (id) DO UPDATE SET
   screen_order = EXCLUDED.screen_order,
   screen_type = EXCLUDED.screen_type,
@@ -22,10 +25,13 @@ ON CONFLICT (id) DO UPDATE SET
 DELETE FROM public.screens WHERE lesson_id = '204eaab3-1a53-5d63-97f8-1c898b39afce' AND id NOT IN (
   '01f5f738-ce4a-5006-a4bf-dae9485ab81f',
   '2ef74f07-e757-53f5-8793-a96397ace016',
-  '32a00efe-3efc-5b11-a0e2-5ece09656226'
+  '32a00efe-3efc-5b11-a0e2-5ece09656226',
+  '44bddbfb-d63b-5088-b199-aa21db0d8f2d',
+  '907ed07c-591d-57e0-b2a1-9f7202419229',
+  '412332e7-beec-570b-9895-f0b635a9ee03'
 );
 
-UPDATE public.lessons SET seed_hash = '323a2992d84f1f616e0515aa58e89e0e7700e6a43e5711d12c15f44c9114ca47' WHERE id = '204eaab3-1a53-5d63-97f8-1c898b39afce';
+UPDATE public.lessons SET seed_hash = '5a35e8c267c59bd10ea97a8fc8a331c6ea4191402fb89c8ec0b6f914af1e0c7e' WHERE id = '204eaab3-1a53-5d63-97f8-1c898b39afce';
 END IF;
 END $$;
 COMMIT;

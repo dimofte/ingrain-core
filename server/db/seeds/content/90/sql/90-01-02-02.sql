@@ -3,14 +3,14 @@
 BEGIN;
 DO $$
 BEGIN
-IF (SELECT seed_hash FROM public.lessons WHERE id = 'bafbb993-c18a-54eb-b8c2-891945ebd22a') IS DISTINCT FROM 'caf8dbee15b4bf23cd876fa0cd9d40e926e7ec69bd8f78612e622fcedb13aca2' THEN
+IF (SELECT seed_hash FROM public.lessons WHERE id = 'bafbb993-c18a-54eb-b8c2-891945ebd22a') IS DISTINCT FROM 'd4d72e45f9812de07ba28ef4e6e1dd2b81f89e3f1e1e34dfcbbafeca1f682420' THEN
 
 -- Shift existing rows clear of UNIQUE(lesson_id, screen_order) before re-ordering upserts.
 UPDATE public.screens SET screen_order = screen_order + 1000 WHERE lesson_id = 'bafbb993-c18a-54eb-b8c2-891945ebd22a';
 
 INSERT INTO public.screens (id, lesson_id, screen_order, screen_type, content) VALUES
   ('5a390144-5463-5151-8d5e-3fbc5830c65b', 'bafbb993-c18a-54eb-b8c2-891945ebd22a', 1, 'ordering', '{"question":"Put the steps of a good watering in order.","phrases":[{"id":"p1","text":"Test the soil with a finger","correctOrder":1},{"id":"p2","text":"Water slowly until it runs through","correctOrder":2,"feedback":"Test the soil before you water."},{"id":"p3","text":"Empty the saucer","correctOrder":3,"feedback":"The saucer fills only after you water."}],"correctFeedback":"That order gives the roots both water and air."}'::jsonb),
-  ('a9ee361f-42bb-51c3-bfcb-3238d1baed3d', 'bafbb993-c18a-54eb-b8c2-891945ebd22a', 2, 'multiple_choice_single', '{"question":"The leaves are limp and the soil is wet. What do you do?","options":[{"id":"b","text":"Water it again","isCorrect":false,"feedback":"More water makes the problem worse. The roots already have no air."},{"id":"a","text":"Wait, and let the soil dry","isCorrect":true},{"id":"c","text":"Add plant food","isCorrect":false,"feedback":"Food does not help roots that cannot breathe."}],"correctFeedback":"Yes. The roots need air before they can drink again."}'::jsonb),
+  ('a9ee361f-42bb-51c3-bfcb-3238d1baed3d', 'bafbb993-c18a-54eb-b8c2-891945ebd22a', 2, 'multiple_choice_single', '{"question":"The leaves are limp and the soil is wet. What do you do?","options":[{"id":"a","text":"Water it again","isCorrect":false,"feedback":"More water makes the problem worse. The roots already have no air."},{"id":"b","text":"Wait, and let the soil dry","isCorrect":true},{"id":"c","text":"Add plant food","isCorrect":false,"feedback":"Food does not help roots that cannot breathe."}],"correctFeedback":"Yes. The roots need air before they can drink again."}'::jsonb),
   ('46106f9f-d702-589e-b7be-e57181d01869', 'bafbb993-c18a-54eb-b8c2-891945ebd22a', 3, 'multiple_choice_multi', '{"question":"When should you water less often?","options":[{"id":"a","text":"In winter","isCorrect":true,"feedback":"Plants grow slowly in winter and drink less."},{"id":"b","text":"In a darker room","isCorrect":true,"feedback":"Less light means less growth, so less water."},{"id":"c","text":"In a small clay pot in the sun","isCorrect":false,"feedback":"Clay and sun dry the soil faster, so this pot needs water more often."}],"correctFeedback":"Correct. Less light and lower temperatures both slow a plant down."}'::jsonb)
 ON CONFLICT (id) DO UPDATE SET
   screen_order = EXCLUDED.screen_order,
@@ -25,7 +25,7 @@ DELETE FROM public.screens WHERE lesson_id = 'bafbb993-c18a-54eb-b8c2-891945ebd2
   '46106f9f-d702-589e-b7be-e57181d01869'
 );
 
-UPDATE public.lessons SET seed_hash = 'caf8dbee15b4bf23cd876fa0cd9d40e926e7ec69bd8f78612e622fcedb13aca2' WHERE id = 'bafbb993-c18a-54eb-b8c2-891945ebd22a';
+UPDATE public.lessons SET seed_hash = 'd4d72e45f9812de07ba28ef4e6e1dd2b81f89e3f1e1e34dfcbbafeca1f682420' WHERE id = 'bafbb993-c18a-54eb-b8c2-891945ebd22a';
 END IF;
 END $$;
 COMMIT;

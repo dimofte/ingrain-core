@@ -1,10 +1,10 @@
-import { Flag, X } from '@tamagui/lucide-icons';
+import { useContext } from 'react';
+import { X } from '@tamagui/lucide-icons';
 import { Stack, XStack } from 'tamagui';
-import { useTranslation } from 'react-i18next';
 import { ICON_BUTTON_PRESS_STYLE, SUBTLE_ICON_SHADOW } from '@/constants/shadows';
 import type { ScreenResult } from '@/types/lesson-player';
-import { useUserProfile } from '@/hooks/useUserProfile';
-import { useFeedbackSheetStore } from '@/stores/useFeedbackSheetStore';
+import { appOptions } from '@/configureApp';
+import { LessonScreenContext } from './LessonScreenContext';
 
 interface LessonProgressHeaderProps {
   totalScreens: number;
@@ -56,13 +56,8 @@ export function LessonProgressHeader({
   liveResult,
   onClose,
 }: LessonProgressHeaderProps) {
-  const { t } = useTranslation();
-  const { data: profile } = useUserProfile();
-  const openFeedback = useFeedbackSheetStore((s) => s.open);
-  const isFeedbackOpen = useFeedbackSheetStore((s) => s.isOpen);
-  const screenContext = useFeedbackSheetStore((s) => s.screenContext);
-  // Flag only on regular screens (screenContext present) for permitted users.
-  const canFlag = profile?.can_report === true && screenContext !== null;
+  const screen = useContext(LessonScreenContext);
+  const Action = appOptions().slots?.LessonHeaderAction;
 
   return (
     <XStack alignItems="center" justifyContent="space-between" marginBottom="$6">
@@ -107,26 +102,10 @@ export function LessonProgressHeader({
         })}
       </XStack>
 
-      {/* Flag button (regular screens only) or spacer for symmetry */}
-      {canFlag ? (
-        <Stack
-          width={32}
-          height={32}
-          alignItems="center"
-          justifyContent="center"
-          onPress={openFeedback}
-          cursor="pointer"
-          borderRadius="$2"
-          hoverStyle={{ backgroundColor: '$surface' }}
-          pressStyle={{ backgroundColor: '$surface' }}
-          accessibilityLabel={t('lesson.feedback.flagA11yLabel')}
-          accessibilityRole="button"
-          data-testid="lesson-flag-button">
-          <Flag size={20} color={isFeedbackOpen ? '$primary' : '$textTertiary'} />
-        </Stack>
-      ) : (
-        <Stack width={32} />
-      )}
+      {/* The host app's action, or a spacer for symmetry */}
+      <Stack width={32} height={32} alignItems="center" justifyContent="center">
+        {Action && screen ? <Action screen={screen} /> : null}
+      </Stack>
     </XStack>
   );
 }

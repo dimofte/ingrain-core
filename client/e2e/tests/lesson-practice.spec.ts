@@ -1,15 +1,10 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
-
-// Couple Foundations › Section 2 (Why You Lose Your Mind in Fights) › Topic 2 ›
-// "The Hijacked Brain — Practice". 9 screens (per seed):
-// 0 mcq-single(✓b) · 1 mcq-multi(✓a,b,c) · 2 mcq-multi(✓a,b) · 3 ordering ·
-// 4 mcq-single(✓a) · 5 mcq-single(✓a) · 6 matching · 7 mcq-single(✓b) · 8 mcq-single(✓b).
-const PRACTICE_LESSON_ID = '3ac55202-b3ce-5d62-8628-5b89adad3eba';
-const SECTION_ID = '34f9b3cb-52b1-55c0-90ac-4d6b4f207123';
-const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
+// Houseplant Basics › Light and Water › "Finding the Light — Practice". 3 screens:
+// 0 mcq-single(✓b) · 1 mcq-multi(✓a,b) · 2 matching.
+const PRACTICE_LESSON_ID = '563de99e-d73a-527d-8d18-a3a7cc483658';
+const SECTION_ID = '45c28954-23dd-507e-83e4-89d44a52f64e';
+const COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
 
 // Screen index of the first multi-select exercise in this lesson.
 const MULTISELECT_INDEX = 1;
@@ -20,15 +15,15 @@ const LESSONS = [
   {
     id: PRACTICE_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'The Hijacked Brain — Practice',
-    description: 'Practice spotting the hijacked brain in conflict.',
+    name: 'Finding the Light — Practice',
+    description: 'Practice finding a good spot.',
     lesson_order: 2,
   },
 ];
 
 /**
  * Helper to set up lesson-related API mocks. Only the `screens` endpoint is left
- * un-mocked so it reads the real seeded Couple Foundations content.
+ * un-mocked so it reads the real seeded Houseplant Basics content.
  */
 async function mockLessonApis(page: Page) {
   await page.route('**/v1/sections**', async (route: Route) => {
@@ -99,9 +94,6 @@ async function advanceToMultiSelect(page: Page) {
 }
 
 test.describe('Practice Lesson Flow', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.beforeEach(async ({ page }) => {
     await mockLessonApis(page);
   });
@@ -111,9 +103,9 @@ test.describe('Practice Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Practice lesson has 9 screens per seed
+    // The practice lesson has 3 screens
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(9);
+    await expect(progressDots).toHaveCount(3);
   });
 
   test('displays MCQ screen (first exercise type)', async ({ page }) => {
@@ -184,10 +176,9 @@ test.describe('Practice Lesson Flow', () => {
     // Navigate to the multi-select screen
     await advanceToMultiSelect(page);
 
-    // Select all correct options (a, b, c for the screen-1 multi-select in seed)
+    // Select all correct options (a and b)
     await page.getByTestId('option-a').click();
     await page.getByTestId('option-b').click();
-    await page.getByTestId('option-c').click();
     await page.getByTestId('multiselect-check-button').click();
 
     // Should show success feedback
@@ -207,7 +198,7 @@ test.describe('Practice Lesson Flow', () => {
     // Navigate to the multi-select screen
     await advanceToMultiSelect(page);
 
-    // Select an incomplete set (only b; correct is a, b and c)
+    // Select an incomplete set (only b; correct is a and b)
     await page.getByTestId('option-b').click();
     await page.getByTestId('multiselect-check-button').click();
 
@@ -231,7 +222,7 @@ test.describe('Practice Lesson Flow', () => {
     await page.getByTestId('feedback-continue-button').click();
 
     // Answer screen 1 (multi-select) incorrectly — pick an incomplete set
-    // (only b; correct is a, b, c). The same-lesson retry is appended at the end,
+    // (only b; correct is a, b). The same-lesson retry is appended at the end,
     // so it does not shift the leading dot indices asserted below.
     await page.getByTestId('option-b').click();
     await page.getByTestId('multiselect-check-button').click();

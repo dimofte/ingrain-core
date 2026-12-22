@@ -3,15 +3,15 @@
 BEGIN;
 DO $$
 BEGIN
-IF (SELECT seed_hash FROM public.lessons WHERE id = '563de99e-d73a-527d-8d18-a3a7cc483658') IS DISTINCT FROM '92a92930190b13264cf44c4107a936fd1883d050b50c2215cd6aeaed496a884b' THEN
+IF (SELECT seed_hash FROM public.lessons WHERE id = '563de99e-d73a-527d-8d18-a3a7cc483658') IS DISTINCT FROM 'aec3e1f3b946d481c166fc55f1e993116e0232dc270365521836ea70cfe1bb78' THEN
 
 -- Shift existing rows clear of UNIQUE(lesson_id, screen_order) before re-ordering upserts.
 UPDATE public.screens SET screen_order = screen_order + 1000 WHERE lesson_id = '563de99e-d73a-527d-8d18-a3a7cc483658';
 
 INSERT INTO public.screens (id, lesson_id, screen_order, screen_type, content) VALUES
-  ('ca58724f-f2a9-5b94-9d5c-31b3e7e3b34b', '563de99e-d73a-527d-8d18-a3a7cc483658', 1, 'multiple_choice_single', '{"question":"Your ivy grows long, thin stems that lean towards the window. What does it need?","options":[{"id":"b","text":"More water","isCorrect":false,"feedback":"Water does not fix stretching. The plant leans because it looks for light."},{"id":"a","text":"More light","isCorrect":true},{"id":"c","text":"A bigger pot","isCorrect":false,"feedback":"More root space does not help a plant that has too little light."}],"correctFeedback":"Yes. Leaning and stretching are signs that a plant looks for light."}'::jsonb),
-  ('24bfb7d0-b21b-5174-9d0e-d31a7e945a8e', '563de99e-d73a-527d-8d18-a3a7cc483658', 2, 'matching', '{"question":"Match each sign to its cause.","pairs":[{"leftId":"l1","leftText":"Leaning stems","rightId":"r1","rightText":"Too little light"},{"leftId":"l2","leftText":"Crisp pale patches","rightId":"r2","rightText":"Too much direct sun"},{"leftId":"l3","leftText":"Even, compact growth","rightId":"r3","rightText":"A good spot"}]}'::jsonb),
-  ('865847e5-7268-57ca-91c4-93247a695342', '563de99e-d73a-527d-8d18-a3a7cc483658', 3, 'multiple_choice_multi', '{"question":"Which of these make a spot brighter?","options":[{"id":"a","text":"Moving the plant closer to the window","isCorrect":true,"feedback":"Light drops quickly with distance, so this helps a lot."},{"id":"b","text":"Cleaning the window","isCorrect":true,"feedback":"Dust on glass takes away a surprising amount of light."},{"id":"c","text":"Turning the heating up","isCorrect":false,"feedback":"Heat is not light. It only dries the plant faster."}],"correctFeedback":"Right. More visible sky means more light, and clean glass lets it in."}'::jsonb)
+  ('ca58724f-f2a9-5b94-9d5c-31b3e7e3b34b', '563de99e-d73a-527d-8d18-a3a7cc483658', 1, 'multiple_choice_single', '{"question":"Your ivy grows long, thin stems that lean towards the window. What does it need?","options":[{"id":"a","text":"More water","isCorrect":false,"feedback":"Water does not fix stretching. The plant leans because it looks for light."},{"id":"b","text":"More light","isCorrect":true},{"id":"c","text":"A bigger pot","isCorrect":false,"feedback":"More root space does not help a plant that has too little light."}],"correctFeedback":"Yes. Leaning and stretching are signs that a plant looks for light."}'::jsonb),
+  ('24bfb7d0-b21b-5174-9d0e-d31a7e945a8e', '563de99e-d73a-527d-8d18-a3a7cc483658', 2, 'multiple_choice_multi', '{"question":"Which of these make a spot brighter?","options":[{"id":"a","text":"Moving the plant closer to the window","isCorrect":true,"feedback":"Light drops quickly with distance, so this helps a lot."},{"id":"b","text":"Cleaning the window","isCorrect":true,"feedback":"Dust on glass takes away a surprising amount of light."},{"id":"c","text":"Turning the heating up","isCorrect":false,"feedback":"Heat is not light. It only dries the plant faster."}],"correctFeedback":"Right. More visible sky means more light, and clean glass lets it in."}'::jsonb),
+  ('865847e5-7268-57ca-91c4-93247a695342', '563de99e-d73a-527d-8d18-a3a7cc483658', 3, 'matching', '{"question":"Match each sign to its cause.","pairs":[{"leftId":"l1","leftText":"Leaning stems","rightId":"r1","rightText":"Too little light"},{"leftId":"l2","leftText":"Crisp pale patches","rightId":"r2","rightText":"Too much direct sun"},{"leftId":"l3","leftText":"Even, compact growth","rightId":"r3","rightText":"A good spot"}]}'::jsonb)
 ON CONFLICT (id) DO UPDATE SET
   screen_order = EXCLUDED.screen_order,
   screen_type = EXCLUDED.screen_type,
@@ -25,7 +25,7 @@ DELETE FROM public.screens WHERE lesson_id = '563de99e-d73a-527d-8d18-a3a7cc4836
   '865847e5-7268-57ca-91c4-93247a695342'
 );
 
-UPDATE public.lessons SET seed_hash = '92a92930190b13264cf44c4107a936fd1883d050b50c2215cd6aeaed496a884b' WHERE id = '563de99e-d73a-527d-8d18-a3a7cc483658';
+UPDATE public.lessons SET seed_hash = 'aec3e1f3b946d481c166fc55f1e993116e0232dc270365521836ea70cfe1bb78' WHERE id = '563de99e-d73a-527d-8d18-a3a7cc483658';
 END IF;
 END $$;
 COMMIT;

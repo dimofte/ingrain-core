@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
 import { fetchCourseStructure } from '@/lib/api/topics';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 import type { SectionWithTopics } from '@/types/section';
 
 // Re-export progress calculation utilities for convenience
@@ -22,7 +22,7 @@ export {
  * @returns Query result with SectionWithTopics[] data
  */
 export function useCourseStructure(courseId: string) {
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
 
   return useQuery<SectionWithTopics[]>({
     queryKey: queryKeys.courses.structure(courseId, userId),

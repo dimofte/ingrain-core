@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
 import { fetchCurrentTopic } from '@/lib/api/topics';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 import type { Topic } from '@/types';
 
 /**
@@ -14,7 +14,7 @@ import type { Topic } from '@/types';
  * @returns Topic | null | undefined
  */
 export function useCurrentTopic(courseId: string) {
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
 
   return useQuery<Topic | null>({
     queryKey: queryKeys.topics.current(courseId, userId),

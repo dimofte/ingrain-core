@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Drives the hidden `/test/sort` fixture route: five steps of a self-soothing
-// break, fully authored (an error piece on every item from the second onward,
+// Drives the hidden `/test/sort` fixture route: five steps of repotting
+// a plant, fully authored (an error piece on every item from the second onward,
 // plus a completion line). Ids are p1..p5 in correct order.
 const CORRECT = ['p1', 'p2', 'p3', 'p4', 'p5'];
 
-const COMPLETION_LINE =
-  'The naming and the returning are what keep a break from reading as walking out.';
+const COMPLETION_LINE = 'Moist, loose roots grow into the new soil within a few weeks.';
 
 async function currentOrder(page: Page): Promise<string[]> {
   const cards = await page.locator('[data-testid^="ordering-card-"]').all();
@@ -95,7 +94,7 @@ test.describe('Ordering exercise', () => {
 
     await expect(page.getByTestId('ordering-feedback')).toBeVisible();
     await expect(page.getByTestId('ordering-note-0')).toContainText(
-      "Rehearsing the fight isn't a break."
+      'Loosen the roots before they go into new soil.'
     );
     await expect(page.getByTestId('ordering-note-1')).toHaveCount(0);
     // The old correct-order dump is gone for good.

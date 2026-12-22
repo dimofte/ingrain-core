@@ -10,21 +10,11 @@ describe('i18n initialization', () => {
   });
 
   it('should resolve translation keys to English strings', () => {
-    expect(i18n.t('auth.login.title')).toBe('Welcome Back');
-    expect(i18n.t('auth.login.email.placeholder')).toBe('Email');
-    expect(i18n.t('auth.login.button')).toBe('Log In');
+    expect(i18n.t('settings.localProfile.title')).toBe('Local profile');
   });
 
-  it('should resolve register screen translations', () => {
-    expect(i18n.t('auth.register.title')).toBe('Create your account');
-    expect(i18n.t('auth.register.signIn')).toBe('Sign in');
-  });
-
-  it('should interpolate values into OTP strings', () => {
-    expect(i18n.t('auth.otp.verify.subtitle', { email: 'a@b.com' })).toBe(
-      'We sent a 6-digit code to a@b.com.'
-    );
-    expect(i18n.t('auth.otp.resendIn', { seconds: 42 })).toBe('Resend in 42s');
+  it('should interpolate values', () => {
+    expect(i18n.t('dashboard.quests.newBadge', { count: 2 })).toBe('2 new');
   });
 
   it('should resolve UI component translations', () => {

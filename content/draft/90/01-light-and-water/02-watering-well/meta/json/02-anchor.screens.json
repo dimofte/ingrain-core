@@ -39,13 +39,13 @@
         "question": "The leaves are limp and the soil is wet. What do you do?",
         "options": [
           {
-            "id": "b",
+            "id": "a",
             "text": "Water it again",
             "isCorrect": false,
             "feedback": "More water makes the problem worse. The roots already have no air."
           },
           {
-            "id": "a",
+            "id": "b",
             "text": "Wait, and let the soil dry",
             "isCorrect": true
           },

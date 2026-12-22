@@ -1,27 +1,24 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
-
-// Couple Foundations › Section 1 (What Is Really Going On) › Topic 1.
-const THEORY_LESSON_ID = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
-const PRACTICE_LESSON_ID = '9d5bf58d-65d0-55f8-a474-3bb611de7595';
-const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
-const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
+// Houseplant Basics › Light and Water › Finding the Light.
+const THEORY_LESSON_ID = '965b645e-c154-5bb3-9144-a9996a92e8a8';
+const PRACTICE_LESSON_ID = '563de99e-d73a-527d-8d18-a3a7cc483658';
+const SECTION_ID = '45c28954-23dd-507e-83e4-89d44a52f64e';
+const COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
 
 const LESSONS = [
   {
     id: THEORY_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'When Nothing Means Something',
-    description: 'How small, everyday bids shape connection.',
+    name: 'Reading a Window',
+    description: 'What a window tells you about light.',
     lesson_order: 1,
   },
   {
     id: PRACTICE_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'When Nothing Means Something — Practice',
-    description: 'Practice spotting and answering bids.',
+    name: 'Reading a Window — Practice',
+    description: 'Practice reading a window.',
     lesson_order: 2,
   },
 ];
@@ -64,9 +61,6 @@ async function mockLessonApis(page: Page) {
 }
 
 test.describe('Exit Confirmation Flow', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.beforeEach(async ({ page }) => {
     await mockLessonApis(page);
   });

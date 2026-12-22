@@ -1,5 +1,5 @@
 // Bump when a precached asset changes, so installed PWAs fetch the new copy.
-const CACHE_NAME = 'eql-v6';
+const CACHE_NAME = 'ingrain-v1';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache on install

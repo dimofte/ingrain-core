@@ -9,12 +9,6 @@ _anchor_
 
 (correct) Yes. Leaning and stretching are signs that a plant looks for light.
 
-## Match each sign to its cause.
-
-- Leaning stems = Too little light
-- Crisp pale patches = Too much direct sun
-- Even, compact growth = A good spot
-
 ## Which of these make a spot brighter?
 
 - [x] Moving the plant closer to the window — Light drops quickly with distance, so this helps a lot.
@@ -22,3 +16,9 @@ _anchor_
 - [ ] Turning the heating up — Heat is not light. It only dries the plant faster.
 
 (correct) Right. More visible sky means more light, and clean glass lets it in.
+
+## Match each sign to its cause.
+
+- Leaning stems = Too little light
+- Crisp pale patches = Too much direct sun
+- Even, compact growth = A good spot

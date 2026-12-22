@@ -1,21 +1,18 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
-
-// Couple Foundations › Section 2 › Topic 2 › practice lesson (9 screens; screen 0 is
-// mcq-single with correct option = b per seed).
-const PRACTICE_LESSON_ID = '3ac55202-b3ce-5d62-8628-5b89adad3eba';
-const SECTION_ID = '34f9b3cb-52b1-55c0-90ac-4d6b4f207123';
-const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
-const OTHER_LESSON_ID = '13394d17-7c1a-5299-a837-861c3f7e209e';
+// Houseplant Basics › "Finding the Light — Practice" (3 screens; screen 0 is mcq-single,
+// correct option b).
+const PRACTICE_LESSON_ID = '563de99e-d73a-527d-8d18-a3a7cc483658';
+const SECTION_ID = '45c28954-23dd-507e-83e4-89d44a52f64e';
+const COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
+const OTHER_LESSON_ID = '965b645e-c154-5bb3-9144-a9996a92e8a8';
 
 const LESSONS = [
   {
     id: PRACTICE_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'The Hijacked Brain — Practice',
-    description: 'Practice spotting the hijacked brain in conflict.',
+    name: 'Finding the Light — Practice',
+    description: 'Practice finding a good spot.',
     lesson_order: 2,
   },
 ];
@@ -132,9 +129,6 @@ function createMockMistake(
 }
 
 test.describe('Mistake Repetition - Same-Lesson Retry (US1)', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.beforeEach(async ({ page }) => {
     await mockLessonApis(page);
     // No eligible mistakes for cross-lesson (testing same-lesson only)
@@ -145,17 +139,17 @@ test.describe('Mistake Repetition - Same-Lesson Retry (US1)', () => {
     await page.goto(`/lessons/${PRACTICE_LESSON_ID}`);
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // Initially should have 9 screens (per seed)
+    // Initially should have 3 screens (per seed)
     const progressDots = page.locator('[data-testid^="progress-dot-"]');
-    await expect(progressDots).toHaveCount(9);
+    await expect(progressDots).toHaveCount(3);
 
     // Answer first MCQ incorrectly (screen 0 correct option is b, so a is wrong)
     await page.getByTestId('option-a').click();
     await page.getByTestId('mcq-check-button').click();
     await page.getByTestId('feedback-continue-button').click();
 
-    // Progress dots should now show 10 screens (9 + 1 retry added)
-    await expect(progressDots).toHaveCount(10);
+    // Progress dots should now show 4 screens (3 + 1 retry added)
+    await expect(progressDots).toHaveCount(4);
   });
 });
 
@@ -296,9 +290,6 @@ async function mockLongLessonApis(page: Page, lessonId: string) {
 const LONG_LESSON_ID = 'long-lesson-for-review';
 
 test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test('cross-lesson review injects at ~1/3 position with recap indicator', async ({ page }) => {
     // Use a mocked long lesson (6 screens) since review requires >= 6 screens
     await mockLongLessonApis(page, LONG_LESSON_ID);
@@ -419,9 +410,6 @@ test.describe('Mistake Repetition - Cross-Lesson Review (US2-US4)', () => {
 });
 
 test.describe('Mistake Repetition - Same-Day Exclusion (US2)', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test('no reviews injected when all mistakes are from today', async ({ page }) => {
     // Use a long lesson (6 screens) that qualifies for review injection
     await mockLongLessonApis(page, LONG_LESSON_ID);
@@ -440,9 +428,6 @@ test.describe('Mistake Repetition - Same-Day Exclusion (US2)', () => {
 });
 
 test.describe('Mistake Repetition - Short Lesson Skip (US7)', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test('lessons with < 6 screens do not inject reviews', async ({ page }) => {
     // Mock a short lesson with 4 screens
     const shortLessonId = 'short-lesson-id';
@@ -562,9 +547,6 @@ test.describe('Mistake Repetition - Short Lesson Skip (US7)', () => {
 });
 
 test.describe('Mistake Repetition - Limit to 2 Reviews (US6)', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test('maximum 2 reviews injected even with more eligible mistakes', async ({ page }) => {
     // Use a long lesson (6 screens) that qualifies for review injection
     await mockLongLessonApis(page, LONG_LESSON_ID);

@@ -3,7 +3,7 @@
     "lessonId": "90-02-01-02",
     "kind": "review",
     "sourcePath": "draft/90/02-growing-on/01-a-bigger-pot/02-review.publish.md",
-    "sourceSha256": "244e54efc23b7ebd07516850ea1951415241f356118fd198b0e6c35f7fee2d08",
+    "sourceSha256": "149e5b50a05b8dd23ac4a0cf0516e6e8cb5a8385228ee9949d7d6a028f54bb8b",
     "formatVersion": 1
   },
   "screens": [
@@ -39,13 +39,13 @@
         "question": "Which new pot is best for a plant in a 12 cm pot?",
         "options": [
           {
-            "id": "b",
+            "id": "a",
             "text": "A 25 cm pot",
             "isCorrect": false,
             "feedback": "The extra soil stays wet for too long, and the roots can rot."
           },
           {
-            "id": "a",
+            "id": "b",
             "text": "A 14 cm pot",
             "isCorrect": true
           },
@@ -83,6 +83,85 @@
             "rightText": "A drier pause"
           }
         ]
+      }
+    },
+    {
+      "type": "multiple_choice_single",
+      "content": {
+        "question": "Which season is best for repotting?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Late autumn",
+            "isCorrect": false,
+            "feedback": "The plant rests in winter and does not use the extra soil."
+          },
+          {
+            "id": "b",
+            "text": "Spring",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "Midwinter",
+            "isCorrect": false,
+            "feedback": "Cold, dark weeks slow the roots down."
+          }
+        ],
+        "correctFeedback": "Yes. In spring the plant is about to grow, so it fills the new soil quickly."
+      }
+    },
+    {
+      "type": "multiple_choice_multi",
+      "content": {
+        "question": "Which signs tell you that a pot is too small?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Roots grow out of the bottom",
+            "isCorrect": true,
+            "feedback": "This is the clearest sign."
+          },
+          {
+            "id": "b",
+            "text": "Water runs straight through",
+            "isCorrect": true,
+            "feedback": "There is more root than soil, so the water does not stay."
+          },
+          {
+            "id": "c",
+            "text": "The plant has many leaves",
+            "isCorrect": false,
+            "feedback": "A full plant can be happy in its pot. Look at the roots."
+          }
+        ],
+        "correctFeedback": "Right. The roots and the water tell you more than the leaves do."
+      }
+    },
+    {
+      "type": "multiple_choice_single",
+      "content": {
+        "question": "You move a fern from a dark corner to a sunny window. What do you check first?",
+        "options": [
+          {
+            "id": "a",
+            "text": "The colour of the pot",
+            "isCorrect": false,
+            "feedback": "The pot does not change how much the plant drinks here."
+          },
+          {
+            "id": "b",
+            "text": "How dry the soil is",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "The name of the fern",
+            "isCorrect": false,
+            "feedback": "Good to know, but the soil is more urgent."
+          }
+        ],
+        "correctFeedback": "Yes. More light dries the soil faster, so the old rhythm no longer fits."
       }
     }
   ]

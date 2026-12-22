@@ -1,7 +1,5 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 const SECTION_ID = '00000000-0000-0000-0000-000000000201';
 
@@ -14,9 +12,6 @@ const SECTION_ID = '00000000-0000-0000-0000-000000000201';
  * - Day X shown for returning users based on active_days count
  */
 test.describe('Active Days Display', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   const mockDashboardWithDays = async (page: Page, activeDays: number) => {
     await page.route('**/v1/sections**', async (route: Route) => {
       await route.fulfill({
@@ -34,7 +29,7 @@ test.describe('Active Days Display', () => {
           {
             id: '00000000-0000-0000-0000-000000000301',
             section_id: SECTION_ID,
-            name: 'When Nothing Means Something',
+            name: 'Reading a Window',
             lesson_order: 1,
           },
         ]),

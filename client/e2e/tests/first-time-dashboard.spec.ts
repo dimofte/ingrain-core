@@ -1,7 +1,5 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 const SECTION_ID = '00000000-0000-0000-0000-000000000201';
 const TOPIC_ID = '00000000-0000-0000-0000-000000000401';
@@ -9,8 +7,8 @@ const TOPIC_ID = '00000000-0000-0000-0000-000000000401';
 const TOPICS = [
   {
     id: TOPIC_ID,
-    name: 'Bids for Connection',
-    description: 'How small bids carry connection.',
+    name: 'Finding the Light',
+    description: 'Which spot in your home suits which plant.',
     order: 1,
     section_id: SECTION_ID,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -21,7 +19,7 @@ const LESSONS = [
   {
     id: '00000000-0000-0000-0000-000000000301',
     topic_id: TOPIC_ID,
-    name: 'When Nothing Means Something',
+    name: 'Reading a Window',
     lesson_type: 'theory',
     order: 1,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -29,7 +27,7 @@ const LESSONS = [
   {
     id: '00000000-0000-0000-0000-000000000302',
     topic_id: TOPIC_ID,
-    name: 'Turning Toward Bids',
+    name: 'Turning the Pot',
     lesson_type: 'practice',
     order: 2,
     created_at: '2025-01-01T00:00:00.000Z',
@@ -43,9 +41,6 @@ const LESSONS = [
  * of the dashboard with appropriate messaging and empty states.
  */
 test.describe('First-Time Dashboard', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   const mockFirstTimeUser = async (page: Page) => {
     // Mock sections
     await page.route('**/v1/sections**', async (route: Route) => {
@@ -158,9 +153,6 @@ test.describe('First-Time Dashboard', () => {
 
 // Returning user tests - user has completed at least one lesson (has user_course_progress entry)
 test.describe('Returning User Without Practice', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   const mockReturningUserNoPractice = async (page: Page) => {
     // Mock sections
     await page.route('**/v1/sections**', async (route: Route) => {

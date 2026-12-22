@@ -1,8 +1,5 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { SETTINGS_STORAGE_KEY } from '../../src/lib/storageKeys';
-
-const hasStorageState = fs.existsSync('.auth/storageState.json');
 
 const COURSE_ID = '00000000-0000-0000-0000-000000000101';
 const SECTION_1 = '00000000-0000-0000-0000-000000000201';
@@ -10,7 +7,7 @@ const SECTION_2 = '00000000-0000-0000-0000-000000000202';
 const TOPIC_1 = '00000000-0000-0000-0000-000000000401';
 const TOPIC_2 = '00000000-0000-0000-0000-000000000402';
 
-const TOPIC_1_TEASER = 'How small bids carry connection.';
+const TOPIC_1_TEASER = 'Which spot in your home suits which plant.';
 const TOPIC_2_TEASER = 'What contempt sounds like up close.';
 const PROMPT = /Tap to (start|continue) your learning journey\./;
 
@@ -22,7 +19,7 @@ const SECTIONS = [
 const TOPICS = [
   {
     id: TOPIC_1,
-    name: 'Bids for Connection',
+    name: 'Finding the Light',
     description: TOPIC_1_TEASER,
     order: 1,
     section_id: SECTION_1,
@@ -30,7 +27,7 @@ const TOPICS = [
   },
   {
     id: TOPIC_2,
-    name: 'The Four Horsemen',
+    name: 'Watering Well',
     description: TOPIC_2_TEASER,
     order: 1,
     section_id: SECTION_2,
@@ -95,16 +92,13 @@ const mockDashboard = async (page: Page, currentLessonId: string) => {
  * Everyone else keeps the "tap to start/continue" prompt.
  */
 test.describe('Dashboard Hero Teaser', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test('shows the prompt, not the teaser, for an unengaged user', async ({ page }) => {
     await mockDashboard(page, SECTION_1_LESSONS[1].id);
     await page.goto('/');
 
     const heroCard = page.getByTestId('dashboard-hero-card');
     await expect(heroCard).toBeVisible({ timeout: 10000 });
-    await expect(heroCard).toContainText('Bids for Connection');
+    await expect(heroCard).toContainText('Finding the Light');
     await expect(heroCard).toContainText(PROMPT);
     await expect(heroCard).not.toContainText(TOPIC_1_TEASER);
   });
@@ -133,7 +127,7 @@ test.describe('Dashboard Hero Teaser', () => {
 
     const heroCard = page.getByTestId('dashboard-hero-card');
     await expect(heroCard).toBeVisible({ timeout: 10000 });
-    await expect(heroCard).toContainText('The Four Horsemen');
+    await expect(heroCard).toContainText('Watering Well');
     await expect(heroCard).toContainText(TOPIC_2_TEASER);
     await expect(heroCard).not.toContainText(PROMPT);
   });

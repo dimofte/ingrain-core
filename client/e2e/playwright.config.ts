@@ -23,11 +23,12 @@ export default defineConfig({
     { name: 'Mobile Safari', use: { ...devices['iPhone 13'] } },
   ],
   webServer: {
-    // Serve as an SPA so deep links like '/(auth)/login' return index.html (client-side routing).
+    // Serve as an SPA so deep links like '/lessons' return index.html (client-side routing).
     command: 'pnpm exec serve -s dist -l tcp://127.0.0.1:8081',
     cwd: appRoot,
     url: 'http://127.0.0.1:8081',
-    reuseExistingServer: !process.env.CI,
+    // Another project on this port would make the specs test the wrong app.
+    reuseExistingServer: false,
     timeout: 120000,
     // serve `await`s an npm-registry update check before binding the port; in CI's
     // restricted network that request hangs and the server never starts. Skip it.

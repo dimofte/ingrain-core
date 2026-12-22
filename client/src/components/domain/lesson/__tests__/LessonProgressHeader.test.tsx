@@ -1,21 +1,10 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { TamaguiProvider } from 'tamagui';
+import { TamaguiProvider, Text } from 'tamagui';
 import tamaguiConfig from '../../../../../tamagui.config';
+import { configureApp } from '@/configureApp';
 import { LessonProgressHeader } from '../LessonProgressHeader';
-
-// The header's own dependencies are irrelevant to dot colours, and pulling the
-// real ones in drags the auth/profile stack into the test run.
-jest.mock('@/hooks/useUserProfile', () => ({
-  useUserProfile: () => ({ data: { can_report: false } }),
-}));
-jest.mock('@/stores/useFeedbackSheetStore', () => ({
-  useFeedbackSheetStore: (select: (state: unknown) => unknown) =>
-    select({ open: () => {}, isOpen: false, screenContext: null }),
-}));
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+import { LessonScreenContext } from '../LessonScreenContext';
 
 const Provider = ({ children }: { children: React.ReactNode }) => (
   <TamaguiProvider config={tamaguiConfig}>{children}</TamaguiProvider>
@@ -64,5 +53,24 @@ describe('LessonProgressHeader', () => {
     );
     expect(dotColor(getByTestId('progress-dot-1'))).toBe(ACCENT_SOFT);
     expect(dotColor(getByTestId('progress-dot-0'))).not.toBe(ACCENT_SOFT);
+  });
+
+  it('shows the host action with the screen on view, and nothing on repeated exercises', () => {
+    configureApp({
+      slots: { LessonHeaderAction: ({ screen }) => <Text testID="action">{screen.screenId}</Text> },
+    });
+    const screen = { screenId: 's1', lessonId: 'l1', courseId: 'c1', screenOrder: 1 };
+    const header = (value: typeof screen | null) => (
+      <Provider>
+        <LessonScreenContext.Provider value={value}>
+          <LessonProgressHeader totalScreens={3} currentScreen={1} />
+        </LessonScreenContext.Provider>
+      </Provider>
+    );
+    const { getByTestId, queryByTestId, rerender } = render(header(screen));
+    expect(getByTestId('action').props.children).toBe('s1');
+    rerender(header(null));
+    expect(queryByTestId('action')).toBeNull();
+    configureApp({});
   });
 });

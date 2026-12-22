@@ -1,11 +1,8 @@
-import { getAuthToken } from '@/lib/authStorage';
-
-/** Base URL of the eql API (no trailing slash). Expo inlines `EXPO_PUBLIC_*` at build time. */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
-
-if (__DEV__ && !API_URL) {
-  console.warn('EXPO_PUBLIC_API_URL is not set: auth and data requests will fail.');
-}
+/** Base URL of the API (no trailing slash). The default is the local API. Expo inlines `EXPO_PUBLIC_*` at build time. */
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000').replace(
+  /\/+$/,
+  ''
+);
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -30,13 +27,22 @@ export class ApiError extends Error {
 export const isClientError = (error: unknown): boolean =>
   error instanceof ApiError && error.status >= 400 && error.status < 500;
 
+type HeadersProvider = () => Promise<Record<string, string>>;
+
+let headersProvider: HeadersProvider | null = null;
+
+/** Register headers for every request, e.g. the host app's `Authorization`. Core sends none. */
+export const setRequestHeaders = (provider: HeadersProvider | null): void => {
+  headersProvider = provider;
+};
+
 type UnauthorizedHandler = () => void | Promise<void>;
 
 let unauthorizedHandler: UnauthorizedHandler | null = null;
 let unauthorizedInFlight = false;
 
 /**
- * Register what a `401` does (sign out). Concurrent 401s run it once: further calls are
+ * Register what a `401` does (a host app signs out). Concurrent 401s run it once: further calls are
  * ignored until the handler has settled.
  */
 export const setUnauthorizedHandler = (handler: UnauthorizedHandler | null): void => {
@@ -48,7 +54,7 @@ const notifyUnauthorized = (): void => {
   unauthorizedInFlight = true;
   Promise.resolve()
     .then(unauthorizedHandler)
-    .catch((error) => console.error('Sign-out after 401 failed:', error))
+    .catch((error) => console.error('401 handler failed:', error))
     .finally(() => {
       unauthorizedInFlight = false;
     });
@@ -85,16 +91,18 @@ const readError = async (response: Response): Promise<ApiError> => {
 };
 
 /**
- * Call the eql API with the stored bearer token. Resolves with the parsed JSON body
+ * Call the API. Resolves with the parsed JSON body
  * (`undefined` for an empty/204 response) and the response headers (e.g. `X-Total-Count`).
  */
 export const apiFetch = async <T>(
   path: string,
   init: ApiRequest = {}
 ): Promise<{ data: T; headers: Headers }> => {
-  const headers: Record<string, string> = { ...init.headers, Accept: 'application/json' };
-  const token = await getAuthToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const headers: Record<string, string> = {
+    ...(await headersProvider?.()),
+    ...init.headers,
+    Accept: 'application/json',
+  };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
 
   const controller = new AbortController();

@@ -1,7 +1,4 @@
 export const queryKeys = {
-  auth: {
-    providers: () => ['auth', 'providers'] as const,
-  },
   dashboard: {
     overview: (userId: string | undefined) => ['dashboard', 'overview', userId] as const,
   },

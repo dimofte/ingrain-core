@@ -22,3 +22,27 @@ _review_
 - Roots out of the bottom = A bigger pot
 - Stretched stems = More light
 - Limp leaves in wet soil = A drier pause
+
+## Which season is best for repotting?
+
+- [ ] Late autumn — The plant rests in winter and does not use the extra soil.
+- [x] Spring
+- [ ] Midwinter — Cold, dark weeks slow the roots down.
+
+(correct) Yes. In spring the plant is about to grow, so it fills the new soil quickly.
+
+## Which signs tell you that a pot is too small?
+
+- [x] Roots grow out of the bottom — This is the clearest sign.
+- [x] Water runs straight through — There is more root than soil, so the water does not stay.
+- [ ] The plant has many leaves — A full plant can be happy in its pot. Look at the roots.
+
+(correct) Right. The roots and the water tell you more than the leaves do.
+
+## You move a fern from a dark corner to a sunny window. What do you check first?
+
+- [ ] The colour of the pot — The pot does not change how much the plant drinks here.
+- [x] How dry the soil is
+- [ ] The name of the fern — Good to know, but the soil is more urgent.
+
+(correct) Yes. More light dries the soil faster, so the old rhythm no longer fits.

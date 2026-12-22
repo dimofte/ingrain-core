@@ -8,6 +8,8 @@ const config = getDefaultConfig(__dirname);
 
 // Enable Tamagui CSS extraction for web (requires mjs)
 config.resolver.sourceExts = [...config.resolver.sourceExts, 'mjs'];
+// Self-hosted web fonts (src/lib/webFonts.web.ts).
+config.resolver.assetExts = [...config.resolver.assetExts, 'woff2'];
 
 // Exported asset paths must not contain `node_modules` (Cloudflare Pages skips it).
 config.transformer.assetPlugins = [

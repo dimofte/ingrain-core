@@ -1,17 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { apiFetch, apiSignIn } from '../helpers/api';
+import { apiFetch } from '../helpers/api';
 
-const hasAuth = !!process.env.E2E_TEST_EMAIL && !!process.env.E2E_TEST_PASSWORD;
-test.skip(!hasAuth, 'E2E auth env vars not set');
-test.use({ storageState: '.auth/storageState.json' });
-
-// Real seeded content (server/db/seeds/content/01/quests.sql):
-//   Quest "Up or down — spot your exit" — countable, target_reps = 3 — is unlocked
-//   by completing its lesson "The Window of Tolerance" (theory). The API's lesson
+// Sample course (server/db/seeds/content/90/quests.sql):
+//   Quest "Do the finger test" — countable, target_reps = 3 — is unlocked by completing its
+//   lesson "Watering Well" (theory). The API's lesson
 //   completion inserts a user_quests row with status 'available' (first completion
 //   only), so the quest appears in the catalog and can be added.
-const QUEST_ID = '40ebcf5f-cd2b-5a6c-8a5b-db2202868ec0';
-const UNLOCK_LESSON_ID = '0b71dcde-6d38-521e-a36b-3bf54edbb8ee';
+const QUEST_ID = 'e5ba4509-4861-57e3-a023-06e543a959a6';
+const UNLOCK_LESSON_ID = 'b68fb649-c602-553d-921c-2f9fc528f652';
 const TARGET_REPS = 3;
 
 type QuestAction = 'unarchive' | 'add' | 'undo-rep' | 'pause';
@@ -25,14 +21,14 @@ type QuestAction = 'unarchive' | 'add' | 'undo-rep' | 'pause';
  * The API has no delete for user quests, so we rewind through the same quest actions
  * the app uses instead of a test-only endpoint.
  */
-async function resetQuestCycle(token: string): Promise<void> {
+async function resetQuestCycle(): Promise<void> {
   const act = (name: QuestAction) =>
-    apiFetch(token, `/v1/me/quests/${QUEST_ID}/${name}`, { method: 'POST' });
+    apiFetch(`/v1/me/quests/${QUEST_ID}/${name}`, { method: 'POST' });
   const readRow = async () => {
-    const rows = await apiFetch<{ quest_id: string; status: string; progress_reps: number }[]>(
-      token,
-      '/v1/me/quests'
-    );
+    const rows =
+      await apiFetch<{ quest_id: string; status: string; progress_reps: number }[]>(
+        '/v1/me/quests'
+      );
     return rows.find((row) => row.quest_id === QUEST_ID) ?? null;
   };
 
@@ -52,24 +48,20 @@ async function resetQuestCycle(token: string): Promise<void> {
 }
 
 /**
- * Put the test user in the state the UI flow requires: the target quest must be
+ * Put the local profile in the state the UI flow requires: the target quest must be
  * unlocked (status 'available') before it shows up in the catalog. We do that the
- * same way the app does — sign in with the real E2E credentials and complete the
- * unlock lesson through the API, which inserts the user_quests 'available' row.
+ * same way the app does — complete the unlock lesson through the API, which inserts the user_quests 'available' row.
  */
 test.beforeAll(async () => {
-  if (!hasAuth) return;
-
-  const { token } = await apiSignIn();
   const localDate = new Date().toISOString().slice(0, 10);
-  await apiFetch(token, `/v1/me/lessons/${UNLOCK_LESSON_ID}/complete`, {
+  await apiFetch(`/v1/me/lessons/${UNLOCK_LESSON_ID}/complete`, {
     method: 'POST',
     body: { localDate },
   });
 
   // The unlock row is only inserted on a *first* completion, so on a re-run the quest is
   // still left over from the previous run — rewind it explicitly.
-  await resetQuestCycle(token);
+  await resetQuestCycle();
 });
 
 test.describe('Quests', () => {

@@ -1,39 +1,34 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
-
-// Couple Foundations › Section 3 (Where Friendship Lives) › Topic 1 ›
-// "Bids for Connection — The Hidden Language" (primer, seeded as lesson_type 'theory').
-// 5 screens, all info — primers carry no MCQs today (MCQ flow is covered by the practice specs).
-const THEORY_LESSON_ID = '13394d17-7c1a-5299-a837-861c3f7e209e';
-const SECTION_ID = '58df2f8c-ad66-5c7e-946a-360440573eb7';
-const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
+// Houseplant Basics › Light and Water › Finding the Light (primer, lesson_type 'theory').
+// 3 screens, all info (the MCQ flow is covered by the practice specs).
+const THEORY_LESSON_ID = '965b645e-c154-5bb3-9144-a9996a92e8a8';
+const SECTION_ID = '45c28954-23dd-507e-83e4-89d44a52f64e';
+const COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
 
 const LESSONS = [
   {
     id: THEORY_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'Bids for Connection — The Hidden Language',
-    description: 'How small, everyday bids shape connection.',
+    name: 'Finding the Light',
+    description: 'What a window tells you about light.',
     lesson_order: 1,
   },
 ];
 
-// Paragraph counts per info screen, in screen order (re-read the lesson's
-// meta/json/01-primer.screens.json in the content repo if this lesson changes).
-const INFO_PARAGRAPHS = [2, 3, 2, 3, 3];
+// Paragraph counts per info screen, in screen order (content/draft/90/…/01-primer.screens.json).
+const INFO_PARAGRAPHS = [2, 3, 2];
 
 /**
  * Helper to set up lesson-related API mocks. Only the `screens` endpoint is left
- * un-mocked so it reads the real seeded Couple Foundations content.
+ * un-mocked so it reads the real seeded Houseplant Basics content.
  */
 async function mockLessonApis(page: Page) {
   await page.route('**/v1/sections**', async (route: Route) => {
     await route.fulfill({
       status: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ id: SECTION_ID, section_order: 3, course_id: COURSE_ID }]),
+      body: JSON.stringify([{ id: SECTION_ID, section_order: 1, course_id: COURSE_ID }]),
     });
   });
 
@@ -85,9 +80,6 @@ async function completeInfoScreen(page: Page, paragraphCount: number) {
 }
 
 test.describe('Primer (theory) Lesson Flow', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.beforeEach(async ({ page }) => {
     await mockLessonApis(page);
   });
@@ -113,7 +105,7 @@ test.describe('Primer (theory) Lesson Flow', () => {
 
     await expect(page.getByTestId('lesson-content-container')).toBeVisible({ timeout: 10000 });
 
-    // First paragraph should be visible (info screens in this lesson have no title)
+    // First paragraph should be visible
     await expect(page.getByTestId('info-paragraph-0')).toBeVisible();
 
     // Tap hint should be visible (more paragraphs to reveal)

@@ -8,13 +8,6 @@
 // Root routes
 export const ROOT = '/';
 
-// Auth routes (route group: (auth))
-export const AUTH_ROUTES = {
-  LOGIN: '/(auth)/login',
-  SIGNUP: '/(auth)/signup',
-  ONBOARDING: '/(auth)/onboarding',
-} as const;
-
 // Tab routes (route group: (tabs))
 export const TAB_ROUTES = {
   DASHBOARD: '/(tabs)',
@@ -29,9 +22,6 @@ export const TAB_ROUTES = {
 // Route param types
 export type RouteParams = {
   '/': undefined;
-  '/(auth)/login': undefined;
-  '/(auth)/signup': undefined;
-  '/(auth)/onboarding': undefined;
   '/(tabs)': undefined;
   '/(tabs)/course': undefined;
   '/(tabs)/course/[courseId]': { courseId: string };
@@ -46,7 +36,6 @@ export type AppRoute = keyof RouteParams;
 
 // Navigation helper functions
 export const Routes = {
-  ...AUTH_ROUTES,
   ...TAB_ROUTES,
   ROOT,
 } as const;

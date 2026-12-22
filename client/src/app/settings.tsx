@@ -1,10 +1,9 @@
-import { LogOut } from '@tamagui/lucide-icons';
 import { useRouter } from 'expo-router';
 import { YStack, XStack, Text, H1, H2, Card, Button, Separator } from 'tamagui';
+import { appOptions } from '@/configureApp';
+import { LocalProfileCard } from '@/components/domain';
 import { BackButton } from '@/components/ui';
-import { useAuthStore } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
-import { logout } from '@/lib/auth/logout';
 import { CONTENT_MAX_WIDTH } from '@/constants/layout';
 
 /**
@@ -15,22 +14,10 @@ const SHOW_PREFERENCES = false;
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const user = useAuthStore((s) => s.user);
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
 
-  const email = user?.email ?? '';
-  const initial = email.charAt(0).toUpperCase() || '?';
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      // AuthGuard will handle redirect to login after session is cleared
-    } catch (error) {
-      console.error('Logout failed:', error);
-      // Still let AuthGuard handle redirect
-    }
-  };
+  const AccountCard = appOptions().identity?.AccountCard ?? LocalProfileCard;
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -123,69 +110,7 @@ export default function SettingsScreen() {
           </Card>
         )}
 
-        {/* Account card - signed-in user + logout */}
-        <Card
-          backgroundColor="$surface"
-          padding="$4"
-          borderRadius={12}
-          gap="$4"
-          borderWidth={1}
-          borderColor="$border"
-          testID="account-card"
-          data-testid="account-card">
-          <XStack alignItems="center" gap="$3">
-            {/* Avatar disc with the email initial */}
-            <YStack
-              width={44}
-              height={44}
-              borderRadius={999}
-              backgroundColor="rgba(78,138,150,0.12)"
-              alignItems="center"
-              justifyContent="center">
-              <Text color="$primary" fontSize={18} fontWeight="700" fontFamily="$body">
-                {initial}
-              </Text>
-            </YStack>
-
-            <YStack flex={1} gap={2}>
-              <Text color="$textMuted" fontSize={12} fontFamily="$body">
-                Signed in as
-              </Text>
-              <Text
-                color="$color"
-                fontSize={15}
-                fontWeight="600"
-                fontFamily="$body"
-                numberOfLines={1}
-                ellipsizeMode="tail">
-                {email}
-              </Text>
-            </YStack>
-          </XStack>
-
-          <Separator backgroundColor="$border" />
-
-          <Button
-            onPress={handleLogout}
-            chromeless
-            justifyContent="flex-start"
-            paddingHorizontal="$2"
-            marginHorizontal={-8}
-            height={40}
-            borderRadius={8}
-            icon={<LogOut size={18} color="$error" />}
-            color="$error"
-            fontFamily="$body"
-            fontSize={15}
-            fontWeight="600"
-            hoverStyle={{ backgroundColor: '$backgroundHover' }}
-            pressStyle={{ opacity: 0.7 }}
-            data-testid="logout-button"
-            testID="logout-button"
-            accessibilityLabel="Log out">
-            Log Out
-          </Button>
-        </Card>
+        <AccountCard />
       </YStack>
     </YStack>
   );

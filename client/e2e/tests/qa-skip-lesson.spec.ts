@@ -1,19 +1,16 @@
-import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const hasStorageState = fs.existsSync('.auth/storageState.json');
-
-// Couple Foundations › Section 1 › Topic 1 (same fixture as lesson-feedback).
-const THEORY_LESSON_ID = 'c5285ab7-e1a6-506a-9e93-a4cc07752b1e';
-const SECTION_ID = 'd1664e1a-e545-52ff-9c0c-9742740c1a95';
-const COURSE_ID = 'db277c9e-97f5-5483-ac69-0b8b24836c63';
+// Houseplant Basics › Light and Water › Finding the Light.
+const THEORY_LESSON_ID = '965b645e-c154-5bb3-9144-a9996a92e8a8';
+const SECTION_ID = '45c28954-23dd-507e-83e4-89d44a52f64e';
+const COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
 
 const LESSONS = [
   {
     id: THEORY_LESSON_ID,
     section_id: SECTION_ID,
-    name: 'When Nothing Means Something',
-    description: 'How small, everyday bids shape connection.',
+    name: 'Reading a Window',
+    description: 'What a window tells you about light.',
     lesson_order: 1,
   },
 ];
@@ -56,15 +53,12 @@ async function mockProfile(page: Page, qaMode: boolean) {
       status: 200,
       // GET /v1/me returns a single object, not an array.
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ can_report: false, qa_mode: qaMode }),
+      body: JSON.stringify({ qa_mode: qaMode }),
     });
   });
 }
 
 test.describe('QA skip-lesson control', () => {
-  test.use({ storageState: '.auth/storageState.json' });
-  test.skip(!hasStorageState, 'Missing authenticated storage state');
-
   test.beforeEach(async ({ page }) => {
     await mockLessonApis(page);
   });

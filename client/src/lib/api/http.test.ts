@@ -1,5 +1,10 @@
-import { apiFetch, ApiError, isClientError, setUnauthorizedHandler } from './http';
-import { clearAuthStorage, setAuthToken } from '@/lib/authStorage';
+import {
+  apiFetch,
+  ApiError,
+  isClientError,
+  setRequestHeaders,
+  setUnauthorizedHandler,
+} from './http';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -11,11 +16,11 @@ const jsonResponse = (status: number, body: unknown, headers: Record<string, str
 
 const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
 
-beforeEach(async () => {
+beforeEach(() => {
   fetchMock.mockReset();
   global.fetch = fetchMock as unknown as typeof fetch;
   setUnauthorizedHandler(null);
-  await clearAuthStorage();
+  setRequestHeaders(null);
 });
 
 afterEach(() => {
@@ -23,8 +28,8 @@ afterEach(() => {
 });
 
 describe('apiFetch', () => {
-  it('attaches the stored bearer token and resolves the URL against the API base', async () => {
-    await setAuthToken('tok-123');
+  it('attaches the registered headers and resolves the URL against the API base', async () => {
+    setRequestHeaders(async () => ({ Authorization: 'Bearer tok-123' }));
     fetchMock.mockResolvedValue(jsonResponse(200, [{ id: 'a' }]));
 
     const { data } = await apiFetch<{ id: string }[]>('/v1/sections', {
@@ -37,7 +42,7 @@ describe('apiFetch', () => {
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer tok-123');
   });
 
-  it('sends no Authorization header when signed out', async () => {
+  it('sends no Authorization header by default', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, {}));
     await apiFetch('/v1/me');
     expect(new Headers(fetchMock.mock.calls[0][1].headers).has('Authorization')).toBe(false);
@@ -45,10 +50,10 @@ describe('apiFetch', () => {
 
   it('sends a JSON body', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-    await apiFetch('/v1/feedback', { method: 'POST', body: { comment: 'hi' } });
+    await apiFetch('/v1/anything', { method: 'POST', body: { value: 1 } });
     const [, init] = fetchMock.mock.calls[0];
     expect(init.method).toBe('POST');
-    expect(init.body).toBe('{"comment":"hi"}');
+    expect(init.body).toBe('{"value":1}');
     expect(new Headers(init.headers).get('Content-Type')).toBe('application/json');
   });
 

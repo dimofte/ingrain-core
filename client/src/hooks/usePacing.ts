@@ -8,7 +8,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { fetchLessonsCompletedToday } from '@/lib/api/progress';
 import { getLocalDateString } from '@/hooks/useLessonProgress';
 import { useCourseStructure } from '@/hooks/useCourseStructure';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 import {
   applyPacingToStructure,
   isAtHardLimit,
@@ -23,7 +23,7 @@ import type { SectionWithTopics } from '@/types/section';
  * consumer — lesson list, dashboard, lesson player — reuses the one request.
  */
 export function useLessonsCompletedToday() {
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
   const localDate = getLocalDateString();
 
   return useQuery<string[]>({

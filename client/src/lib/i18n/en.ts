@@ -4,71 +4,10 @@
  */
 export const en = {
   translation: {
-    // Auth - Unified Entry Screen (email OTP primary, Google alongside)
-    'auth.unified.title': 'Welcome to Ingrain',
-    'auth.unified.subtitle': 'Sign in to continue your learning journey',
-    'auth.unified.dividerOr': 'or',
-    'auth.unified.noAccountPrompt': 'New here?',
-    'auth.unified.createAccount': 'Create an account',
-
-    // Auth - Email OTP
-    'auth.otp.email.label': 'Email',
-    'auth.otp.email.placeholder': 'you@example.com',
-    'auth.otp.send': 'Send code',
-    'auth.otp.sending': 'Sending code...',
-    'auth.otp.verify.title': 'Check your email',
-    'auth.otp.verify.subtitle': 'We sent a 6-digit code to {{email}}.',
-    'auth.otp.code.label': 'Code',
-    'auth.otp.code.placeholder': '123456',
-    'auth.otp.submit': 'Continue',
-    'auth.otp.verifying': 'Verifying...',
-    'auth.otp.resend': 'Resend code',
-    'auth.otp.resendIn': 'Resend in {{seconds}}s',
-    'auth.otp.changeEmail': 'Use a different email',
-    'auth.otp.error.missingEmail': 'Enter your email address.',
-    'auth.otp.error.invalidEmail': 'Enter a valid email address.',
-    'auth.otp.error.missingCode': 'Enter the 6-digit code.',
-    'auth.otp.error.invalidCode': 'That code is wrong or has expired. Request a new one.',
-    'auth.otp.error.noAccount': 'No account with that email.',
-    'auth.otp.error.rateLimited': 'Too many attempts. Wait a moment and try again.',
-    'auth.otp.error.hardStopped': 'Too many attempts for this email. Try again in an hour.',
-    'auth.otp.error.captcha': 'Verification failed. Reload the page and try again.',
-    // The code is Cloudflare's (e.g. 600010) and is the difference between a diagnosable
-    // report and "the captcha is broken".
-    'auth.otp.error.captchaCode':
-      'Verification failed (error {{code}}). Reload the page and try again.',
-    'auth.otp.error.generic': 'Something went wrong. Please try again.',
-
-    // Auth - Register
-    'auth.register.title': 'Create your account',
-    'auth.register.subtitle': "We'll email you a code to confirm.",
-    'auth.register.name.label': 'Name',
-    'auth.register.name.placeholder': 'What should we call you?',
-    'auth.register.error.missingName': 'Enter your name.',
-    'auth.register.haveAccount': 'Already have an account?',
-    'auth.register.signIn': 'Sign in',
-
-    // Auth - Email Login Screen (hidden; agent + E2E testing only)
-    'auth.login.title': 'Welcome Back',
-    'auth.login.subtitle': 'Use your email and password to continue.',
-    'auth.login.email.label': 'Email',
-    'auth.login.email.placeholder': 'Email',
-    'auth.login.password.label': 'Password',
-    'auth.login.password.placeholder': 'Password',
-    'auth.login.button': 'Log In',
-    'auth.login.loading': 'Signing in...',
-    'auth.login.error.missingFields': 'Enter your email and password.',
-    'auth.login.error.invalidCredentials': 'Invalid email or password.',
-
-    // Auth - Social Auth
-    'auth.continueWithGoogle': 'Continue with Google',
-    'auth.continueWithApple': 'Continue with Apple',
-    'auth.continueWith': 'Continue with {{provider}}',
-    'auth.error.oauthCancelled': 'Sign in was cancelled',
-    'auth.error.oauthFailed': 'Sign in failed. Please try again.',
-    'auth.error.sessionExpired': 'Your session has expired. Please sign in again.',
-    'auth.callback.errorTitle': 'Authentication Error',
-    'auth.callback.returnToLogin': 'Return to Sign In',
+    // Settings
+    'settings.localProfile.title': 'Local profile',
+    'settings.localProfile.description':
+      'No account needed. Your progress stays in the database on this computer.',
 
     // UI Components
     'ui.loading': 'Loading...',
@@ -138,20 +77,6 @@ export const en = {
     'quests.lessonComplete.continue': 'Continue learning',
     'quests.lessonComplete.seePractice': 'See practice',
     'quests.lessonComplete.dashboard': 'Back to dashboard',
-
-    // Lesson - Screen Feedback ("Report a problem")
-    'lesson.feedback.flagA11yLabel': 'Report a problem with this screen',
-    'lesson.feedback.title': 'Report a problem',
-    'lesson.feedback.subtitle': 'Help us improve this screen. Pick what applies.',
-    'lesson.feedback.category.confusing': 'Confusing',
-    'lesson.feedback.category.typo': 'Typo / error',
-    'lesson.feedback.category.wrongAnswer': 'Wrong answer',
-    'lesson.feedback.category.tooHard': 'Too hard',
-    'lesson.feedback.category.other': 'Other',
-    'lesson.feedback.commentPlaceholder': 'Add details (optional)…',
-    'lesson.feedback.submit': 'Send feedback',
-    'lesson.feedback.thanks': 'Thanks for your feedback!',
-    'lesson.feedback.closeA11yLabel': 'Close feedback',
 
     // Topic Card (dashboard lesson list)
     // Status tags are phrase case; the card uppercases them visually via CSS.

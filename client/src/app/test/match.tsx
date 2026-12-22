@@ -4,12 +4,7 @@ import { MatchingScreen } from '@/components/domain/lesson/screens';
 import type { MatchingPair } from '@/types/screen-content';
 
 /**
- * 🚨 REMOVE BEFORE THE FIRST PRODUCTION DEPLOY 🚨
- * Listed in `docs/core/project-context.md` → "REMOVE BEFORE THE FIRST PRODUCTION
- * DEPLOY", together with the rest of the `/test` namespace.
- *
- * Hidden manual-test route for the matching exercise (`/test/match`), in the
- * spirit of `/email-login`: no navigation entry point, reachable by URL. Four
+ * Hidden manual-test route for the matching exercise (`/test/match`): no navigation entry point, reachable by URL. Four
  * pairs whose card text runs from one word to fourteen, on both sides of the
  * gutter, so row heights, wrapping, and the right-aligned left column can all be
  * judged by eye. Also the fixture for `e2e/tests/lesson-matching.spec.ts`.
@@ -19,27 +14,27 @@ import type { MatchingPair } from '@/types/screen-content';
 const PAIRS: MatchingPair[] = [
   {
     leftId: 'l1',
-    leftText: 'Stonewalling',
+    leftText: 'Overwatering',
     rightId: 'r1',
-    rightText: 'Your partner is left guessing what you feel, and guesses worse than the truth',
+    rightText: 'The roots get no air, so the leaves go limp although the soil is wet',
   },
   {
     leftId: 'l2',
-    leftText: 'Saying what you need out loud before you explain why you need it',
+    leftText: 'Turning the pot a little every time that you water the plant',
     rightId: 'r2',
-    rightText: 'Trust',
+    rightText: 'Balance',
   },
   {
     leftId: 'l3',
-    leftText: 'Keeping score',
+    leftText: 'Direct sun',
     rightId: 'r3',
-    rightText: 'Every disagreement now arrives carrying the whole history',
+    rightText: 'Thin leaves get pale, crisp patches on the window side',
   },
   {
     leftId: 'l4',
-    leftText: 'Asking one more question before you answer',
+    leftText: 'Pushing a finger into the soil before you water',
     rightId: 'r4',
-    rightText: 'Curiosity',
+    rightText: 'Certainty',
   },
 ];
 
@@ -52,7 +47,7 @@ export default function MatchTestScreen() {
     <YStack flex={1} backgroundColor="$background">
       <MatchingScreen
         key={round}
-        question="Match each behavior with its impact:"
+        question="Match each habit with its result:"
         pairs={PAIRS}
         totalScreens={1}
         currentScreen={0}

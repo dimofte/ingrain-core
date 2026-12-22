@@ -3,49 +3,41 @@ import { OrderingScreen } from '@/components/domain/lesson/screens';
 import type { OrderingPhrase } from '@/types/screen-content';
 
 /**
- * 🚨 REMOVE BEFORE THE FIRST PRODUCTION DEPLOY 🚨
- * Listed in `docs/core/project-context.md` → "REMOVE BEFORE THE FIRST PRODUCTION
- * DEPLOY". Deleting the `/test` namespace also means dropping the
- * `isPublicFixture` branch in `src/app/_layout.tsx`,
- * `e2e/tests/lesson-ordering.spec.ts`, and `e2e/tests/lesson-matching.spec.ts`.
- *
- * Hidden manual-test route for the ordering exercise (`/test/sort`), in the
- * spirit of `/email-login`: no navigation entry point, reachable by URL. It
+ * Hidden manual-test route for the ordering exercise (`/test/sort`): no navigation entry point, reachable by URL. It
  * carries a fully authored 5-item exercise — an error piece on every item from
  * the second onward, plus a completion line — so every feedback state can be
  * exercised without seeded content. Also the fixture for
  * `e2e/tests/lesson-ordering.spec.ts`.
  */
 const PHRASES: OrderingPhrase[] = [
-  { id: 'p1', text: 'Notice your chest tightening', correctOrder: 1 },
+  { id: 'p1', text: 'Water the plant the day before', correctOrder: 1 },
   {
     id: 'p2',
-    text: 'Say out loud that you need twenty minutes',
+    text: 'Tip the plant out of its old pot',
     correctOrder: 2,
-    feedback: 'Name the break before you take it.',
+    feedback: 'Water first, so the root ball holds together.',
   },
   {
     id: 'p3',
-    text: 'Leave the room you were arguing in',
+    text: 'Loosen the outer roots with your fingers',
     correctOrder: 3,
-    feedback: "You can't settle where the argument still is.",
+    feedback: 'You can only reach the roots outside the pot.',
   },
   {
     id: 'p4',
-    text: "Do something that isn't the argument",
+    text: 'Set the plant in the new pot',
     correctOrder: 4,
-    feedback: "Rehearsing the fight isn't a break.",
+    feedback: 'Loosen the roots before they go into new soil.',
   },
   {
     id: 'p5',
-    text: 'Come back at the time you named',
+    text: 'Fill the gaps with fresh soil',
     correctOrder: 5,
-    feedback: 'Coming back means having left first.',
+    feedback: 'The soil goes around the plant, so the plant goes in first.',
   },
 ];
 
-const CORRECT_FEEDBACK =
-  'The naming and the returning are what keep a break from reading as walking out.';
+const CORRECT_FEEDBACK = 'Moist, loose roots grow into the new soil within a few weeks.';
 
 export default function SortTestScreen() {
   // Remounting resets the shuffle so the screen can be replayed.
@@ -54,7 +46,7 @@ export default function SortTestScreen() {
   return (
     <OrderingScreen
       key={round}
-      question="Put a self-soothing break in order:"
+      question="Put the steps of repotting in order:"
       phrases={PHRASES}
       correctFeedback={CORRECT_FEEDBACK}
       totalScreens={1}

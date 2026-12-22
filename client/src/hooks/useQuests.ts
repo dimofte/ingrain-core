@@ -4,11 +4,11 @@ import { useMutation, useQuery, type MutateOptions } from '@tanstack/react-query
 import { queryKeys } from '@/lib/queryKeys';
 import type { QuestVars } from '@/lib/queryClient';
 import { fetchActiveQuests, fetchAllUserQuests } from '@/lib/api/quests';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { useUserStore } from '@/stores/useUserStore';
 
 /** Active quests shown on the dashboard. */
 export function useActiveQuests() {
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
   return useQuery({
     queryKey: queryKeys.quests.active(userId),
     queryFn: () => fetchActiveQuests(userId as string),
@@ -19,7 +19,7 @@ export function useActiveQuests() {
 
 /** All of the user's quests for the catalog page (split by status in the screen). */
 export function useQuestCatalog() {
-  const userId = useAuthStore((s) => s.user?.id);
+  const userId = useUserStore((s) => s.user?.id);
   return useQuery({
     queryKey: queryKeys.quests.catalog(userId),
     queryFn: () => fetchAllUserQuests(userId as string),
