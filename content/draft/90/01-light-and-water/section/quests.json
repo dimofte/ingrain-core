@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "sectionId": "90-01",
+    "formatVersion": 1
+  },
+  "quests": [
+    {
+      "questId": "90-01/quest-01",
+      "lessonId": "90-01-01-01",
+      "title": "Find the brightest spot",
+      "description": "Walk through your home once in daylight and find the spot where you can see the most sky.",
+      "guidance": "You only need to look. You do not have to move a plant today.",
+      "tips": [
+        "Crouch down to the height of the plant."
+      ],
+      "questType": "one_time",
+      "targetReps": 1,
+      "displayOrder": 0
+    },
+    {
+      "questId": "90-01/quest-02",
+      "lessonId": "90-01-02-01",
+      "title": "Do the finger test",
+      "description": "Before you water a plant, test the soil with a finger. Do this three times.",
+      "guidance": null,
+      "tips": [
+        "Damp soil sticks to your finger. Dry soil falls off.",
+        "No plant at home? Test one at work or at a friend's place."
+      ],
+      "questType": "countable",
+      "targetReps": 3,
+      "displayOrder": 1
+    }
+  ]
+}

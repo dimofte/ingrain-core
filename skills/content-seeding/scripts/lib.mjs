@@ -153,7 +153,7 @@ export function scanTree(contentRepo) {
 }
 
 // --- content repo location ---------------------------------------------------
-// Precedence: explicit arg > $CONTENT_REPO_PATH > CONTENT_REPO_PATH in client/.env.local > ../content
+// Precedence: explicit arg > $CONTENT_REPO_PATH > CONTENT_REPO_PATH in client/.env.local > content/ (the sample course)
 export function resolveContentRepo(explicit) {
   const fromEnvLocal = () => {
     const envFile = path.join(REPO_ROOT, 'client/.env.local')
@@ -162,7 +162,7 @@ export function resolveContentRepo(explicit) {
     // .env.local is shell-sourced elsewhere, so values may be quoted
     return raw?.replace(/^["']|["']$/g, '')
   }
-  const p = explicit ?? process.env.CONTENT_REPO_PATH ?? fromEnvLocal() ?? '../content'
+  const p = explicit ?? process.env.CONTENT_REPO_PATH ?? fromEnvLocal() ?? 'content'
   const abs = path.resolve(REPO_ROOT, p)
   if (!existsSync(path.join(abs, 'draft'))) {
     throw new Error(

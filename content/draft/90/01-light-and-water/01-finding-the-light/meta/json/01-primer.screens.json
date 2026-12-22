@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "lessonId": "90-01-01-01",
+    "kind": "primer",
+    "sourcePath": "draft/90/01-light-and-water/01-finding-the-light/01-primer.publish.md",
+    "sourceSha256": "1cf2c13dbcb11f6b5f668424c83e46d2ee586f72d5c910bfead5934fbfb57d50",
+    "formatVersion": 1
+  },
+  "screens": [
+    {
+      "type": "info",
+      "content": {
+        "title": "Light is food",
+        "paragraphs": [
+          "A plant makes its own food from light. No feeding schedule can replace a good spot.",
+          "Most rooms are much darker than they look. Your eyes adapt to it, but a leaf cannot."
+        ]
+      }
+    },
+    {
+      "type": "info",
+      "content": {
+        "title": "Read the window",
+        "paragraphs": [
+          "Stand where the plant will stand and look at the window. If you can see a lot of sky, the spot is *bright*.",
+          "A south-facing window gives the most light in the northern hemisphere. A north-facing window gives the least.",
+          "Strong midday sun through glass can burn thin leaves. Move the plant back a little, or use a light curtain."
+        ]
+      }
+    },
+    {
+      "type": "info",
+      "content": {
+        "title": "What the plant tells you",
+        "paragraphs": [
+          "Long, thin stems that lean to one side mean that the plant wants **more light**.",
+          "Pale or crisp patches on the window side mean that it gets **too much**."
+        ]
+      }
+    }
+  ]
+}

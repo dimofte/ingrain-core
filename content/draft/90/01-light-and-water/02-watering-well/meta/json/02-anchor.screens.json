@@ -1,0 +1,90 @@
+{
+  "_meta": {
+    "lessonId": "90-01-02-02",
+    "kind": "anchor",
+    "sourcePath": "draft/90/01-light-and-water/02-watering-well/02-anchor.publish.md",
+    "sourceSha256": "1739eb0442ddaaf6f2652c764ba6b2ee5e372bc4eaf407f4a4b5e937b4462e86",
+    "formatVersion": 1
+  },
+  "screens": [
+    {
+      "type": "ordering",
+      "content": {
+        "question": "Put the steps of a good watering in order.",
+        "phrases": [
+          {
+            "id": "p1",
+            "text": "Test the soil with a finger",
+            "correctOrder": 1
+          },
+          {
+            "id": "p2",
+            "text": "Water slowly until it runs through",
+            "correctOrder": 2,
+            "feedback": "Test the soil before you water."
+          },
+          {
+            "id": "p3",
+            "text": "Empty the saucer",
+            "correctOrder": 3,
+            "feedback": "The saucer fills only after you water."
+          }
+        ],
+        "correctFeedback": "That order gives the roots both water and air."
+      }
+    },
+    {
+      "type": "multiple_choice_single",
+      "content": {
+        "question": "The leaves are limp and the soil is wet. What do you do?",
+        "options": [
+          {
+            "id": "b",
+            "text": "Water it again",
+            "isCorrect": false,
+            "feedback": "More water makes the problem worse. The roots already have no air."
+          },
+          {
+            "id": "a",
+            "text": "Wait, and let the soil dry",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "Add plant food",
+            "isCorrect": false,
+            "feedback": "Food does not help roots that cannot breathe."
+          }
+        ],
+        "correctFeedback": "Yes. The roots need air before they can drink again."
+      }
+    },
+    {
+      "type": "multiple_choice_multi",
+      "content": {
+        "question": "When should you water less often?",
+        "options": [
+          {
+            "id": "a",
+            "text": "In winter",
+            "isCorrect": true,
+            "feedback": "Plants grow slowly in winter and drink less."
+          },
+          {
+            "id": "b",
+            "text": "In a darker room",
+            "isCorrect": true,
+            "feedback": "Less light means less growth, so less water."
+          },
+          {
+            "id": "c",
+            "text": "In a small clay pot in the sun",
+            "isCorrect": false,
+            "feedback": "Clay and sun dry the soil faster, so this pot needs water more often."
+          }
+        ],
+        "correctFeedback": "Correct. Less light and lower temperatures both slow a plant down."
+      }
+    }
+  ]
+}

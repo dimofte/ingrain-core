@@ -1,0 +1,90 @@
+{
+  "_meta": {
+    "lessonId": "90-01-01-02",
+    "kind": "anchor",
+    "sourcePath": "draft/90/01-light-and-water/01-finding-the-light/02-anchor.publish.md",
+    "sourceSha256": "56e9d7f8568e290ed56d4ee828545fa62dd560be0d117e0ca6a755db181fe851",
+    "formatVersion": 1
+  },
+  "screens": [
+    {
+      "type": "multiple_choice_single",
+      "content": {
+        "question": "Your ivy grows long, thin stems that lean towards the window. What does it need?",
+        "options": [
+          {
+            "id": "b",
+            "text": "More water",
+            "isCorrect": false,
+            "feedback": "Water does not fix stretching. The plant leans because it looks for light."
+          },
+          {
+            "id": "a",
+            "text": "More light",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "A bigger pot",
+            "isCorrect": false,
+            "feedback": "More root space does not help a plant that has too little light."
+          }
+        ],
+        "correctFeedback": "Yes. Leaning and stretching are signs that a plant looks for light."
+      }
+    },
+    {
+      "type": "matching",
+      "content": {
+        "question": "Match each sign to its cause.",
+        "pairs": [
+          {
+            "leftId": "l1",
+            "leftText": "Leaning stems",
+            "rightId": "r1",
+            "rightText": "Too little light"
+          },
+          {
+            "leftId": "l2",
+            "leftText": "Crisp pale patches",
+            "rightId": "r2",
+            "rightText": "Too much direct sun"
+          },
+          {
+            "leftId": "l3",
+            "leftText": "Even, compact growth",
+            "rightId": "r3",
+            "rightText": "A good spot"
+          }
+        ]
+      }
+    },
+    {
+      "type": "multiple_choice_multi",
+      "content": {
+        "question": "Which of these make a spot brighter?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Moving the plant closer to the window",
+            "isCorrect": true,
+            "feedback": "Light drops quickly with distance, so this helps a lot."
+          },
+          {
+            "id": "b",
+            "text": "Cleaning the window",
+            "isCorrect": true,
+            "feedback": "Dust on glass takes away a surprising amount of light."
+          },
+          {
+            "id": "c",
+            "text": "Turning the heating up",
+            "isCorrect": false,
+            "feedback": "Heat is not light. It only dries the plant faster."
+          }
+        ],
+        "correctFeedback": "Right. More visible sky means more light, and clean glass lets it in."
+      }
+    }
+  ]
+}

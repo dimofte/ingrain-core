@@ -1,0 +1,89 @@
+{
+  "_meta": {
+    "lessonId": "90-02-01-02",
+    "kind": "review",
+    "sourcePath": "draft/90/02-growing-on/01-a-bigger-pot/02-review.publish.md",
+    "sourceSha256": "244e54efc23b7ebd07516850ea1951415241f356118fd198b0e6c35f7fee2d08",
+    "formatVersion": 1
+  },
+  "screens": [
+    {
+      "type": "ordering",
+      "content": {
+        "question": "Put the steps of repotting in order.",
+        "phrases": [
+          {
+            "id": "p1",
+            "text": "Water the plant the day before",
+            "correctOrder": 1
+          },
+          {
+            "id": "p2",
+            "text": "Lift it out and loosen the roots",
+            "correctOrder": 2,
+            "feedback": "A plant with moist soil comes out more easily, so water first."
+          },
+          {
+            "id": "p3",
+            "text": "Fill the new pot around the roots",
+            "correctOrder": 3,
+            "feedback": "Loosen the roots before you add new soil."
+          }
+        ],
+        "correctFeedback": "Now the plant has fresh soil and room to grow."
+      }
+    },
+    {
+      "type": "multiple_choice_single",
+      "content": {
+        "question": "Which new pot is best for a plant in a 12 cm pot?",
+        "options": [
+          {
+            "id": "b",
+            "text": "A 25 cm pot",
+            "isCorrect": false,
+            "feedback": "The extra soil stays wet for too long, and the roots can rot."
+          },
+          {
+            "id": "a",
+            "text": "A 14 cm pot",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "Another 12 cm pot",
+            "isCorrect": false,
+            "feedback": "That gives fresh soil, but no extra room."
+          }
+        ],
+        "correctFeedback": "Yes. One size up gives room without a lot of wet soil."
+      }
+    },
+    {
+      "type": "matching",
+      "content": {
+        "question": "Match each sign to what the plant needs.",
+        "pairs": [
+          {
+            "leftId": "l1",
+            "leftText": "Roots out of the bottom",
+            "rightId": "r1",
+            "rightText": "A bigger pot"
+          },
+          {
+            "leftId": "l2",
+            "leftText": "Stretched stems",
+            "rightId": "r2",
+            "rightText": "More light"
+          },
+          {
+            "leftId": "l3",
+            "leftText": "Limp leaves in wet soil",
+            "rightId": "r3",
+            "rightText": "A drier pause"
+          }
+        ]
+      }
+    }
+  ]
+}
