@@ -13,7 +13,7 @@ interface SegmentedControlProps<T extends string> {
 }
 
 /**
- * Generic equal-width pill segmented control (design.html .dp-seg).
+ * Generic equal-width pill segmented control.
  * Container is a pill track; each option is an equal-flex segment. The selected
  * segment gets a raised card background; unselected segments stay transparent.
  */

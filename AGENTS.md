@@ -12,7 +12,7 @@ Agent instructions live **only** in `AGENTS.md` files (root and per-folder). Cla
 
 Read constitution.md and project-context.md before each code-related task (development, implementation plans, code review etc)!
 
-1. **`.specify/memory/constitution.md`** - 5 core non-negotiable principles
+1. **`.specify/memory/constitution.md`** - core non-negotiable principles
 2. **`docs/core/project-context.md`** - Critical implementation rules, patterns, anti-patterns
 3. **`docs/core/architecture.md`** - Tech stack, project structure, architectural decisions
 4. **`docs/specs/`** - Per-feature specifications and plans (index: `docs/specs/INDEX.md`)
@@ -21,10 +21,8 @@ Read constitution.md and project-context.md before each code-related task (devel
 ### Agent skills
 
 Project-owned agent skills live in `skills/` (symlinked into `.claude/skills/` for discovery).
-- `skills/content-seeding/` — regenerates `server/db/seeds/content/` from the sibling
-  content repo's published lessons + screens JSON (repo path configurable via
-  `CONTENT_REPO_PATH` in `client/.env.local`). Fully deterministic; the md→JSON conversion
-  lives in the content repo (`instructions/publish/`).
+- `skills/content-seeding/` — regenerates `packages/api/db/seeds/content/` from a course folder
+  (default `content/`, configurable with `CONTENT_REPO_PATH` in `apps/demo/.env.local`).
 
 
 ### Docs index (keep it current)
@@ -64,35 +62,25 @@ When a user says "primer", "drill", or "quest", map it to the corresponding conc
 
 ## Repo layout
 
-pnpm workspace. The root holds only workspace files, docs and agent tooling.
-- `client/` — the Expo app (`eql-client`): `src/`, `e2e/`, `public/`, and all app configs (Metro, Babel, Jest, ESLint, Prettier, tsconfig, `app.json`, `.env.local`).
-- `server/` — the Fastify API (`eql-server`).
-- Root `package.json` scripts delegate to `client/`, so run `pnpm start`, `pnpm lint`, `pnpm tsc`, `pnpm test:unit`, `pnpm build:web` from the root.
+pnpm workspace. Read [`docs/core/app-kit.md`](docs/core/app-kit.md) before you change a package interface.
+- `packages/app/` — `@ingrain/app`: screens, components, hooks, stores, data layer.
+- `packages/api/` — `@ingrain/api`: `createApi`, Drizzle schema, migrations, seeds. See its [`AGENTS.md`](packages/api/AGENTS.md).
+- `apps/demo/` — Expo host app: route files, `app.json`, `public/`, browser tests in `e2e/`.
+- `apps/demo-api/` — host server.
+- `content/` — source of the sample course.
 
+Run all scripts from the root (see `package.json`).
+
+## No accounts, no personal data
+
+This repository is public. Core never stores, logs or sends personal data, and has no sign-in. Such features belong in a host app. If `docs/private/` exists, this checkout belongs to a private host: read its `INDEX.md` too, and never copy its content into core.
 
 ## Local testing via browser
-Start the stack: `pnpm api:db` (local Postgres on 55432 + Mailpit), `pnpm --filter eql-server db:migrate`,
-`pnpm --filter eql-server db:seed -- --content --e2e`, `pnpm api:dev` (Fastify API), `pnpm start` (Expo web).
 
-Hidden email+password login at `/email-login` for local agent testing.
-Local test credentials: user `test@eql.com`, password `test`.
+Start the stack: `pnpm api:db`, `pnpm db:migrate`, `pnpm db:seed --content --e2e`, `pnpm api:dev`, `pnpm start` (http://localhost:8081). There is no sign-in: the app opens on the dashboard of the local profile.
 
-The real user-facing path is email OTP at `/`, which needs a code from the local mail catcher
-(**Mailpit**, http://127.0.0.1:54324). `/email-login` stays faster for agents.
-
-Captcha is enabled project-wide, so every auth call needs a token. Locally, leave
-`EXPO_PUBLIC_TURNSTILE_SITE_KEY` unset — `TurnstileWidget` then renders nothing and emits
-`'dev-bypass'`, which the API accepts because `TURNSTILE_SECRET` in `server/.env` is
-Turnstile's always-passing test secret.
-
-## 🚨 Remove before the first production deploy
-`docs/core/project-context.md` opens with a **REMOVE BEFORE THE FIRST PRODUCTION DEPLOY** list of dev-only surfaces that currently ship in the bundle (today: the `/ordering-test` fixture route, which is also exempt from `AuthGuard`). When preparing a production build, deploy, or release checklist, work that list first and report what was removed — do not ship with anything on it still present.
-
+For the browser tests, run `pnpm build:web` first, because they serve `dist`.
 
 ## Active Technologies
-- TypeScript (strict), React 19.1, Expo SDK 54 + Expo Router, Tamagui, TanStack Query v5, Zustand v4, `apiFetch` (bearer token) for all server calls
-- Backend: Fastify + Better Auth + Drizzle ORM in `server/`, PostgreSQL 18 (Docker container); client storage: `expo-secure-store` (native), `window.localStorage` (web), AsyncStorage for React Query persistence
-- Deploy: not deployed; the API image builds from `server/Dockerfile`, the web app is a static Expo export
-
-## Recent Changes
-- 004-schema-first-db: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+- TypeScript (strict), React 19.1, Expo SDK 54 + Expo Router, Tamagui, TanStack Query v5, Zustand v4, `apiFetch` for all server calls
+- Fastify 5 + Drizzle ORM, PostgreSQL 18; client storage: AsyncStorage (`localStorage` on web)

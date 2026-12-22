@@ -43,7 +43,7 @@ const tagColors: Record<TopicStatus, string> = {
   locked: '$textTertiary',
 };
 
-// Left accent stripe colour (design.html .v2-card::before states).
+// Left accent stripe colour.
 const stripeColors: Record<TopicStatus, string> = {
   completed: '$success',
   active: '$primary',
@@ -59,7 +59,7 @@ const titleColors: Record<TopicStatus, string> = {
 /**
  * TopicCard — a single lesson row in the cardless lesson list.
  *
- * Layout follows docs/design/design.html (.v2-card): a 3px left accent stripe,
+ * Layout: a 3px left accent stripe,
  * a bottom divider, and three status-driven shapes:
  *  - locked: title + lock icon on one line, not expandable.
  *  - active: always expanded — tag, dots, description and the lesson step strip.
@@ -216,7 +216,7 @@ export function TopicCard({
 
       {isLocked ? (
         // Locked: single line, title + lock icon, not expandable. The status tag is kept
-        // in the DOM but visually hidden (matches design.html's hidden .v2-tag and lets
+        // in the DOM but visually hidden (lets
         // screen readers still announce the locked state).
         <XStack alignItems="center" justifyContent="space-between">
           <Text

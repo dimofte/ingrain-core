@@ -15,7 +15,7 @@ const numberColors: Record<SectionStatus, string> = {
   locked: '$textMuted',
 };
 
-// Tinted rounded background per status (matches design.html .section-header tints).
+// Tinted rounded background per status.
 const headerBackground: Record<SectionStatus, string> = {
   complete: 'rgba(124, 148, 115, 0.12)',
   current: 'rgba(78, 138, 150, 0.12)',

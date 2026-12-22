@@ -16,7 +16,7 @@ export const PERSIST_MAX_AGE = 1000 * 60 * 60 * 72; // 72 hours
 
 // Bump the buster when persisted data (cache shapes, queued mutation variables) stops
 // matching the API: a mismatched cache, incl. queued mutations, is dropped.
-// 'api-v1': the Fastify API replaced Supabase.
+// Change the value to drop caches that an older version of the app saved.
 const BUSTER = 'api-v1';
 
 /**

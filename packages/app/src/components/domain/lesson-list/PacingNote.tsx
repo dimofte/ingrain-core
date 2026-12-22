@@ -22,7 +22,7 @@ interface PacingNoteProps {
 
 /**
  * The explanation line under a topic's step strip when its next primer is
- * pacing-limited (see pacing-design.html §2).
+ * pacing-limited.
  *
  *  - hard — always visible, muted, no actions. Nothing to decide.
  *  - soft — hidden until the chip is tapped, then near-black with two links, so

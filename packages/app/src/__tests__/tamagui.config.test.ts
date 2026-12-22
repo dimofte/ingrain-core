@@ -10,7 +10,7 @@ describe('tamagui.config', () => {
   it('has light theme configured with warm cream background', () => {
     const lightTheme = tamaguiConfig.themes.light;
     expect(lightTheme).toBeDefined();
-    // Background from design.html: #fffcf9
+    // Background: #fffcf9
     expect(lightTheme.background.val).toBe('#fffcf9');
   });
 

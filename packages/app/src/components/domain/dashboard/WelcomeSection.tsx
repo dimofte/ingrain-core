@@ -9,7 +9,6 @@ interface WelcomeSectionProps {
  * Welcome section for first-time users (Day 1 onboarding).
  * Displays a greeting with wave emoji and motivational message.
  *
- * @see docs/design/design.html - Onboarding (Day 1) mockup
  * @see specs/archive/003-onboarding-design-fixes/spec.md - FR-003
  */
 export function WelcomeSection({ testID }: WelcomeSectionProps) {

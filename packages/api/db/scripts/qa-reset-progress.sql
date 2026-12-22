@@ -1,16 +1,16 @@
 -- QA: wipe one user's learning progress back to a fresh account.
 --
--- Usage: replace the email below, then run the whole file. Safe to re-run.
+-- Usage: change the id below for another user, then run the whole file. Safe to re-run.
 -- Leaves the account, its qa_mode flag, and user_streaks untouched.
 --
 -- Related:
---   server/db/scripts/qa-complete-course.sql  -- the inverse
+--   packages/api/db/scripts/qa-complete-course.sql  -- the inverse
 --   docs/qa/qa-setup.md                         -- the runbook
 
 begin;
 
 with target as (
-  select id as user_id from public.users where email = 'tester@example.com'
+  select id as user_id from public.users where id = '00000000-0000-4000-8000-000000000001' -- the local profile
 ),
 d1 as (delete from public.user_course_progress   where user_id in (select user_id from target) returning 1),
 d2 as (delete from public.user_lesson_progress   where user_id in (select user_id from target) returning 1),

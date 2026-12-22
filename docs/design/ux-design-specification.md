@@ -1,22 +1,18 @@
-# eql UX Design Specification
+# Ingrain UX Design Specification
 
 The design intent behind the app: what the experience must feel like, and the UX rules that hold across screens. It does **not** repeat what the code already defines:
 
-- **Tokens** (colors light/dark, fonts, spacing, radii, shadows): [`client/tamagui.config.ts`](../../client/tamagui.config.ts) is the source of truth.
-- **Screen layouts and components:** the code in `client/src/app/` and `client/src/components/`, plus the mockups in this folder ([design.html](design.html), [design-lesson.html](design-lesson.html), [pacing-design.html](pacing-design.html)).
+- **Tokens** (colors light/dark, fonts, spacing, radii, shadows): [`packages/app/tamagui.config.ts`](../../packages/app/tamagui.config.ts) is the source of truth.
+- **Screen layouts and components:** the code in `packages/app/src/screens/` and `packages/app/src/components/`.
 - **Feature behavior:** the specs and plans in [`docs/specs/`](../specs/INDEX.md).
-
-When the code and a mockup differ, the code is current unless a spec says the mockup is the target.
-
-Superseded versions (full token tables, component prop lists, palette history): `git log -- docs/design/ux-design-specification.md`. Explorations: [`docs/archive/design/`](../archive/design/).
 
 ---
 
 ## 1. Product and experience goals
 
-**eql** helps people close the gap between knowing and doing in communication skills ("I know how to communicate better, but I struggle to apply it in real life"). It pairs short lessons in the app with real-world practice.
+**Ingrain** helps people close the gap between knowing and doing. It pairs short lessons in the app with real-world practice.
 
-**Target feeling:** "I'm making real progress in how I communicate."
+**Target feeling:** "I'm making real progress."
 - **Accomplishment** — visible progress, both in lessons and in real life.
 - **Focus** — no distractions during a lesson. The lesson-taking experience is the most important thing to get right.
 - **Support** — a helpful companion, not a judge. Warm, encouraging copy.
@@ -39,11 +35,11 @@ Names: **primer** = theory lesson, **drill** = practice lesson, **quest** = dail
 **Lessons and the lesson list**
 - A lesson is atomic: done in one sitting, a sequence of screens (info or exercise).
 - Lessons are grouped into numbered sections and topics. A topic shows a **step strip** of its lessons (primer and drills); done steps are green, the current step is the main "start" affordance, locked steps are dim.
-- **Daily pacing:** primers are limited per day (soft limit, then a hard "tomorrow" state); drills are never limited. The limits must feel like guidance, not punishment. Details: the pacing plan in `docs/specs/archive/plans/` and [pacing-design.html](pacing-design.html).
+- **Daily pacing:** primers are limited per day (soft limit, then a hard "tomorrow" state); drills are never limited. The limits must feel like guidance, not punishment. Rules: `packages/app/src/lib/utils/pacing.ts`.
 - No estimated completion times on lessons: they vary too much between users to be honest. Use a one-line teaser instead.
 - Adaptive repetition (re-showing failed exercises in later lessons) happens silently; no preview of it during a lesson.
 
-**Exercises** (single and multiple choice, ordering, matching): immediate feedback after each answer; errors show inline with the accent color, never as a blocking modal. The ordering and matching designs are in [design-lesson.html](design-lesson.html).
+**Exercises** (single and multiple choice, ordering, matching): immediate feedback after each answer; errors show inline with the accent color, never as a blocking modal.
 
 **Quests (daily practice)**
 - Quests are unlocked by lessons and are independent of lesson completion afterwards.

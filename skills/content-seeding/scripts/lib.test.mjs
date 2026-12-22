@@ -20,8 +20,8 @@ test('uuidv5 matches the RFC reference vector', () => {
 })
 
 test('parseInfoYaml reads quoted strings and numbers', () => {
-  const y = 'name: "Couple Foundations"\nformat_version: 1\nschema: 1\n'
-  assert.deepEqual(parseInfoYaml(y), { name: 'Couple Foundations', format_version: 1, schema: 1 })
+  const y = 'name: "Houseplant Basics"\nformat_version: 1\nschema: 1\n'
+  assert.deepEqual(parseInfoYaml(y), { name: 'Houseplant Basics', format_version: 1, schema: 1 })
   assert.deepEqual(parseInfoYaml('name: "Co-Regulation — Calming Together"\nteaser: ""'),
     { name: 'Co-Regulation — Calming Together', teaser: '' })
 })

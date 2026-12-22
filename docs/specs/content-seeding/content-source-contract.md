@@ -1,18 +1,16 @@
 # Content source contract
 
-How this app (`eql/ui`) consumes couple-course content from the sibling **content repo**
-(`eql/content`) to seed the PostgreSQL database.
+How course files become the seed SQL of the database.
 
-- **Status:** v2 — supersedes the tracker/watermark design (2026-06). Both sides implemented:
-  content side in `../content/instructions/publish/`, app side in `skills/content-seeding/`.
-- **Owner split:** the content repo owns authoring AND markdown→screens conversion; its
-  committed `*.screens.json` files are the published artifact. **This repo owns turning those
-  JSONs into seed SQL** — UUID derivation, upserts. The content repo never
-  produces SQL; this repo never parses lesson markdown.
+- **Input:** a content folder. The default is [`content/`](../../../content/) with the sample course.
+  A host app can point to its own content repository with `CONTENT_REPO_PATH`.
+- **Split:** the content folder holds the lessons in Markdown and their conversion, committed
+  `*.screens.json` files. **The `content-seeding` skill turns those JSON files into SQL** (UUIDs,
+  upserts). It never reads the lesson Markdown, except for its hash.
 
 ## 1. Where content lives
 
-Sibling checkout (default `../content`, configurable via `CONTENT_REPO_PATH`):
+Below the content folder:
 
     draft/<CC>/<SS-slug>/<TT-slug>/<NN>-<kind>.publish.md       ← a published lesson (source)
     draft/<CC>/<SS-slug>/<TT-slug>/meta/json/<NN>-<kind>.screens.json ← its conversion (committed artifact)
@@ -49,18 +47,16 @@ never change it). Screen UUIDs: UUIDv5 over `<lesson-id>/screen-<NN>` (array pos
     }
 
 - `screens[].type` ∈ `info | multiple_choice_single | multiple_choice_multi | ordering | matching`;
-  `content` shapes are canonically defined in `src/types/screen-content.ts` (this repo).
+  `content` shapes are canonically defined in `packages/app/src/types/screen-content.ts` (this repo).
 - Array position = screen order.
 - `sourceSha256` is the staleness signal: conversion is stale iff it differs from the
   current md hash. No git dates, no watermark.
-- Validated twice with equivalent rules: at authoring time
-  (`../content/instructions/publish/assets/validate-screens.mjs`) and at consumption time
-  (`skills/content-seeding/scripts/gen-lesson-sql.mjs`). Keep both in sync.
+- Validated by `skills/content-seeding/scripts/gen-lesson-sql.mjs`. A content repository can run the same
+  rules at authoring time.
 
 ### Ordering feedback
 
-`ordering` content carries feedback in two optional places, mirroring
-`../content/instructions/quiz/ordering.md`:
+`ordering` content carries feedback in two optional places:
 
 - `correctFeedback` — the authored `- (complete) …` line; shown when the
   sequence is right. Optional.
@@ -68,7 +64,7 @@ never change it). Screen UUIDs: UUIDv5 over `<lesson-id>/screen-<NN>` (array pos
   piece** for that item's relationship to its predecessor. It fires when the
   learner places item *n* anywhere **before** item *n−1* (relative order, not
   adjacency), so a wrong arrangement can fire fewer notes than it has misplaced
-  cards. Never authored on `correctOrder: 1`; both validators reject it there.
+  cards. Never authored on `correctOrder: 1`; the validator rejects it there.
 
 The app never prints the correct order on a wrong answer — only the fired
 pieces, and a bare "Not quite" if none are authored.
@@ -82,7 +78,7 @@ prefix and authored as inline flow lines. It exists so one topic can hold severa
     name: "The Why and the How"
     teaser: ""
     lessons:                       # OPTIONAL — omit and nothing changes
-      01: { label: "Why", icon: "BadgeHelp", name: "Why Invest in Your Relationship" }
+      01: { label: "Why", icon: "BadgeHelp", name: "Why Plants Need Light" }
       02: { label: "How", icon: "Map" }
 
 - `label` — short word on the lesson node. Omitted → the app's kind-default.
@@ -95,34 +91,31 @@ All three are **overrides**: the seeder writes them only when authored and `NULL
 (`lessons.label` / `lessons.icon`), so the kind-defaults stay in the render layer and remain
 translatable. There is **no `type`/`kind` key** — kind stays filename-derived, the single
 source of truth. This is hierarchy metadata: it lives only in `info.yaml`, never in
-`screens.json._meta`, so neither structural validator (§3) is affected. `parseInfoYaml`
+`screens.json._meta`, so the validator (§3) is not affected. `parseInfoYaml`
 throws on a line inside `lessons:` it cannot parse rather than silently dropping metadata.
 
 ## 4. App-side pipeline
 
 `node skills/content-seeding/scripts/gen-seeds.mjs` wipes and regenerates
-`server/db/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
+`packages/api/db/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
 topics/lessons upserts; `lesson_type`: primer→theory, others→practice; lesson names from the
 info.yaml override else derived from topic name + kind; label/icon written only when
 overridden) and per lesson a `sql/<lesson-id>.sql` (screens upsert,
 idempotent against a live DB). Lessons without a `.screens.json` are excluded, and
 emptied topics/sections pruned; stale conversions are seeded (last good version) and
-reported. Generation is deterministic → `git diff server/db/seeds/content/` is the change
-detector. Applied with `pnpm --filter eql-server db:seed -- --content` (locally) and by
-`deploy.sh` on every deploy (idempotent; see `server/deploy/README.md`).
+reported. Generation is deterministic → `git diff packages/api/db/seeds/content/` is the change
+detector. Applied with `pnpm db:seed --content`.
 
 ## 5. format_version
 
 Course-level, global, migrate-forward. The pipeline hard-fails on an unknown value
 (`SUPPORTED_FORMAT_VERSION` in `gen-hierarchy.mjs`); bumping it means updating the
-content repo's converter, both validators, and this constant — then reconverting.
+converter, the validator and this constant — then reconverting.
 
 ## 6. Production
 
 Generated SQL is idempotent against a live DB, and unchanged lessons are a no-op (`seed_hash`).
-Every deploy runs the content seed after the migrations (`server/deploy/README.md`).
+A host can run the content seed on every deploy, after the migrations.
 
 ## References
-- Conversion skill + conventions: `../content/instructions/publish/SKILL.md`
-- Conversion guide (md → screens JSON): `../content/instructions/publish/authoring.md`
-- Canonical screen shapes: `src/types/screen-content.ts` (this repo)
+- Canonical screen shapes: `packages/app/src/types/screen-content.ts` (this repo)

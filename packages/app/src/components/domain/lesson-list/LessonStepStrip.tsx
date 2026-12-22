@@ -56,12 +56,11 @@ function resolveLessonIcon(lesson: LessonWithStatus): typeof Anchor {
 
 /**
  * Visual state of a step chip. The three lesson statuses plus the two daily-pacing
- * states, which replace `current` on a primer the user should not take on today
- * (see pacing-design.html §1).
+ * states, which replace `current` on a primer the user should not take on today.
  */
 type StepVisual = LessonStatus | 'soft' | 'hard';
 
-// Chip border/icon/background per visual state (matches pacing-design.html .d1-chip states).
+// Chip border/icon/background per visual state (one entry per chip state).
 const chipBorderColor: Record<StepVisual, string> = {
   complete: '$successLight',
   current: '$primary',
@@ -116,7 +115,7 @@ export function LessonStepStrip({
   const labelGap = rowHasCurrent ? 12 : 5;
 
   // Steps are centred (not spread to the edges) with a gap of 3% of the strip width
-  // between each step and chevron, matching design.html .d1-strip (gap: 3%).
+  // between each step and chevron (gap: 3%).
   const [stripWidth, setStripWidth] = useState(0);
   const columnGap = stripWidth ? Math.round(stripWidth * 0.03) : 10;
   const onStripLayout = (e: LayoutChangeEvent) => {

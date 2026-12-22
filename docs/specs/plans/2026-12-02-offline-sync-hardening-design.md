@@ -1,7 +1,6 @@
 # Offline sync hardening — design
 
-Date: 2026-12-02 · Branch: `offline-hardening` · Size: small change ·
-Issue: [dimofte/eql-ui#127](https://github.com/dimofte/eql-ui/issues/127)
+Date: 2026-12-02 · Branch: `offline-hardening` · Size: small change
 
 ## Intent
 
@@ -42,7 +41,7 @@ How A works:
   return without running the action (route still answers 204). Same transaction as the
   action, so a failed action rolls its key back and can be retried. In the same
   transaction, delete that user's keys older than 7 days (longer than the 72h `maxAge`).
-- **CORS:** add `idempotency-key` to `allowedHeaders` in `server/src/app.ts`.
+- **CORS:** add `idempotency-key` to `allowedHeaders` in `packages/api/src/app.ts`.
 - **Lesson completion** is already idempotent server-side (a replay writes nothing), so
   it gets no key.
 - New mutations that reuse `useQuestMutation` / `action()` / the `ACTIONS` loop get this

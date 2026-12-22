@@ -1,8 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 /**
- * Daily primer pacing limits — see docs/specs/plans/2026-08-06-primer-pacing-limits.md
- * and docs/design/pacing-design.html.
+ * Daily primer pacing limits — see packages/app/src/lib/utils/pacing.ts.
  *
  * The fixture course deliberately has six topics: only the first is the exempt
  * opening arc, so T2..T6 are where pacing can actually bite.

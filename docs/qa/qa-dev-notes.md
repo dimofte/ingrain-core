@@ -15,19 +15,19 @@ before removing either.
 Every line to delete carries this marker:
 
 ```bash
-grep -rn "REMOVE WITH THE SKIP-LESSON FEATURE" src e2e
+grep -rn "REMOVE WITH THE SKIP-LESSON FEATURE" packages apps
 ```
 
 Five hits, in two files. Delete them and nothing else:
 
-### `client/src/components/domain/lesson/useLessonPlayer.ts`
+### `packages/app/src/components/domain/lesson/useLessonPlayer.ts`
 
 - The `skipLesson` entry in the `UseLessonPlayerResult` interface.
 - The `skipLesson` `useCallback`.
 - `skipLesson` in the returned object (no marker — it is one word in a list;
   TypeScript will flag it once the interface entry is gone).
 
-### `client/src/components/domain/lesson/LessonPlayer.tsx`
+### `packages/app/src/components/domain/lesson/LessonPlayer.tsx`
 
 - The `useUserProfile` import.
 - `FastForward` from the `@tamagui/lucide-icons` import (leave the other icons).
@@ -36,7 +36,7 @@ Five hits, in two files. Delete them and nothing else:
 - `skipLesson` in the `useLessonPlayer` destructuring (no marker; TypeScript
   will flag it).
 
-### `client/e2e/tests/qa-skip-lesson.spec.ts`
+### `apps/demo/e2e/tests/qa-skip-lesson.spec.ts`
 
 Delete the file.
 
@@ -44,13 +44,13 @@ Delete the file.
 
 - **`users.qa_mode`** — the column, its migration, the `UserProfile` field, and
   the `'qa_mode'` select entry in `useUserProfile`. All stay.
-- **`client/src/components/ui/BottomSheet.tsx`'s `zIndex={20}`** — added alongside this
+- **`packages/app/src/components/ui/BottomSheet.tsx`'s `zIndex={20}`** — added alongside this
   feature but correct on its own: sheets are absolutely positioned on the same
   bottom edge as other overlays and should always win. Keep it.
-- **`docs/qa/qa-setup.md`** — drop only its "What it unlocks" table row; the flag
-  and script sections outlive the feature.
+- **`docs/qa/qa-setup.md`** — drop only the sentence on the skip-lesson button; the
+  flag and script sections outlive the feature.
 
-After removal: `pnpm tsc && pnpm build:web` and re-run the lesson E2E specs.
+After removal: `pnpm typecheck && pnpm build:web` and re-run the lesson E2E specs.
 
 ---
 
@@ -65,12 +65,11 @@ column. So the control is **one** absolutely-positioned overlay in
 
 `skipLesson` fills `screenResults` with `'correct'`, drops the retry queue, and
 calls the existing `finishLesson()` — so completion goes through the normal
-`complete_lesson` RPC, offline queue, quest-unlock trigger, and completion
-sheet. Nothing about the completion path is special-cased for QA.
+API call, offline queue, quest unlock, and completion sheet. Nothing about the completion path is special-cased for QA.
 
 **If the placement ever breaks** (a screen changes its footer, or the
 `InformationScreen` hint text starts colliding), the fallback is to move the
-control into `LessonProgressHeader`, next to the `can_report` flag icon — same
+control into `LessonProgressHeader`, next to the header slot — same
 gating, no dependence on footer geometry.
 
 ---

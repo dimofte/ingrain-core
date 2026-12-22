@@ -1,6 +1,6 @@
-# EQL Constitution
+# Ingrain Core Constitution
 
-This Constitution is intentionally minimal: it defines the project's 5 non-negotiable principles.
+This Constitution is intentionally minimal: it defines the project's non-negotiable principles.
 
 For all detailed implementation rules, patterns, conventions, and examples, treat `docs/core/project-context.md` as the source of truth.
 
@@ -14,7 +14,7 @@ DRY and easy-to-understand code is the main priority.
 
 ### I. E2E Testing First
 
-Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/client/e2e/tests/` before it can be considered complete.
+Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/apps/demo/e2e/tests/` before it can be considered complete.
 
 **Rationale**: E2E tests provide the highest confidence that user flows work correctly across the entire stack.
 
@@ -70,14 +70,20 @@ Create a branch only when the user says so — either in answer to that question
 **⚠️ CRITICAL**: The schema files are AUTHORITATIVE. Migrations are GENERATED ARTIFACTS.
 
 When modifying the database:
-1. **Edit the Drizzle schema** in `server/db/schema/` (NEVER edit generated migrations by hand)
-2. **Generate a migration** with `pnpm --filter eql-server exec drizzle-kit generate --name <descriptive_name>`
+1. **Edit the Drizzle schema** in `packages/api/db/schema/` (NEVER edit generated migrations by hand)
+2. **Generate a migration** with `pnpm --filter @ingrain/api db:generate --name <descriptive_name>`
 3. **Review** the generated SQL against the checklist in `docs/core/project-context.md`
-4. **Apply** with `pnpm --filter eql-server db:migrate`
+4. **Apply** with `pnpm db:migrate`
 
 **Rationale**: The Drizzle schema provides a single source of truth for database structure. Generated migrations are more consistent and auditable than hand-written ones.
 
 See [docs/core/project-context.md](../../docs/core/project-context.md) → `Database Schema Management`.
+
+### VIII. No Personal Data
+
+Core MUST NOT store, log or send personal data: no name, email, IP address, user agent or free text from the user. A user is an id. Accounts and everything personal belong in a host app, through the connection points in [docs/core/app-kit.md](../../docs/core/app-kit.md).
+
+**Rationale**: Core is public and has no accounts. A table or log line that never holds personal data cannot leak it.
 
 ## How To Use This Document
 
@@ -85,7 +91,7 @@ Use this file as a quick index of non-negotiable principles. For everything else
 
 - **Project Context** (`docs/core/project-context.md`) — primary source of truth for implementation rules
 - **Architecture** (`docs/core/architecture.md`) — architectural decisions and rationale
-- **Feature specs & plans** (`docs/specs/`, index in `docs/specs/INDEX.md`) — the source of truth for what each feature does. The original epics/stories list is archived (`docs/archive/epics-v0.1.md`).
+- **Feature specs & plans** (`docs/specs/`, index in `docs/specs/INDEX.md`) — the source of truth for what each feature does.
 
 In case of conflict:
 - A Constitution principle overrides everything.
@@ -93,6 +99,6 @@ In case of conflict:
 
 ## Change Process
 
-To change implementation rules/patterns, update `docs/core/project-context.md`. Only update this Constitution when changing the 5 principles themselves.
+To change implementation rules/patterns, update `docs/core/project-context.md`. Only update this Constitution when changing the principles themselves.
 
-**Version**: 1.4.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2026-11-08
+**Version**: 1.5.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2026-12-22

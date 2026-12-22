@@ -1,83 +1,69 @@
-# eql
+# Ingrain core
 
-[![CI](https://github.com/dimofte/eql-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/dimofte/eql-ui/actions/workflows/ci.yml)
-[![E2E (Chromium)](https://github.com/dimofte/eql-ui/actions/workflows/e2e-chromium.yml/badge.svg)](https://github.com/dimofte/eql-ui/actions/workflows/e2e-chromium.yml)
+An offline-first learning app: short lessons, exercises that bring your past mistakes back, and
+small real-life practices ("quests"). One Expo code base for web, iOS and Android, with a Fastify
+and PostgreSQL API.
 
-eql is a microlearning app for communication skills. Short daily lessons teach a concept,
-in-app drills practise it, and daily real-world quests turn it into a habit.
+**It has no accounts and stores no personal data.** Everything runs on one built-in local profile,
+which is only a fixed id. There is no name, email or IP address in the database, the API or the
+logs, and the web app sends no request to a third party.
 
-**Stack:** Expo SDK 54 + Expo Router (web PWA + native), Tamagui, TanStack Query, Zustand ·
-API in [`server/`](server/): Fastify + Better Auth + Drizzle · PostgreSQL 18 · Docker Compose.
+The repository ships with a small sample course, "Houseplant Basics".
 
-> CI and E2E workflows run on a manual trigger (E2E Chromium also on a PR label), so their
-> badges show the last such run.
+## Run it
 
-## Quick start
-
-**Prerequisites:** Node ≥ 22, pnpm 11 (`corepack enable`), Docker.
+You need Node 22 or later, pnpm 11 and Docker.
 
 ```bash
 pnpm install
-cp client/.env.example client/.env.local  # app env (EXPO_PUBLIC_API_URL=http://localhost:3000)
-cp server/.env.example server/.env      # API env
+cp apps/demo-api/.env.example apps/demo-api/.env
+pnpm api:db                    # PostgreSQL on port 55433
+pnpm db:migrate
+pnpm db:seed --content         # the sample course
 ```
 
-Run the full stack:
+Then start the API and the app, each in its own terminal:
 
 ```bash
-pnpm api:db                                          # Postgres :55432 + Mailpit :54324
-pnpm --filter eql-server db:migrate
-pnpm --filter eql-server db:seed -- --content --e2e  # content + test user
-pnpm api:dev                                         # API on http://localhost:3000
-pnpm start                                           # Expo web
+pnpm api:dev                   # http://localhost:3000
+pnpm start                     # http://localhost:8081
 ```
 
-**Log in:**
+The API listens on this computer only and refuses to start in production mode, because all
+visitors would share the one local profile.
 
-- Fast path: `/email-login` with `test@eql.com` / `test`.
-- Real path: email OTP at `/`. Read the code in Mailpit at http://127.0.0.1:54324.
+## What is inside
 
-Leave `EXPO_PUBLIC_TURNSTILE_SITE_KEY` empty locally. The captcha widget then sends a
-dev-bypass token, which the local API accepts.
+| Path | What it is |
+|------|------------|
+| [`packages/app`](packages/app/) | `@ingrain/app`: screens, components, offline data layer |
+| [`packages/api`](packages/api/) | `@ingrain/api`: `createApi`, database schema, migrations, seeds |
+| [`apps/demo`](apps/demo/) | Expo app that uses `@ingrain/app`, and the browser tests |
+| [`apps/demo-api`](apps/demo-api/) | Server that uses `@ingrain/api` |
+| [`content`](content/) | Source of the sample course |
+| [`skills/content-seeding`](skills/content-seeding/) | Turns course files into seed SQL |
+| [`docs`](docs/INDEX.md) | Architecture, rules and specs |
 
-## Scripts and tests
+The two packages are a kit. Another repository can add sign-in, its own course and its own
+deployment without a change in this code: see [docs/core/app-kit.md](docs/core/app-kit.md).
 
-Run these from the repo root. The root scripts delegate to the `client/` package.
+## Tests
 
 | Command | What it does |
 |---------|--------------|
-| `pnpm start` | Expo web dev server (`pnpm ios` / `pnpm android` for native) |
-| `pnpm lint` / `pnpm format` | ESLint + Prettier check / fix |
-| `pnpm tsc` | Type-check the app |
-| `pnpm test:unit` | Jest unit tests |
-| `pnpm build:web` | Export the web build to `client/dist/` (E2E serves this) |
-| `pnpm test` | Playwright E2E, Chromium only. Run `build:web` first |
-| `pnpm test:e2e:full` | Playwright E2E, all browsers |
-| `pnpm test:seeding` | Tests for the content-seeding scripts |
-| `pnpm --filter eql-server test` | API tests (Vitest, against the `eql_test` DB) |
-| `pnpm --filter eql-server typecheck` | Type-check the API |
+| `pnpm lint`, `pnpm typecheck` | Lint and type-check all packages |
+| `pnpm test:unit` | App unit tests (Jest) |
+| `pnpm test:api` | API tests against a separate test database (Vitest) |
+| `pnpm test:seeding` | Tests of the content scripts |
+| `pnpm build:web`, then `pnpm test:e2e` | Browser tests in Chromium. They need the API, and `pnpm db:seed --content --e2e` |
 
-## Content
+## History
 
-Lesson content lives in the sibling **eql/content** repo. The
-[`content-seeding`](skills/content-seeding/) skill turns its published JSON into
-`server/db/seeds/content/`. Set the repo path with `CONTENT_REPO_PATH` in `client/.env.local`.
+Until December 2026 this code had email and Google sign-in. That code is gone, but you can see it
+in older commits. Private course content was removed from the history.
 
-## Repo map
+## Licence
 
-| Path | What it holds |
-|------|---------------|
-| [`client/`](client/) | Expo app (`eql-client`): routes in `client/src/app/`, plus components, hooks, stores, lib, and the app configs |
-| [`server/`](server/) | Fastify API, DB schema, migrations, seeds |
-| [`client/e2e/`](client/e2e/) | Playwright tests and helpers |
-| [`docs/`](docs/) | Product, architecture, specs, QA docs |
-| [`skills/`](skills/) | Project agent skills |
-| [`.specify/`](.specify/) | Spec-kit templates and the project constitution |
-
-## Docs
-
-- [docs/INDEX.md](docs/INDEX.md) — map of all docs. Start here.
-- [docs/core/architecture.md](docs/core/architecture.md) — stack and design decisions.
-- [docs/core/project-context.md](docs/core/project-context.md) — coding rules and patterns.
-- [server/README.md](server/README.md) — API internals: request flow, auth, local run.
-- [AGENTS.md](AGENTS.md) — instructions for AI coding agents.
+[MIT](LICENSE). The licence covers the code and the sample course. It does not give a right to use
+the name "Ingrain" or its logo. The Inter and Newsreader fonts have their own licence, the
+[SIL Open Font License 1.1](https://openfontlicense.org).

@@ -30,7 +30,7 @@ export function LessonListHeader({
   onBack,
   testID,
 }: LessonListHeaderProps) {
-  // Cross-platform shadow when scrolled (subtle, based on design.html)
+  // Cross-platform shadow when scrolled (subtle)
   const scrolledShadow = isScrolled
     ? {
         shadowColor: '#33261D',

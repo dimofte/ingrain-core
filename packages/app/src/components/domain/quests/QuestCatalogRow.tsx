@@ -40,7 +40,7 @@ interface QuestCatalogRowProps {
   onRepeat: (id: string) => void;
 }
 
-// Left rail colour by tab + completeness (design.html .dp-rail r-*):
+// Left rail colour by tab + completeness:
 // available → primary pale; active in-progress → accent pale; completed/archived → success light.
 function railColor(tab: QuestTab, complete: boolean): string {
   if (tab === 'archived') return '$successLight';

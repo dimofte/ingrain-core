@@ -31,10 +31,10 @@
 ### Task 1: Server — `request_keys` + idempotent quest actions
 
 **Files:**
-- Modify: `server/db/schema/users.ts` (new `requestKeys` table), generated migration in `server/db/migrations/`
-- Modify: `server/src/quests/service.ts` (service fns take `tx: Tx`; export `perUser`)
-- Modify: `server/src/quests/routes.ts` (header parse, `perUser` call), `server/src/app.ts` (CORS `idempotency-key`)
-- Test: `server/test/quests.test.ts`
+- Modify: `packages/api/db/schema/users.ts` (new `requestKeys` table), generated migration in `packages/api/db/migrations/`
+- Modify: `packages/api/src/quests/service.ts` (service fns take `tx: Tx`; export `perUser`)
+- Modify: `packages/api/src/quests/routes.ts` (header parse, `perUser` call), `packages/api/src/app.ts` (CORS `idempotency-key`)
+- Test: `packages/api/test/quests.test.ts`
 
 **Interfaces:**
 - Produces: `requestKeys` table `request_keys(user_id uuid FK users cascade, key uuid, created_at timestamptz default now())`, PK `(user_id, key)`.
@@ -42,7 +42,7 @@
 - Produces: header `Idempotency-Key` on `POST /v1/me/quests/:questId/:action`.
 
 - [ ] Write failing tests in `quests.test.ts` (`describe('idempotency key')`): replay `log-rep` with the same key → both 204, `progress_reps` 1, one `quest_logged` activity; different keys → 2 reps; key reused after a 409 (`log-rep` on a non-active quest, then `add`, then `log-rep` with the same key) → rep counted; same key by two users → both count; key row older than 7 days is deleted on the user's next keyed action; non-UUID header → 400.
-- [ ] Run `pnpm --filter eql-server test -- quests` → new tests FAIL.
+- [ ] Run `pnpm --filter @ingrain/api test quests` → new tests FAIL.
 - [ ] Add schema, generate migration, apply (`db:migrate`), refactor service + route, add CORS header.
 - [ ] Run the full server suite → PASS; typecheck.
 - [ ] Commit.

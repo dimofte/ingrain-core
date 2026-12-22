@@ -3,8 +3,8 @@ import { shorthands } from '@tamagui/shorthands';
 import { animations as baseAnimations, themes, tokens } from '@tamagui/config/v3';
 
 // Inter font for body text
-// On web: uses 'Inter' from the Google Fonts <link> injected in src/app/_layout.tsx
-// On native: uses the bundled expo-google-fonts (loaded by useFonts in _layout.tsx)
+// On web: uses 'Inter' from src/lib/webFonts.web.ts
+// On native: uses the bundled expo-google-fonts (loaded by useFonts in RootLayout.tsx)
 // with face mapping for different weights
 const interFont = createFont({
   family: isWeb ? 'Inter' : 'Inter_400Regular',
@@ -53,8 +53,8 @@ const interFont = createFont({
 });
 
 // Newsreader font for headings
-// On web: uses 'Newsreader' from the Google Fonts <link> injected in src/app/_layout.tsx
-// On native: uses the bundled expo-google-fonts (loaded by useFonts in _layout.tsx)
+// On web: uses 'Newsreader' from src/lib/webFonts.web.ts
+// On native: uses the bundled expo-google-fonts (loaded by useFonts in RootLayout.tsx)
 // with face mapping for different weights
 const headingFont = createFont({
   family: isWeb ? 'Newsreader' : 'Newsreader_600SemiBold',
@@ -103,7 +103,7 @@ const smoothBezier = 'cubic-bezier(0.215, 0.610, 0.355, 1.000)';
 // NOTE: `baseAnimations` is an already-built driver object (CSS on web, react-native on
 // native); spreading extra keys over it is ignored by the driver, so these overrides do not
 // change the built-in timings — they are kept only for parity with the prior config. To match
-// the lesson-list expand/collapse feel (docs/design/design.html), the lesson cards use the
+// the lesson-list expand/collapse feel, the lesson cards use the
 // built-in `quicker` key (cubic-bezier(0.215,0.610,0.355,1) 300ms), which is close to the
 // design's 320ms material curve and applies on both platforms.
 const animations = {

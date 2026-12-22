@@ -1,26 +1,26 @@
 -- QA: push one user's course progress to 100%.
 --
--- Usage: replace the two values in `params` below, then run the whole file
+-- Usage: run the whole file. For another user or course, change `params`
 -- (`psql -f`; see docs/qa/qa-setup.md for the local connection string). Safe to re-run.
 --
 -- Related:
---   server/db/scripts/qa-reset-progress.sql  -- the inverse
+--   packages/api/db/scripts/qa-reset-progress.sql  -- the inverse
 --   docs/qa/qa-setup.md                        -- the runbook
 --
 -- To grant a tester the in-app QA affordances (skip-lesson):
---   update public.users set qa_mode = true where email = 'tester@example.com';
+--   update public.users set qa_mode = true where id = '…';
 
 begin;
 
 with params as (
   select
-    'tester@example.com'::text                   as email,
-    'db277c9e-97f5-5483-ac69-0b8b24836c63'::uuid as course_id
+    '00000000-0000-4000-8000-000000000001'::uuid as user_id, -- the local profile
+    '92bac5fc-a126-52cb-bdc3-5a71b8b1205d'::uuid as course_id -- Houseplant Basics
 ),
 target as (
   select u.id as user_id, p.course_id
   from params p
-  join public.users u on u.email = p.email
+  join public.users u on u.id = p.user_id
 ),
 course_lessons as (
   select t.user_id, t.course_id, l.id as lesson_id,
@@ -31,7 +31,7 @@ course_lessons as (
   join public.lessons l on l.topic_id = tp.id
 ),
 -- 1. Backfill lesson progress. The API does the following on a lesson's FIRST
---    completion (server/src/progress/service.ts), and so does this script (there is no
+--    completion (packages/api/src/progress/service.ts), and so does this script (there is no
 --    database trigger): unlock every published quest linked to the lesson and log a
 --    `lesson_completed` activity. Only rows that flip false -> true are returned, so
 --    re-running is idempotent.
@@ -80,15 +80,3 @@ on conflict (user_id, course_id) do update
       completed_at       = coalesce(user_course_progress.completed_at, excluded.completed_at);
 
 commit;
-
--- Verify:
---   select
---     (select count(*) from public.user_lesson_progress ulp
---        join public.users u on u.id = ulp.user_id
---       where u.email = 'tester@example.com' and ulp.is_completed) as lessons_done,
---     (select count(*) from public.user_course_progress ucp
---        join public.users u on u.id = ucp.user_id
---       where u.email = 'tester@example.com' and ucp.completed_at is not null) as course_done,
---     (select count(*) from public.user_quests uq
---        join public.users u on u.id = uq.user_id
---       where u.email = 'tester@example.com') as quests_unlocked;

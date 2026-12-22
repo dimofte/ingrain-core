@@ -9,8 +9,8 @@ import type { Topic } from '@/types';
  * `next` — the original card: points forward at the topic the user is about to start.
  * `latestTopic` — on a day the user has already spent a primer (i.e. once the soft limit
  * starts to bite): points *backwards* at the last topic they opened, so the dashboard
- * invites letting it settle rather than pushing on. Deep teal and compact
- * (pacing-design.html §3). Both variants tap through to the lesson list.
+ * invites letting it settle rather than pushing on. Deep teal and compact.
+ * Both variants tap through to the lesson list.
  */
 export type DashboardHeroVariant = 'next' | 'latestTopic';
 

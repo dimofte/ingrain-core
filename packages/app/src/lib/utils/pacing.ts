@@ -2,8 +2,7 @@
  * Primer pacing limits.
  *
  * Slows the learner down when they try to take on too many *primers*
- * (`lesson_type = 'theory'`) in one day. See
- * docs/specs/plans/2026-08-06-primer-pacing-limits.md.
+ * (`lesson_type = 'theory'`) in one day.
  *
  *  - soft limit — beyond the first primer of the day, the next primer in a
  *    *different* topic is de-emphasised but still openable.
