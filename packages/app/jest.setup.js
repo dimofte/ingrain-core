@@ -14,3 +14,20 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 // as a plain view under test.
 require('react-native-reanimated').setUpTests?.();
 require('react-native-gesture-handler/jestSetup');
+
+// Queries stay in the cache for 72 h, and each one has a timer for that. A timer that is still
+// open keeps Jest running when all tests share one process, as on a CI machine with two cores.
+require('@tanstack/react-query').timeoutManager.setTimeoutProvider({
+  setTimeout: (callback, delay) => {
+    const timer = setTimeout(callback, delay);
+    timer?.unref?.();
+    return timer;
+  },
+  clearTimeout: (timer) => clearTimeout(timer),
+  setInterval: (callback, delay) => {
+    const timer = setInterval(callback, delay);
+    timer?.unref?.();
+    return timer;
+  },
+  clearInterval: (timer) => clearInterval(timer),
+});
