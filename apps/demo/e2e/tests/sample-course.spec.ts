@@ -48,14 +48,15 @@ test('talks to the app and its API only, and loads its own fonts', async ({ page
   const remote = [...origins].filter((o) => /^https?:/.test(o) && !allowed.includes(o));
   expect(remote).toEqual([]);
 
-  const loaded = await page.evaluate(async () => {
-    await document.fonts.ready;
-    const families: string[] = [];
-    document.fonts.forEach((font) => {
-      if (font.status === 'loaded') families.push(font.family);
+  // The browser loads a font only when it draws text with it, so wait for both.
+  const loadedFonts = () =>
+    page.evaluate(() => {
+      const families: string[] = [];
+      document.fonts.forEach((font) => {
+        if (font.status === 'loaded') families.push(font.family);
+      });
+      return families.join();
     });
-    return families;
-  });
-  expect(loaded.join()).toContain('Inter');
-  expect(loaded.join()).toContain('Newsreader');
+  await expect.poll(loadedFonts).toContain('Inter');
+  await expect.poll(loadedFonts).toContain('Newsreader');
 });
