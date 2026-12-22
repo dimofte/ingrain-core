@@ -1,0 +1,29 @@
+{
+  "name": "demo-api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env server.ts",
+    "start": "tsx --env-file-if-exists=.env server.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env seed.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@ingrain/api": "workspace:*",
+    "tsx": "^4.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "typescript": "~5.9.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

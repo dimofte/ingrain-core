@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Ingrain",
+    "slug": "ingrain-core",
+    "version": "1.0.0",
+    "scheme": "ingrain",
+    "platforms": ["ios", "android", "web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "themeColor": "#FF6B6B",
+      "backgroundColor": "#151515",
+      "name": "Ingrain: Behavioral Learning",
+      "shortName": "Ingrain"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true,
+      "tsconfigPaths": true,
+      "autolinkingModuleResolution": true
+    },
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1A1A2E"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ingrain.core"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A1A2E"
+      },
+      "package": "com.ingrain.core"
+    }
+  }
+}

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const CONTENT_NAMESPACE = 'c4f93e3b-7d29-4b8a-9a6e-1d6e8f0b2a51'
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
-export const SEEDS_DIR = path.join(REPO_ROOT, 'server/db/seeds/content')
+export const SEEDS_DIR = path.join(REPO_ROOT, 'packages/api/db/seeds/content')
 
 export function uuidv5(name, namespace = CONTENT_NAMESPACE) {
   const ns = Buffer.from(namespace.replaceAll('-', ''), 'hex')
@@ -153,10 +153,10 @@ export function scanTree(contentRepo) {
 }
 
 // --- content repo location ---------------------------------------------------
-// Precedence: explicit arg > $CONTENT_REPO_PATH > CONTENT_REPO_PATH in client/.env.local > content/ (the sample course)
+// Precedence: explicit arg > $CONTENT_REPO_PATH > CONTENT_REPO_PATH in apps/demo/.env.local > content/ (the sample course)
 export function resolveContentRepo(explicit) {
   const fromEnvLocal = () => {
-    const envFile = path.join(REPO_ROOT, 'client/.env.local')
+    const envFile = path.join(REPO_ROOT, 'apps/demo/.env.local')
     if (!existsSync(envFile)) return undefined
     const raw = readFileSync(envFile, 'utf8').match(/^CONTENT_REPO_PATH=(.+)$/m)?.[1]?.trim()
     // .env.local is shell-sourced elsewhere, so values may be quoted
@@ -167,7 +167,7 @@ export function resolveContentRepo(explicit) {
   if (!existsSync(path.join(abs, 'draft'))) {
     throw new Error(
       `Content repo not found at ${abs} (no draft/ directory). ` +
-        `Set CONTENT_REPO_PATH in client/.env.local or pass --content-repo=<path>.`
+        `Set CONTENT_REPO_PATH in apps/demo/.env.local or pass --content-repo=<path>.`
     )
   }
   return abs

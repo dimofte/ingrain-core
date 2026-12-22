@@ -1,7 +1,7 @@
 // skills/content-seeding/scripts/gen-seeds.mjs
-// THE pipeline entry point. Wipes server/db/seeds/content/ and regenerates every
+// THE pipeline entry point. Wipes packages/api/db/seeds/content/ and regenerates every
 // seed file from the content repo. Deterministic: unchanged inputs → byte-identical
-// output, so `git diff server/db/seeds/content/` after a run is the change set.
+// output, so `git diff packages/api/db/seeds/content/` after a run is the change set.
 // Usage:
 //   node skills/content-seeding/scripts/gen-seeds.mjs [--content-repo=PATH] [--strict]
 //   node skills/content-seeding/scripts/gen-seeds.mjs --check    # report only, no writes
