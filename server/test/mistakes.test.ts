@@ -25,9 +25,8 @@ const L3 = randomUUID();
 const SC = [randomUUID(), randomUUID(), randomUUID(), randomUUID()]; // 0-2 in L1, 3 in L2
 const CONTENT = { question: 'q', options: ['a', 'b'] };
 
-let seq = 0;
 async function newUser() {
-  const u = await createTestUser(`mistakes-${++seq}-${Date.now()}@example.com`);
+  const u = await createTestUser();
   return { id: u.id, headers: { authorization: `Bearer ${u.token}` } };
 }
 type User = Awaited<ReturnType<typeof newUser>>;
@@ -161,7 +160,7 @@ describe('mistake writes', () => {
     expect(await row(b.id, SC[0]!)).toBeUndefined();
   });
 
-  it('requires a bearer token', async () => {
+  it('requires a user', async () => {
     const res = await app.inject({ method: 'POST', url: `/v1/me/mistakes/${SC[0]}/mastered` });
     expect(res.statusCode).toBe(401);
   });

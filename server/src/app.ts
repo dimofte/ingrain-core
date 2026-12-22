@@ -1,31 +1,32 @@
 import cors from '@fastify/cors';
-import Fastify, { type FastifyInstance } from 'fastify';
+import { DrizzleQueryError } from 'drizzle-orm/errors';
+import Fastify, { type FastifyInstance, type FastifyPluginAsync } from 'fastify';
 import type { Writable } from 'node:stream';
-import { createAuth, type Auth } from './auth/auth.js';
-import { createMailer } from './auth/email.js';
-import { matchTrustedOrigin } from './auth/origins.js';
-import { authRoutes } from './auth/routes.js';
+import { stdSerializers } from 'pino';
 import type { Config } from './config.js';
+import { contentRoutes } from './content/routes.js';
 import { createDb, type Db } from './db/client.js';
 import { registerErrorHandler } from './http/errors.js';
 import { registerHealthRoutes } from './http/health.js';
+import { matchTrustedOrigin } from './http/origins.js';
 import { registerV1 } from './http/v1.js';
-import type { Mailer } from './mail/types.js';
-import { contentRoutes } from './content/routes.js';
-import { mistakeRoutes } from './mistakes/routes.js';
+import { localProfile, type Identity } from './identity.js';
 import { meRoutes } from './me/routes.js';
+import { mistakeRoutes } from './mistakes/routes.js';
 import { progressRoutes } from './progress/routes.js';
 import { questRoutes } from './quests/routes.js';
 
-export type AppDeps = {
-  mailer?: Mailer;
+export type ApiOptions = {
+  /** Who the user is. Default: one built-in local profile. */
+  identity?: Identity;
+  /** Extra `/v1` route modules of the host app. They get `request.user`, like the core routes. */
+  plugins?: FastifyPluginAsync[];
   /** Enables logging into this stream (tests use it to inspect log output). */
   logStream?: Writable;
 };
 
 declare module 'fastify' {
   interface FastifyInstance {
-    auth: Auth;
     db: Db;
   }
 }
@@ -34,21 +35,50 @@ declare module 'fastify' {
 export const LOG_REDACT = [
   'req.headers.authorization',
   'req.headers.cookie',
-  'res.headers["set-auth-token"]',
   'res.headers["set-cookie"]',
   // Ad-hoc `log.info({ headers: request.headers })` calls.
   'headers.authorization',
   'headers.cookie',
 ];
 
-export async function buildApp(config: Config, deps: AppDeps = {}): Promise<FastifyInstance> {
+/**
+ * Keep personal data out of the logs. Fastify's default request log carries the client's IP
+ * address. A failed query carries the values of its parameters in the message, so only the
+ * query, the database error code and the stack frames are logged.
+ */
+const serializers = {
+  req: (req: { method?: string; url?: string }) => ({ method: req.method, url: req.url }),
+  err: (err: Error) => {
+    if (!(err instanceof DrizzleQueryError)) return stdSerializers.err(err);
+    const frames = err.stack?.split('\n').filter((line) => /^\s+at /.test(line)) ?? [];
+    return {
+      type: 'DrizzleQueryError',
+      message: `Failed query: ${err.query}`,
+      code: (err.cause as { code?: string } | undefined)?.code,
+      stack: frames.join('\n'),
+    };
+  },
+};
+
+/** Builds the API. The caller starts it with `app.listen`. */
+export async function createApi(
+  config: Config,
+  { identity = localProfile(), plugins = [], logStream }: ApiOptions = {}
+): Promise<FastifyInstance> {
+  if (identity.singleUser && config.nodeEnv === 'production') {
+    throw new Error(
+      'The local profile must not run in production: all visitors would share one user. ' +
+        'Pass an `identity` with accounts to createApi.'
+    );
+  }
+
   const app = Fastify({
     trustProxy: config.nodeEnv === 'production',
-    logger: deps.logStream
-      ? { stream: deps.logStream, redact: LOG_REDACT }
+    logger: logStream
+      ? { stream: logStream, redact: LOG_REDACT, serializers }
       : config.nodeEnv === 'test'
         ? false
-        : { redact: LOG_REDACT },
+        : { redact: LOG_REDACT, serializers },
   });
 
   registerErrorHandler(app);
@@ -65,10 +95,9 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
       'authorization',
       'content-type',
       'idempotency-key',
-      'x-captcha-response',
-      'x-otp-intent',
+      ...(identity.cors?.allowedHeaders ?? []),
     ],
-    exposedHeaders: ['set-auth-token', 'x-total-count'],
+    exposedHeaders: ['x-total-count', ...(identity.cors?.exposedHeaders ?? [])],
     // Browsers cache the preflight for 10 min (Chrome caps it at 2 h, Firefox at 24 h).
     maxAge: 600,
   });
@@ -77,20 +106,20 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   app.addHook('onClose', async () => {
     await pool.end();
   });
-  const auth = createAuth({
-    config,
-    db,
-    mailer: deps.mailer ?? createMailer(config),
-    logger: app.log,
-  });
   app.decorate('db', db);
-  app.decorate('auth', auth);
   app.decorateRequest('user', null as never);
 
   registerHealthRoutes(app, pool);
-  await app.register(authRoutes, { config });
-  // Authenticated /v1 resources: add new route modules to this list.
-  await registerV1(app, [meRoutes, contentRoutes, progressRoutes, questRoutes, mistakeRoutes]);
+  await identity.register?.(app);
+  // Core resources first, then the host app's modules.
+  await registerV1(app, identity, [
+    meRoutes,
+    contentRoutes,
+    progressRoutes,
+    questRoutes,
+    mistakeRoutes,
+    ...plugins,
+  ]);
 
   return app;
 }

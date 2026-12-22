@@ -22,7 +22,7 @@ beforeAll(async () => {
   await resetDb();
   await runSeeds(db, { content: true, e2e: false });
   app = await testApp();
-  const user = await createTestUser('content@example.com');
+  const user = await createTestUser();
   auth = { authorization: `Bearer ${user.token}` };
 
   const [first] = await db.select().from(sections).limit(1);
@@ -49,7 +49,7 @@ afterAll(async () => {
 });
 
 describe('content routes', () => {
-  it('requires a bearer session on every route', async () => {
+  it('requires a user on every route', async () => {
     for (const url of [
       `/v1/sections?courseId=${courseId}`,
       `/v1/topics?id=${lessonId}`,

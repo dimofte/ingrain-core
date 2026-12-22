@@ -1,1 +1,1 @@
-CREATE DATABASE eql_test;
+CREATE DATABASE ingrain_test;

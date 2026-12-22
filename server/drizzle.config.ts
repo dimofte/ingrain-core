@@ -5,6 +5,6 @@ export default defineConfig({
   schema: './db/schema/index.ts',
   out: './db/migrations',
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:55432/eql',
+    url: process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:55433/ingrain',
   },
 });

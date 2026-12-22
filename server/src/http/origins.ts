@@ -1,6 +1,6 @@
 /**
- * Single implementation of the trusted-origin rule (CORS now, auth redirects later).
- * Only http(s) entries apply here; custom schemes such as `eql://` are ignored.
+ * Single implementation of the trusted-origin rule (used for CORS).
+ * Only http(s) entries apply here; custom schemes such as `myapp://` are ignored.
  * `https://*.example.com` matches exactly one subdomain label.
  */
 export function matchTrustedOrigin(origin: string, trustedOrigins: string[]): boolean {

@@ -29,9 +29,8 @@ const Q_NO_LESSON = randomUUID(); // lesson_id NULL
 const Q_DRAFT = randomUUID(); // unpublished from the start
 const EXTRA = [0, 1, 2, 3, 4, 5].map(() => randomUUID()); // for cap tests
 
-let userSeq = 0;
 async function newUser() {
-  const u = await createTestUser(`quests-${++userSeq}-${Date.now()}@example.com`);
+  const u = await createTestUser();
   return { id: u.id, headers: { authorization: `Bearer ${u.token}` } };
 }
 type User = Awaited<ReturnType<typeof newUser>>;
@@ -161,7 +160,7 @@ afterAll(async () => {
 });
 
 describe('auth and validation', () => {
-  it('requires a bearer session', async () => {
+  it('requires a user', async () => {
     const res = await app.inject({ method: 'POST', url: `/v1/me/quests/${Q_ONE}/add` });
     expect(res.statusCode).toBe(401);
     const list = await app.inject({ method: 'GET', url: '/v1/me/quests' });

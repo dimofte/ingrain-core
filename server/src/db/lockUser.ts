@@ -18,5 +18,5 @@ export async function lockUser(tx: Tx, userId: string): Promise<void> {
     .from(users)
     .where(eq(users.id, userId))
     .for('no key update');
-  if (!row) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+  if (!row) throw new AppError(401, 'UNAUTHORIZED', 'Unknown user');
 }

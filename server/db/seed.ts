@@ -1,21 +1,18 @@
-import { hashPassword } from 'better-auth/crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
 import { createDb, type Db } from '../src/db/client.js';
 import { packageRoot } from './paths.js';
-import { authAccount, authUser, userStreaks, users } from './schema/index.js';
+import { LOCAL_PROFILE_ID } from '../src/identity.js';
+import { ensureProfile } from '../src/me/profile.js';
+import { userStreaks } from './schema/index.js';
 
-export const E2E_USER_ID = '00000000-0000-0000-0000-000000000001';
-const E2E_EMAIL = 'test@eql.com';
-const E2E_PASSWORD = 'test';
-
-const seedsDir = () => join(packageRoot(), 'db', 'seeds');
+/** The sample course that ships with core. A host app passes its own folder. */
+export const sampleContentDir = () => join(packageRoot(), 'db', 'seeds', 'content');
 
 /** Same order as the old `sql_paths`: all hierarchies, then all lesson files, then all quest files. */
-function contentFiles(): string[] {
-  const root = join(seedsDir(), 'content');
+function contentFiles(root: string): string[] {
   const courses = readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
@@ -37,27 +34,9 @@ async function execFile(db: Db, file: string): Promise<void> {
   await db.$client.query(readFileSync(file, 'utf8'));
 }
 
-export async function seedE2eUser(db: Db): Promise<void> {
-  const now = new Date();
-  await db
-    .insert(authUser)
-    .values({ id: E2E_USER_ID, name: 'Test', email: E2E_EMAIL, emailVerified: true })
-    .onConflictDoNothing();
-  await db
-    .insert(authAccount)
-    .values({
-      id: E2E_USER_ID,
-      accountId: E2E_USER_ID,
-      providerId: 'credential',
-      userId: E2E_USER_ID,
-      password: await hashPassword(E2E_PASSWORD),
-      updatedAt: now,
-    })
-    .onConflictDoNothing();
-  await db
-    .insert(users)
-    .values({ id: E2E_USER_ID, email: E2E_EMAIL, authProvider: 'email' })
-    .onConflictDoNothing();
+/** Gives the local profile a running streak, which the E2E specs expect. */
+export async function seedE2eProfile(db: Db): Promise<void> {
+  await ensureProfile(db, LOCAL_PROFILE_ID);
   const streak = {
     currentStreak: 7,
     longestStreak: 7,
@@ -66,20 +45,27 @@ export async function seedE2eUser(db: Db): Promise<void> {
   };
   await db
     .insert(userStreaks)
-    .values({ userId: E2E_USER_ID, ...streak })
+    .values({ userId: LOCAL_PROFILE_ID, ...streak })
     .onConflictDoUpdate({ target: userStreaks.userId, set: streak });
 }
 
-export async function runSeeds(db: Db, opts: { content: boolean; e2e: boolean }): Promise<void> {
+export type SeedOptions = {
+  content: boolean;
+  e2e: boolean;
+  /** Folder with one generated sub-folder per course. Default: the sample course. */
+  contentDir?: string;
+};
+
+export async function runSeeds(db: Db, opts: SeedOptions): Promise<void> {
   if (opts.e2e && process.env.NODE_ENV === 'production') {
     throw new Error('E2E seeds must not run in production');
   }
   if (opts.content) {
-    for (const file of contentFiles()) await execFile(db, file);
+    for (const file of contentFiles(opts.contentDir ?? sampleContentDir())) await execFile(db, file);
   }
   if (opts.e2e) {
-    await seedE2eUser(db);
-    await execFile(db, join(seedsDir(), 'e2e', 'quests.sql'));
+    await seedE2eProfile(db);
+    await execFile(db, join(packageRoot(), 'db', 'seeds', 'e2e', 'quests.sql'));
   }
 }
 

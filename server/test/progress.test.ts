@@ -43,9 +43,8 @@ const [L0, L1, L2, L3, L4, L5, L6] = L as [string, string, string, string, strin
 /** A lesson attached to no topic (as after a content reseed moved it away): unplaceable. */
 const L_DETACHED = randomUUID();
 
-let userSeq = 0;
 async function newUser() {
-  const u = await createTestUser(`progress-${++userSeq}-${Date.now()}@example.com`);
+  const u = await createTestUser();
   return { id: u.id, headers: { authorization: `Bearer ${u.token}` } };
 }
 type User = Awaited<ReturnType<typeof newUser>>;
@@ -176,7 +175,7 @@ describe('getNextLessonId', () => {
 });
 
 describe('POST /v1/me/lessons/:lessonId/complete', () => {
-  it('requires a bearer session', async () => {
+  it('requires a user', async () => {
     const res = await app.inject({
       method: 'POST',
       url: `/v1/me/lessons/${L1}/complete`,
@@ -601,7 +600,7 @@ describe('IDOR', () => {
     expect((await get(b, '/v1/me/streak')).json()).toEqual([]);
   });
 
-  it('requires a bearer session on every read route', async () => {
+  it('requires a user on every read route', async () => {
     for (const url of [
       '/v1/me/course-progress',
       '/v1/me/lesson-progress?completed=true&from=2026-11-07T05:00:00Z&to=2026-11-08T05:00:00Z',

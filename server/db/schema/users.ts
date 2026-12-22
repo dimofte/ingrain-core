@@ -15,17 +15,16 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { authUser } from './auth.js';
 import { courses, lessons, quests, screens, sections, topics } from './content.js';
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
+/**
+ * One row per learner. No personal data: a host app with accounts keeps email, name and sign-in
+ * data in its own tables, keyed by the same id.
+ */
 export const users = pgTable('users', {
-  id: uuid('id')
-    .primaryKey()
-    .references(() => authUser.id, { onDelete: 'cascade' }),
-  email: text('email'),
-  displayName: text('display_name'),
+  id: uuid('id').primaryKey(),
   timezone: text('timezone'),
   onboardingCompleted: boolean('onboarding_completed').default(false),
   notificationsEnabled: boolean('notifications_enabled').default(true),
@@ -33,9 +32,6 @@ export const users = pgTable('users', {
   notificationTypes: text('notification_types').array(),
   lastNotificationAt: ts('last_notification_at'),
   createdAt: ts('created_at').defaultNow(),
-  lastLoginAt: ts('last_login_at'),
-  authProvider: text('auth_provider'),
-  canReport: boolean('can_report').notNull().default(true),
   qaMode: boolean('qa_mode').notNull().default(false),
 });
 
@@ -122,34 +118,6 @@ export const userExerciseMistakes = pgTable(
       .where(sql`${t.isLastCorrect} = FALSE`),
     index('idx_user_exercise_mistakes_lesson_id').on(t.lessonId),
     index('idx_user_exercise_mistakes_screen_id').on(t.screenId),
-  ]
-);
-
-/** User-reported problems on a lesson screen. category is a stable id from FEEDBACK_CATEGORIES; comment optional. */
-export const screenFeedback = pgTable(
-  'screen_feedback',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-    screenId: uuid('screen_id')
-      .notNull()
-      .references(() => screens.id, { onDelete: 'cascade' }),
-    lessonId: uuid('lesson_id')
-      .notNull()
-      .references(() => lessons.id, { onDelete: 'cascade' }),
-    courseId: uuid('course_id').notNull(),
-    screenOrder: integer('screen_order').notNull(),
-    category: text('category').notNull(),
-    comment: text('comment'),
-    createdAt: ts('created_at').notNull().defaultNow(),
-  },
-  (t) => [
-    index('idx_screen_feedback_screen_id').on(t.screenId),
-    index('idx_screen_feedback_user_id').on(t.userId),
-    index('idx_screen_feedback_lesson_id').on(t.lessonId),
-    index('idx_screen_feedback_created_at').on(t.createdAt.desc().nullsFirst()),
   ]
 );
 

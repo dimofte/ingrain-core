@@ -1,22 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { matchTrustedOrigin } from '../src/auth/origins.js';
+import { matchTrustedOrigin } from '../src/http/origins.js';
 import { loadConfig } from '../src/config.js';
 import { AppError } from '../src/http/errors.js';
 import { z } from 'zod';
 import { testApp } from './helpers.js';
 
-const valid = {
-  DATABASE_URL: 'postgres://postgres:postgres@localhost:55432/eql',
-  BETTER_AUTH_SECRET: 'x'.repeat(40),
-};
-
-const prodSmtp = {
-  SMTP_HOST: 'smtp.resend.com',
-  SMTP_PORT: '465',
-  SMTP_USER: 'resend',
-  SMTP_PASS: 're_test',
-};
+const valid = { DATABASE_URL: 'postgres://postgres:postgres@localhost:55433/ingrain' };
 
 let app: FastifyInstance | undefined;
 afterEach(async () => {
@@ -51,85 +41,20 @@ describe('health', () => {
 });
 
 describe('loadConfig', () => {
-  it('rejects password login in production', () => {
-    expect(() =>
-      loadConfig({ NODE_ENV: 'production', ENABLE_PASSWORD_LOGIN: 'true', ...valid })
-    ).toThrow(/password login.*production/i);
-  });
-
   it('requires DATABASE_URL', () => {
-    expect(() => loadConfig({ NODE_ENV: 'development' })).toThrow();
+    expect(() => loadConfig({ NODE_ENV: 'development' })).toThrow(/DATABASE_URL/);
   });
 
-  it('requires a 32+ char secret in production', () => {
-    expect(() =>
-      loadConfig({ NODE_ENV: 'production', ...valid, BETTER_AUTH_SECRET: 'short' })
-    ).toThrow();
-  });
-
-  it('rejects disabled rate limiting in production', () => {
-    expect(() =>
-      loadConfig({ NODE_ENV: 'production', RATE_LIMIT_ENABLED: 'false', ...valid })
-    ).toThrow(/rate limit.*production/i);
-  });
-
-  it('requires CLIENT_IP_HEADER in production', () => {
-    expect(() => loadConfig({ NODE_ENV: 'production', ...valid })).toThrow(
-      /CLIENT_IP_HEADER.*production/
-    );
-    expect(() => loadConfig({ NODE_ENV: 'production', CLIENT_IP_HEADER: '  ', ...valid })).toThrow(
-      /CLIENT_IP_HEADER/
-    );
-  });
-
-  it('refuses a Turnstile verify URL override in production', () => {
-    expect(() =>
-      loadConfig({
-        NODE_ENV: 'production',
-        CLIENT_IP_HEADER: 'x-real-ip',
-        TURNSTILE_VERIFY_URL: 'http://127.0.0.1:1/verify',
-        ...valid,
-        ...prodSmtp,
-      })
-    ).toThrow(/TURNSTILE_VERIFY_URL/);
-  });
-
-  it('requires SMTP vars in production', () => {
-    const prod = { NODE_ENV: 'production', CLIENT_IP_HEADER: 'x-real-ip', ...valid };
-    expect(() => loadConfig(prod)).toThrow(/SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS/);
-    expect(() => loadConfig({ ...prod, ...prodSmtp, SMTP_PASS: ' ' })).toThrow(/SMTP_PASS/);
-    expect(() => loadConfig({ ...prod, ...prodSmtp, SMTP_HOST: 'localhost' })).toThrow(
-      /SMTP_HOST.*local/
-    );
-    expect(() => loadConfig({ ...prod, ...prodSmtp, SMTP_HOST: '127.0.0.1' })).toThrow(
-      /SMTP_HOST.*local/
-    );
-  });
-
-  it('keeps the Mailpit SMTP defaults outside production', () => {
-    expect(loadConfig({ ...valid }).smtp).toMatchObject({ host: 'localhost', port: 54325 });
-  });
-
-  it('enables rate limiting by default', () => {
-    expect(loadConfig({ ...valid }).rateLimitEnabled).toBe(true);
-    expect(loadConfig({ ...valid, RATE_LIMIT_ENABLED: 'false' }).rateLimitEnabled).toBe(false);
+  it('listens on this computer only, unless HOST says otherwise', () => {
+    expect(loadConfig({ ...valid }).host).toBe('127.0.0.1');
+    expect(loadConfig({ ...valid, HOST: ' ' }).host).toBe('127.0.0.1');
+    expect(loadConfig({ ...valid, HOST: '0.0.0.0' }).host).toBe('0.0.0.0');
   });
 
   it('reads DB_POOL_MAX with a default of 10', () => {
     expect(loadConfig({ ...valid }).dbPoolMax).toBe(10);
     expect(loadConfig({ ...valid, DB_POOL_MAX: '4' }).dbPoolMax).toBe(4);
     expect(() => loadConfig({ ...valid, DB_POOL_MAX: '0' })).toThrow(/DB_POOL_MAX/);
-  });
-
-  it('accepts a valid production config', () => {
-    const c = loadConfig({
-      NODE_ENV: 'production',
-      CLIENT_IP_HEADER: 'X-Real-IP',
-      ...valid,
-      ...prodSmtp,
-    });
-    expect(c.clientIpHeader).toBe('x-real-ip');
-    expect(c.enablePasswordLogin).toBe(false);
   });
 });
 
@@ -220,11 +145,10 @@ describe('CORS', () => {
     app = await testApp();
     const res = await preflight(origin);
     expect(res.headers['access-control-allow-origin']).toBe(origin);
-    expect(res.headers['access-control-expose-headers']).toContain('set-auth-token');
     expect(res.headers['access-control-expose-headers']).toContain('x-total-count');
     expect(res.headers['access-control-max-age']).toBe('600');
     const allow = String(res.headers['access-control-allow-headers']);
-    for (const h of ['authorization', 'content-type', 'x-captcha-response', 'x-otp-intent']) {
+    for (const h of ['authorization', 'content-type', 'idempotency-key']) {
       expect(allow).toContain(h);
     }
   });
@@ -236,11 +160,11 @@ describe('CORS', () => {
   });
 
   it('applies the wildcard rule', async () => {
-    app = await testApp({ trustedOrigins: ['https://*.example.pages.dev'] });
+    app = await testApp({ trustedOrigins: ['https://*.app.example.com'] });
     expect(
-      (await preflight('https://pr-1.example.pages.dev')).headers['access-control-allow-origin']
-    ).toBe('https://pr-1.example.pages.dev');
-    for (const bad of ['https://a.b.example.pages.dev', 'https://example.pages.dev.evil.example']) {
+      (await preflight('https://pr-1.app.example.com')).headers['access-control-allow-origin']
+    ).toBe('https://pr-1.app.example.com');
+    for (const bad of ['https://a.b.app.example.com', 'https://app.example.com.evil.example']) {
       expect((await preflight(bad)).headers['access-control-allow-origin']).toBeUndefined();
     }
   });
@@ -253,16 +177,16 @@ describe('matchTrustedOrigin', () => {
   });
 
   it('matches wildcard as exactly one label', () => {
-    const t = ['https://*.example.pages.dev'];
-    expect(matchTrustedOrigin('https://pr-1.example.pages.dev', t)).toBe(true);
-    expect(matchTrustedOrigin('https://a.b.example.pages.dev', t)).toBe(false);
-    expect(matchTrustedOrigin('https://example.pages.dev', t)).toBe(false);
-    expect(matchTrustedOrigin('https://example.pages.dev.evil.example', t)).toBe(false);
-    expect(matchTrustedOrigin('http://pr-1.example.pages.dev', t)).toBe(false);
+    const t = ['https://*.app.example.com'];
+    expect(matchTrustedOrigin('https://pr-1.app.example.com', t)).toBe(true);
+    expect(matchTrustedOrigin('https://a.b.app.example.com', t)).toBe(false);
+    expect(matchTrustedOrigin('https://app.example.com', t)).toBe(false);
+    expect(matchTrustedOrigin('https://app.example.com.evil.example', t)).toBe(false);
+    expect(matchTrustedOrigin('http://pr-1.app.example.com', t)).toBe(false);
   });
 
   it('ignores non-http entries', () => {
-    expect(matchTrustedOrigin('eql://', ['eql://'])).toBe(false);
-    expect(matchTrustedOrigin('eql://callback', ['eql://'])).toBe(false);
+    expect(matchTrustedOrigin('myapp://', ['myapp://'])).toBe(false);
+    expect(matchTrustedOrigin('myapp://callback', ['myapp://'])).toBe(false);
   });
 });
