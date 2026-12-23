@@ -6,12 +6,11 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../db/migrate.js';
-import { packageRoot } from '../db/paths.js';
-import { runSeeds } from '../db/seed.js';
+import { seedContent } from '../db/seed.js';
 import { LOCAL_PROFILE_ID } from '../src/identity.js';
 import { createDb, type Db } from '../src/db/client.js';
 import { ensureDatabase } from './globalSetup.js';
-import { resetDb, TEST_DATABASE_URL } from './helpers.js';
+import { EXAMPLE_COURSES, resetDb, TEST_DATABASE_URL } from './helpers.js';
 
 const dbName = `ingrain_dbtest_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
 const url = (() => {
@@ -115,34 +114,22 @@ describe('schema', () => {
 
 describe('seeds', () => {
   it('seeds content idempotently', async () => {
-    await runSeeds(db, { content: true, e2e: false });
+    await seedContent(db, EXAMPLE_COURSES);
     const first = [await count('courses'), await count('lessons'), await count('screens'), await count('quests')];
-    await runSeeds(db, { content: true, e2e: false });
+    await seedContent(db, EXAMPLE_COURSES);
     const second = [await count('courses'), await count('lessons'), await count('screens'), await count('quests')];
     expect(second).toEqual(first);
-    const dir = join(packageRoot(), 'db', 'seeds', 'content');
+    const dir = EXAMPLE_COURSES;
     const files = readdirSync(dir)
       .filter((d) => !d.startsWith('.'))
       .flatMap((c) => readdirSync(join(dir, c, 'sql')).filter((f) => f.endsWith('.sql')));
     expect(first[1]).toBe(files.length);
   }, 120_000);
 
-  it('seeds the local profile and quests', async () => {
-    await runSeeds(db, { content: true, e2e: true });
-    expect((await pool.query(`SELECT 1 FROM user_streaks WHERE user_id = $1`, [LOCAL_PROFILE_ID])).rowCount).toBe(1);
-    expect(
-      (await pool.query(`SELECT 1 FROM quests WHERE id IN ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222')`)).rowCount
-    ).toBe(2);
-  }, 120_000);
-
-  it('refuses e2e seeds in production', async () => {
-    const prev = process.env.NODE_ENV;
-    process.env.NODE_ENV = 'production';
-    try {
-      await expect(runSeeds(db, { content: false, e2e: true })).rejects.toThrow();
-    } finally {
-      process.env.NODE_ENV = prev;
-    }
+  it('reports a folder without a course', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'no-course-'));
+    await expect(seedContent(db, empty)).rejects.toThrow('No course folder');
+    await rm(empty, { recursive: true });
   });
 
   it('resetDb empties user tables, keeps content', async () => {

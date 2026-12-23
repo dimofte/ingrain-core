@@ -15,6 +15,9 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 require('react-native-reanimated').setUpTests?.();
 require('react-native-gesture-handler/jestSetup');
 
+// Components read the host's options, so give them a course as a host app does.
+require('./src/configureApp').configureApp({ course: { id: 'test-course', title: 'Test course' } });
+
 // Queries stay in the cache for 72 h, and each one has a timer for that. A timer that is still
 // open keeps Jest running when all tests share one process, as on a CI machine with two cores.
 require('@tanstack/react-query').timeoutManager.setTimeoutProvider({

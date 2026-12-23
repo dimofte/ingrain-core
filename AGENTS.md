@@ -21,8 +21,8 @@ Read constitution.md and project-context.md before each code-related task (devel
 ### Agent skills
 
 Project-owned agent skills live in `skills/` (symlinked into `.claude/skills/` for discovery).
-- `skills/content-seeding/` — regenerates `packages/api/db/seeds/content/` from a course folder
-  (default `content/`, configurable with `CONTENT_REPO_PATH` in `apps/demo/.env.local`).
+- `skills/content-seeding/` — regenerates `example/content/seeds/` from a course folder
+  (default `example/content/`, configurable with `CONTENT_REPO_PATH` in `example/app/.env.local`).
 
 
 ### Docs index (keep it current)
@@ -62,12 +62,14 @@ When a user says "primer", "drill", or "quest", map it to the corresponding conc
 
 ## Repo layout
 
-pnpm workspace. Read [`docs/core/app-kit.md`](docs/core/app-kit.md) before you change a package interface.
+pnpm workspace. Read [`docs/core/using-the-library.md`](docs/core/using-the-library.md) before you change a package interface.
 - `packages/app/` — `@ingrain/app`: screens, components, hooks, stores, data layer.
 - `packages/api/` — `@ingrain/api`: `createApi`, Drizzle schema, migrations, seeds. See its [`AGENTS.md`](packages/api/AGENTS.md).
-- `apps/demo/` — Expo host app: route files, `app.json`, `public/`, browser tests in `e2e/`.
-- `apps/demo-api/` — host server.
-- `content/` — source of the sample course.
+- `example/app/` — example Expo host: route files, `app.json`, `public/`, browser tests in `e2e/`.
+- `example/server/` — example host server.
+- `example/content/` — the sample course: source in `draft/`, generated SQL in `seeds/`.
+
+**This repository is a library.** `packages/` is the product and knows nothing about the example: no course id, no sample text, no test state. The example shows how to use it.
 
 Run all scripts from the root (see `package.json`).
 

@@ -2,7 +2,7 @@
 
 How course files become the seed SQL of the database.
 
-- **Input:** a content folder. The default is [`content/`](../../../content/) with the sample course.
+- **Input:** a content folder. The default is [`example/content/`](../../../example/content/) with the sample course.
   A host app can point to its own content repository with `CONTENT_REPO_PATH`.
 - **Split:** the content folder holds the lessons in Markdown and their conversion, committed
   `*.screens.json` files. **The `content-seeding` skill turns those JSON files into SQL** (UUIDs,
@@ -97,13 +97,13 @@ throws on a line inside `lessons:` it cannot parse rather than silently dropping
 ## 4. App-side pipeline
 
 `node skills/content-seeding/scripts/gen-seeds.mjs` wipes and regenerates
-`packages/api/db/seeds/content/` (committed): per course a `hierarchy.sql` (courses/sections/
+`example/content/seeds/` (committed): per course a `hierarchy.sql` (courses/sections/
 topics/lessons upserts; `lesson_type`: primer→theory, others→practice; lesson names from the
 info.yaml override else derived from topic name + kind; label/icon written only when
 overridden) and per lesson a `sql/<lesson-id>.sql` (screens upsert,
 idempotent against a live DB). Lessons without a `.screens.json` are excluded, and
 emptied topics/sections pruned; stale conversions are seeded (last good version) and
-reported. Generation is deterministic → `git diff packages/api/db/seeds/content/` is the change
+reported. Generation is deterministic → `git diff example/content/seeds/` is the change
 detector. Applied with `pnpm db:seed --content`.
 
 ## 5. format_version

@@ -25,12 +25,13 @@ import {
 import { useUserStore } from '@/stores/useUserStore';
 import { useSeenQuestsStore, newQuestCount } from '@/stores/useSeenQuestsStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
-import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
+import { appOptions } from '@/configureApp';
 import { TAB_ROUTES } from '@/constants/routes';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { data, isPending, isError, refetch } = useDashboard(COURSE_ID);
+  const { course } = appOptions();
+  const { data, isPending, isError, refetch } = useDashboard(course.id);
 
   const userId = useUserStore((s) => s.user?.id);
   const { data: catalog } = useQuestCatalog();
@@ -157,7 +158,7 @@ export default function DashboardScreen() {
 
             {data.sectionProgress.length > 0 && (
               <CourseProgressBar
-                courseName={COURSE_TITLE}
+                courseName={course.title}
                 progressPercent={data.stats.completionPercentage}
                 sections={data.sectionProgress}
                 currentSectionProgress={data.currentSectionProgress}

@@ -1,7 +1,7 @@
 # Content Structure
 
-Content is organized as **courses → sections → topics → lessons → screens**. This repository ships
-one sample course, "Houseplant Basics" ([`content/`](../../content/)). A host app brings its own.
+Content is organized as **courses → sections → topics → lessons → screens**. The example has
+one sample course, "Houseplant Basics" ([`example/content/`](../../example/content/)). A host app brings its own.
 
 A lesson is atomic: the learner finishes it in one sitting. It is a sequence of screens. A screen
 holds an exercise or a short piece of information (1–3 paragraphs).

@@ -212,7 +212,7 @@ test.describe('Lesson replay', () => {
 });
 
 test.describe('Lesson replay against the API', () => {
-  // Sample course (server/db/seeds/content/90).
+  // Sample course (example/content/seeds/90).
   const REAL_COURSE_ID = '92bac5fc-a126-52cb-bdc3-5a71b8b1205d';
 
   type Row = { id: string };

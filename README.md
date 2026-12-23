@@ -1,69 +1,128 @@
 # Ingrain core
 
-An offline-first learning app: short lessons, exercises that bring your past mistakes back, and
-small real-life practices ("quests"). One Expo code base for web, iOS and Android, with a Fastify
-and PostgreSQL API.
+**A library for building learning apps**: short lessons, exercises that bring past mistakes back,
+and small real-life practices ("quests"). It works offline, on web, iOS and Android.
 
-**It has no accounts and stores no personal data.** Everything runs on one built-in local profile,
-which is only a fixed id. There is no name, email or IP address in the database, the API or the
-logs, and the web app sends no request to a third party.
+You bring a course, and sign-in if you need it. The library brings the screens, the learning
+logic, the offline data layer, the API and the database.
 
-The repository ships with a small sample course, "Houseplant Basics".
+> **Work in progress: this library is becoming more modular.** Today it is one ready-made learning
+> app in two packages, which you configure and extend. The next steps make its parts usable on
+> their own: see the [roadmap](#roadmap). Until then, the public interface can change, and the
+> packages are not on npm.
 
-## Run it
+To see it work, run the [example](example/): a small app with a houseplant course.
 
-You need Node 22 or later, pnpm 11 and Docker.
+## The packages
 
-```bash
-pnpm install
-cp apps/demo-api/.env.example apps/demo-api/.env
-pnpm api:db                    # PostgreSQL on port 55433
-pnpm db:migrate
-pnpm db:seed --content         # the sample course
+| Package | What you get |
+|---------|--------------|
+| [`@ingrain/app`](packages/app/) | The client, for an [Expo](https://expo.dev) app: dashboard, lesson list, lesson player, quests and settings, with offline reading and queued writes |
+| [`@ingrain/api`](packages/api/) | The server, on Fastify and PostgreSQL: content, progress, mistakes and quests, with the database schema and migrations |
+
+## What the learner gets
+
+- **Lessons** made of short screens: information, single and multiple choice, matching, ordering.
+- **Mistakes that come back:** an exercise with a wrong answer returns later in the same lesson, and
+  again in a lesson on another day.
+- **Pacing:** a daily limit on new topics.
+- **Quests:** real-life practices that a lesson unlocks, with a counter for repetitions.
+- **Offline use:** saved lessons open without a connection, and progress is sent later, in order.
+
+## How to use it
+
+An app that uses the library (a "host") has three small parts.
+
+**1. The course and your options**, in the root layout file of the Expo app:
+
+```tsx
+import { configureApp } from '@ingrain/app/configureApp';
+
+configureApp({ course: { id: '…', title: 'My course' } });
+
+export { default } from '@ingrain/app/screens/RootLayout';
 ```
 
-Then start the API and the app, each in its own terminal:
+**2. One route file for each screen** that you want:
 
-```bash
-pnpm api:dev                   # http://localhost:3000
-pnpm start                     # http://localhost:8081
+```tsx
+export { default } from '@ingrain/app/screens/DashboardScreen';
 ```
 
-The API listens on this computer only and refuses to start in production mode, because all
-visitors would share the one local profile.
+**3. A server:**
 
-## What is inside
+```ts
+import { createApi, loadConfig, localProfile } from '@ingrain/api';
+
+const config = loadConfig(process.env);
+const app = await createApi(config, { identity: localProfile() });
+await app.listen({ port: config.port, host: config.host });
+```
+
+The full guide, with setup, sign-in and your own tables, is
+[Using the library](docs/core/using-the-library.md).
+
+## What you can change
+
+| Part | Today |
+|------|-------|
+| Course content | Yes. Write lessons as files, and a script turns them into database rows |
+| Sign-in | Yes, through a connection point in both packages. No host has used it with real accounts yet |
+| Extra UI in a lesson | Yes, two places: a button in the header and an overlay |
+| API routes and database tables | Yes, next to those of the library |
+| Which screens the app has | Yes, by its route files |
+| App name, icon, hosting | Yes, they belong to the host |
+| Colours, fonts and texts | Not yet |
+| One part alone, such as the lesson player | Not yet |
+
+## No accounts, no personal data
+
+The library has no sign-in and stores no personal data. A user is only an id: there is no name,
+email or IP address in its database, API or logs, and the web app sends no request to a third
+party. An app that needs accounts adds them on its own side and passes only the id.
+
+## Roadmap
+
+1. Error logging through its own interface. Errors go to the console by default. The example will
+   show Sentry.
+2. Telemetry (what learners do, such as "lesson completed") through its own interface. It is off by
+   default. The example will show PostHog.
+3. Notifications. The host decides what to send and delivers it. The library lets users choose, on
+   the settings page, when they want to receive notifications. Reminders on the phone come first.
+4. Courses as a tree: units that depend on other units, instead of one fixed order.
+5. Easy theming: texts, colours, fonts, shapes, sizes.
+6. The lesson player and its exercises as a separate module.
+7. A smaller, documented public interface for each module.
+8. Compiled packages on npm. Today they are TypeScript source, need some setup in the host, and
+   need the same Expo and React versions as the library.
+
+In the example, Sentry and PostHog will stay off until you add your own keys.
+
+## Repository
 
 | Path | What it is |
 |------|------------|
-| [`packages/app`](packages/app/) | `@ingrain/app`: screens, components, offline data layer |
-| [`packages/api`](packages/api/) | `@ingrain/api`: `createApi`, database schema, migrations, seeds |
-| [`apps/demo`](apps/demo/) | Expo app that uses `@ingrain/app`, and the browser tests |
-| [`apps/demo-api`](apps/demo-api/) | Server that uses `@ingrain/api` |
-| [`content`](content/) | Source of the sample course |
-| [`skills/content-seeding`](skills/content-seeding/) | Turns course files into seed SQL |
-| [`docs`](docs/INDEX.md) | Architecture, rules and specs |
+| [`packages/`](packages/) | **The library** |
+| [`example/`](example/) | An app, a server and a course that show how to use it |
+| [`docs/`](docs/INDEX.md) | Guide, architecture, rules and specs |
+| [`skills/content-seeding/`](skills/content-seeding/) | Turns course files into database rows |
 
-The two packages are a kit. Another repository can add sign-in, its own course and its own
-deployment without a change in this code: see [docs/core/app-kit.md](docs/core/app-kit.md).
+## Development
 
-## Tests
+You need Node 22 or later and pnpm 11. The API and browser tests also need Docker.
 
 | Command | What it does |
 |---------|--------------|
-| `pnpm lint`, `pnpm typecheck` | Lint and type-check all packages |
-| `pnpm test:unit` | App unit tests (Jest) |
-| `pnpm test:api` | API tests against a separate test database (Vitest) |
+| `pnpm install` | Install everything |
+| `pnpm lint`, `pnpm typecheck` | Lint and type-check the packages and the example |
+| `pnpm test:unit` | Unit tests of `@ingrain/app` |
+| `pnpm test:api` | Tests of `@ingrain/api`. Run `pnpm api:db` first |
 | `pnpm test:seeding` | Tests of the content scripts |
-| `pnpm build:web`, then `pnpm test:e2e` | Browser tests in Chromium. They need the API, and `pnpm db:seed --content --e2e` |
 
-## History
-
-Until December 2026 this code had email and Google sign-in. That code is gone, but you can see it
-in older commits. Private course content was removed from the history.
+The browser tests run on the example: see its [README](example/README.md#browser-tests).
 
 ## Licence
 
-[MIT](LICENSE). The licence covers the code and the sample course. It does not give a right to use
-the name "Ingrain" or its logo. The Inter and Newsreader fonts have their own licence, the
-[SIL Open Font License 1.1](https://openfontlicense.org).
+[MIT](LICENSE). The Inter and Newsreader fonts have their own licence, the
+[SIL Open Font License 1.1](https://openfontlicense.org). The web build puts a copy of it in
+`licenses/`.

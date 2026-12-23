@@ -8,7 +8,7 @@ importers:
 
   .: {}
 
-  apps/demo:
+  example/app:
     dependencies:
       '@ingrain/app':
         specifier: workspace:*
@@ -105,7 +105,7 @@ importers:
         specifier: ~5.9.2
         version: 5.9.3
 
-  apps/demo-api:
+  example/server:
     dependencies:
       '@ingrain/api':
         specifier: workspace:*

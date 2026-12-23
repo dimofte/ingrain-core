@@ -1,7 +1,19 @@
--- E2E-only quest fixture, linked to the first lesson in course order. Fixed UUIDs, so
--- re-seeding is idempotent and the specs can find the quests by id. Runs after the content
--- seeds and after the local profile exists.
+-- State for the browser tests, on the local profile: a running streak, and two unlocked quests
+-- linked to the first lesson in course order. Fixed UUIDs, so it is safe to repeat and the specs
+-- can find the quests by id. Runs after the course.
 BEGIN;
+
+INSERT INTO public.users (id) VALUES ('00000000-0000-4000-8000-000000000001')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.user_streaks
+  (user_id, current_streak, longest_streak, last_activity_date, milestone_celebrated)
+VALUES
+  ('00000000-0000-4000-8000-000000000001', 7, 7, (CURRENT_DATE - interval '1 day')::date, 7)
+ON CONFLICT (user_id) DO UPDATE SET
+  current_streak = EXCLUDED.current_streak, longest_streak = EXCLUDED.longest_streak,
+  last_activity_date = EXCLUDED.last_activity_date,
+  milestone_celebrated = EXCLUDED.milestone_celebrated;
 
 INSERT INTO public.quests
   (id, lesson_id, title, description, guidance, tips, quest_type, target_reps, display_order, is_published)

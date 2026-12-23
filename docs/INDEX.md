@@ -6,7 +6,7 @@
 
 ## core/
 
-- **[core/app-kit.md](core/app-kit.md)** — How another repository uses the two packages and adds sign-in, a course and deployment.
+- **[core/using-the-library.md](core/using-the-library.md)** — How another repository uses the two packages and adds sign-in, a course and deployment.
 - **[core/project-context.md](core/project-context.md)** — Implementation rules (query keys, offline writes, API format, schema workflow). Authoritative for day-to-day coding.
 - **[core/architecture.md](core/architecture.md)** — Stack, decisions, boundaries and rationale.
 - **[core/db.md](core/db.md)** — What each table is for, which code writes it, and the write rules.

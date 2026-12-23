@@ -34,15 +34,26 @@ export interface AppSlots {
   LessonOverlay?: ComponentType<{ screen: LessonScreenRef }>;
 }
 
+/** The course that the dashboard and the lesson list show. */
+export interface AppCourse {
+  /** `courses.id` in the database. */
+  id: string;
+  title: string;
+}
+
 export interface AppOptions {
+  course: AppCourse;
   identity?: AppIdentity;
   slots?: AppSlots;
 }
 
-let options: AppOptions = {};
+let options: AppOptions | null = null;
 
 /** Call it once, at module level in the root layout file, before the first render. */
 export function configureApp(next: AppOptions): void {
+  if (!next.course?.id || !next.course.title) {
+    throw new Error('configureApp: `course` needs an `id` and a `title`');
+  }
   options = next;
   setRequestHeaders(next.identity?.getHeaders ?? null);
   setUnauthorizedHandler(next.identity?.onUnauthorized ?? null);
@@ -53,4 +64,7 @@ export function configureApp(next: AppOptions): void {
   }
 }
 
-export const appOptions = (): AppOptions => options;
+export function appOptions(): AppOptions {
+  if (!options) throw new Error('Call configureApp({ course }) before the first render');
+  return options;
+}

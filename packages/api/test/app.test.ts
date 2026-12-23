@@ -16,7 +16,7 @@ afterEach(async () => {
 
 describe('health', () => {
   // Nothing listens on port 1: connections are refused at once.
-  const noDb = { databaseUrl: 'postgres://postgres:postgres@127.0.0.1:1/eql' };
+  const noDb = { databaseUrl: 'postgres://postgres:postgres@127.0.0.1:1/none' };
 
   it('GET /health returns ok when the database answers', async () => {
     app = await testApp();

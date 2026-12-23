@@ -3,11 +3,11 @@
 Project-specific rules that are not obvious from the code. Generic good practice is left out on purpose. For the stack and versions, read `packages/app/package.json` and `packages/api/package.json`. For library APIs, use Context7. When a rule here conflicts with Context7, this file wins.
 
 ## Packages
-`packages/app` (`@ingrain/app`) and `packages/api` (`@ingrain/api`) are libraries that a host app uses. `apps/demo` and `apps/demo-api` are the reference hosts.
-- A screen lives in `packages/app/src/screens/`. The demo has one route file per screen that only re-exports it.
-- `@/…` means `packages/app/src/…`, also in the demo. A host imports the kit as `@ingrain/app/…`; the `exports` map in `package.json` is the public interface.
-- Do not add accounts, or a feature that needs personal data, to a package. Add a connection point: [`app-kit.md`](app-kit.md).
-- `apps/demo/src/app/test/*` are fixture screens for the browser tests. They stay in the demo and are not part of the kit.
+`packages/app` (`@ingrain/app`) and `packages/api` (`@ingrain/api`) are libraries that a host app uses. `example/app` and `example/server` are the example host. The packages know nothing about it: the host sets the course with `configureApp`.
+- A screen lives in `packages/app/src/screens/`. The example has one route file per screen that only re-exports it.
+- `@/…` means `packages/app/src/…`, also in the example. A host imports the library as `@ingrain/app/…`; the `exports` map in `package.json` is the public interface.
+- Do not add accounts, or a feature that needs personal data, to a package. Add a connection point: [`using-the-library.md`](using-the-library.md).
+- `example/app/src/app/test/*` are fixture screens for the browser tests. They stay in the example and are not part of the library.
 
 ---
 ## Critical Implementation Rules
@@ -68,7 +68,7 @@ Lesson structure and screens use `staleTime: Infinity`.
 
 ---
 ## Testing Requirements
-- **E2E (Playwright) is the primary strategy.** Every user-facing flow needs a spec in `apps/demo/e2e/tests/` (kebab-case, `.spec.ts`). E2E runs against the local stack (see root `AGENTS.md`); build the web app first, since E2E serves `dist`.
+- **E2E (Playwright) is the primary strategy.** Every user-facing flow needs a spec in `example/app/e2e/tests/` (kebab-case, `.spec.ts`). E2E runs against the local stack (see root `AGENTS.md`); build the web app first, since E2E serves `dist`.
 - **Unit (Jest):** only for non-trivial business logic and utils, co-located as `*.test.ts`. Do not unit-test React components unless asked.
 - **Server:** API tests live in `packages/api/test/`.
 

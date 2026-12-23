@@ -1,17 +1,13 @@
 {
-    "github-actions.workflows.pinned.workflows": [
-        ".github/workflows/e2e-chromium.yml"
-    ],
     "files.exclude": {
         ".git":true,
         ".github":true,
         ".idea":true,
         ".specify":true,
         ".superpowers":true,
-        "client/.auth": true,
-        "client/.expo": true,
-        "client/.tamagui": true,
-        "client/expo-env.d.ts": true,
-        "client/.prettierignore": true,
+        "example/app/.expo": true,
+        "example/app/.tamagui": true,
+        "example/app/expo-env.d.ts": true,
+        "example/app/.prettierignore": true,
     }
 }

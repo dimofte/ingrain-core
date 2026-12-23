@@ -2,7 +2,7 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
-// The demo app uses this config too.
+// The example app uses this config too.
 module.exports = defineConfig([
   expoConfig,
   {

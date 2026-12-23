@@ -2,8 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 
-// The PWA files belong to the host app; the demo is the reference.
-const demoDir = path.join(process.cwd(), '..', '..', 'apps', 'demo');
+// The PWA files belong to the host app; the example is the reference.
+const exampleDir = path.join(process.cwd(), '..', '..', 'example', 'app');
 
 /**
  * Behavioral tests for the service worker fetch handler: a failed asset fetch
@@ -11,7 +11,7 @@ const demoDir = path.join(process.cwd(), '..', '..', 'apps', 'demo');
  * assets may enter Cache Storage, which is served cache-first forever.
  */
 function loadFetchHandler() {
-  const src = fs.readFileSync(path.join(demoDir, 'public', 'sw.js'), 'utf-8');
+  const src = fs.readFileSync(path.join(exampleDir, 'public', 'sw.js'), 'utf-8');
 
   const cacheStore = { put: jest.fn(async () => undefined), match: jest.fn(async () => undefined) };
   const fetchMock = jest.fn();

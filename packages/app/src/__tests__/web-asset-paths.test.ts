@@ -2,8 +2,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-// The PWA files belong to the host app; the demo is the reference.
-const demoDir = path.join(process.cwd(), '..', '..', 'apps', 'demo');
+// The PWA files belong to the host app; the example is the reference.
+const exampleDir = path.join(process.cwd(), '..', '..', 'example', 'app');
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { rewriteLocation } = require('../../web/metro-asset-paths-plugin');
@@ -76,7 +76,7 @@ describe('check-web-dist', () => {
   });
 
   it('build:web runs the check', () => {
-    const pkg = JSON.parse(fs.readFileSync(path.join(demoDir, 'package.json'), 'utf8'));
+    const pkg = JSON.parse(fs.readFileSync(path.join(exampleDir, 'package.json'), 'utf8'));
     expect(pkg.scripts['build:web']).toContain('ingrain-web-postbuild');
     const postbuild = fs.readFileSync(path.join(process.cwd(), 'web', 'postbuild.js'), 'utf8');
     expect(postbuild).toContain('check-web-dist.js');

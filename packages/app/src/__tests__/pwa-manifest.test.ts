@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 
-// The PWA files belong to the host app; the demo is the reference.
-const demoDir = path.join(process.cwd(), '..', '..', 'apps', 'demo');
+// The PWA files belong to the host app; the example is the reference.
+const exampleDir = path.join(process.cwd(), '..', '..', 'example', 'app');
 
 describe('PWA manifest', () => {
-  const manifestPath = path.join(demoDir, 'public', 'manifest.json');
+  const manifestPath = path.join(exampleDir, 'public', 'manifest.json');
 
   it('exists and matches required PWA metadata', () => {
     expect(fs.existsSync(manifestPath)).toBe(true);
@@ -38,7 +38,7 @@ describe('PWA manifest', () => {
   });
 
   it('configures web manifest metadata in app.json', () => {
-    const appJsonPath = path.join(demoDir, 'app.json');
+    const appJsonPath = path.join(exampleDir, 'app.json');
     expect(fs.existsSync(appJsonPath)).toBe(true);
 
     const appJson = JSON.parse(fs.readFileSync(appJsonPath, 'utf-8'));

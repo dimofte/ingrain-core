@@ -1,21 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { sql } from 'drizzle-orm';
 import type { Db } from '../src/db/client.js';
-import { packageRoot } from './paths.js';
-import { LOCAL_PROFILE_ID } from '../src/identity.js';
-import { ensureProfile } from '../src/me/profile.js';
-import { userStreaks } from './schema/index.js';
 
-/** The sample course that ships with core. A host app passes its own folder. */
-export const sampleContentDir = () => join(packageRoot(), 'db', 'seeds', 'content');
-
-/** Same order as the old `sql_paths`: all hierarchies, then all lesson files, then all quest files. */
+/** All hierarchies first, then all lesson files, then all quest files. */
 function contentFiles(root: string): string[] {
   const courses = readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
     .sort();
+  if (courses.length === 0) throw new Error(`No course folder in ${root}`);
   return [
     ...courses.map((c) => join(root, c, 'hierarchy.sql')),
     ...courses.flatMap((c) =>
@@ -24,46 +17,15 @@ function contentFiles(root: string): string[] {
         .sort()
         .map((f) => join(root, c, 'sql', f))
     ),
-    ...courses.map((c) => join(root, c, 'quests.sql')),
+    ...courses.map((c) => join(root, c, 'quests.sql')).filter((f) => existsSync(f)),
   ];
 }
 
-/** Each file is one simple-protocol query: it holds several statements, BEGIN/COMMIT and DO blocks. */
-async function execFile(db: Db, file: string): Promise<void> {
-  await db.$client.query(readFileSync(file, 'utf8'));
-}
-
-/** Gives the local profile a running streak, which the E2E specs expect. */
-export async function seedE2eProfile(db: Db): Promise<void> {
-  await ensureProfile(db, LOCAL_PROFILE_ID);
-  const streak = {
-    currentStreak: 7,
-    longestStreak: 7,
-    lastActivityDate: sql<string>`(CURRENT_DATE - interval '1 day')::date`,
-    milestoneCelebrated: 7,
-  };
-  await db
-    .insert(userStreaks)
-    .values({ userId: LOCAL_PROFILE_ID, ...streak })
-    .onConflictDoUpdate({ target: userStreaks.userId, set: streak });
-}
-
-export type SeedOptions = {
-  content: boolean;
-  e2e: boolean;
-  /** Folder with one generated sub-folder per course. Default: the sample course. */
-  contentDir?: string;
-};
-
-export async function runSeeds(db: Db, opts: SeedOptions): Promise<void> {
-  if (opts.e2e && process.env.NODE_ENV === 'production') {
-    throw new Error('E2E seeds must not run in production');
-  }
-  if (opts.content) {
-    for (const file of contentFiles(opts.contentDir ?? sampleContentDir())) await execFile(db, file);
-  }
-  if (opts.e2e) {
-    await seedE2eProfile(db);
-    await execFile(db, join(packageRoot(), 'db', 'seeds', 'e2e', 'quests.sql'));
-  }
+/**
+ * Loads courses into the database. `contentDir` has one sub-folder per course, as the
+ * `content-seeding` skill writes them. Safe to repeat.
+ */
+export async function seedContent(db: Db, contentDir: string): Promise<void> {
+  // Each file is one simple-protocol query: it holds several statements, BEGIN/COMMIT and DO blocks.
+  for (const file of contentFiles(contentDir)) await db.$client.query(readFileSync(file, 'utf8'));
 }

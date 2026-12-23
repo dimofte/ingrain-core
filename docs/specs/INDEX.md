@@ -13,7 +13,7 @@
 
 | Plan | Summary |
 |------|---------|
-| [plans/2026-12-22-app-kit.md](plans/2026-12-22-app-kit.md) | Removes accounts and personal data, adds the local profile and the sample course, and splits the code into `@ingrain/app`, `@ingrain/api` and two demo apps. |
+| [plans/2026-12-22-app-kit.md](plans/2026-12-22-app-kit.md) | Removes accounts and personal data, adds the local profile and the sample course, and splits the code into `@ingrain/app`, `@ingrain/api` and an example. |
 | [plans/2026-12-02-offline-sync-hardening.md](plans/2026-12-02-offline-sync-hardening.md) | Queued offline writes survive a kill and reopen, go out in order, and quest actions apply once (`Idempotency-Key`). Design: [plans/2026-12-02-offline-sync-hardening-design.md](plans/2026-12-02-offline-sync-hardening-design.md). |
 
 Plans from before December 2026 describe replaced code. They are in the git history
