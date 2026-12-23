@@ -84,11 +84,20 @@ party. An app that needs accounts adds them on its own side and passes only the 
 ## Roadmap
 
 1. Your own colours, fonts and texts.
-2. The lesson player and its exercises as a separate module.
-3. A smaller, documented public interface for each module.
-4. A first host with real sign-in, to prove the connection points.
-5. Compiled packages on npm. Today they are TypeScript source, need some setup in the host, and
+2. Error logging through its own interface. Errors go to the console by default. The example will
+   show Sentry.
+3. Telemetry (what learners do, such as "lesson completed") through its own interface. It is off by
+   default. The example will show PostHog.
+4. Notifications. The host decides what to send and delivers it. The library lets users choose, on
+   the settings page, when they want to receive notifications. Reminders on the phone come first.
+5. Courses as a tree: units that depend on other units, instead of one fixed order.
+6. The lesson player and its exercises as a separate module.
+7. A smaller, documented public interface for each module.
+8. A first host with real sign-in, to prove the connection points.
+9. Compiled packages on npm. Today they are TypeScript source, need some setup in the host, and
    need the same Expo and React versions as the library.
+
+In the example, Sentry and PostHog will stay off until you add your own keys.
 
 ## Repository
 
