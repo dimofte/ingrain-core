@@ -1,6 +1,7 @@
 packages:
   - 'packages/*'
-  - 'apps/*'
+  - 'example/app'
+  - 'example/server'
 
 allowBuilds:
   '@prisma/client': false

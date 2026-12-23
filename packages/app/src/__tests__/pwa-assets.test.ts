@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
-// The PWA files belong to the host app; the demo is the reference.
-const demoDir = path.join(process.cwd(), '..', '..', 'apps', 'demo');
+// The PWA files belong to the host app; the example is the reference.
+const exampleDir = path.join(process.cwd(), '..', '..', 'example', 'app');
 
 const readPngSize = (filePath: string) => {
   const buffer = fs.readFileSync(filePath);
@@ -17,11 +17,11 @@ const readPngSize = (filePath: string) => {
 };
 
 describe('PWA assets', () => {
-  const iconsDir = path.join(demoDir, 'public', 'icons');
+  const iconsDir = path.join(exampleDir, 'public', 'icons');
   const icon192 = path.join(iconsDir, 'icon-192.png');
   const icon512 = path.join(iconsDir, 'icon-512.png');
   const maskable512 = path.join(iconsDir, 'icon-512-maskable.png');
-  const appleTouch = path.join(demoDir, 'public', 'apple-touch-icon.png');
+  const appleTouch = path.join(exampleDir, 'public', 'apple-touch-icon.png');
 
   it('creates the public/icons directory for PWA icons', () => {
     expect(fs.existsSync(iconsDir)).toBe(true);

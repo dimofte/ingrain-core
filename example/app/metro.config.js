@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '../..');
 config.resolver.blockList = [].concat(
   config.resolver.blockList ?? [],
   new RegExp(`^${escape(path.join(root, 'packages/api'))}/.*`),
-  new RegExp(`^${escape(path.join(root, 'apps/demo-api'))}/.*`),
+  new RegExp(`^${escape(path.join(root, 'example/server'))}/.*`),
   new RegExp(`^${escape(__dirname)}/\\.env(\\..*)?$`)
 );
 

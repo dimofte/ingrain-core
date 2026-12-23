@@ -80,13 +80,13 @@ jobs:
           node-version: "22"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter demo exec playwright install --with-deps chromium ${{ inputs.all_browsers && 'webkit' || '' }}
+      - run: pnpm --filter example-app exec playwright install --with-deps chromium ${{ inputs.all_browsers && 'webkit' || '' }}
       - run: pnpm db:migrate
       - run: pnpm db:seed --content --e2e
 
       - name: Start the API
         run: |
-          nohup pnpm --filter demo-api start > "$RUNNER_TEMP/api.log" 2>&1 &
+          nohup pnpm --filter example-server start > "$RUNNER_TEMP/api.log" 2>&1 &
           for i in $(seq 1 60); do
             curl -sf http://localhost:3000/health && exit 0
             sleep 1
@@ -110,5 +110,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: apps/demo/playwright-report/
+          path: example/app/playwright-report/
           retention-days: 7

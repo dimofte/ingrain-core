@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 
-// The PWA files belong to the host app; the demo is the reference.
-const demoDir = path.join(process.cwd(), '..', '..', 'apps', 'demo');
+// The PWA files belong to the host app; the example is the reference.
+const exampleDir = path.join(process.cwd(), '..', '..', 'example', 'app');
 
 describe('PWA build configuration', () => {
-  const packageJsonPath = path.join(demoDir, 'package.json');
+  const packageJsonPath = path.join(exampleDir, 'package.json');
   const injectScriptPath = path.join(process.cwd(), 'web', 'inject-pwa-tags.js');
 
   it('includes build:web script in package.json', () => {

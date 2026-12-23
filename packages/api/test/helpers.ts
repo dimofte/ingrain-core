@@ -7,9 +7,9 @@ import { createDb } from '../src/db/client.js';
 import { AppError } from '../src/http/errors.js';
 import type { Identity } from '../src/identity.js';
 import { ensureProfile } from '../src/me/profile.js';
-import { TEST_DATABASE_URL } from './env.js';
+import { EXAMPLE_COURSES, TEST_DATABASE_URL } from './env.js';
 
-export { TEST_DATABASE_URL };
+export { EXAMPLE_COURSES, TEST_DATABASE_URL };
 
 export function testConfig(overrides: Partial<Config> = {}): Config {
   return { ...loadConfig({ NODE_ENV: 'test', DATABASE_URL: TEST_DATABASE_URL }), ...overrides };

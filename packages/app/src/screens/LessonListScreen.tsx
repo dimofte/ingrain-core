@@ -12,15 +12,16 @@ import {
 import { usePacedCourseStructure } from '@/hooks/usePacing';
 import { findLastOpenedTopic } from '@/lib/utils/courseStructure';
 import { calculateSectionWeight } from '@/lib/utils/progressCalculations';
-import { COURSE_ID, COURSE_TITLE } from '@/constants/courses';
+import { appOptions } from '@/configureApp';
 import { TAB_ROUTES } from '@/constants/routes';
 import { CONTENT_MAX_WIDTH } from '@/constants/layout';
 import type { SectionStatus } from '@/types';
 
 export default function LessonListScreen() {
   const router = useRouter();
+  const { course } = appOptions();
   const scrollViewRef = useRef<ScrollView>(null);
-  const { data: sections, isPending, isError, refetch } = usePacedCourseStructure(COURSE_ID);
+  const { data: sections, isPending, isError, refetch } = usePacedCourseStructure(course.id);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeTopicY, setActiveTopicY] = useState<number | null>(null);
   const hasScrolledToActive = useRef(false);
@@ -136,7 +137,7 @@ export default function LessonListScreen() {
         testID="lesson-list-container"
         data-testid="lesson-list-container">
         <LessonListHeader
-          title={COURSE_TITLE}
+          title={course.title}
           progressPercent={0}
           progressBlocks={[]}
           onBack={handleBack}
@@ -165,7 +166,7 @@ export default function LessonListScreen() {
       data-testid="lesson-list-container">
       {/* Sticky header */}
       <LessonListHeader
-        title={COURSE_TITLE}
+        title={course.title}
         progressPercent={progressPercent}
         progressBlocks={progressBlocks}
         sectionWeights={sectionWeights}

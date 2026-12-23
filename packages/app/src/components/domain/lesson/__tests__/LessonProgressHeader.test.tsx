@@ -56,7 +56,9 @@ describe('LessonProgressHeader', () => {
   });
 
   it('shows the host action with the screen on view, and nothing on repeated exercises', () => {
+    const course = { id: 'c1', title: 'Course' };
     configureApp({
+      course,
       slots: { LessonHeaderAction: ({ screen }) => <Text testID="action">{screen.screenId}</Text> },
     });
     const screen = { screenId: 's1', lessonId: 'l1', courseId: 'c1', screenOrder: 1 };
@@ -71,6 +73,6 @@ describe('LessonProgressHeader', () => {
     expect(getByTestId('action').props.children).toBe('s1');
     rerender(header(null));
     expect(queryByTestId('action')).toBeNull();
-    configureApp({});
+    configureApp({ course });
   });
 });

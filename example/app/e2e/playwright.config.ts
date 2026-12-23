@@ -2,7 +2,7 @@ import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 // webServer.cwd defaults to this config file's directory (e2e/); pin it to the
-// app root (apps/demo/) so `serve -s dist` resolves the real dist/ instead of e2e/dist.
+// app root (example/app/) so `serve -s dist` resolves the real dist/ instead of e2e/dist.
 const appRoot = path.resolve(__dirname, '..');
 
 export default defineConfig({

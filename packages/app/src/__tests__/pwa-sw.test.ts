@@ -1,12 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 
-// The PWA files belong to the host app; the demo is the reference.
-const demoDir = path.join(process.cwd(), '..', '..', 'apps', 'demo');
+// The PWA files belong to the host app; the example is the reference.
+const exampleDir = path.join(process.cwd(), '..', '..', 'example', 'app');
 
 describe('PWA service worker and offline support', () => {
-  const swPath = path.join(demoDir, 'public', 'sw.js');
-  const offlinePath = path.join(demoDir, 'public', 'offline.html');
+  const swPath = path.join(exampleDir, 'public', 'sw.js');
+  const offlinePath = path.join(exampleDir, 'public', 'offline.html');
   const layoutPath = path.join(process.cwd(), 'src', 'screens', 'RootLayout.tsx');
 
   it('creates a service worker with offline fallback caching', () => {

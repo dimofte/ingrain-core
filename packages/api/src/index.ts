@@ -6,4 +6,4 @@ export { AppError } from './http/errors.js';
 export { ensureProfile } from './me/profile.js';
 export { createDb, type Db } from './db/client.js';
 export { coreMigrations, runMigrations, type MigrationSet } from '../db/migrate.js';
-export { runSeeds, sampleContentDir, type SeedOptions } from '../db/seed.js';
+export { seedContent } from '../db/seed.js';

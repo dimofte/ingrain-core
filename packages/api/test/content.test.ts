@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { runSeeds } from '../db/seed.js';
+import { seedContent } from '../db/seed.js';
 import { lessons, quests, screens, sections, topics } from '../db/schema/index.js';
 import { createDb } from '../src/db/client.js';
-import { createTestUser, resetDb, testApp, TEST_DATABASE_URL } from './helpers.js';
+import { createTestUser, EXAMPLE_COURSES, resetDb, testApp, TEST_DATABASE_URL } from './helpers.js';
 
 let app: FastifyInstance;
 let auth: { authorization: string };
@@ -20,7 +20,7 @@ let questLessonId: string;
 
 beforeAll(async () => {
   await resetDb();
-  await runSeeds(db, { content: true, e2e: false });
+  await seedContent(db, EXAMPLE_COURSES);
   app = await testApp();
   const user = await createTestUser();
   auth = { authorization: `Bearer ${user.token}` };

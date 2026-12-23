@@ -13,7 +13,9 @@ const respond = (status: number) =>
     json: async () => ({}),
   }) as Response;
 
-afterEach(() => configureApp({}));
+const course = { id: 'c1', title: 'Course' };
+
+beforeEach(() => configureApp({ course }));
 
 describe('configureApp', () => {
   it('starts with the local profile: a user at once, and no request headers of its own', async () => {
@@ -26,6 +28,11 @@ describe('configureApp', () => {
     fetchMock.mockRestore();
   });
 
+  it('needs a course', () => {
+    expect(appOptions().course).toBe(course);
+    expect(() => configureApp({ course: { id: '', title: 'Course' } })).toThrow('course');
+  });
+
   it('hands sign-in to the host identity', async () => {
     const onUnauthorized = jest.fn();
     const identity = {
@@ -34,7 +41,7 @@ describe('configureApp', () => {
       getHeaders: async () => ({ Authorization: 'Bearer t' }),
       onUnauthorized,
     };
-    configureApp({ identity });
+    configureApp({ course, identity });
     expect(appOptions().identity).toBe(identity);
     expect(useUserStore.getState()).toMatchObject({ user: null, isLoading: true });
 

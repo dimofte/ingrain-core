@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { apiFetch } from '../helpers/api';
 
-// Sample course (server/db/seeds/content/90/quests.sql):
+// Sample course (example/content/seeds/90/quests.sql):
 //   Quest "Do the finger test" — countable, target_reps = 3 — is unlocked by completing its
 //   lesson "Watering Well" (theory). The API's lesson
 //   completion inserts a user_quests row with status 'available' (first completion
