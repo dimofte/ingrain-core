@@ -83,18 +83,17 @@ party. An app that needs accounts adds them on its own side and passes only the 
 
 ## Roadmap
 
-1. Your own colours, fonts and texts.
-2. Error logging through its own interface. Errors go to the console by default. The example will
+1. Error logging through its own interface. Errors go to the console by default. The example will
    show Sentry.
-3. Telemetry (what learners do, such as "lesson completed") through its own interface. It is off by
+2. Telemetry (what learners do, such as "lesson completed") through its own interface. It is off by
    default. The example will show PostHog.
-4. Notifications. The host decides what to send and delivers it. The library lets users choose, on
+3. Notifications. The host decides what to send and delivers it. The library lets users choose, on
    the settings page, when they want to receive notifications. Reminders on the phone come first.
-5. Courses as a tree: units that depend on other units, instead of one fixed order.
+4. Courses as a tree: units that depend on other units, instead of one fixed order.
+5. Easy theming: texts, colours, fonts, shapes, sizes.
 6. The lesson player and its exercises as a separate module.
 7. A smaller, documented public interface for each module.
-8. A first host with real sign-in, to prove the connection points.
-9. Compiled packages on npm. Today they are TypeScript source, need some setup in the host, and
+8. Compiled packages on npm. Today they are TypeScript source, need some setup in the host, and
    need the same Expo and React versions as the library.
 
 In the example, Sentry and PostHog will stay off until you add your own keys.
@@ -122,10 +121,8 @@ You need Node 22 or later and pnpm 11. The API and browser tests also need Docke
 
 The browser tests run on the example: see its [README](example/README.md#browser-tests).
 
-Until December 2026 this code was one app with email and Google sign-in. That code is gone, but
-you can see it in older commits. Private course content was removed from the history.
-
 ## Licence
 
 [MIT](LICENSE). The Inter and Newsreader fonts have their own licence, the
-[SIL Open Font License 1.1](https://openfontlicense.org).
+[SIL Open Font License 1.1](https://openfontlicense.org). The web build puts a copy of it in
+`licenses/`.
