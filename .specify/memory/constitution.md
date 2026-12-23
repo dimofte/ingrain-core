@@ -14,7 +14,7 @@ DRY and easy-to-understand code is the main priority.
 
 ### I. E2E Testing First
 
-Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/apps/demo/e2e/tests/` before it can be considered complete.
+Playwright E2E tests are the PRIMARY testing strategy. Every user-facing feature MUST have corresponding E2E tests in `/example/app/e2e/tests/` before it can be considered complete.
 
 **Rationale**: E2E tests provide the highest confidence that user flows work correctly across the entire stack.
 
@@ -81,7 +81,7 @@ See [docs/core/project-context.md](../../docs/core/project-context.md) → `Data
 
 ### VIII. No Personal Data
 
-Core MUST NOT store, log or send personal data: no name, email, IP address, user agent or free text from the user. A user is an id. Accounts and everything personal belong in a host app, through the connection points in [docs/core/app-kit.md](../../docs/core/app-kit.md).
+Core MUST NOT store, log or send personal data: no name, email, IP address, user agent or free text from the user. A user is an id. Accounts and everything personal belong in a host app, through the connection points in [docs/core/using-the-library.md](../../docs/core/using-the-library.md).
 
 **Rationale**: Core is public and has no accounts. A table or log line that never holds personal data cannot leak it.
 

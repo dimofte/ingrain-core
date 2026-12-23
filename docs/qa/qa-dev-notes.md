@@ -36,7 +36,7 @@ Five hits, in two files. Delete them and nothing else:
 - `skipLesson` in the `useLessonPlayer` destructuring (no marker; TypeScript
   will flag it).
 
-### `apps/demo/e2e/tests/qa-skip-lesson.spec.ts`
+### `example/app/e2e/tests/qa-skip-lesson.spec.ts`
 
 Delete the file.
 

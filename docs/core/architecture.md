@@ -38,7 +38,7 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
 *   **Rationale**: core can be public and run on any computer without personal data. Sign-in, its tables and its mail stay in the host.
 *   **Implementation**:
     *   `requireUser` sets `request.user = { id }` before every `/v1` route. Handlers filter by that id.
-    *   The local profile refuses to start with `NODE_ENV=production`, and the demo API listens on `127.0.0.1`.
+    *   The local profile refuses to start with `NODE_ENV=production`, and the example server listens on `127.0.0.1`.
     *   Logs contain no IP address, credentials or query values.
     *   The web app serves its own fonts, so the browser contacts the app and its API only.
 ### API & Communication Patterns
@@ -60,14 +60,14 @@ Implementation rules, patterns, conventions, and anti-patterns live in `project-
     *   `packages/app/src/components/ui`: Primitive Tamagui components (Button, Card).
     *   `packages/app/src/components/domain`: Feature-specific (LessonCard, StreakBadge).
 ### Infrastructure & Deployment
-Core has no deployment. The demo apps run locally; a host app brings its own hosting.
+Core has no deployment. The example runs locally; a host app brings its own hosting.
 **CI**: GitHub Actions, `.github/workflows/ci.yml`: lint, types, unit tests, API tests and Chromium browser tests on each push.
 ## Implementation Rules (Source of Truth)
 
 For day-to-day implementation rules (naming, query keys, loading states, testing conventions, file placement, anti-patterns), follow `project-context.md` (same folder). This architecture document intentionally avoids repeating that content.
 
 Concrete configs live in the repo:
-- `apps/demo/e2e/playwright.config.ts`
+- `example/app/e2e/playwright.config.ts`
 - `.github/workflows/ci.yml`
 - `packages/app/jest.config.js`
 - `packages/app/eslint.config.js`
@@ -112,6 +112,6 @@ The repository is the canonical directory structure. For file placement and nami
 ## Testing & CI (Where To Look)
 
 Testing and CI are defined in code/config rather than duplicated in this doc:
-- E2E (Playwright): `apps/demo/e2e/` and `.github/workflows/ci.yml`
+- E2E (Playwright): `example/app/e2e/` and `.github/workflows/ci.yml`
 - CI pipeline: `.github/workflows/ci.yml`
 - Jest config: `packages/app/jest.config.js`
